@@ -26,3 +26,21 @@ export async function placeBid(_: BidState, fd: FormData): Promise<BidState> {
   revalidatePath("/dashboard/company/top-100");
   return { ok: true, message: "Bid received. It goes live on the board as soon as payment is confirmed." };
 }
+
+export type BusinessHit = { id: string; name: string; slug: string; place: string | null; category: string | null; mine: boolean; claimed: boolean };
+
+/** Search approved businesses for the claim box. Marks which one the signed-in user manages. */
+export async function findBusinesses(q: string): Promise<BusinessHit[]> {
+  const term = q.replace(/[%_,()*]/g, " ").trim().slice(0, 60);
+  if (term.length < 2) return [];
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data } = await supabase
+    .from("companies")
+    .select("id, name, slug, owner_id, category:categories(name), location:locations(name)")
+    .eq("status", "approved").eq("is_sample", false).ilike("name", `%${term}%`).order("name").limit(8);
+  return ((data ?? []) as unknown as { id: string; name: string; slug: string; owner_id: string | null; category: { name: string } | null; location: { name: string } | null }[]).map((c) => ({
+    id: c.id, name: c.name, slug: c.slug, place: c.location?.name ?? null, category: c.category?.name ?? null,
+    mine: !!user && c.owner_id === user.id, claimed: !!c.owner_id,
+  }));
+}

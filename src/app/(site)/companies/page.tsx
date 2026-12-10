@@ -1,3 +1,4 @@
+import { SponsoredTop } from "@/components/site/sponsored-top";
 import { locationGroups } from "@/lib/locations";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -113,6 +114,8 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
         </aside>
 
         <div>
+          {sp.cat && catName && !sp.q && (!sp.page || sp.page === "1") && <div className="mb-6"><SponsoredTop scope="category" slug={sp.cat} where={`in ${catName}`} /></div>}
+          {sp.county && !sp.cat && !sp.q && (!sp.page || sp.page === "1") && <div className="mb-6"><SponsoredTop scope="county" slug={sp.county} where="in this county" /></div>}
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted">
               <strong className="text-ink">{total}</strong> {total === 1 ? "company" : "companies"} found

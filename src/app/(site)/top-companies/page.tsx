@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { Crown, MapPin, Trophy } from "lucide-react";
-import { ClaimWidget } from "@/components/site/claim-widget";
+import { ClaimBar } from "@/components/site/claim-bar";
 import { CategoryIcon } from "@/components/site/icons";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { getCategories, getCounties } from "@/lib/queries";
 import type { BoardRow } from "@/lib/types";
 import { cn, formatKes } from "@/lib/utils";
 
-type SP = Promise<{ board?: string; claim?: string; page?: string }>;
+type SP = Promise<{ board?: string; claim?: string; page?: string; period?: string }>;
 const PER_PAGE = 50;
 
 function parseBoard(board?: string): { scope: "overall" | "category" | "county"; slug?: string } {
@@ -42,11 +42,13 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
   const sp = await searchParams;
   const b = parseBoard(sp.board);
   const page = Math.max(1, Number(sp.page) || 1);
+  const today = sp.period === "today";
+  const nairobiMidnight = new Date(Date.UTC(new Date(Date.now() + 3 * 3_600_000).getUTCFullYear(), new Date(Date.now() + 3 * 3_600_000).getUTCMonth(), new Date(Date.now() + 3 * 3_600_000).getUTCDate()) - 3 * 3_600_000).toISOString();
   const { supabase, user } = await getSessionProfile();
   const [categories, counties, boardRes, activityRes] = await Promise.all([
     getCategories(),
     getCounties(),
-    supabase.rpc("rank_board", { p_scope: b.scope, p_slug: b.slug ?? null, lim: PER_PAGE, off: (page - 1) * PER_PAGE }),
+    supabase.rpc("rank_board", { p_scope: b.scope, p_slug: b.slug ?? null, lim: PER_PAGE, off: (page - 1) * PER_PAGE, p_since: today ? nairobiMidnight : null }),
     supabase.rpc("rank_activity", { lim: 10 }),
   ]);
   const rows = (boardRes.data ?? []) as BoardRow[];
@@ -56,59 +58,64 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
     b.scope === "category" ? `${categories.find((c) => c.slug === b.slug)?.name ?? "Category"} board` :
     b.scope === "county" ? `${counties.find((c) => c.slug === b.slug)?.name ?? "County"} County board` : "Overall board";
 
-  let myCompany: { id: string; status: string } | null = null;
+  let myCompany: { id: string; name: string; slug: string; status: string } | null = null;
   let myTotal = 0;
   if (user) {
-    const { data } = await supabase.from("companies").select("id, status").eq("owner_id", user.id).maybeSingle();
+    const { data } = await supabase.from("companies").select("id, name, slug, status").eq("owner_id", user.id).maybeSingle();
     myCompany = data;
     if (data) myTotal = rows.find((r) => r.company_id === data.id)?.amount ?? 0;
   }
   const target = Math.max(1, Math.min(Number(sp.claim) || 1, (rows.length || 0) + 1));
   const holder = rows.find((r) => r.place === target);
   const suggested = holder ? Math.max(100, holder.amount - myTotal + 1) : 100;
-  const boardHref = (board?: string, extra = "") => `/top-companies${board ? `?board=${board}${extra}` : extra ? `?${extra.slice(1)}` : ""}`;
+  const periodQ = today ? "&period=today" : "";
+  const boardHref = (board?: string, extra = "") => { const q = `${board ? `&board=${board}` : ""}${periodQ}${extra}`; return `/top-companies${q ? `?${q.slice(1)}` : ""}`; };
   const boardParam = b.scope === "overall" ? "" : `${b.scope}:${b.slug}`;
   const scopeName = (scope: string, slug: string | null) =>
     scope === "overall" ? "overall" : scope === "category" ? categories.find((c) => c.slug === slug)?.name ?? slug : `${counties.find((c) => c.slug === slug)?.name ?? slug} County`;
 
   return (
     <div className="bg-[#f6f6ee]">
-      <section className="bg-[#0b2a1c] py-12 text-white md:py-16">
-        <div className="wrap grid items-center gap-8 lg:grid-cols-[1.2fr_.8fr]">
-          <div>
-            <span className="eyebrow text-[#f3b0b3]"><Trophy className="size-4" /> The Top 100</span>
-            <h1 className="mt-3 text-[clamp(36px,5vw,64px)] font-extrabold leading-[1.02]">Take the #1 spot for tour companies in Kenya.</h1>
-            <p className="mt-4 max-w-[560px] text-[#cfe0d4]">A public leaderboard: the more a company puts in, the higher it ranks. Bid on the overall board, your category or your county, and outbid the company above you to move up.</p>
-            <ul className="mt-5 grid gap-2 text-sm text-[#cfe0d4] sm:grid-cols-3">
-              <li>① Pick a board</li>
-              <li>② Bid more than the rank above</li>
-              <li>③ Go live once paid</li>
-            </ul>
+      <div className="sticky top-[68px] z-30 border-b border-line bg-[#f6f6ee]/95 backdrop-blur lg:top-[76px]">
+        <nav className="wrap flex items-center gap-1 overflow-x-auto py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Boards">
+          <Link href={boardHref()} className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition", b.scope === "overall" ? "bg-accent text-white" : "text-[#3d4a40] hover:bg-white")}><Trophy className="size-4" /> All</Link>
+          {categories.map((c) => (
+            <Link key={c.slug} href={boardHref(`category:${c.slug}`)} className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition", b.scope === "category" && b.slug === c.slug ? "bg-accent text-white" : "text-[#3d4a40] hover:bg-white")}>
+              <CategoryIcon name={c.icon} className="size-4" /> {c.name}
+            </Link>
+          ))}
+          <form action="/top-companies" className="ml-auto flex shrink-0 items-center gap-1.5 pl-2">
+            {today && <input type="hidden" name="period" value="today" />}
+            <MapPin className="size-4 text-accent" />
+            <select name="board" defaultValue={b.scope === "county" ? boardParam : ""} className={cn("h-9 rounded-xl border px-2 text-sm font-bold", b.scope === "county" ? "border-accent bg-accent text-white" : "border-line bg-white")} aria-label="County board">
+              <option value="">County boards…</option>
+              {counties.map((c) => <option key={c.slug} value={`county:${c.slug}`}>{c.name}</option>)}
+            </select>
+            <button className="h-9 rounded-xl bg-[#14231a] px-3 text-xs font-bold text-white">Go</button>
+          </form>
+        </nav>
+      </div>
+
+      <section className="pb-10 pt-8">
+        <div className="wrap">
+          <div className="mb-7 flex justify-center">
+            <div className="inline-flex rounded-2xl border border-line bg-white p-1.5">
+              <Link href={`/top-companies${boardParam ? `?board=${boardParam}` : ""}`} className={cn("flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition", !today ? "bg-accent text-white" : "text-accent hover:bg-accent-soft")}><Trophy className="size-4" /> All-time</Link>
+              <Link href={`/top-companies?${boardParam ? `board=${boardParam}&` : ""}period=today`} className={cn("flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition", today ? "bg-accent text-white" : "text-accent hover:bg-accent-soft")}><span className={cn("size-2.5 rounded-full", today ? "bg-white" : "bg-accent")} /> Today</Link>
+            </div>
           </div>
-          <ClaimWidget
-            key={`${boardParam}-${target}`}
-            scope={b.scope} scopeSlug={b.slug} boardLabel={boardLabel} targetPlace={target} suggested={suggested} myTotal={myTotal}
-            canBid={!!myCompany && myCompany.status === "approved"} signedIn={!!user}
+          <ClaimBar
+            key={`${boardParam}-${target}-${today}`}
+            board={boardParam} boardLabel={boardLabel} targetPlace={target} suggested={suggested} myTotal={myTotal}
+            signedIn={!!user} myCompany={myCompany}
+            categoryOptions={categories.map((c) => ({ value: `category:${c.slug}`, label: c.name }))}
+            countyOptions={counties.map((c) => ({ value: `county:${c.slug}`, label: `${c.name} County page` }))}
           />
+          <p className="mx-auto mt-5 max-w-[760px] text-center text-xs text-muted">
+            Winners appear as <strong>Sponsored</strong> at the top of the {b.scope === "county" ? "county page" : b.scope === "category" ? "category listings" : "homepage"}. {today ? "Showing bids confirmed today." : "Ranks are the total of confirmed bids."} {boardLabel} · {total} {total === 1 ? "company" : "companies"}.
+          </p>
         </div>
       </section>
-
-      <div className="sticky top-[68px] z-30 border-b border-line bg-white/95 backdrop-blur lg:top-[76px]">
-        <form action="/top-companies" className="wrap flex flex-wrap items-center gap-2 py-3">
-          <Link href="/top-companies" className={cn("rounded-full px-4 py-1.5 text-sm font-bold", b.scope === "overall" ? "bg-brand text-white" : "bg-[#f0f2eb]")}>Overall</Link>
-          <select name="board" defaultValue={boardParam} className={cn("h-9 rounded-full border px-3 text-sm font-bold", b.scope !== "overall" ? "border-brand bg-brand-mint text-brand" : "border-line bg-white")} aria-label="Choose a board">
-            <option value="">Overall board</option>
-            <optgroup label="Category boards">
-              {categories.map((c) => <option key={c.slug} value={`category:${c.slug}`}>{c.name}</option>)}
-            </optgroup>
-            <optgroup label="County boards">
-              {counties.map((c) => <option key={c.slug} value={`county:${c.slug}`}>{c.name}</option>)}
-            </optgroup>
-          </select>
-          <button className="h-9 rounded-full bg-[#1f3a2c] px-4 text-sm font-bold text-white">Show board</button>
-          <span className="ml-auto text-sm text-muted">{boardLabel} · {total} {total === 1 ? "company" : "companies"}</span>
-        </form>
-      </div>
 
       <div className="wrap grid gap-8 py-10 lg:grid-cols-[1fr_320px]">
         <div>

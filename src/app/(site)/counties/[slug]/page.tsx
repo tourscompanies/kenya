@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { SponsoredTop } from "@/components/site/sponsored-top";
 import { PageHero, SectionTitle } from "@/components/site/page-hero";
 import { PackageCard } from "@/components/site/package-card";
 import { CompanyCard } from "@/components/site/company-card";
@@ -62,6 +63,7 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
         </div>
       </PageHero>
       <div className="wrap space-y-14 py-10">
+        <SponsoredTop scope="county" slug={slug} where={`in ${c.name}`} />
         {nothing && (
           <div className="rounded-2xl border border-line bg-white p-10 text-center">
             <h2 className="text-xl font-extrabold">Nothing listed in {c.name} yet</h2>
