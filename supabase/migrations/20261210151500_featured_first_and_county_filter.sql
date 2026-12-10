@@ -18,9 +18,9 @@ language sql stable security invoker set search_path = public, extensions as $$
     left join locations l on l.id = p.location_id
     left join counties co on co.id = l.county_id
     where p.status = 'published'
-      and (company is null or c.slug = company)
+      and (search_packages.company is null or c.slug = search_packages.company)
       and (loc is null or l.slug = loc)
-      and (county is null or co.slug = county)
+      and (search_packages.county is null or co.slug = search_packages.county)
       and (not only_featured or p.featured)
       and (style is null or lower(p.travel_style) = lower(style))
       and (max_days is null or p.duration_days <= max_days)
@@ -67,7 +67,7 @@ language sql stable security invoker set search_path = public, extensions as $$
     left join counties co on co.id = l.county_id
     where c.status = 'approved'
       and (cat is null or cat_.slug = cat)
-      and (county is null or co.slug = county)
+      and (search_companies.county is null or co.slug = search_companies.county)
       and (loc is null or l.slug = loc or loc = any(select lower(replace(d,' ','-')) from unnest(c.destinations) d))
       and (p.q is null or c.search @@ websearch_to_tsquery('english', p.q)
            or similarity(c.name, p.q) > 0.2 or word_similarity(p.q, c.name || ' ' || coalesce(c.tagline,'') || ' ' || array_to_string(c.destinations,' ')) > 0.4)

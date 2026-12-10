@@ -94,7 +94,7 @@ export default async function HomePage() {
       <section className="py-12 md:py-14" id="categories">
         <div className="wrap">
           <SectionHeading eyebrow="Find your travel style" title="Explore by category" text="Whatever your journey looks like, start with the right travel specialist." link={{ href: "/companies", label: "Browse all companies" }} />
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
             {categories.map((c) => (
               <Link
                 key={c.slug}
@@ -117,7 +117,7 @@ export default async function HomePage() {
         <div className="wrap">
           <SectionHeading eyebrow="From the savanna to the sea" title="Featured counties" text="Pick a county to see its tours, companies, hotels and car hire." link={{ href: "/counties", label: "All 47 counties" }} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {counties.slice(0, 8).map((c, i) => (
+            {[...counties].sort((a, b) => b.tours - a.tours || Number(!!b.image_url) - Number(!!a.image_url)).slice(0, 8).map((c, i) => (
               <div key={c.slug} className={i === 0 ? "sm:col-span-2 lg:row-span-2" : ""}>
                 <CountyCard c={c} i={i} large={i === 0} />
               </div>

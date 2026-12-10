@@ -22,7 +22,7 @@ export function ClaimWidget(p: Props) {
   const [state, action, pending] = useActionState(placeBid, undefined);
   const step = amount >= 10000 ? 1000 : 100;
   return (
-    <form action={action} id="claim" className="rounded-2xl border-2 border-brand bg-white p-5 shadow-soft md:p-6">
+    <form action={action} id="claim" className="rounded-2xl border-2 border-brand bg-white p-5 text-ink shadow-soft md:p-6">
       <input type="hidden" name="scope" value={p.scope} />
       <input type="hidden" name="scopeSlug" value={p.scopeSlug ?? ""} />
       <input type="hidden" name="amount" value={amount} />

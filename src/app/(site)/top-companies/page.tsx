@@ -131,7 +131,7 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
                       <p className="mt-3 text-2xl font-extrabold text-brand">{formatKes(r.amount)}</p>
                       <p className="text-xs text-muted">{r.category ?? ""}{r.location ? ` · ${r.location}` : ""}</p>
                       {r.is_sample && <span className="mt-2 inline-block rounded bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-[#a51b21]">Sample</span>}
-                      <Link href={boardHref(boardParam, `&claim=${r.place}#claim`)} className="mt-4 flex h-10 items-center justify-center rounded-[9px] border border-brand text-sm font-bold text-brand hover:bg-brand-mint">
+                      <Link href={boardHref(boardParam, `&claim=${r.place}#claim`)} className="mt-4 flex min-h-10 items-center justify-center rounded-[9px] border border-brand px-2 text-center text-xs font-bold text-brand hover:bg-brand-mint">
                         Claim #{r.place} for {formatKes(Math.max(100, r.amount + 1))}
                       </Link>
                     </article>
