@@ -181,8 +181,18 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
           )}
         </div>
       ))}
-      <Link href="/top-companies" className={cn("flex items-center gap-1.5 rounded-lg px-2.5 py-2 transition hover:text-accent", path.startsWith("/top-companies") && "text-accent")}>
-        <MenuIcon icon={ChampionIcon} className="text-[#e0a100]" /> Top 100
+      <Link
+        href="/top-companies"
+        className={cn(
+          "top100-btn group relative ml-1 flex items-center gap-1.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] py-2 pl-3 pr-3.5 text-[13px] font-extrabold text-[#3d2600] shadow-[0_6px_18px_-6px_#e0a100] ring-2 ring-[#ffe9a8] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-6px_#e0a100]",
+          path.startsWith("/top-companies") && "ring-[#14231a]",
+        )}
+      >
+        <span className="top100-ping pointer-events-none absolute inset-0 rounded-full" aria-hidden />
+        <span className="top100-shine pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 skew-x-[-20deg] bg-white/50" aria-hidden />
+        <MenuIcon icon={ChampionIcon} size={18} className="relative text-[#7a4a00] transition group-hover:rotate-[-12deg] group-hover:scale-110" />
+        <span className="relative">Top 100</span>
+        <span className="relative rounded-full bg-accent px-1.5 py-px text-[10px] font-extrabold uppercase tracking-wide text-white">Bid</span>
       </Link>
     </nav>
   );

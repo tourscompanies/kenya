@@ -90,3 +90,10 @@
   font-family: inherit;
   border-radius: 14px;
 }
+
+/* Top 100 menu button: gentle pulse and a passing shine to draw the eye */
+@keyframes top100-ping { 0% { box-shadow: 0 0 0 0 rgb(244 180 0 / 0.55); } 70% { box-shadow: 0 0 0 10px rgb(244 180 0 / 0); } 100% { box-shadow: 0 0 0 0 rgb(244 180 0 / 0); } }
+@keyframes top100-shine { 0%, 70% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(450%) skewX(-20deg); } }
+.top100-ping { animation: top100-ping 2.4s ease-out infinite; }
+.top100-shine { animation: top100-shine 3.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .top100-ping, .top100-shine { animation: none; } }

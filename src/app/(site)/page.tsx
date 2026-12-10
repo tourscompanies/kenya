@@ -123,23 +123,15 @@ export default async function HomePage() {
         aria-labelledby="hero-title"
         className="relative isolate overflow-hidden bg-[#f4f7f2]"
       >
-        {/* Soft, mirrored and blurred copy of the photo continues the scene to the right edge (out-of-focus acacia and savanna) */}
-        <div className="absolute inset-0 -z-20 hidden overflow-hidden md:block" aria-hidden>
-          <Image src="/hero-safari.webp" alt="" fill sizes="60vw" className="-scale-x-100 object-cover blur-[14px]" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#f4f7f2_0%,#f4f7f2_38%,#f4f7f200_58%)]" />
-        </div>
-        {/* Sharp photo, shifted left so the travellers sit between the text and the offer card */}
-        <div className="absolute inset-y-0 left-0 right-0 -z-10 overflow-hidden md:-left-[16%] md:right-[18%] 2xl:right-[13%]">
-          <Image
-            src="/hero-safari.webp"
-            alt="Two travellers on a rock watching elephants, zebras and hot-air balloons over the savanna"
-            fill
-            priority
-            sizes="(max-width:768px) 100vw, 90vw"
-            className="object-cover object-[78%_center] md:object-[50%_38%] md:[mask-image:linear-gradient(90deg,transparent_0%,transparent_50%,#000_62%,#000_90%,transparent_100%)]"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,#f4f7f2f2_0%,#f4f7f2d9_58%,#f4f7f2_100%)] md:hidden" />
-        </div>
+        <Image
+          src="/hero-safari.webp"
+          alt="Two travellers on a rock watching elephants, zebras and hot-air balloons over the savanna"
+          fill
+          priority
+          sizes="100vw"
+          className="-z-10 object-cover object-[78%_center] md:object-[50%_35%]"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#f4f7f2f2_0%,#f4f7f2d9_58%,#f4f7f2_100%)] md:bg-[linear-gradient(90deg,#f4f7f2ed_0%,#f4f7f2d9_28%,#f4f7f24d_42%,#f4f7f200_52%)]" />
         <div className="wrap relative grid items-center pb-28 pt-6 md:pb-28 md:pt-7">
           <div className="md:max-w-[46%] xl:max-w-[44%]">
             <svg
@@ -217,7 +209,7 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
-        <div className="absolute bottom-[130px] right-4 z-[6] hidden w-[190px] rotate-2 rounded-2xl bg-white p-4 text-center shadow-[0_20px_40px_-14px_#0b2a1c80] lg:block xl:right-10">
+        <div className="absolute left-[50%] top-[7%] z-[6] hidden w-[190px] rotate-2 rounded-2xl bg-white p-4 text-center shadow-[0_20px_40px_-14px_#0b2a1c80] lg:block 2xl:left-[46%]">
           <span className="flex items-center justify-center gap-1 text-xs font-bold text-accent">
             <Sparkles className="size-3.5" /> Free for travellers
           </span>

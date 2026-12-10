@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Heart, MessageCircle, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowRight, BadgeCheck, Heart, MessageCircle, ShieldCheck, Trophy, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
@@ -62,6 +62,10 @@ export async function Header() {
                 </Button>
               </>
             )}
+            <Link href="/top-companies" className="relative flex items-center gap-1 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] px-3 py-1.5 text-xs font-extrabold text-[#3d2600] ring-2 ring-[#ffe9a8] xl:hidden">
+              <span className="top100-ping pointer-events-none absolute inset-0 rounded-full" aria-hidden />
+              <Trophy className="relative size-4 text-[#7a4a00]" /> <span className="relative">Top 100</span>
+            </Link>
             <MobileNav links={[...navLinks, ...(user ? [{ href: dashHref, label: "Dashboard" }] : [{ href: "/get-listed", label: "List your company" }, { href: "/login", label: "Sign in" }])]} />
           </div>
         </div>
