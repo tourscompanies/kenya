@@ -152,12 +152,12 @@ export default async function HomePage() {
             </svg>
             <h1
               id="hero-title"
-              className="text-[clamp(34px,3.9vw,56px)] font-extrabold leading-[1.04] text-[#0f2418]"
+              className="text-[clamp(32px,3.5vw,52px)] font-bold leading-[1.12] tracking-[-0.02em] text-brand"
             >
               Explore Kenya,
               <br />
               Create{" "}
-              <span className="relative inline-block italic text-accent">
+              <span className="relative inline-block font-extrabold italic text-accent">
                 Memories
                 <svg
                   aria-hidden
@@ -174,7 +174,7 @@ export default async function HomePage() {
                 </svg>
               </span>
             </h1>
-            <p className="mt-4 max-w-[520px] text-[15px] leading-[1.65] text-[#41564a] md:text-[16px]">
+            <p className="mt-4 max-w-[520px] text-[15px] font-medium leading-[1.7] text-[#2f4237] md:text-[16px]">
               Find safari operators, travel agencies, hotels and car hire across
               all 47 counties. Compare options and enquire directly, with no
               booking fees.
@@ -210,11 +210,11 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
-        <div className="absolute bottom-[130px] right-4 z-[6] hidden w-[190px] rotate-2 rounded-2xl border-[3px] border-brand bg-white p-4 text-center shadow-[0_20px_40px_-14px_#0b2a1c80] ring-4 ring-white/70 lg:block xl:right-10">
+        <div className="absolute bottom-[130px] right-4 z-[6] hidden w-[200px] rotate-3 rounded-2xl bg-white p-4 text-center shadow-[0_22px_44px_-14px_#0b2a1c80] lg:block xl:right-10">
           <span className="flex items-center justify-center gap-1 text-xs font-bold text-accent">
             <Sparkles className="size-3.5" /> Free for travellers
           </span>
-          <strong className="mt-1 block text-[26px] font-extrabold leading-tight text-brand">
+          <strong className="mt-1 block text-[23px] font-bold leading-tight text-brand">
             No booking fees
           </strong>
           <span className="text-sm text-muted">

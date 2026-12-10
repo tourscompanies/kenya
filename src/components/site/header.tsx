@@ -40,7 +40,7 @@ export async function Header() {
         </div>
       </div>
       <header className="sticky top-0 z-40 border-b border-line bg-white">
-        <div className="wrap relative flex h-[68px] items-center justify-between gap-6 lg:h-[76px]">
+        <div className="wrap relative flex h-[68px] items-center justify-between gap-4 lg:h-[76px]">
           <Logo />
 <MegaMenu categories={categories} counties={counties} styles={styles} />
           <div className="flex items-center gap-2 md:gap-3.5">
@@ -54,7 +54,8 @@ export async function Header() {
               </>
             ) : (
               <>
-                <Button asChild variant="outline" className="hidden xl:inline-flex">
+                <Link href="/login" aria-label="Sign in" className="hidden size-10 place-items-center rounded-full border border-line hover:border-brand hover:text-brand xl:grid 2xl:hidden"><UserRound className="size-5" /></Link>
+                <Button asChild variant="outline" className="hidden 2xl:inline-flex">
                   <Link href="/login">Sign in</Link>
                 </Button>
                 <Button asChild size="sm" className="hidden h-10 px-4 sm:inline-flex">

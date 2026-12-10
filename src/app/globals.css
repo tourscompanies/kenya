@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 
   --color-brand: #118743;
   --color-brand-deep: #095a2d;
@@ -11,7 +11,7 @@
   --color-accent-dark: #b71920;
   --color-accent-soft: #fbeff0;
   --color-ink: #1a3027;
-  --color-muted: #65716b;
+  --color-muted: #57645d;
   --color-paper: #fafbf9;
   --color-cream: #f6f6ee;
   --color-line: #e5e7df;
