@@ -1,0 +1,27 @@
+import type { MetadataRoute } from "next";
+import { createClient as createSb } from "@supabase/supabase-js";
+import { siteUrl } from "@/lib/utils";
+
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const base = siteUrl();
+  const sb = createSb(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
+  const [companies, packages, categories, locations] = await Promise.all([
+    sb.from("companies").select("slug, updated_at").eq("status", "approved").eq("is_sample", false),
+    sb.from("packages").select("slug, updated_at, company:companies!inner(status)").eq("status", "published").eq("is_sample", false).eq("company.status", "approved"),
+    sb.from("categories").select("slug"),
+    sb.from("locations").select("slug, kind"),
+  ]);
+  const now = new Date();
+  return [
+    { url: `${base}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
+    { url: `${base}/companies`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${base}/packages`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${base}/for-businesses`, changeFrequency: "monthly", priority: 0.5 },
+    ...(categories.data ?? []).map((c) => ({ url: `${base}/companies?cat=${c.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
+    ...(locations.data ?? []).map((l) => ({ url: l.kind === "destination" ? `${base}/packages?loc=${l.slug}` : `${base}/companies?loc=${l.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
+    ...(companies.data ?? []).map((c) => ({ url: `${base}/companies/${c.slug}`, lastModified: c.updated_at, changeFrequency: "weekly" as const, priority: 0.8 })),
+    ...(packages.data ?? []).map((p) => ({ url: `${base}/packages/${p.slug}`, lastModified: p.updated_at, changeFrequency: "weekly" as const, priority: 0.8 })),
+  ];
+}

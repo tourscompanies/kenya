@@ -1,0 +1,52 @@
+import Link from "next/link";
+import { Logo } from "./logo";
+
+export function Footer() {
+  const col = "mb-2.5 block text-[13px] hover:text-white hover:underline";
+  return (
+    <footer className="mt-16 bg-brand-deep pb-5 pt-12 text-[#d0e0d2]">
+      <div className="wrap">
+        <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.55fr_1fr_1fr_1fr]">
+          <div className="sm:col-span-2 lg:col-span-1">
+            <Logo light />
+            <p className="mt-4 max-w-[290px] text-[13px] text-[#b2c5b4]">
+              An independent directory connecting travellers with tour companies, safari operators and travel agencies across Kenya.
+            </p>
+          </div>
+          <div>
+            <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">Explore</h3>
+            <Link className={col} href="/companies?cat=safari-operators">Safari operators</Link>
+            <Link className={col} href="/companies?cat=travel-agencies">Travel agencies</Link>
+            <Link className={col} href="/companies?cat=holiday-specialists">Holiday specialists</Link>
+            <Link className={col} href="/packages">Travel packages</Link>
+            <Link className={col} href="/#destinations">Destinations</Link>
+          </div>
+          <div>
+            <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">For travellers</h3>
+            <Link className={col} href="/companies">Find a company</Link>
+            <Link className={col} href="/packages">Compare packages</Link>
+            <Link className={col} href="/#guide">Travel guide</Link>
+            <a className={col} href="https://www.tra.go.ke/" target="_blank" rel="noopener">Licence information ↗</a>
+          </div>
+          <div>
+            <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">For businesses</h3>
+            <Link className={col} href="/signup">List your company</Link>
+            <Link className={col} href="/for-businesses">How listings work</Link>
+            <Link className={col} href="/login">Business sign in</Link>
+          </div>
+        </div>
+        <div className="mt-8 flex flex-wrap justify-between gap-4 border-t border-white/15 pt-5 text-[11px] text-[#a8bcab]">
+          <span>© {new Date().getFullYear()} Tour Companies Kenya.</span>
+          <span>A listing is not proof of licensing. Check with the Tourism Regulatory Authority before booking.</span>
+        </div>
+        <p className="mt-2.5 text-[11px] text-[#a8bcab]">
+          Photography via Unsplash:{" "}
+          <a className="underline" href="https://unsplash.com/photos/safari-vehicle-under-acacia-tree-gqKxQgct_3U">Nk Ni</a>,{" "}
+          <a className="underline" href="https://unsplash.com/photos/elephants-stand-in-the-grassy-savanna-landscape-vgKbOHHQrcU">Craig Stevenson</a>,{" "}
+          <a className="underline" href="https://unsplash.com/photos/elephants-walking-beneath-mount-kilimanjaro-ebqLhB-25gg">Nk Ni</a>,{" "}
+          <a className="underline" href="https://unsplash.com/photos/the-sun-is-setting-over-the-beach-with-palm-trees-Z-yATRnA0es">Flo P</a>.
+        </p>
+      </div>
+    </footer>
+  );
+}

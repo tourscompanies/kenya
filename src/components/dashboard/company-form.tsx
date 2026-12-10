@@ -1,0 +1,54 @@
+"use client";
+import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { saveCompany } from "@/app/actions/dashboard";
+import { AreaField, FormNotice, ImageUpload, SelectField, TextField } from "./fields";
+import type { Category, Location } from "@/lib/types";
+
+export type CompanyValues = {
+  name?: string; tagline?: string | null; description?: string | null; category_id?: number | null; location_id?: number | null;
+  address?: string | null; phone?: string | null; whatsapp?: string | null; email?: string | null; website?: string | null;
+  licence_number?: string | null; services?: string[]; destinations?: string[]; logo_url?: string | null; cover_url?: string | null;
+  lat?: number | null; lng?: number | null;
+};
+
+export function CompanyForm({ c, categories, locations, userId, defaultEmail }: { c: CompanyValues | null; categories: Category[]; locations: Location[]; userId: string; defaultEmail: string }) {
+  const [state, action, pending] = useActionState(saveCompany, undefined);
+  return (
+    <form action={action} className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">
+        <FormNotice state={state} />
+        <div className="grid gap-4 md:grid-cols-2">
+          <TextField name="name" label="Company name" required defaultValue={c?.name} state={state} />
+          <TextField name="tagline" label="Tagline" defaultValue={c?.tagline ?? ""} placeholder="e.g. Private safaris from Nairobi" state={state} />
+          <SelectField name="categoryId" label="Main category" defaultValue={c?.category_id ?? ""} state={state} options={[["", "Choose…"], ...categories.map((x) => [x.id, x.name] as [number, string])]} />
+          <SelectField name="locationId" label="Based in" defaultValue={c?.location_id ?? ""} state={state} options={[["", "Choose…"], ...locations.filter((l) => l.kind === "town").map((x) => [x.id, x.name] as [number, string])]} />
+        </div>
+        <AreaField name="description" label="About your company" rows={6} defaultValue={c?.description ?? ""} state={state} hint="What you do, how long you’ve operated, what makes your trips different." />
+        <div className="grid gap-4 md:grid-cols-2">
+          <AreaField name="services" label="Services (one per line)" rows={4} defaultValue={(c?.services ?? []).join("\n")} state={state} placeholder={"Private safaris\nAirport transfers"} />
+          <AreaField name="destinations" label="Destinations (one per line)" rows={4} defaultValue={(c?.destinations ?? []).join("\n")} state={state} placeholder={"Maasai Mara\nAmboseli"} />
+        </div>
+        <h2 className="border-t border-line pt-5 font-extrabold">Contact details</h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          <TextField name="email" type="email" label="Enquiries email" required defaultValue={c?.email ?? defaultEmail} state={state} hint="Traveller enquiries are sent here." />
+          <TextField name="phone" type="tel" label="Phone" defaultValue={c?.phone ?? ""} placeholder="+254 7…" state={state} />
+          <TextField name="whatsapp" type="tel" label="WhatsApp" defaultValue={c?.whatsapp ?? ""} placeholder="+254 7…" state={state} />
+          <TextField name="website" type="url" label="Website" defaultValue={c?.website ?? ""} placeholder="https://" state={state} />
+          <TextField name="address" label="Street address" className="md:col-span-2" defaultValue={c?.address ?? ""} state={state} />
+          <TextField name="lat" label="Latitude (optional)" inputMode="decimal" defaultValue={c?.lat ?? ""} placeholder="-1.2864" state={state} hint="Right-click your office on openstreetmap.org → “Show address” to copy it." />
+          <TextField name="lng" label="Longitude (optional)" inputMode="decimal" defaultValue={c?.lng ?? ""} placeholder="36.8172" state={state} />
+        </div>
+        <h2 className="border-t border-line pt-5 font-extrabold">Licensing</h2>
+        <TextField name="licenceNumber" label="Tourism Regulatory Authority licence number" defaultValue={c?.licence_number ?? ""} state={state} hint="Our team checks this before showing a “Licence checked” badge. Changing it removes the badge until it’s checked again." />
+      </div>
+      <div className="space-y-5">
+        <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">
+          <ImageUpload name="logoUrl" label="Logo" userId={userId} defaultValue={c?.logo_url} aspect="aspect-square max-w-[160px]" />
+          <ImageUpload name="coverUrl" label="Cover photo" userId={userId} defaultValue={c?.cover_url} />
+        </div>
+        <Button type="submit" className="w-full" disabled={pending}>{pending ? "Saving…" : c ? "Save profile" : "Create profile"}</Button>
+      </div>
+    </form>
+  );
+}

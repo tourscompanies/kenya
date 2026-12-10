@@ -1,0 +1,169 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { SearchX } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { PackageCard } from "@/components/site/package-card";
+import { AutoSubmitSelect } from "@/components/site/auto-submit-select";
+import { createClient } from "@/lib/supabase/server";
+import { getLocations } from "@/lib/queries";
+import type { PackageResult } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+type SP = Promise<Record<string, string | undefined>>;
+const PER_PAGE = 12;
+
+export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
+  const sp = await searchParams;
+  const loc = (await getLocations()).find((l) => l.slug === sp.loc)?.name;
+  return {
+    title: `${sp.style ?? "Travel"} Packages${loc ? ` in ${loc}` : " in Kenya"}`,
+    description: `Compare ${loc ? `${loc} ` : ""}safari, beach and adventure packages from Kenyan tour companies. Check prices, inclusions and departure dates, then enquire directly.`,
+    alternates: { canonical: `/packages${sp.loc ? `?loc=${sp.loc}` : ""}` },
+    robots: sp.q || sp.page || sp.sort || sp.max_price || sp.max_days ? { index: false, follow: true } : undefined,
+  };
+}
+
+const durations = [
+  ["", "Any length"],
+  ["1", "Day trips"],
+  ["3", "Up to 3 days"],
+  ["5", "Up to 5 days"],
+  ["8", "Up to 8 days"],
+];
+const prices = [
+  ["", "Any price"],
+  ["15000", "Under KSh 15,000"],
+  ["30000", "Under KSh 30,000"],
+  ["60000", "Under KSh 60,000"],
+  ["120000", "Under KSh 120,000"],
+];
+
+export default async function PackagesPage({ searchParams }: { searchParams: SP }) {
+  const sp = await searchParams;
+  const page = Math.max(1, Number(sp.page) || 1);
+  const supabase = await createClient();
+  const [locations, styles, res] = await Promise.all([
+    getLocations(),
+    supabase.rpc("package_styles"),
+    supabase.rpc("search_packages", {
+      q: sp.q || null,
+      loc: sp.loc || null,
+      style: sp.style || null,
+      max_days: sp.max_days ? Number(sp.max_days) : null,
+      max_price: sp.max_price ? Number(sp.max_price) : null,
+      sort: sp.sort || "recommended",
+      lim: PER_PAGE,
+      off: (page - 1) * PER_PAGE,
+    }),
+  ]);
+  const packages = (res.data ?? []) as PackageResult[];
+  const total = packages[0]?.total ?? 0;
+  const pages = Math.ceil(total / PER_PAGE);
+  const locName = locations.find((l) => l.slug === sp.loc)?.name;
+  const href = (over: Record<string, string | undefined>) => {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries({ ...sp, ...over })) if (v) p.set(k, v);
+    return `/packages${p.size ? `?${p}` : ""}`;
+  };
+
+  return (
+    <>
+      <section className="bg-[linear-gradient(90deg,#064823ed,#06482380),url('https://images.unsplash.com/photo-1745526220488-6d7b179ac084?auto=format&fit=crop&w=1600&q=70')] bg-cover bg-center pb-12 pt-10 text-white md:pb-14">
+        <div className="wrap">
+          <nav className="text-xs text-[#e0f1e5]" aria-label="Breadcrumb">
+            <Link href="/">Home</Link> / <span>Travel packages</span>
+          </nav>
+          <h1 className="my-3 text-[clamp(34px,4.6vw,58px)] font-extrabold">Travel packages {locName ? `in ${locName}` : "in Kenya"}</h1>
+          <p className="max-w-[650px] text-[#e8f5ec]">Browse itineraries from different tour companies and travel agencies. Compare destinations, prices and inclusions before making an enquiry.</p>
+        </div>
+      </section>
+
+      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_1fr]">
+        <aside>
+          <form action="/packages" className="space-y-5 rounded-2xl border border-line bg-white p-5 lg:sticky lg:top-24">
+            {sp.sort && <input type="hidden" name="sort" value={sp.sort} />}
+            <Input name="q" defaultValue={sp.q} placeholder="Search packages" aria-label="Search packages" />
+            <Filter label="Destination">
+              <select name="loc" defaultValue={sp.loc ?? ""} className="h-10 w-full rounded-lg border border-input bg-white px-2 text-sm" aria-label="Destination">
+                <option value="">All destinations</option>
+                {locations.map((l) => <option key={l.slug} value={l.slug}>{l.name}</option>)}
+              </select>
+            </Filter>
+            <Filter label="Duration">
+              {durations.map(([v, l]) => (
+                <Radio key={v} name="max_days" value={v} label={l} checked={(sp.max_days ?? "") === v} />
+              ))}
+            </Filter>
+            <Filter label="Type">
+              <Radio name="style" value="" label="All types" checked={!sp.style} />
+              {((styles.data ?? []) as { travel_style: string; n: number }[]).map((s) => (
+                <Radio key={s.travel_style} name="style" value={s.travel_style} label={`${s.travel_style} (${s.n})`} checked={sp.style === s.travel_style} />
+              ))}
+            </Filter>
+            <Filter label="Price per person">
+              {prices.map(([v, l]) => (
+                <Radio key={v} name="max_price" value={v} label={l} checked={(sp.max_price ?? "") === v} />
+              ))}
+            </Filter>
+            <Button type="submit" className="w-full">Apply filters</Button>
+            {(sp.q || sp.loc || sp.style || sp.max_days || sp.max_price) && (
+              <Link href="/packages" className="block text-center text-xs font-bold text-brand hover:underline">Clear all filters</Link>
+            )}
+          </form>
+        </aside>
+
+        <div>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted">
+              <strong className="text-ink">{total}</strong> {total === 1 ? "package" : "packages"} found
+            </p>
+            <form action="/packages" className="flex items-center gap-2 text-sm">
+              {Object.entries(sp).filter(([k, v]) => k !== "sort" && k !== "page" && v).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+              <label htmlFor="sort" className="text-muted">Sort by</label>
+              <AutoSubmitSelect id="sort" name="sort" defaultValue={sp.sort ?? "recommended"} options={[["recommended", "Recommended"], ["price_asc", "Price: low to high"], ["price_desc", "Price: high to low"], ["duration", "Shortest first"]]} />
+            </form>
+          </div>
+          {packages.length === 0 ? (
+            <div className="rounded-2xl border border-line bg-white p-10 text-center">
+              <SearchX className="mx-auto mb-3 size-8 text-muted" />
+              <h2 className="text-xl font-extrabold">No matching packages</h2>
+              <p className="mt-1 text-sm text-muted">Try a different destination or a wider price range.</p>
+              <Button asChild variant="outline" className="mt-4"><Link href="/packages">Clear filters</Link></Button>
+            </div>
+          ) : (
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {packages.map((p) => <PackageCard key={p.id} p={p} />)}
+            </div>
+          )}
+          {pages > 1 && (
+            <nav className="mt-8 flex justify-center gap-1.5" aria-label="Pagination">
+              {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+                <Link key={n} href={href({ page: n === 1 ? undefined : String(n) })} aria-current={n === page ? "page" : undefined} className={cn("grid size-9 place-items-center rounded-lg text-sm font-bold", n === page ? "bg-brand text-white" : "border border-line bg-white")}>{n}</Link>
+              ))}
+            </nav>
+          )}
+          {packages.some((p) => p.is_sample) && <p className="mt-4 text-[11px] text-[#6d796e]">Packages marked “Sample offer” show illustrative prices, not live offers.</p>}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Filter({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-extrabold">{label}</legend>
+      <div className="space-y-1.5 text-sm">{children}</div>
+    </fieldset>
+  );
+}
+
+function Radio({ name, value, label, checked }: { name: string; value: string; label: string; checked: boolean }) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2">
+      <input type="radio" name={name} value={value} defaultChecked={checked} className="size-4 accent-[#118743]" />
+      {label}
+    </label>
+  );
+}
