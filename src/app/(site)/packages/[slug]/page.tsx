@@ -16,6 +16,7 @@ import { DirectoryMap } from "@/components/site/map";
 import { createClient } from "@/lib/supabase/server";
 import type { Departure, Extra, Faq, ItineraryDay, PackageResult, Suit } from "@/lib/types";
 import { cn, durationLabel, formatDate, formatKes, formatRange, seatsLabel, siteUrl, whatsappFor } from "@/lib/utils";
+import { packageImage } from "@/lib/fallback-images";
 
 const getPackage = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -118,7 +119,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
           {p.destination && <><span className="opacity-40">/</span><span>{p.destination}</span></>}
         </nav>
         <PackageHero
-          images={[p.cover_url ?? "", ...(p.gallery ?? [])]}
+          images={p.cover_url || p.gallery?.length ? [p.cover_url ?? "", ...(p.gallery ?? [])] : [packageImage(p.travel_style, p.destination, p.slug, 1600)]}
           title={p.title}
           videoUrl={p.video_url}
           overlay={

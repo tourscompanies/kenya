@@ -15,6 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCategories, getCountyStats, HOTEL_SELECT_COUNTY, VEHICLE_SELECT_COUNTY } from "@/lib/queries";
 import type { CompanyResult, Expert, Hotel, PackageResult, Vehicle } from "@/lib/types";
 import { plural } from "@/lib/utils";
+import { countyImage } from "@/lib/fallback-images";
 
 const getCounty = cache(async (slug: string) => (await getCountyStats()).find((c) => c.slug === slug));
 
@@ -50,7 +51,7 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
 
   return (
     <>
-      <PageHero crumb={[{ href: "/counties", label: "Counties" }, { label: c.name }]} title={`${c.name} County`} text={c.description ?? `Tours, companies, hotels and car hire in ${c.name} County, Kenya.`} image={c.image_url}>
+      <PageHero crumb={[{ href: "/counties", label: "Counties" }, { label: c.name }]} title={`${c.name} County`} text={c.description ?? `Tours, companies, hotels and car hire in ${c.name} County, Kenya.`} image={c.image_url ?? countyImage(c.slug, 1800)}>
         {(c.flag_url || c.capital) && (
           <div className="mt-4 flex items-center gap-3 text-sm font-semibold">
             {c.flag_url && <Image src={c.flag_url} alt={`${c.name} County flag`} width={60} height={40} className="h-10 w-[60px] rounded-md object-cover shadow ring-2 ring-white/70" />}

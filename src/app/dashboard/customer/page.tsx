@@ -7,6 +7,7 @@ import { getCountyStats } from "@/lib/queries";
 import { getViewer } from "@/lib/viewer";
 import { formatDate, plural } from "@/lib/utils";
 import { myEnquiries } from "./data";
+import { countyImage } from "@/lib/fallback-images";
 
 export default async function CustomerHome() {
   const v = (await getViewer())!;
@@ -97,7 +98,7 @@ export default async function CustomerHome() {
           {popular.map((c) => (
             <Link key={c.slug} href={`/counties/${c.slug}`} className="group rounded-[26px] bg-[#f7f4ee] p-3 shadow-[8px_8px_20px_#ddd6c9,-8px_-8px_20px_#ffffff]">
               <div className="relative h-36 overflow-hidden rounded-[20px] bg-brand-mint">
-                {c.image_url && <Image src={c.image_url} alt={`${c.name} County`} fill sizes="(max-width:1024px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />}
+                <Image src={c.image_url ?? countyImage(c.slug, 700)} alt={`${c.name} County`} fill sizes="(max-width:1024px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />
               </div>
               <div className="flex items-center justify-between gap-2 px-1.5 pb-1 pt-3">
                 <span className="min-w-0">

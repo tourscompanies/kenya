@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { VEHICLE_SELECT } from "@/lib/queries";
 import type { Vehicle } from "@/lib/types";
 import { siteUrl } from "@/lib/utils";
+import { vehicleImage } from "@/lib/fallback-images";
 
 const getVehicle = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -47,7 +48,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
         <nav className="mb-4 text-xs text-muted" aria-label="Breadcrumb">
           <Link href="/car-hire" className="hover:underline">Car hire</Link> / <span>{v.vehicle_type}</span>
         </nav>
-        {v.cover_url || v.gallery.length ? <Gallery images={[v.cover_url ?? "", ...v.gallery]} title={v.name} /> : <div className="grid h-[240px] place-items-center rounded-2xl bg-gradient-to-br from-[#e8f5ec] to-[#d2e6d8]"><CarFront className="size-20 text-brand/40" /></div>}
+        <Gallery images={v.cover_url || v.gallery.length ? [v.cover_url ?? "", ...v.gallery] : [vehicleImage(v.slug, 1600)]} title={v.name} />
       </div>
       <div className="wrap grid gap-8 py-8 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-10">

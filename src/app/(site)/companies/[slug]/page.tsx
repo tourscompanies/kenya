@@ -19,6 +19,7 @@ import { ClaimCard } from "@/components/site/claim-card";
 import { createClient } from "@/lib/supabase/server";
 import type { PackageResult } from "@/lib/types";
 import { siteUrl } from "@/lib/utils";
+import { companyImage } from "@/lib/fallback-images";
 
 const getCompany = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -76,7 +77,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       {!c.is_sample && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
       <Track view="company_view" company={c.id} />
       <section className="relative h-[220px] bg-brand-deep md:h-[280px]">
-        {c.cover_url && <Image src={c.cover_url} alt="" fill priority sizes="100vw" className="object-cover opacity-80" />}
+        <Image src={c.cover_url ?? companyImage(c.category?.slug, c.slug, 1800)} alt="" fill priority sizes="100vw" className="object-cover opacity-80" />
         <div className="absolute inset-0 bg-[linear-gradient(0deg,#095a2dcc,transparent_70%)]" />
       </section>
       <div className="wrap relative -mt-16 grid gap-8 lg:grid-cols-[1fr_380px]">
