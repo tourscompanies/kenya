@@ -44,23 +44,25 @@ export async function Header() {
           <Logo />
 <MegaMenu categories={categories} counties={counties} styles={styles} />
           <div className="flex items-center gap-2 md:gap-3.5">
-            <Link href={user ? "/dashboard/customer/saved" : "/login?next=/dashboard/customer/saved"} aria-label="Saved" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint sm:grid"><Heart className="size-5" /></Link>
-            {!user && <Link href="/signup?type=customer" aria-label="Traveller account" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint sm:grid"><UserRound className="size-5" /></Link>}
             {user ? (
-              <Button asChild size="sm" className="h-10 px-4">
-                <Link href={dashHref}>Dashboard <ArrowRight /></Link>
-              </Button>
+              <>
+                <Link href="/dashboard/customer/saved" aria-label="Saved" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint sm:grid"><Heart className="size-5" /></Link>
+                <Link href={dashHref} aria-label="My account" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint sm:grid"><UserRound className="size-5" /></Link>
+                <Button asChild size="sm" className="h-10 px-4">
+                  <Link href={dashHref}>Dashboard <ArrowRight /></Link>
+                </Button>
+              </>
             ) : (
               <>
                 <Button asChild variant="outline" className="hidden xl:inline-flex">
                   <Link href="/login">Sign in</Link>
                 </Button>
                 <Button asChild size="sm" className="hidden h-10 px-4 sm:inline-flex">
-                  <Link href="/signup">List your company <ArrowRight /></Link>
+                  <Link href="/get-listed">List your company <ArrowRight /></Link>
                 </Button>
               </>
             )}
-            <MobileNav links={[...navLinks, ...(user ? [{ href: dashHref, label: "Dashboard" }] : [{ href: "/signup", label: "List your company" }, { href: "/login", label: "Sign in" }])]} />
+            <MobileNav links={[...navLinks, ...(user ? [{ href: dashHref, label: "Dashboard" }] : [{ href: "/get-listed", label: "List your company" }, { href: "/login", label: "Sign in" }])]} />
           </div>
         </div>
       </header>

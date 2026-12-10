@@ -37,7 +37,7 @@ export function Footer() {
           </div>
           <div>
             <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">For businesses</h3>
-            <Link className={col} href="/signup">List your company</Link>
+            <Link className={col} href="/get-listed">List your company</Link>
             <Link className={col} href="/for-businesses">How listings work</Link>
             <Link className={col} href="/top-companies">Claim a top rank</Link>
             <Link className={col} href="/partners">Our partners</Link>

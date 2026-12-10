@@ -5,7 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { BadgeCheck, Globe, Mail, MapPin, MessageCircle, Phone, ShieldAlert } from "lucide-react";
+import { BadgeCheck, Clock, Globe, Mail, MapPin, MessageCircle, Phone, ShieldAlert } from "lucide-react";
+import { DAYS, DAY_NAMES } from "@/lib/get-listed";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/site/icons";
@@ -112,6 +113,12 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 <div className="flex flex-wrap gap-2">{c.services.map((s: string) => <Badge key={s} variant="muted" className="px-3 py-1.5 text-xs">{s}</Badge>)}</div>
               </>
             )}
+            {c.amenities?.length > 0 && (
+              <>
+                <h3 className="mb-2.5 mt-6 font-extrabold">Amenities & facilities</h3>
+                <div className="flex flex-wrap gap-2">{c.amenities.map((s: string) => <Badge key={s} variant="muted" className="px-3 py-1.5 text-xs">{s}</Badge>)}</div>
+              </>
+            )}
             {c.destinations.length > 0 && (
               <>
                 <h3 className="mb-2.5 mt-6 font-extrabold">Destinations covered</h3>
@@ -159,6 +166,17 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                   {c.email && <li><a className="flex items-center gap-2 break-all hover:text-brand" href={`mailto:${c.email}`}><Mail className="size-4 shrink-0 text-brand" /> {c.email}</a></li>}
                   {c.website && <li><a className="flex items-center gap-2 break-all hover:text-brand" href={c.website} data-track="website" target="_blank" rel="noopener nofollow"><Globe className="size-4 shrink-0 text-brand" /> {c.website.replace(/^https?:\/\//, "")}</a></li>}
                 </ul>
+              </Card>
+            )}
+            {c.opening_hours && (
+              <Card className="p-5">
+                <h2 className="mb-3 flex items-center gap-2 font-extrabold"><Clock className="size-4 text-brand" /> Opening hours</h2>
+                <dl className="space-y-1 text-sm">
+                  {DAYS.map((day) => {
+                    const h = (c.opening_hours as Record<string, { open: string; close: string } | null>)[day];
+                    return <div key={day} className="flex justify-between"><dt className="text-muted">{DAY_NAMES[day]}</dt><dd className="font-semibold">{h ? `${h.open} – ${h.close}` : "Closed"}</dd></div>;
+                  })}
+                </dl>
               </Card>
             )}
             {!c.is_sample && !c.owner_id && <ClaimCard slug={c.slug} name={c.name} />}

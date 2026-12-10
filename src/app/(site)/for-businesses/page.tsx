@@ -25,7 +25,7 @@ export default function ForBusinessesPage() {
           <h1 className="my-4 text-[clamp(34px,5vw,60px)] font-extrabold">Put your travel business on the map.</h1>
           <p className="mx-auto max-w-[620px] text-[#d4e2d6]">Showcase your company, packages and departure dates to travellers searching for safaris, beach holidays and tours across Kenya.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button asChild variant="accent" size="lg"><Link href="/signup">Create your free listing <ArrowRight /></Link></Button>
+            <Button asChild variant="accent" size="lg"><Link href="/get-listed">Create your free listing <ArrowRight /></Link></Button>
             <Button asChild variant="white" size="lg"><Link href="/login">Sign in</Link></Button>
           </div>
         </div>

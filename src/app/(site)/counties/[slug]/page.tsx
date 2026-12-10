@@ -66,7 +66,7 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
           <div className="rounded-2xl border border-line bg-white p-10 text-center">
             <h2 className="text-xl font-extrabold">Nothing listed in {c.name} yet</h2>
             <p className="mt-1 text-sm text-muted">Run tours or a hotel here? Be the first to list.</p>
-            <Link href="/signup" className="mt-4 inline-flex h-11 items-center rounded-[9px] bg-brand px-5 text-sm font-bold text-white">List your business</Link>
+            <Link href="/get-listed" className="mt-4 inline-flex h-11 items-center rounded-[9px] bg-brand px-5 text-sm font-bold text-white">List your business</Link>
           </div>
         )}
         {packages.length > 0 && (

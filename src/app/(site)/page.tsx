@@ -725,7 +725,7 @@ export default async function HomePage() {
             </p>
           </div>
           <Button asChild>
-            <Link href="/signup">
+            <Link href="/get-listed">
               Add your business <ArrowRight />
             </Link>
           </Button>

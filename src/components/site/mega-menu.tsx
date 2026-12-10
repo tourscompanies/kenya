@@ -47,7 +47,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
               ))}
             </div>
           </div>
-          <Promo title="Run a tourism business?" text="List your company free and get enquiries straight from travellers." href="/signup" cta="List your company" />
+          <Promo title="Run a tourism business?" text="List your company free and get enquiries straight from travellers." href="/get-listed" cta="List your company" />
         </div>
       ),
     },
@@ -131,7 +131,6 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ["/experts", "Travel experts", "Local guides and specialists by county", Users],
-            ["/top-companies", "Top 100 companies", "Ranked boards by category and county", Trophy],
             ["/partners", "Our partners", "Organisations we work with", Handshake],
             ["/for-businesses", "For businesses", "How listings and enquiries work", Compass],
           ].map(([href, t, d, I]) => {
@@ -173,6 +172,9 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
           )}
         </div>
       ))}
+      <Link href="/top-companies" className={cn("flex items-center gap-1.5 rounded-lg px-2.5 py-2 transition hover:text-accent", path.startsWith("/top-companies") && "text-accent")}>
+        <Trophy className="size-4 text-[#f4b400]" /> Top 100
+      </Link>
     </nav>
   );
 }

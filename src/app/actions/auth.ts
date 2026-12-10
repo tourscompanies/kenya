@@ -27,7 +27,8 @@ export async function signUp(_: AuthState, fd: FormData): Promise<AuthState> {
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   // Only these two are self-service; staff roles are granted by a super admin in the database.
   const accountType = fd.get("accountType") === "customer" ? "customer" : "company";
-  const landing = accountType === "company" ? "/dashboard/company/profile" : "/dashboard/customer";
+  const next = fd.get("next");
+  const landing = next ? safeNext(next) : accountType === "company" ? "/dashboard/company/profile" : "/dashboard/customer";
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,

@@ -35,13 +35,14 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: bool
   );
 }
 
-export function SignupForm({ defaultType = "company" }: { defaultType?: "company" | "customer" }) {
+export function SignupForm({ defaultType = "company", next }: { defaultType?: "company" | "customer"; next?: string }) {
   const [state, action, pending] = useActionState(signUp, undefined);
   const [type, setType] = useState(defaultType);
   if (state?.message) return <Notice state={state} />;
   return (
     <form action={action} className="space-y-4">
       <Notice state={state} />
+      {next && <input type="hidden" name="next" value={next} />}
       <fieldset>
         <legend className="mb-2 text-sm font-bold">I want to</legend>
         <div className="grid grid-cols-2 gap-2">
