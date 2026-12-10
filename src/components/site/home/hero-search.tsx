@@ -13,7 +13,7 @@ const TABS = [
   { id: "cars", label: "Car hire", icon: CarFront, path: "/car-hire", tone: "bg-[#ece9fb] text-[#5b45c9]" },
 ] as const;
 
-const field = "flex h-[58px] items-center gap-2.5 rounded-xl border border-[#e3e7e1] bg-white px-3.5 focus-within:border-brand";
+const field = "flex h-[52px] items-center gap-2.5 rounded-xl border border-[#e3e7e1] bg-white px-3.5 focus-within:border-brand";
 const ctrl = "w-full min-w-0 border-0 bg-transparent text-sm font-semibold text-ink outline-none";
 const lbl = "block text-[11px] font-semibold text-muted";
 
@@ -36,8 +36,8 @@ export function HeroSearch({ counties, categories }: { counties: County[]; categ
   }
 
   return (
-    <form onSubmit={submit} role="search" className="rounded-[26px] bg-white p-4 shadow-[0_24px_60px_-24px_#0b2a1c55] ring-1 ring-[#e9ece6] md:p-6">
-      <div className="mb-4 flex gap-1 overflow-x-auto border-b border-[#eef0ec] pb-3" role="tablist" aria-label="What to search">
+    <form onSubmit={submit} role="search" className="rounded-[24px] bg-white p-3 shadow-[0_24px_60px_-24px_#0b2a1c55] ring-1 ring-[#e9ece6] md:px-5 md:py-4">
+      <div className="mb-3 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-[#eef0ec] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="What to search">
         {TABS.map((x) => (
           <button
             key={x.id}
@@ -45,11 +45,11 @@ export function HeroSearch({ counties, categories }: { counties: County[]; categ
             role="tab"
             aria-selected={tab === x.id}
             onClick={() => { setTab(x.id); setExtra(""); }}
-            className={cn("relative flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition", tab === x.id ? "text-ink" : "text-muted hover:text-ink")}
+            className={cn("relative flex shrink-0 items-center gap-2 rounded-xl px-3 pb-2.5 pt-0.5 text-sm font-bold transition", tab === x.id ? "text-ink" : "text-muted hover:text-ink")}
           >
-            <span className={cn("grid size-8 place-items-center rounded-lg", x.tone)}><x.icon className="size-4" /></span>
+            <span className={cn("grid size-7 place-items-center rounded-lg", x.tone)}><x.icon className="size-4" /></span>
             {x.label}
-            {tab === x.id && <span className="absolute inset-x-3 -bottom-[13px] h-[3px] rounded-full bg-brand" />}
+            {tab === x.id && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-full bg-brand" />}
           </button>
         ))}
       </div>
@@ -84,7 +84,7 @@ export function HeroSearch({ counties, categories }: { counties: County[]; categ
             </span>
           </label>
         )}
-        <button className="flex h-[58px] items-center justify-center gap-2 rounded-xl bg-brand px-7 text-sm font-bold text-white transition hover:bg-[#0c7037] sm:col-span-2 lg:col-span-1">
+        <button className="flex h-[52px] items-center justify-center gap-2 rounded-xl bg-brand px-7 text-sm font-bold text-white transition hover:bg-[#0c7037] sm:col-span-2 lg:col-span-1">
           <Search className="size-4" /> Search now
         </button>
       </div>
