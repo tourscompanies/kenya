@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { getSessionProfile } from "@/lib/supabase/server";
+import { getCategories, getCountyStats } from "@/lib/queries";
+import { MegaMenu } from "./mega-menu";
 
 export const navLinks = [
   { href: "/companies", label: "Tour Companies" },
@@ -16,7 +18,9 @@ export const navLinks = [
 ];
 
 export async function Header() {
-  const { user, profile } = await getSessionProfile();
+  const [{ user, profile, supabase }, categories, counties] = await Promise.all([getSessionProfile(), getCategories(), getCountyStats()]);
+  const { data: styleRows } = await supabase.rpc("package_styles");
+  const styles = ((styleRows ?? []) as { travel_style: string }[]).map((r) => r.travel_style).filter(Boolean);
   const dashHref = profile?.role === "admin" ? "/admin" : "/dashboard";
   return (
     <>
@@ -38,13 +42,7 @@ export async function Header() {
       <header className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="wrap relative flex h-[68px] items-center justify-between gap-6 lg:h-[76px]">
           <Logo />
-          <nav className="hidden items-center gap-[18px] whitespace-nowrap text-[13px] font-semibold xl:flex" aria-label="Main navigation">
-            {navLinks.map((l) => (
-              <Link key={l.label} href={l.href} className="hover:text-accent">
-                {l.label}
-              </Link>
-            ))}
-          </nav>
+<MegaMenu categories={categories} counties={counties} styles={styles} />
           <div className="flex items-center gap-2 md:gap-3.5">
             <Link href={user ? "/dashboard/customer/saved" : "/login?next=/dashboard/customer/saved"} aria-label="Saved" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint sm:grid"><Heart className="size-5" /></Link>
             {!user && <Link href="/signup?type=customer" aria-label="Traveller account" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint sm:grid"><UserRound className="size-5" /></Link>}

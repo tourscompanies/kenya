@@ -35,8 +35,8 @@ export default async function HomePage() {
     supabase.from("hotels").select(HOTEL_SELECT).eq("status", "published").eq("company.status", "approved").order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(6),
     supabase.from("vehicles").select(VEHICLE_SELECT).eq("status", "published").eq("company.status", "approved").order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(6),
     supabase.rpc("search_packages", { only_featured: true, lim: 3 }),
-    supabase.from("companies").select("id", { count: "exact", head: true }).eq("status", "approved"),
-    supabase.from("packages").select("id, company:companies!inner(status)", { count: "exact", head: true }).eq("status", "published").eq("company.status", "approved"),
+    supabase.from("companies").select("id", { count: "exact", head: true }).eq("status", "approved").eq("is_sample", false),
+    supabase.from("packages").select("id, company:companies!inner(status)", { count: "exact", head: true }).eq("status", "published").eq("is_sample", false).eq("company.status", "approved"),
   ]);
   const deals = ((dealsRes.data ?? []) as PackageResult[]).length ? (dealsRes.data as PackageResult[]) : ((packagesRes.data ?? []) as PackageResult[]).slice(0, 3);
   const popular = [...counties].sort((a, b) => Number(b.featured) - Number(a.featured) || b.tours - a.tours || Number(!!b.image_url) - Number(!!a.image_url)).slice(0, 10);
@@ -70,10 +70,14 @@ export default async function HomePage() {
               <Link href="/counties" className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white shadow-[0_10px_24px_-10px_#118743] transition hover:bg-[#0c7037]">Explore destinations <ArrowRight className="size-4" /></Link>
               <Link href="/packages" className="inline-flex h-12 items-center rounded-xl bg-white px-6 text-sm font-bold text-ink shadow-[0_6px_18px_-10px_#0b2a1c66] ring-1 ring-[#e3e7e1] transition hover:ring-brand">View packages</Link>
             </div>
-            <p className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#41564a]">
-              <span className="flex items-center gap-2"><span className="grid size-8 place-items-center rounded-full bg-brand text-white"><Building2 className="size-4" /></span><strong className="text-ink">{coCount.count ?? 0}</strong> companies listed</span>
-              <span className="flex items-center gap-2"><span className="grid size-8 place-items-center rounded-full bg-accent text-white"><Compass className="size-4" /></span><strong className="text-ink">{pkCount.count ?? 0}</strong> tours to compare</span>
-            </p>
+            {(coCount.count ?? 0) > 0 && <div className="mt-7 flex items-center gap-3 text-sm text-[#41564a]">
+              <span className="flex -space-x-2.5">
+                {counties.filter((c) => c.flag_url).sort((a, b) => b.companies - a.companies).slice(0, 4).map((c) => (
+                  <Image key={c.slug} src={c.flag_url!} alt={`${c.name} flag`} width={40} height={40} className="size-10 rounded-full object-cover ring-[3px] ring-white" />
+                ))}
+              </span>
+              <span>Trusted by <strong className="text-ink">{coCount.count ?? 0} travel businesses</strong> across all 47 counties · <strong className="text-ink">{pkCount.count ?? 0}</strong> tours to compare</span>
+            </div>}
           </div>
           <div className="relative hidden h-full lg:block">
             <div className="absolute -right-4 top-1/2 w-[210px] -translate-y-1/3 rotate-2 rounded-2xl bg-white p-5 text-center shadow-[0_20px_40px_-18px_#0b2a1c66]">
