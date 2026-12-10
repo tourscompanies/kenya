@@ -3,8 +3,16 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, BedDouble, CarFront, ChevronDown, Compass, Handshake, Hourglass, MapPin, Star, Trophy, Users } from "lucide-react";
+import { ArrowRight, BedDouble, CarFront, Compass, Handshake, Hourglass, MapPin, Star, Users } from "lucide-react";
 import { CategoryIcon } from "./icons";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import { ArrowDown01Icon, BedDoubleIcon, Building03Icon, Car01Icon, ChampionIcon, GridViewIcon, Location01Icon, TravelBagIcon } from "@hugeicons/core-free-icons";
+
+/** Menu icons from the Hugeicons stroke-rounded set, the same family the Magies site uses. */
+const MENU_ICONS: Record<string, IconSvgElement> = { companies: Building03Icon, packages: TravelBagIcon, destinations: Location01Icon, stays: BedDoubleIcon, cars: Car01Icon, more: GridViewIcon };
+function MenuIcon({ icon, size = 18, className }: { icon: IconSvgElement; size?: number; className?: string }) {
+  return <HugeiconsIcon icon={icon} size={size} strokeWidth={1.6} color="currentColor" className={className} aria-hidden />;
+}
 import { cn } from "@/lib/utils";
 
 type Cat = { slug: string; name: string; description: string | null; icon: string | null };
@@ -155,10 +163,11 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
             type="button"
             aria-expanded={open === m.id}
             onClick={() => setOpen(open === m.id ? null : m.id)}
-            className={cn("flex items-center gap-1 rounded-lg px-2.5 py-2 transition hover:text-accent", open === m.id && "text-accent")}
+            className={cn("group flex items-center gap-1.5 rounded-lg px-2 py-2 transition hover:text-accent", open === m.id && "text-accent")}
           >
+            <MenuIcon icon={MENU_ICONS[m.id]} className={cn("text-brand transition", open === m.id && "text-accent")} />
             {m.label}
-            <ChevronDown className={cn("size-3.5 transition", open === m.id && "rotate-180")} />
+            <MenuIcon icon={ArrowDown01Icon} size={14} className={cn("hidden transition 2xl:block", open === m.id && "rotate-180")} />
           </button>
           {open === m.id && (
             <div className="absolute inset-x-0 top-full z-50 border-t border-line bg-white shadow-[0_24px_48px_-20px_#0b2a1c40]" onMouseEnter={() => enter(m.id)}>
@@ -173,7 +182,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
         </div>
       ))}
       <Link href="/top-companies" className={cn("flex items-center gap-1.5 rounded-lg px-2.5 py-2 transition hover:text-accent", path.startsWith("/top-companies") && "text-accent")}>
-        <Trophy className="size-4 text-[#f4b400]" /> Top 100
+        <MenuIcon icon={ChampionIcon} className="text-[#e0a100]" /> Top 100
       </Link>
     </nav>
   );
