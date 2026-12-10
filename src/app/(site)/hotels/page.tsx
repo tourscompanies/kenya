@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Pagination } from "@/components/dashboard/pagination";
 import { PageHero } from "@/components/site/page-hero";
 import { HotelCard } from "@/components/site/hotel-card";
 import { ListingFilters } from "@/components/site/listing-filters";
@@ -24,13 +25,16 @@ export default async function HotelsPage({ searchParams }: { searchParams: SP })
   const sp = await searchParams;
   const supabase = await createClient();
   const counties = await getCounties();
-  let q = supabase.from("hotels").select(sp.county ? HOTEL_SELECT_COUNTY : HOTEL_SELECT).eq("status", "published").eq("company.status", "approved");
+  const PER = 24;
+  const page = Math.max(1, Number(sp.page) || 1);
+  let q = supabase.from("hotels").select(sp.county ? HOTEL_SELECT_COUNTY : HOTEL_SELECT, { count: "exact" }).eq("status", "published").eq("company.status", "approved");
   if (sp.county) q = q.eq("location.county.slug", sp.county);
   if (sp.type) q = q.eq("hotel_type", sp.type);
   if (sp.stars) q = q.gte("star_rating", Number(sp.stars));
   if (sp.q) q = q.ilike("name", `%${sp.q.replace(/[%_]/g, "")}%`);
-  q = sp.sort === "price_asc" ? q.order("price_from", { ascending: true, nullsFirst: false }) : sp.sort === "price_desc" ? q.order("price_from", { ascending: false, nullsFirst: false }) : q.order("featured", { ascending: false }).order("created_at", { ascending: false });
-  const { data } = await q.limit(60);
+  q = sp.sort === "price_asc" ? q.order("price_from", { ascending: true, nullsFirst: false }) : sp.sort === "price_desc" ? q.order("price_from", { ascending: false, nullsFirst: false }) : q.order("featured", { ascending: false }).order("name");
+  const { data, count } = await q.range((page - 1) * PER, page * PER - 1);
+  const total = count ?? 0;
   const hotels = (data ?? []) as unknown as Hotel[];
   const countyName = counties.find((c) => c.slug === sp.county)?.name;
   return (
@@ -51,12 +55,13 @@ export default async function HotelsPage({ searchParams }: { searchParams: SP })
           />
         </aside>
         <div>
-          <p className="mb-5 text-sm text-muted"><strong className="text-ink">{hotels.length}</strong> {hotels.length === 1 ? "property" : "properties"} found</p>
+          <p className="mb-5 text-sm text-muted"><strong className="text-ink">{total}</strong> {total === 1 ? "property" : "properties"} found</p>
           {hotels.length ? (
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{hotels.map((h) => <HotelCard key={h.id} h={h} />)}</div>
           ) : (
             <p className="rounded-2xl border border-line bg-white p-10 text-center text-sm text-muted">No properties match these filters yet.</p>
           )}
+          <Pagination total={total} page={page} perPage={PER} basePath="/hotels" params={{ county: sp.county, type: sp.type, stars: sp.stars, q: sp.q, sort: sp.sort }} />
         </div>
       </div>
     </>
