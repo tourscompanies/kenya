@@ -123,17 +123,17 @@ export default async function HomePage() {
         aria-labelledby="hero-title"
         className="relative isolate overflow-hidden bg-[#f4f7f2]"
       >
-        {/* Photo sits on the right and is zoomed towards the travellers, so the text column stays on a clean background */}
-        <div className="absolute inset-y-0 right-0 -z-10 w-full overflow-hidden md:w-[64%] xl:w-[60%]">
+        {/* Photo is shifted left so the travellers sit between the text and the offer card; the card gets a clean strip on the right */}
+        <div className="absolute inset-y-0 left-0 right-0 -z-10 overflow-hidden md:-left-[16%] md:right-[18%] 2xl:right-[13%]">
           <Image
             src="/hero-safari.webp"
             alt="Two travellers on a rock watching elephants, zebras and hot-air balloons over the savanna"
             fill
             priority
-            sizes="(max-width:768px) 100vw, 64vw"
-            className="object-cover object-[78%_center] md:origin-[88%_55%] md:scale-[1.3] md:object-[82%_center]"
+            sizes="(max-width:768px) 100vw, 90vw"
+            className="object-cover object-[78%_center] md:object-[50%_38%]"
           />
-          <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,#f4f7f2_0%,#f4f7f2b3_10%,#f4f7f21a_30%,transparent_42%)] md:block" />
+          <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,#f4f7f2_0%,#f4f7f2_50%,#f4f7f2b3_56%,#f4f7f200_64%,#f4f7f200_93%,#f4f7f2_100%)] md:block" />
           <div className="absolute inset-0 bg-[linear-gradient(180deg,#f4f7f2f2_0%,#f4f7f2d9_58%,#f4f7f2_100%)] md:hidden" />
         </div>
         <div className="wrap relative grid items-center pb-28 pt-6 md:pb-28 md:pt-7">
