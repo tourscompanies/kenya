@@ -51,11 +51,8 @@ export default async function HomePage() {
   return (
     <>
       <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-[#f4f7f2]">
-        <div
-          className="absolute inset-0 -z-10 bg-cover bg-[72%_center] md:bg-center"
-          style={{ backgroundImage: "url('/hero-national-park.svg')" }}
-        />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#f4f7f2f0_0%,#f4f7f2cc_28%,#f4f7f260_46%,transparent_62%)] max-md:bg-[linear-gradient(180deg,#f4f7f2f5_0%,#f4f7f2d9_60%,#f4f7f2_100%)]" />
+        <Image src="/hero-safari.webp" alt="Two travellers on a rock watching elephants, zebras and hot-air balloons over the savanna" fill priority sizes="100vw" className="-z-10 object-cover object-[75%_center] md:object-center" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#f4f7f2f5_0%,#f4f7f2e0_30%,#f4f7f280_48%,transparent_64%)] max-md:bg-[linear-gradient(180deg,#f4f7f2f5_0%,#f4f7f2d9_60%,#f4f7f2_100%)]" />
         <div className="wrap relative grid items-center pb-36 pt-12 md:min-h-[520px] md:pb-40 md:pt-16 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <svg aria-hidden viewBox="0 0 120 40" className="mb-2 h-8 w-24 text-brand/60"><path d="M2 34c20-4 34-18 58-20s38 10 56-10" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" /><path d="M108 2l10 3-8 7z" fill="currentColor" /></svg>
@@ -73,15 +70,15 @@ export default async function HomePage() {
             </div>
             <div className="mt-7 flex items-center gap-3 text-sm text-[#41564a]">
               <span className="flex -space-x-2.5">
-                {["a1", "a2", "a3", "a4"].map((a) => (
-                  <Image key={a} src={`/avatars/${a}.svg`} alt="" width={42} height={42} className="size-[42px] rounded-full ring-[3px] ring-white" />
+                {["t1", "t2", "t3", "t4"].map((a) => (
+                  <Image key={a} src={`/avatars/${a}.webp`} alt="" width={42} height={42} className="size-[42px] rounded-full object-cover ring-[3px] ring-white" />
                 ))}
               </span>
               <span className="font-semibold text-ink">{TRUST_LINE}</span>
             </div>
           </div>
           <div className="relative hidden h-full lg:block">
-            <div className="absolute -right-4 top-1/2 w-[210px] -translate-y-1/3 rotate-2 rounded-2xl bg-white p-5 text-center shadow-[0_20px_40px_-18px_#0b2a1c66]">
+            <div className="absolute -left-6 top-2 w-[210px] -rotate-2 rounded-2xl bg-white p-5 text-center shadow-[0_20px_40px_-18px_#0b2a1c66]">
               <span className="flex items-center justify-center gap-1 text-xs font-bold text-accent"><Sparkles className="size-3.5" /> Free for travellers</span>
               <strong className="mt-1 block text-[28px] font-extrabold leading-tight text-brand">No booking fees</strong>
               <span className="text-sm text-muted">Enquire straight with the operator</span>
