@@ -1,0 +1,74 @@
+import "server-only";
+import { cache } from "react";
+import { redirect } from "next/navigation";
+import { createClient } from "./supabase/server";
+
+export type Viewer = {
+  id: string;
+  email: string;
+  fullName: string;
+  role: "customer" | "company" | "admin";
+  adminRole: string | null;
+  permissions: Set<string>;
+  company: { id: string; name: string; slug: string; status: string } | null;
+};
+
+/** The signed-in user, their account type, staff permissions and company (if they own one). Cached per request. */
+export const getViewer = cache(async (): Promise<Viewer | null> => {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+  const [{ data: profile }, { data: company }] = await Promise.all([
+    supabase.from("profiles").select("full_name, role, admin_role").eq("id", user.id).single(),
+    supabase.from("companies").select("id, name, slug, status").eq("owner_id", user.id).maybeSingle(),
+  ]);
+  let permissions = new Set<string>();
+  if (profile?.role === "admin") {
+    const { data } = await supabase.rpc("my_permissions");
+    permissions = new Set(((data ?? []) as { permission: string }[]).map((r) => r.permission));
+  }
+  return {
+    id: user.id,
+    email: user.email ?? "",
+    fullName: profile?.full_name ?? "",
+    role: (profile?.role ?? "customer") as Viewer["role"],
+    adminRole: profile?.admin_role ?? null,
+    permissions,
+    company,
+  };
+});
+
+/** Dashboards this user may open, for the switcher. */
+export function dashboardsFor(v: Viewer) {
+  const list: { href: string; label: string }[] = [];
+  if (v.role === "admin" && v.permissions.has("dashboard.view")) list.push({ href: "/admin", label: "Super Admin" });
+  if (v.role === "company" || v.company) list.push({ href: "/dashboard/company", label: "Company" });
+  list.push({ href: "/dashboard/customer", label: "Customer" });
+  return list;
+}
+
+export function homeFor(v: Viewer) {
+  if (v.role === "admin" && v.permissions.has("dashboard.view")) return "/admin";
+  if (v.role === "company" || v.company) return "/dashboard/company";
+  return "/dashboard/customer";
+}
+
+/** Server-side gate for admin pages and actions. */
+export async function requirePerm(perm: string) {
+  const v = await getViewer();
+  if (!v) redirect("/login?next=/admin");
+  if (!v.permissions.has(perm)) redirect(v.role === "admin" ? "/admin?denied=1" : homeFor(v));
+  return v;
+}
+
+/** Records a staff action in the audit log. Never throws. */
+export async function audit(action: string, entity: string, entityId?: string | null, details: Record<string, unknown> = {}) {
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    await supabase.from("audit_logs").insert({ actor_id: user.id, action, entity, entity_id: entityId ?? null, details });
+  } catch {
+    // auditing must not break the action itself
+  }
+}

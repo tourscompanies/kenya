@@ -1,3 +1,5 @@
+import { Track } from "@/components/site/track";
+import { FavouriteButton } from "@/components/site/favourite-button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -66,6 +68,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   return (
     <>
       {!c.is_sample && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
+      <Track view="company_view" company={c.id} />
       <section className="relative h-[220px] bg-brand-deep md:h-[280px]">
         {c.cover_url && <Image src={c.cover_url} alt="" fill priority sizes="100vw" className="object-cover opacity-80" />}
         <div className="absolute inset-0 bg-[linear-gradient(0deg,#095a2dcc,transparent_70%)]" />
@@ -82,7 +85,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 {c.logo_url ? <Image src={c.logo_url} alt={`${c.name} logo`} fill sizes="80px" className="object-cover" /> : <CategoryIcon name={c.category?.icon ?? "compass"} className="size-10" />}
               </div>
               <div>
-                <h1 className="text-[clamp(28px,3.4vw,42px)] font-extrabold">{c.name}</h1>
+                <div className="flex items-start gap-3"><h1 className="text-[clamp(28px,3.4vw,42px)] font-extrabold">{c.name}</h1><FavouriteButton kind="company" id={c.id} className="mt-1.5 shrink-0 border border-line" /></div>
                 {c.tagline && <p className="mt-1 text-muted">{c.tagline}</p>}
                 <div className="mt-2.5 flex flex-wrap items-center gap-2 text-sm">
                   <span className="flex items-center gap-1 text-muted"><MapPin className="size-4" /> {c.location?.name ?? "Kenya"}{c.location?.county && c.location.county !== c.location.name ? `, ${c.location.county} County` : ""}</span>
@@ -149,7 +152,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                   {c.phone && <li><a className="flex items-center gap-2 hover:text-brand" href={`tel:${c.phone.replace(/\s/g, "")}`}><Phone className="size-4 text-brand" /> {c.phone}</a></li>}
                   {c.whatsapp && <li><a className="flex items-center gap-2 hover:text-brand" href={`https://wa.me/${c.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener"><MessageCircle className="size-4 text-brand" /> WhatsApp</a></li>}
                   {c.email && <li><a className="flex items-center gap-2 break-all hover:text-brand" href={`mailto:${c.email}`}><Mail className="size-4 shrink-0 text-brand" /> {c.email}</a></li>}
-                  {c.website && <li><a className="flex items-center gap-2 break-all hover:text-brand" href={c.website} target="_blank" rel="noopener nofollow"><Globe className="size-4 shrink-0 text-brand" /> {c.website.replace(/^https?:\/\//, "")}</a></li>}
+                  {c.website && <li><a className="flex items-center gap-2 break-all hover:text-brand" href={c.website} data-track="website" target="_blank" rel="noopener nofollow"><Globe className="size-4 shrink-0 text-brand" /> {c.website.replace(/^https?:\/\//, "")}</a></li>}
                 </ul>
               </Card>
             )}

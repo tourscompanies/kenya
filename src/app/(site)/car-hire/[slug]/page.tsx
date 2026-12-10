@@ -1,3 +1,5 @@
+import { Track } from "@/components/site/track";
+import { FavouriteButton } from "@/components/site/favourite-button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -40,6 +42,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
   ];
   return (
     <div className="bg-cream">
+      <Track view="vehicle_view" vehicle={v.id} />
       <div className="wrap pt-6">
         <nav className="mb-4 text-xs text-muted" aria-label="Breadcrumb">
           <Link href="/car-hire" className="hover:underline">Car hire</Link> / <span>{v.vehicle_type}</span>
@@ -50,7 +53,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
         <div className="min-w-0 space-y-10">
           <header>
             {v.is_sample && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-bold text-[#a51b21]">Sample listing</span>}
-            <h1 className="mt-2 text-[clamp(30px,4vw,48px)] font-extrabold">{v.name}</h1>
+            <div className="mt-2 flex items-start gap-3"><h1 className="text-[clamp(30px,4vw,48px)] font-extrabold">{v.name}</h1><FavouriteButton kind="vehicle" id={v.id} className="mt-2 shrink-0 border border-line" /></div>
             <p className="mt-1 flex items-center gap-1.5 text-muted"><MapPin className="size-4" /> Based in {v.location?.name ?? "Kenya"} · by <Link href={`/companies/${v.company.slug}`} className="font-bold text-ink underline">{v.company.name}</Link></p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
               {specs.map(([Icon, l, val]) => (

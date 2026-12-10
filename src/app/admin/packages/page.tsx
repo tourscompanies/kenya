@@ -3,18 +3,26 @@ import { Badge } from "@/components/ui/badge";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { setPackageStatus } from "@/app/actions/admin";
 import { createClient } from "@/lib/supabase/server";
+import { requirePerm } from "@/lib/viewer";
 import { durationLabel, formatKes } from "@/lib/utils";
 
-export default async function AdminPackages() {
+export default async function AdminPackages({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  await requirePerm("listings.moderate");
+  const { q: raw } = await searchParams;
+  const t = (raw ?? "").replace(/[%_,()*]/g, " ").trim().slice(0, 80);
   const supabase = await createClient();
-  const { data } = await supabase
+  let query = supabase
     .from("packages")
     .select("id, slug, title, status, is_sample, price_from, currency, duration_days, duration_nights, company:companies(name, status)")
     .order("created_at", { ascending: false })
     .limit(300);
+  if (t) query = query.ilike("title", `%${t}%`);
+  const { data } = await query;
   return (
     <>
-      <PageTitle title="Packages" text="Unpublish anything misleading. Companies can edit their own packages." />
+      <PageTitle title="Packages" text="Unpublish anything misleading. Companies can edit their own packages.">
+        <form><input name="q" defaultValue={t} placeholder="Search packages" aria-label="Search packages" className="h-9 rounded-lg border border-line bg-white px-3 text-sm" /></form>
+      </PageTitle>
       <Panel>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">

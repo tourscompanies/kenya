@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { locationGroups } from "@/lib/locations";
 import { Button } from "@/components/ui/button";
 import { saveHotel } from "@/app/actions/dashboard";
 import { AreaField, FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
@@ -18,7 +19,7 @@ export function HotelForm({ h, locations, userId }: { h: Hotel | null; locations
           <SelectField name="hotelType" label="Type" defaultValue={h?.hotel_type ?? "Hotel"} state={state} options={HOTEL_TYPES.map((t) => [t, t] as [string, string])} />
           <SelectField name="starRating" label="Star rating" defaultValue={h?.star_rating ?? ""} state={state} options={[["", "Not rated"], ["1", "1 star"], ["2", "2 stars"], ["3", "3 stars"], ["4", "4 stars"], ["5", "5 stars"]]} />
           <TextField name="priceFrom" type="number" min={0} label="From (KSh per night)" defaultValue={h?.price_from ?? ""} state={state} />
-          <SelectField name="locationId" label="Location" defaultValue={h?.location_id ?? ""} state={state} options={[["", "Choose…"], ...locations.map((l) => [l.id, l.name] as [number, string])]} />
+          <SelectField name="locationId" label="Location" defaultValue={h?.location_id ?? ""} state={state} options={[["", "Choose…"]]} groups={locationGroups(locations).map((g) => ({ label: g.label, options: g.options.map((o) => [o.id, o.label] as [number, string]) }))} />
           <TextField name="address" label="Address" defaultValue={h?.address ?? ""} state={state} className="md:col-span-2" />
           <TextField name="checkIn" label="Check-in" defaultValue={h?.check_in ?? ""} placeholder="14:00" state={state} />
           <TextField name="checkOut" label="Check-out" defaultValue={h?.check_out ?? ""} placeholder="10:00" state={state} />

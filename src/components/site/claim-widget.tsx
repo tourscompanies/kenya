@@ -49,7 +49,7 @@ export function ClaimWidget(p: Props) {
       {p.canBid ? (
         <Button type="submit" variant="accent" size="lg" className="mt-4 w-full" disabled={pending || amount < 100}>{pending ? "Sending…" : "Claim rank"}</Button>
       ) : p.signedIn ? (
-        <Button asChild variant="accent" size="lg" className="mt-4 w-full"><Link href="/dashboard/company">Finish your company profile to bid</Link></Button>
+        <Button asChild variant="accent" size="lg" className="mt-4 w-full"><Link href="/dashboard/company/profile">Finish your company profile to bid</Link></Button>
       ) : (
         <Button asChild variant="accent" size="lg" className="mt-4 w-full"><Link href="/login?next=/top-companies">Sign in to claim a rank</Link></Button>
       )}

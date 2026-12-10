@@ -1,3 +1,4 @@
+import { requirePerm } from "@/lib/viewer";
 import { notFound } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { getSessionProfile } from "@/lib/supabase/server";
 import type { Partner } from "@/lib/types";
 
 export default async function EditRow({ params }: { params: Promise<{ id: string }> }) {
+  await requirePerm("content.manage");
   const { id } = await params;
   const { supabase, user } = await getSessionProfile();
   const { data } = await supabase.from("partners").select("*").eq("id", id).maybeSingle();

@@ -1,3 +1,5 @@
+import { Track } from "@/components/site/track";
+import { FavouriteButton } from "@/components/site/favourite-button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -42,6 +44,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
   return (
     <div className="bg-cream">
       {!h.is_sample && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
+      <Track view="hotel_view" hotel={h.id} />
       <div className="wrap pt-6">
         <nav className="mb-4 text-xs text-muted" aria-label="Breadcrumb">
           <Link href="/hotels" className="hover:underline">Hotels & lodges</Link>
@@ -58,7 +61,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
               <Stars n={h.star_rating} />
               {h.is_sample && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-bold text-[#a51b21]">Sample listing</span>}
             </div>
-            <h1 className="mt-2 text-[clamp(30px,4vw,48px)] font-extrabold">{h.name}</h1>
+            <div className="mt-2 flex items-start gap-3"><h1 className="text-[clamp(30px,4vw,48px)] font-extrabold">{h.name}</h1><FavouriteButton kind="hotel" id={h.id} className="mt-2 shrink-0 border border-line" /></div>
             <p className="mt-1 flex items-center gap-1.5 text-muted"><MapPin className="size-4" /> {[h.address, h.location?.name, h.location?.county && `${h.location.county.name} County`].filter(Boolean).join(", ")}</p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[[Clock, "Check-in", h.check_in], [Clock, "Check-out", h.check_out], [BedDouble, "Room types", String(h.rooms.length || "—")], [Users, "Listed by", h.company.name.split(" —")[0]]].map(([I, l, v]) => {

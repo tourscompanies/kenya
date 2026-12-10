@@ -2,23 +2,43 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { audit } from "@/lib/viewer";
 import { z } from "zod";
 import { expertSchema, partnerSchema } from "@/lib/validation";
 
-async function requireAdmin() {
+/** Every admin action checks its own permission server-side (RLS checks again in the database). */
+async function requireAdmin(perm: string) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { data } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-  if (data?.role !== "admin") redirect("/dashboard");
+  const { data: ok } = await supabase.rpc("my_permissions");
+  if (!((ok ?? []) as { permission: string }[]).some((r) => r.permission === perm)) throw new Error("You don’t have permission to do that.");
   return supabase;
 }
 
 export async function moderateCompany(fd: FormData) {
-  const supabase = await requireAdmin();
   const id = String(fd.get("id"));
   const op = String(fd.get("op"));
-  const { data: c } = await supabase.from("companies").select("slug, licence_verified, featured").eq("id", id).single();
+  await applyCompanyOp([id], op);
+}
+
+const companyOpPerm: Record<string, string> = { approve: "companies.manage", reject: "companies.manage", pending: "companies.manage", delete: "companies.manage", verify: "companies.verify", unverify: "companies.verify", feature: "listings.feature", unfeature: "listings.feature" };
+
+/** Approve / reject / verify / feature one or many companies. */
+export async function applyCompanyOp(ids: string[], op: string) {
+  const perm = companyOpPerm[op];
+  if (!perm || !ids.length || ids.length > 200) return { ok: false, message: "Nothing to do." };
+  const supabase = await requireAdmin(perm);
+  for (const id of ids) await companyOp(supabase, id, op);
+  await audit(`company.${op}`, "companies", ids.length === 1 ? ids[0] : null, { ids });
+  revalidatePath("/admin", "layout");
+  revalidatePath("/companies");
+  revalidatePath("/");
+  return { ok: true, message: `${ids.length} ${ids.length === 1 ? "company" : "companies"} updated.` };
+}
+
+async function companyOp(supabase: Awaited<ReturnType<typeof createClient>>, id: string, op: string) {
+  const { data: c } = await supabase.from("companies").select("slug").eq("id", id).single();
   if (!c) return;
   if (op === "delete") {
     await supabase.from("companies").delete().eq("id", id);
@@ -27,19 +47,19 @@ export async function moderateCompany(fd: FormData) {
       op === "approve" ? { status: "approved" } :
       op === "reject" ? { status: "rejected" } :
       op === "pending" ? { status: "pending" } :
-      op === "verify" ? { licence_verified: !c.licence_verified } :
-      op === "feature" ? { featured: !c.featured } : null;
+      op === "verify" ? { licence_verified: true } :
+      op === "unverify" ? { licence_verified: false } :
+      op === "feature" ? { featured: true } :
+      op === "unfeature" ? { featured: false } : null;
     if (!patch) return;
     await supabase.from("companies").update(patch).eq("id", id);
   }
-  revalidatePath("/admin", "layout");
-  revalidatePath("/companies");
   revalidatePath(`/companies/${c.slug}`);
-  revalidatePath("/");
 }
 
 export async function setPackageStatus(fd: FormData) {
-  const supabase = await requireAdmin();
+  const supabase = await requireAdmin("listings.moderate");
+  await audit("package.status", "packages", String(fd.get("id")), { status: String(fd.get("status")) });
   const status = String(fd.get("status")) === "published" ? "published" : "draft";
   await supabase.from("packages").update({ status }).eq("id", String(fd.get("id")));
   revalidatePath("/admin/packages");
@@ -47,7 +67,8 @@ export async function setPackageStatus(fd: FormData) {
 }
 
 export async function removeSampleData() {
-  const supabase = await requireAdmin();
+  const supabase = await requireAdmin("settings.manage");
+  await audit("samples.remove", "companies");
   await supabase.from("experts").delete().eq("is_sample", true);
   await supabase.from("companies").delete().eq("is_sample", true);
   revalidatePath("/", "layout");
@@ -59,7 +80,8 @@ const obj = (fd: FormData) => Object.fromEntries(Array.from(fd.keys()).map((k) =
 const empty = <T,>(v: T | "" | undefined) => (v === "" || v === undefined ? null : v);
 
 export async function setBidStatus(fd: FormData) {
-  const supabase = await requireAdmin();
+  const supabase = await requireAdmin("finance.manage");
+  await audit("bid." + String(fd.get("status")), "rank_claims", String(fd.get("id")), { paymentRef: String(fd.get("paymentRef") ?? "") });
   const status = String(fd.get("status"));
   if (!["active", "rejected", "pending"].includes(status)) return;
   const ref = String(fd.get("paymentRef") ?? "").trim().slice(0, 80);
@@ -69,7 +91,8 @@ export async function setBidStatus(fd: FormData) {
 }
 
 export async function setReviewStatus(fd: FormData) {
-  const supabase = await requireAdmin();
+  const supabase = await requireAdmin("reviews.moderate");
+  await audit("review." + String(fd.get("status")), "reviews", String(fd.get("id")));
   const status = String(fd.get("status"));
   if (status === "delete") await supabase.from("reviews").delete().eq("id", String(fd.get("id")));
   else if (["approved", "rejected", "pending"].includes(status)) await supabase.from("reviews").update({ status }).eq("id", String(fd.get("id")));
@@ -78,7 +101,8 @@ export async function setReviewStatus(fd: FormData) {
 }
 
 export async function toggleFeatured(fd: FormData) {
-  const supabase = await requireAdmin();
+  const supabase = await requireAdmin(String(fd.get("op")) === "feature" ? "listings.feature" : "listings.moderate");
+  await audit("listing." + String(fd.get("op")), String(fd.get("table")), String(fd.get("id")));
   const table = String(fd.get("table"));
   if (!["packages", "hotels", "vehicles"].includes(table)) return;
   const id = String(fd.get("id"));
@@ -94,7 +118,8 @@ export async function toggleFeatured(fd: FormData) {
 }
 
 export async function saveExpert(_: AdminFormState, fd: FormData): Promise<AdminFormState> {
-  const supabase = await requireAdmin();
+  const supabase = await requireAdmin("content.manage");
+  await audit("expert.save", "experts", String(fd.get("id") || "") || null, { name: String(fd.get("name")) });
   const parsed = expertSchema.safeParse(obj(fd));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, message: "Check the highlighted fields." };
   const d = parsed.data;
@@ -112,7 +137,8 @@ export async function saveExpert(_: AdminFormState, fd: FormData): Promise<Admin
 }
 
 export async function savePartner(_: AdminFormState, fd: FormData): Promise<AdminFormState> {
-  const supabase = await requireAdmin();
+  const supabase = await requireAdmin("content.manage");
+  await audit("partner.save", "partners", String(fd.get("id") || "") || null, { name: String(fd.get("name")) });
   const parsed = partnerSchema.safeParse(obj(fd));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, message: "Check the highlighted fields." };
   const d = parsed.data;
@@ -127,7 +153,8 @@ export async function savePartner(_: AdminFormState, fd: FormData): Promise<Admi
 }
 
 export async function deleteRow(fd: FormData) {
-  const supabase = await requireAdmin();
+  const supabase = await requireAdmin("content.manage");
+  await audit("delete", String(fd.get("table")), String(fd.get("id")));
   const table = String(fd.get("table"));
   if (table !== "experts" && table !== "partners") return;
   await supabase.from(table).delete().eq("id", String(fd.get("id")));
@@ -137,7 +164,8 @@ export async function deleteRow(fd: FormData) {
 }
 
 export async function saveCounty(_: AdminFormState, fd: FormData): Promise<AdminFormState> {
-  const supabase = await requireAdmin();
+  const supabase = await requireAdmin("destinations.manage");
+  await audit("county.save", "counties", String(fd.get("id")));
   const id = Number(fd.get("id"));
   const image = String(fd.get("imageUrl") ?? "").trim();
   if (image && !/^https:\/\//.test(image)) return { message: "Image must be an https:// link." };
@@ -150,4 +178,38 @@ export async function saveCounty(_: AdminFormState, fd: FormData): Promise<Admin
   if (error) return { message: "We couldn’t save this county." };
   revalidatePath("/", "layout");
   return { ok: true, message: "Saved." };
+}
+
+/** Super admin: change a user's account type and staff role. */
+export async function setUserRole(fd: FormData) {
+  const supabase = await requireAdmin("staff.manage");
+  const id = String(fd.get("id"));
+  const role = String(fd.get("role"));
+  const adminRole = String(fd.get("adminRole") ?? "");
+  if (!["customer", "company", "admin"].includes(role)) return;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user?.id === id && role !== "admin") return; // never demote yourself by accident
+  await supabase.from("profiles").update({ role, admin_role: role === "admin" ? adminRole || "read_only" : null }).eq("id", id);
+  await audit("user.role", "profiles", id, { role, adminRole });
+  revalidatePath("/admin/users");
+  revalidatePath("/admin/staff");
+}
+
+export async function setRolePermission(fd: FormData) {
+  const supabase = await requireAdmin("staff.manage");
+  const role = String(fd.get("role"));
+  const perm = String(fd.get("perm"));
+  const on = fd.get("on") === "1";
+  if (role === "super_admin") return;
+  if (on) await supabase.from("admin_role_permissions").insert({ role_slug: role, permission_slug: perm });
+  else await supabase.from("admin_role_permissions").delete().eq("role_slug", role).eq("permission_slug", perm);
+  await audit(on ? "permission.grant" : "permission.revoke", "admin_role_permissions", role, { perm });
+  revalidatePath("/admin/staff");
+}
+
+export async function setNewsletterStatus(fd: FormData) {
+  const supabase = await requireAdmin("marketing.manage");
+  const status = String(fd.get("status")) === "unsubscribed" ? "unsubscribed" : "subscribed";
+  await supabase.from("newsletter_subscribers").update({ status }).eq("id", Number(fd.get("id")));
+  revalidatePath("/admin/newsletter");
 }

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -48,6 +49,12 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
   return (
     <>
       <PageHero crumb={[{ href: "/counties", label: "Counties" }, { label: c.name }]} title={`${c.name} County`} text={c.description ?? `Tours, companies, hotels and car hire in ${c.name} County, Kenya.`} image={c.image_url}>
+        {(c.flag_url || c.capital) && (
+          <div className="mt-4 flex items-center gap-3 text-sm font-semibold">
+            {c.flag_url && <Image src={c.flag_url} alt={`${c.name} County flag`} width={60} height={40} className="h-10 w-[60px] rounded-md object-cover shadow ring-2 ring-white/70" />}
+            {c.capital && <span>County headquarters: {c.capital}</span>}
+          </div>
+        )}
         <div className="mt-5 flex flex-wrap gap-2 text-sm">
           {[[c.tours, "tour"], [c.companies, "company", "companies"], [c.hotels, "hotel"], [c.vehicles, "vehicle"], [c.experts, "expert"]].map(([n, one, many]) => (
             <span key={one as string} className="rounded-full bg-white/15 px-3.5 py-1.5 font-bold backdrop-blur">{plural(n as number, one as string, many as string | undefined)}</span>

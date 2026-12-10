@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { DashboardShell } from "@/components/dashboard/shell";
+import type { NavGroup } from "@/components/dashboard/sidebar";
+import { createClient } from "@/lib/supabase/server";
+import { dashboardsFor, getViewer } from "@/lib/viewer";
+
+export const metadata: Metadata = { title: "Company dashboard", robots: { index: false } };
+
+export default async function CompanyLayout({ children }: { children: React.ReactNode }) {
+  const v = await getViewer();
+  if (!v) redirect("/login?next=/dashboard/company");
+  if (v.role === "customer" && !v.company) redirect("/dashboard/customer");
+  const supabase = await createClient();
+  const { count } = v.company
+    ? await supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("company_id", v.company.id).eq("status", "new")
+    : { count: 0 };
+  const groups: NavGroup[] = [
+    { label: "Overview", items: [
+      { href: "/dashboard/company", label: "Dashboard", icon: "gauge", exact: true },
+      { href: "/dashboard/company/analytics", label: "Business analytics", icon: "chart" },
+    ] },
+    { label: "My business", items: [{ href: "/dashboard/company/profile", label: "Company profile", icon: "building" }] },
+    { label: "Listings", items: [
+      { href: "/dashboard/company/packages", label: "Packages & dates", icon: "package" },
+      { href: "/dashboard/company/hotels", label: "Hotels & lodges", icon: "bed" },
+      { href: "/dashboard/company/vehicles", label: "Car hire", icon: "car" },
+    ] },
+    { label: "Leads", items: [{ href: "/dashboard/company/enquiries", label: "Enquiries & bookings", icon: "inbox", badge: count ?? 0 }] },
+    { label: "Promotions", items: [{ href: "/dashboard/company/top-100", label: "Top 100 bids", icon: "trophy" }] },
+    { label: "Account", items: [{ href: "/dashboard/company/account", label: "Account settings", icon: "user" }] },
+  ];
+  return (
+    <DashboardShell groups={groups} name={v.fullName} email={v.email} roleLabel={`Company · ${v.company?.name ?? "no profile yet"}`} dashboards={dashboardsFor(v)}>
+      {children}
+    </DashboardShell>
+  );
+}

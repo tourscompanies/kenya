@@ -107,21 +107,21 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
     const { data, error } = await supabase.from("packages").update(row).eq("id", id).eq("company_id", company.id).select("slug").single();
     if (error || !data) return { message: "We couldn’t save this package." };
     revalidatePath(`/packages/${data.slug}`);
-    revalidatePath("/dashboard/packages");
+    revalidatePath("/dashboard/company/packages");
     return { ok: true, message: d.status === "published" ? "Saved and published." : "Saved as a draft." };
   }
   const slug = await uniqueSlug(supabase, "packages", d.title);
   const { data, error } = await supabase.from("packages").insert({ ...row, slug, company_id: company.id }).select("id").single();
   if (error || !data) return { message: "We couldn’t create this package." };
-  revalidatePath("/dashboard/packages");
-  redirect(`/dashboard/packages/${data.id}?created=1`);
+  revalidatePath("/dashboard/company/packages");
+  redirect(`/dashboard/company/packages/${data.id}?created=1`);
 }
 
 export async function deletePackage(fd: FormData) {
   const { supabase } = await requireUser();
   await supabase.from("packages").delete().eq("id", String(fd.get("id")));
-  revalidatePath("/dashboard/packages");
-  redirect("/dashboard/packages");
+  revalidatePath("/dashboard/company/packages");
+  redirect("/dashboard/company/packages");
 }
 
 export async function addDeparture(_: FormState, fd: FormData): Promise<FormState> {
@@ -139,7 +139,7 @@ export async function addDeparture(_: FormState, fd: FormData): Promise<FormStat
     price: empty(d.price),
   });
   if (error) return { message: "We couldn’t add this departure." };
-  revalidatePath(`/dashboard/packages/${packageId}`);
+  revalidatePath(`/dashboard/company/packages/${packageId}`);
   return { ok: true, message: "Departure added." };
 }
 
@@ -147,13 +147,13 @@ export async function updateSeats(fd: FormData) {
   const { supabase } = await requireUser();
   const left = Math.max(0, Number(fd.get("seatsLeft")) || 0);
   await supabase.from("departures").update({ seats_left: left }).eq("id", String(fd.get("id")));
-  revalidatePath(`/dashboard/packages/${fd.get("packageId")}`);
+  revalidatePath(`/dashboard/company/packages/${fd.get("packageId")}`);
 }
 
 export async function deleteDeparture(fd: FormData) {
   const { supabase } = await requireUser();
   await supabase.from("departures").delete().eq("id", String(fd.get("id")));
-  revalidatePath(`/dashboard/packages/${fd.get("packageId")}`);
+  revalidatePath(`/dashboard/company/packages/${fd.get("packageId")}`);
 }
 
 export async function setEnquiryStatus(fd: FormData) {
@@ -196,14 +196,14 @@ export async function saveHotel(_: FormState, fd: FormData): Promise<FormState> 
     const { data, error } = await supabase.from("hotels").update(row).eq("id", id).eq("company_id", company.id).select("slug").single();
     if (error || !data) return { message: "We couldn’t save this property." };
     revalidatePath(`/hotels/${data.slug}`);
-    revalidatePath("/dashboard/hotels");
+    revalidatePath("/dashboard/company/hotels");
     return { ok: true, message: d.status === "published" ? "Saved and published." : "Saved as a draft." };
   }
   const slug = await uniqueSlug(supabase, "hotels", d.name);
   const { data, error } = await supabase.from("hotels").insert({ ...row, slug, company_id: company.id }).select("id").single();
   if (error || !data) return { message: "We couldn’t create this property." };
-  revalidatePath("/dashboard/hotels");
-  redirect(`/dashboard/hotels/${data.id}?created=1`);
+  revalidatePath("/dashboard/company/hotels");
+  redirect(`/dashboard/company/hotels/${data.id}?created=1`);
 }
 
 export async function saveVehicle(_: FormState, fd: FormData): Promise<FormState> {
@@ -222,14 +222,14 @@ export async function saveVehicle(_: FormState, fd: FormData): Promise<FormState
     const { data, error } = await supabase.from("vehicles").update(row).eq("id", id).eq("company_id", company.id).select("slug").single();
     if (error || !data) return { message: "We couldn’t save this vehicle." };
     revalidatePath(`/car-hire/${data.slug}`);
-    revalidatePath("/dashboard/vehicles");
+    revalidatePath("/dashboard/company/vehicles");
     return { ok: true, message: d.status === "published" ? "Saved and published." : "Saved as a draft." };
   }
   const slug = await uniqueSlug(supabase, "vehicles", d.name);
   const { data, error } = await supabase.from("vehicles").insert({ ...row, slug, company_id: company.id }).select("id").single();
   if (error || !data) return { message: "We couldn’t add this vehicle." };
-  revalidatePath("/dashboard/vehicles");
-  redirect(`/dashboard/vehicles/${data.id}?created=1`);
+  revalidatePath("/dashboard/company/vehicles");
+  redirect(`/dashboard/company/vehicles/${data.id}?created=1`);
 }
 
 export async function deleteListing(fd: FormData) {

@@ -1,8 +1,10 @@
+import { requirePerm } from "@/lib/viewer";
 import { PageTitle } from "@/components/dashboard/shell";
 import { CountyForm } from "@/components/dashboard/admin-forms";
 import { getSessionProfile } from "@/lib/supabase/server";
 
 export default async function AdminCounties() {
+  await requirePerm("destinations.manage");
   const { supabase, user } = await getSessionProfile();
   const { data } = await supabase.from("counties").select("id, name, image_url, description, featured, sort").order("featured", { ascending: false }).order("sort").order("name");
   return (

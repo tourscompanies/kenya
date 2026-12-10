@@ -36,12 +36,15 @@ export function AreaField({ name, label, hint, state, className, ...rest }: Base
   );
 }
 
-export function SelectField({ name, label, hint, state, className, options, ...rest }: Base & React.ComponentProps<"select"> & { options: [string | number, string][] }) {
+export function SelectField({ name, label, hint, state, className, options, groups, ...rest }: Base & React.ComponentProps<"select"> & { options: [string | number, string][]; groups?: { label: string; options: [string | number, string][] }[] }) {
   return (
     <div className={className}>
       <Label htmlFor={name}>{label}</Label>
       <NativeSelect id={name} name={name} aria-invalid={!!state?.errors?.[name]} {...rest}>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        {groups?.map((g) => (
+          <optgroup key={g.label} label={g.label}>{g.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</optgroup>
+        ))}
       </NativeSelect>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
       <Err state={state} name={name} />

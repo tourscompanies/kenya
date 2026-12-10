@@ -1,3 +1,4 @@
+import { requirePerm } from "@/lib/viewer";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
@@ -6,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cn, formatDate } from "@/lib/utils";
 
 export default async function AdminReviews({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await requirePerm("reviews.moderate");
   const { status = "pending" } = await searchParams;
   const supabase = await createClient();
   let q = supabase.from("reviews").select("id, name, rating, title, body, status, created_at, package:packages(title, slug)").order("created_at", { ascending: false }).limit(200);

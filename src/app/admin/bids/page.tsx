@@ -1,3 +1,4 @@
+import { requirePerm } from "@/lib/viewer";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
@@ -6,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cn, formatDate, formatKes } from "@/lib/utils";
 
 export default async function AdminBids({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await requirePerm("finance.view");
   const { status = "pending" } = await searchParams;
   const supabase = await createClient();
   let q = supabase.from("rank_claims").select("*, company:companies(name, slug, email, phone)").order("created_at", { ascending: false }).limit(200);

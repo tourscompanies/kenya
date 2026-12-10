@@ -1,35 +1,58 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard/shell";
-import type { NavItem } from "@/components/dashboard/sidebar";
-import { getSessionProfile } from "@/lib/supabase/server";
+import type { NavGroup, NavItem } from "@/components/dashboard/sidebar";
+import { createClient } from "@/lib/supabase/server";
+import { dashboardsFor, getViewer, homeFor } from "@/lib/viewer";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { supabase, user, profile } = await getSessionProfile();
-  if (!user) redirect("/login?next=/admin");
-  if (profile?.role !== "admin") redirect("/dashboard");
+  const v = await getViewer();
+  if (!v) redirect("/login?next=/admin");
+  if (v.role !== "admin" || !v.permissions.has("dashboard.view")) redirect(homeFor(v));
+  const can = (p: string) => v.permissions.has(p);
+  const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
-  const [{ count }, { count: bids }, { count: reviews }] = await Promise.all([
+  const [{ count: pending }, { count: bids }, { count: reviews }] = await Promise.all([
     supabase.from("companies").select("id", head).eq("status", "pending"),
     supabase.from("rank_claims").select("id", head).eq("status", "pending"),
     supabase.from("reviews").select("id", head).eq("status", "pending"),
   ]);
-  const items: NavItem[] = [
-    { href: "/admin", label: "Overview", icon: "gauge", exact: true },
-    { href: "/admin/companies", label: "Companies", icon: "building", badge: count ?? 0 },
-    { href: "/admin/packages", label: "Packages", icon: "package" },
-    { href: "/admin/listings", label: "Featured listings", icon: "calendar" },
-    { href: "/admin/bids", label: "Top 100 bids", icon: "trophy", badge: bids ?? 0 },
-    { href: "/admin/reviews", label: "Reviews", icon: "reviews", badge: reviews ?? 0 },
-    { href: "/admin/experts", label: "Experts", icon: "users" },
-    { href: "/admin/partners", label: "Partners", icon: "partners" },
-    { href: "/admin/counties", label: "Counties", icon: "map" },
-    { href: "/dashboard", label: "My business", icon: "grid", exact: true },
-  ];
+  const g = (label: string, items: (NavItem | false)[]): NavGroup => ({ label, items: items.filter(Boolean) as NavItem[] });
+  const groups = [
+    g("Overview", [
+      { href: "/admin", label: "Dashboard", icon: "gauge", exact: true },
+      can("audit.view") && { href: "/admin/audit", label: "Activity logs", icon: "history" },
+    ]),
+    g("Business directory", [
+      can("companies.view") && { href: "/admin/companies", label: "All companies", icon: "building", exact: true },
+      can("companies.view") && { href: "/admin/companies?status=pending", label: "Pending registrations", icon: "inbox", badge: pending ?? 0 },
+    ]),
+    g("Travel marketplace", [
+      can("listings.moderate") && { href: "/admin/packages", label: "Packages", icon: "package" },
+      can("listings.feature") && { href: "/admin/listings", label: "Featured listings", icon: "star" },
+      can("finance.view") && { href: "/admin/bids", label: "Top 100 bids", icon: "trophy", badge: bids ?? 0 },
+    ]),
+    g("Destinations", [can("destinations.manage") && { href: "/admin/counties", label: "Counties", icon: "map" }]),
+    g("Customers & sales", [
+      can("customers.view") && { href: "/admin/users?role=customer", label: "Customers", icon: "users" },
+      can("enquiries.view") && { href: "/admin/enquiries", label: "Enquiries", icon: "inbox" },
+      can("reviews.moderate") && { href: "/admin/reviews", label: "Reviews", icon: "reviews", badge: reviews ?? 0 },
+    ]),
+    g("Website", [
+      can("content.manage") && { href: "/admin/experts", label: "Experts", icon: "users" },
+      can("content.manage") && { href: "/admin/partners", label: "Partners", icon: "partners" },
+      can("marketing.manage") && { href: "/admin/newsletter", label: "Newsletter", icon: "mail" },
+    ]),
+    g("System", [
+      can("users.manage") && { href: "/admin/users", label: "All users", icon: "user", exact: true },
+      can("staff.manage") && { href: "/admin/staff", label: "Staff & roles", icon: "shield" },
+    ]),
+  ].filter((x) => x.items.length);
+  const roleName = v.adminRole?.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase()) ?? "Staff";
   return (
-    <DashboardShell items={items} section="Administration" name={profile?.full_name ?? "Admin"} email={user.email ?? ""}>
+    <DashboardShell groups={groups} name={v.fullName || "Admin"} email={v.email} roleLabel={roleName} dashboards={dashboardsFor(v)} searchAction="/admin/search">
       {children}
     </DashboardShell>
   );

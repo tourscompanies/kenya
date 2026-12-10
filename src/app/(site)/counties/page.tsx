@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { CountyCard } from "@/components/site/county-card";
 import { PageHero } from "@/components/site/page-hero";
@@ -17,7 +18,7 @@ export default async function CountiesPage() {
   const rest = counties.filter((c) => !c.featured).sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
-      <PageHero crumb={[{ label: "Counties" }]} title="Explore Kenya by county" text="From the Maasai Mara in Narok to the beaches of Kwale, find tours, companies, hotels and car hire in every county." />
+      <PageHero crumb={[{ label: "Counties" }]} title="Explore Kenya by county" text="All 47 counties, from the Maasai Mara in Narok to the beaches of Kwale. Find tours, companies, hotels and car hire in each." />
       <div className="wrap py-10">
         <h2 className="mb-5 text-2xl font-extrabold">Featured counties</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -27,8 +28,9 @@ export default async function CountiesPage() {
         <ul className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {rest.map((c) => (
             <li key={c.slug}>
-              <Link href={`/counties/${c.slug}`} className="flex items-center justify-between rounded-lg border border-line bg-white px-4 py-3 text-sm font-semibold hover:border-brand hover:bg-brand-mint">
-                {c.name}
+              <Link href={`/counties/${c.slug}`} className="flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-semibold hover:border-brand hover:bg-brand-mint">
+                {c.flag_url ? <Image src={c.flag_url} alt="" width={36} height={24} className="h-6 w-9 shrink-0 rounded object-cover ring-1 ring-line" /> : <span className="h-6 w-9 shrink-0 rounded bg-brand-mint" />}
+                <span className="min-w-0 flex-1"><span className="block truncate">{c.name}</span>{c.capital && <span className="block text-[11px] font-normal text-muted">{c.capital}</span>}</span>
                 <span className="text-xs font-normal text-muted">{plural(c.tours, "tour")}</span>
               </Link>
             </li>

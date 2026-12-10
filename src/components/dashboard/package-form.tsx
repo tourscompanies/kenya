@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { locationGroups } from "@/lib/locations";
 import { Button } from "@/components/ui/button";
 import { savePackage } from "@/app/actions/dashboard";
 import { AreaField, FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
@@ -27,7 +28,7 @@ export function PackageForm({ p, locations, userId, companyApproved }: { p: Pack
         <AreaField name="description" label="Description" rows={5} defaultValue={p?.description ?? ""} state={state} />
         <div className="grid gap-4 md:grid-cols-3">
           <TextField name="destination" label="Destination" defaultValue={p?.destination ?? ""} placeholder="Maasai Mara" state={state} />
-          <SelectField name="locationId" label="Destination on map" defaultValue={p?.location_id ?? ""} state={state} options={[["", "None"], ...locations.map((l) => [l.id, l.name] as [number, string])]} />
+          <SelectField name="locationId" label="Destination on map" defaultValue={p?.location_id ?? ""} state={state} options={[["", "None"]]} groups={locationGroups(locations).map((g) => ({ label: g.label, options: g.options.map((o) => [o.id, o.label] as [number, string]) }))} />
           <SelectField name="travelStyle" label="Type of trip" defaultValue={p?.travel_style ?? ""} state={state} options={[["", "Choose…"], ...TRAVEL_STYLES.map((s) => [s, s] as [string, string])]} />
           <TextField name="durationDays" type="number" min={1} label="Days" required defaultValue={p?.duration_days ?? 3} state={state} />
           <TextField name="durationNights" type="number" min={0} label="Nights" required defaultValue={p?.duration_nights ?? 2} state={state} />

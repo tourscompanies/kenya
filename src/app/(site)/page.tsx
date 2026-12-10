@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Compass, Globe, MapPin, MessageSquare, Repeat, ShieldCheck } from "lucide-react";
+import { ArrowRight, BedDouble, Building2, CarFront, Compass, Globe, MapPin, MessageSquare, Repeat, ShieldCheck, Star, Trophy, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SearchForm } from "@/components/site/search-form";
 import { CompanyCard } from "@/components/site/company-card";
@@ -23,7 +23,7 @@ const faqs = [
 
 export default async function HomePage() {
   const supabase = await createClient();
-  const [categories, locations, companiesRes, packagesRes, counties, hotelsRes, vehiclesRes] = await Promise.all([
+  const [categories, locations, companiesRes, packagesRes, counties, hotelsRes, vehiclesRes, reviewsRes] = await Promise.all([
     getCategories(),
     getLocations(),
     supabase.rpc("search_companies", { lim: 6 }),
@@ -31,7 +31,10 @@ export default async function HomePage() {
     getCountyStats(true),
     supabase.from("hotels").select(HOTEL_SELECT).eq("status", "published").eq("company.status", "approved").order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(6),
     supabase.from("vehicles").select(VEHICLE_SELECT).eq("status", "published").eq("company.status", "approved").order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(6),
+    // Testimonials come only from reviews our team approved; nothing is written for the page.
+    supabase.from("reviews").select("id, name, rating, title, body, package:packages(title, slug)").eq("status", "approved").gte("rating", 4).order("created_at", { ascending: false }).limit(3),
   ]);
+  const reviews = (reviewsRes.data ?? []) as unknown as { id: string; name: string; rating: number; title: string | null; body: string; package: { title: string; slug: string } | null }[];
   const hotels = (hotelsRes.data ?? []) as unknown as Hotel[];
   const vehicles = (vehiclesRes.data ?? []) as unknown as Vehicle[];
   const companies = (companiesRes.data ?? []) as CompanyResult[];
@@ -153,11 +156,62 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="py-12 md:py-14" id="plan">
+        <div className="wrap grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {[
+              ["/packages", "Tour packages", "Safaris, beach and city trips", Compass],
+              ["/hotels", "Hotels & lodges", "Camps, lodges and resorts", BedDouble],
+              ["/car-hire", "Car hire", "4x4s, vans and self-drive", CarFront],
+              ["/companies", "Tour companies", "Operators and agencies", Building2],
+              ["/experts", "Travel experts", "Local guides by county", Users],
+              ["/top-companies", "Top 100", "Ranked company boards", Trophy],
+            ].map(([href, t, d, I]) => {
+              const Icon = I as typeof Compass;
+              return (
+                <Link key={href as string} href={href as string} className="group rounded-[22px] border border-[#e6e9e2] bg-white p-5 shadow-[0_6px_20px_-12px_#1b3a2a40] transition hover:-translate-y-0.5 hover:border-brand">
+                  <span className="mb-3 grid size-12 place-items-center rounded-2xl bg-brand-mint text-brand transition group-hover:bg-brand group-hover:text-white"><Icon className="size-6" /></span>
+                  <strong className="block text-[15px]">{t as string}</strong>
+                  <span className="text-xs text-muted">{d as string}</span>
+                </Link>
+              );
+            })}
+          </div>
+          <Link href="/counties" className="group relative isolate flex min-h-[260px] overflow-hidden rounded-[28px] bg-brand-deep p-7 text-white">
+            <svg viewBox="0 0 200 200" aria-hidden className="absolute -right-10 -top-6 -z-10 h-[120%] text-white/10 transition duration-500 group-hover:scale-105"><path fill="currentColor" d="M62 18l38 4 26 18 30 2 10 22-6 26 14 26-4 24-22 14-12 26-30 4-14-14-24-6-10-22-22-10 2-26 12-22-6-24 8-22z" /></svg>
+            <div className="mt-auto">
+              <span className="eyebrow text-[#bfe3cb]">Explore by county</span>
+              <h2 className="mt-2 text-3xl font-extrabold">All 47 counties</h2>
+              <p className="mt-1 max-w-sm text-sm text-white/80">Flags, county headquarters and everything listed in each county, from Mombasa to Turkana.</p>
+              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand">Browse counties <ArrowRight className="size-4" /></span>
+            </div>
+          </Link>
+        </div>
+      </section>
+
+      {reviews.length > 0 && (
+        <section className="pb-12 md:pb-14" id="reviews">
+          <div className="wrap">
+            <SectionHeading eyebrow="Reviews checked by our team" title="What travellers say" />
+            <div className="grid gap-4 md:grid-cols-3">
+              {reviews.map((r) => (
+                <figure key={r.id} className="rounded-[22px] border border-[#e6e9e2] bg-white p-6 shadow-[0_6px_20px_-12px_#1b3a2a40]">
+                  <div className="mb-2 flex">{Array.from({ length: 5 }, (_, i) => <Star key={i} className={`size-4 ${i < r.rating ? "fill-[#f4b400] text-[#f4b400]" : "text-line"}`} />)}</div>
+                  {r.title && <strong className="block">{r.title}</strong>}
+                  <blockquote className="mt-1 line-clamp-5 text-sm text-[#4c5d52]">{r.body}</blockquote>
+                  <figcaption className="mt-4 text-xs text-muted"><strong className="text-ink">{r.name}</strong>{r.package && <> · <Link href={`/packages/${r.package.slug}`} className="hover:text-brand">{r.package.title}</Link></>}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="pb-12 md:pb-14">
         <div className="wrap">
           <SectionHeading eyebrow="Find local expertise" title="Browse companies by location" />
           <div className="flex flex-wrap gap-2.5">
-            {locations.filter((l) => l.kind === "town").map((l) => (
+            {locations.filter((l) => l.kind === "town" && (l.sort ?? 99) < 50).map((l) => (
               <Link key={l.slug} href={`/companies?loc=${l.slug}`} className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-[13px] font-semibold text-[#3d5748] hover:bg-brand-mint">
                 <MapPin className="size-4" /> {l.name} →
               </Link>

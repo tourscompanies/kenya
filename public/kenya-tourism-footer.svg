@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1296" height="114" viewBox="0 0 1944 171" fill="none">
+<title>Kenya tourism illustrated footer</title><desc>Original editable vector illustration of the Kenyan coast, Nairobi skyline, Mount Kenya, a safari aircraft, acacia trees, wildlife and a safari vehicle.</desc>
+<defs>
+ <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1b9"/><stop offset="1" stop-color="#ffc943"/></linearGradient>
+ <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#efba71"/><stop offset="1" stop-color="#c47a42"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#92c4c7"/><stop offset="1" stop-color="#416b8a"/></linearGradient>
+ <g id="palm"><path d="M-4 0Q-1-39 12-90l7 1Q5-43 5 0Z" fill="#b58a52"/><path d="M1-18l5-1M3-33l6-2M6-49l6-2M10-65l6-2" stroke="#795938" stroke-width="2"/><g fill="#14874b"><path d="M15-88Q-13-118-39-97Q-6-100 15-88Z"/><path d="M15-88Q-22-92-36-67Q-9-82 15-88Z"/><path d="M15-88Q-13-77-11-52Q-1-74 15-88Z"/><path d="M15-88Q11-124 38-121Q24-104 15-88Z"/><path d="M15-88Q40-115 65-95Q35-99 15-88Z"/><path d="M15-88Q49-92 61-69Q37-81 15-88Z"/><path d="M15-88Q34-79 32-58Q23-77 15-88Z"/></g><g fill="#3ba85c"><path d="M15-88Q-7-112-22-108Q-1-104 15-88Z"/><path d="M15-88Q40-105 57-102Q35-95 15-88Z"/></g><circle cx="13" cy="-87" r="4" fill="#8d5739"/><circle cx="20" cy="-85" r="4" fill="#8d5739"/></g>
+ <g id="acacia"><path d="M-7 0l5-47-13-19-31-13 2-4 32 12 16 18 8-24 22-16 4 4-21 19-8 26 4 44Z" fill="#825132"/><path d="M3-46l-5-31-26-13M13-66l30-13" stroke="#825132" stroke-width="4" stroke-linecap="round"/><path d="M-77-81Q-88-92-69-99Q-69-113-48-115Q-42-128-18-123Q-2-135 20-123Q39-130 52-117Q75-120 79-105Q97-105 95-91Q91-82 66-82Q53-75 35-83Q20-75 3-84Q-18-75-33-83Q-57-74-77-81Z" fill="#10653d"/><path d="M-70-103Q-57-118-37-111Q-28-128-7-117Q12-128 27-115Q46-122 63-109Q80-112 83-101Q64-95 46-101Q24-94 12-103Q-8-94-28-104Q-52-95-70-103Z" fill="#289750"/><path d="M-45-114Q-31-125-12-118Q3-130 19-121Q31-123 41-116Q13-112-1-114Q-24-110-45-114Z" fill="#5ab65c"/></g>
+ <g id="grass" fill="#589750"><path d="M0 0Q-7-11-17-14Q-10-4 0 0Q-4-16 1-21Q5-9 2 0Q8-14 18-15Q10-5 2 0Z"/></g>
+ <g id="shrub"><path d="M-23 0Q-32-12-22-17Q-18-26-9-21Q-5-34 5-28Q15-32 20-20Q32-21 30-8L26 0Z" fill="#21834d"/><path d="M-19-10Q-11-23-4-14Q1-27 10-22Q22-23 24-11Z" fill="#4da95b"/></g>
+ <g id="wheel"><circle r="13" fill="#30313b"/><circle r="8" fill="#a7a9a6"/><circle r="4" fill="#606973"/></g>
+ <g id="giraffeSpot" fill="#a76b36"><path d="M-4-3l5-2 4 4-2 5-6 1-3-4Z"/></g>
+</defs>
+<!-- Coast: palms, dhow, Fort Jesus and old town -->
+<g id="coast">
+<path d="M0 163Q58 151 126 157T275 155Q332 149 386 161L386 166H0Z" fill="#9bcdc5"/><path d="M5 167H392" stroke="#b4d8cf" stroke-width="2"/>
+<use xlink:href="#palm" transform="translate(33 157) scale(.94)"/><use xlink:href="#palm" transform="translate(82 158) scale(.65)"/>
+<g transform="translate(7 164)"><path d="M0-18Q30-9 89-20L76-5H16Z" fill="#875432"/><path d="M4-18Q45-13 90-20L84-14Q41-7 10-13Z" fill="#c18a4b"/><path d="M46-17V-100" stroke="#71492c" stroke-width="3"/><path d="M46-95L9-22H48Z" fill="#fff0cf"/><path d="M49-89L83-25H49Z" fill="#e6ae6b"/><path d="M46-95L9-22H48Z" stroke="#d5b68c" stroke-width=".8"/><path d="M47-100l17 7-17 5" fill="#cf2028"/></g>
+<g transform="translate(112 0)"><path d="M0 153V91l20-10 12 7 17-6 15 8V65h11V54h16v11h14V54h16v11h13v20l25-9 16 9v68Z" fill="url(#sand)"/><path d="M0 153V91l20-10 12 7 17-6 15 8v63Z" fill="#d28a49"/><path d="M64 65h70v10H64Z" fill="#f4cb8b"/><path d="M134 85l25-9 16 9v68h-41Z" fill="#b87643"/><path d="M82 153v-29a17 17 0 0 1 34 0v29" fill="#794a36"/><path d="M87 153v-27a12 12 0 0 1 24 0v27" fill="#a95d3a"/><g fill="#8c5539"><path d="M15 104h7v13h-7zm25 0h7v13h-7zm39-19h7v13h-7zm32 0h7v13h-7zm36 10h7v13h-7z"/></g><path d="M4 137h42m91-5h32M8 123h22m95-8h8" stroke="#b57140" stroke-width="2"/></g>
+<g transform="translate(278 0)"><path d="M0 159V94h44V75h36v84Z" fill="#f0d2a2"/><path d="M0 94h44v5H0zM44 75h36v5H44Z" fill="#d39b60"/><path d="M8 159v-24q11-17 22 0v24" fill="#a65d3e"/><path d="M53 158v-28q10-15 20 0v28" fill="#8b5a3d"/><g fill="#658d83"><path d="M9 107h9v16H9zm17 0h9v16h-9zm28-17h15v19H54z"/></g><path d="M3 127h37m7-14h30" stroke="#b78f66" stroke-width="2"/><path d="M15 94v-7h17v7" fill="#b87548"/></g>
+<use xlink:href="#shrub" transform="translate(365 162) scale(.6)"/>
+</g>
+<!-- Nairobi: contemporary towers and KICC -->
+<g id="nairobi">
+<path d="M380 162Q485 153 572 159T784 158L791 165H380Z" fill="#a1c6b4"/>
+<g fill="#b4cbd1"><path d="M388 157V104h34v53zM429 157V81h37v76zM473 157V113h28v44zM651 157V101h40v56zM696 157V87h25v70zM731 157V112h40v45z"/></g>
+<g transform="translate(410 0)"><path d="M0 159V53l14-12h26v118Z" fill="#587b88"/><path d="M14 41h26v118H14Z" fill="url(#glass)"/><path d="M19 49h16v4H19zm0 9h16v4H19zm0 9h16v4H19zm0 9h16v4H19zm0 9h16v4H19zm0 9h16v4H19zm0 9h16v4H19zm0 9h16v4H19zm0 9h16v4H19zm0 9h16v4H19zm0 9h16v4H19z" fill="#d3e4dd" opacity=".8"/></g>
+<g transform="translate(457 0)"><path d="M0 159V75h40v84Z" fill="#d8b788"/><path d="M0 75l20-18 20 18" fill="#ae8054"/><path d="M6 86h8v63H6zm13 0h8v63h-8zm13 0h4v63h-4z" fill="#648d91"/></g>
+<g transform="translate(509 0)"><path d="M-12 160V118l22-12h83v54Z" fill="#b27b52"/><path d="M8 160v-24h82v24" fill="#d6a473"/><path d="M16 136h7v24m13-24h7v24m13-24h7v24m13-24h7v24" stroke="#926643" stroke-width="2"/><path d="M14 116l32-30 41 30Z" fill="#c78d59"/><path d="M46 86V53h17v33" fill="#b67e50"/></g>
+<!-- KICC cylindrical tower -->
+<g transform="translate(584 0)"><path d="M0 159V46h40v113" fill="#ce985e"/><path d="M0 46q20-12 40 0v7q-20-7-40 0Z" fill="#a96a43"/><path d="M3 56h34v100H3Z" fill="#d5a16a"/><path d="M8 56v100m8-100v100m8-100v100m8-100v100" stroke="#a5734d" stroke-width="1.6"/><path d="M2 66h36M2 76h36M2 86h36M2 96h36M2 106h36M2 116h36M2 126h36M2 136h36M2 146h36" stroke="#805f4f" stroke-width="1.5"/><ellipse cx="20" cy="39" rx="31" ry="8" fill="#ac754b"/><path d="M-11 34L2 25h36l13 9v5h-62Z" fill="#e4b87f"/><ellipse cx="20" cy="32" rx="26" ry="5" fill="#f0c88b"/><path d="M20 25V12" stroke="#805b47" stroke-width="2"/><path d="M20 12h15l-5 4 5 4H20Z" fill="#108843"/></g>
+<g transform="translate(632 0)"><path d="M0 159V93h47v66Z" fill="#718b9b"/><path d="M0 93l22-24 25 24Z" fill="#a2c0c5"/><path d="M5 100h37v5H5zm0 11h37v5H5zm0 11h37v5H5zm0 11h37v5H5zm0 11h37v5H5z" fill="#b9d7d7"/></g>
+<g transform="translate(687 0)"><path d="M0 159V38l12-16 26 10 12 18v109Z" fill="#385d78"/><path d="M12 22l26 10v127H12Z" fill="url(#glass)"/><path d="M16 39l18 4m-18 6 18 4m-18 6 18 4m-18 6 18 4m-18 6 18 4m-18 6 18 4m-18 6 18 4m-18 6 18 4m-18 6 18 4m-18 6 18 4m-18 6 18 4" stroke="#c1d9dc" stroke-width="2"/><path d="M38 32l12 18v109H38Z" fill="#537b92"/></g>
+<use xlink:href="#shrub" transform="translate(389 159) scale(.55)"/><use xlink:href="#shrub" transform="translate(752 159) scale(.72)"/>
+<!-- train -->
+<g transform="translate(398 147)"><path d="M0 2h124q20 0 29 13H0Z" fill="#faf7eb"/><path d="M0 12h151l2 3H0Z" fill="#cf2028"/><path d="M2 6h120v4H2Z" fill="#527b8c"/><path d="M129 6q9 2 15 6h-15Z" fill="#527b8c"/><path d="M13 5v6m20-6v6m20-6v6m20-6v6m20-6v6m20-6v6" stroke="#f6f3e8" stroke-width="2"/><path d="M0 16h155" stroke="#7c8f8c" stroke-width="2"/></g>
+</g>
+<!-- Mount Kenya, layered foothills and sun -->
+<g id="mount-kenya"><circle cx="938" cy="45" r="32" fill="url(#sun)"/>
+<path d="M744 158L815 106l28 15 64-56 30 17 40-53 17 12 15-18 55 73 30-7 79 68Z" fill="#8ba5a4"/>
+<path d="M827 150l80-85 30 17 40-53 17 12 15-18 55 73 29-7 77 69Z" fill="#6b888a"/>
+<path d="M977 29l17 12 15-18 35 46-23-13-10 10-12-16-10 10-11-12-14 5Z" fill="#f7f5ea"/>
+<path d="M1009 23l12 33 23 13-18-24Z" fill="#d1e0df"/>
+<path d="M750 158q58-40 111-25t102-14q70-25 138 6l67 33Z" fill="#75a56c"/>
+<path d="M747 162q68-22 139-13t123-7q77-20 156 16v6H747Z" fill="#b7ba7b"/>
+<use xlink:href="#acacia" transform="translate(800 161) scale(.39)"/><use xlink:href="#acacia" transform="translate(1102 161) scale(.51)"/>
+<use xlink:href="#grass" transform="translate(853 164) scale(.6)"/><use xlink:href="#grass" transform="translate(1043 165) scale(.5)"/>
+</g>
+<!-- Safari aircraft, high wing Caravan silhouette -->
+<g id="aircraft" transform="translate(810 21) rotate(-6)">
+<path d="M-14 6L3 1 22 5 72 5 88 9q8 4 0 8l-16 2H9L-8 13Z" fill="#fff6e4" stroke="#6f8582" stroke-width="1"/>
+<path d="M4 7L-5-10h8l15 15" fill="#108843"/><path d="M30 7L49-7h31L56 8" fill="#e4e8de" stroke="#79918e" stroke-width="1"/><path d="M39 13L29 27h20l12-14" fill="#d1ddd6" stroke="#78908c" stroke-width="1"/><path d="M7 15h76l-11 4H9Z" fill="#cf2028"/><path d="M67 7h10l7 5H67Z" fill="#3c6477"/><path d="M17 8h7v5h-7zm11 0h7v5h-7zm11 0h7v5h-7zm11 0h7v5h-7z" fill="#547b87"/><path d="M94 3v19" stroke="#627677" stroke-width="1.6" stroke-linecap="round"/><path d="M37 18v5m29-5v5" stroke="#6e7776" stroke-width="1.6"/><circle cx="37" cy="24" r="2.8" fill="#444e50"/><circle cx="66" cy="24" r="2.8" fill="#444e50"/></g>
+<!-- The savanna -->
+<g id="savanna"><path d="M1150 162Q1210 151 1288 158T1450 153T1600 158T1780 153T1944 160V166H1150Z" fill="#c9c78a"/>
+<use xlink:href="#acacia" transform="translate(1240 160) scale(1.03)"/>
+<use xlink:href="#acacia" transform="translate(1618 160) scale(.85)"/>
+<use xlink:href="#acacia" transform="translate(1890 160) scale(.8)"/>
+<use xlink:href="#shrub" transform="translate(1167 161) scale(.64)"/><use xlink:href="#shrub" transform="translate(1508 161) scale(.6)"/>
+<!-- giraffe -->
+<g id="giraffe" transform="translate(1310 162)"><path d="M-33-46Q-40-56-51-44l-5 17 3 3 7-15 12 8" stroke="#9d6738" stroke-width="4" stroke-linecap="round"/><path d="M-36-45Q-22-59 5-50L19-103l8-14 13 1 8 8-5 8-12 1L19-42Q15-22-5-23l-25-4Z" fill="#dfa64e"/><path d="M-29-30l-3 30h6l8-26m10-1 5 27h6l-1-27M7-35l7 35h6l-2-38" fill="#cb8a42"/><path d="M27-115l-2-10m11 10 3-10" stroke="#956337" stroke-width="2.8" stroke-linecap="round"/><path d="M27-113l-9-5 2 8m17-2 7-5-1 8" fill="#b27b3f"/><circle cx="38" cy="-109" r="1.6" fill="#292b2c"/><path d="M18-103l-9 51" stroke="#986533" stroke-width="3"/><g fill="#9c5d32"><path d="M-28-43l7-6 9 5-3 9-10 2zm17 7 8-9 8 4-2 8-7 4zm-18 5 8 3-3 8-7-2zm34-18 8-5 4 7-3 10-7-2zm9-12 3-10 7 2-2 10zm5-16 4-10 6 2-3 9zm4-14 3-9 5 3-2 7z"/></g><path d="M-32-2h6m23 0h6m11 0h6" stroke="#514137" stroke-width="4"/></g>
+<!-- Elephant -->
+<g id="elephant" transform="translate(1415 164)"><path d="M-49-38Q-52-56-25-64Q9-75 27-53Q43-63 54-44L52-26Q55-8 66-15L71-12Q65 2 53-5Q41-12 42-31l-8 1L29 0H16l-3-26H-9L-14 0H-26l-2-28-12 28h-11l4-39" fill="#89949b"/><path d="M-49-40q-12 13-17 7" stroke="#687781" stroke-width="3" stroke-linecap="round"/><path d="M22-48Q2-64 3-36Q4-21 21-26Q33-33 22-48Z" fill="#aab1b3"/><path d="M49-35q7 12 14 7-4 12-15 4" fill="#fff0cf"/><circle cx="42" cy="-46" r="1.8" fill="#333b40"/><path d="M-26-3h12m30 0h13m-80 0h11" stroke="#6b767d" stroke-width="2"/></g>
+<!-- Safari Land Cruiser -->
+<g id="safari-vehicle" transform="translate(1505 117)"><path d="M0 31V12h14l14-18h73l17 20h24l9 9v17H0Z" fill="#d3ad71"/><path d="M2 28h145v12H2Z" fill="#9d784e"/><path d="M22 13L32-2h24v15Zm39-15h30l13 15H61Z" fill="#507782"/><path d="M32-2h24v15H22Z" fill="#638d96"/><path d="M61-2h30l13 15H61Z" fill="#7aa0a3"/><path d="M59-4v37m51-17v16M20 15h93" stroke="#725b43" stroke-width="1.7"/><path d="M25-9h76v5H25Z" fill="#555d52"/><path d="M30-10v-12h65v12M25-22h75" stroke="#6e6e58" stroke-width="2.5"/><path d="M23-24h79l-5-4H29Z" fill="#cdb17e"/><path d="M6 17h10v7H6zm132 5h10v6h-10z" fill="#fff0b9"/><path d="M143 31h9v7h-9Z" fill="#4c5452"/><path d="M2 29h145" stroke="#e5c48e" stroke-width="2"/><use xlink:href="#wheel" transform="translate(29 39)"/><use xlink:href="#wheel" transform="translate(119 39)"/><path d="M69 19h9" stroke="#5a5547" stroke-width="2"/></g>
+<!-- Lion -->
+<g id="lion" transform="translate(1734 164)"><path d="M-29-33Q-48-53-56-36q-3 8 6 9" stroke="#ba7b38" stroke-width="3" stroke-linecap="round"/><path d="M-55-29q-9-3-4-10 7-1 9 8" fill="#82512e"/><path d="M-37-36Q-23-51 15-38L24-20 16-8 12 0H5l1-22-25 1-6 21h-7l3-23-8 5-5 18h-7l6-29Z" fill="#d7a04e"/><path d="M10-46Q13-58 27-55Q40-59 46-44Q53-35 45-25Q38-15 26-21Q14-18 8-30Z" fill="#976031"/><path d="M28-47q9-7 15 2l7 8-4 8H31l-6-7Z" fill="#e7b563"/><circle cx="38" cy="-41" r="1.5" fill="#40342b"/><path d="M47-36l5 2-5 3Z" fill="#5a3c2e"/><circle cx="26" cy="-48" r="4" fill="#b57a3d"/></g>
+<!-- Zebra -->
+<g id="zebra" transform="translate(1825 163)"><path d="M-31-34q-13-12-19-5" stroke="#3b4343" stroke-width="3" stroke-linecap="round"/><path d="M-37-37Q-30-51 1-46L15-71l17-2 11 13-5 10-14-2-9 27-5 25H3l1-25-17 2-7 23h-7l4-24-7 1-8 23h-7l6-30Z" fill="#f4eee1" stroke="#8d9791" stroke-width=".8"/><path d="M15-71l-4-9 7 4 5 4m7 0 4-9 4 12" fill="#424c4c"/><path d="M3-45L15-71l5 2-13 25" fill="#454b4d"/><path d="M-31-43l5 17 6 2-7-22Zm10-4 5 23h6l-5-24Zm13 0 5 23 7-1-6-22Zm15 4 4 12 4-5-3-14Zm6-13 7 9 3-6-7-9Zm7-8 6 10 6 1-7-15Zm9-4 7 13 5-3-8-10Z" fill="#4d5555"/><path d="M-42-15h8m-11 7h8m20-7h7m-9 8h7m12-8h8m-9 8h8" stroke="#4d5555" stroke-width="3"/><circle cx="33" cy="-64" r="1.4" fill="#303738"/></g>
+<use xlink:href="#grass" transform="translate(1197 165) scale(.7)"/><use xlink:href="#grass" transform="translate(1371 165) scale(.45)"/><use xlink:href="#grass" transform="translate(1690 165) scale(.65)"/><use xlink:href="#shrub" transform="translate(1918 162) scale(.68)"/>
+</g>
+</svg>

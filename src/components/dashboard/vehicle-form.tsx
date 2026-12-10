@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { locationGroups } from "@/lib/locations";
 import { Button } from "@/components/ui/button";
 import { saveVehicle } from "@/app/actions/dashboard";
 import { AreaField, CheckField, FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
@@ -20,7 +21,7 @@ export function VehicleForm({ v, locations, userId }: { v: Vehicle | null; locat
           <TextField name="dailyRate" type="number" min={0} label="From (KSh per day)" defaultValue={v?.daily_rate ?? ""} state={state} />
           <SelectField name="transmission" label="Gearbox" defaultValue={v?.transmission ?? ""} state={state} options={[["", "—"], ["Manual", "Manual"], ["Automatic", "Automatic"]]} />
           <SelectField name="fuel" label="Fuel" defaultValue={v?.fuel ?? ""} state={state} options={[["", "—"], ["Diesel", "Diesel"], ["Petrol", "Petrol"], ["Hybrid", "Hybrid"], ["Electric", "Electric"]]} />
-          <SelectField name="locationId" label="Based in" defaultValue={v?.location_id ?? ""} state={state} options={[["", "Choose…"], ...locations.map((l) => [l.id, l.name] as [number, string])]} />
+          <SelectField name="locationId" label="Based in" defaultValue={v?.location_id ?? ""} state={state} options={[["", "Choose…"]]} groups={locationGroups(locations).map((g) => ({ label: g.label, options: g.options.map((o) => [o.id, o.label] as [number, string]) }))} />
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <CheckField name="withDriver" label="With driver" defaultChecked={v?.with_driver ?? true} />

@@ -1,5 +1,5 @@
 export type Category = { id: number; slug: string; name: string; description: string | null; icon: string };
-export type Location = { id: number; slug: string; name: string; county: string | null; kind: "town" | "destination" };
+export type Location = { id: number; slug: string; name: string; county: string | null; kind: "town" | "destination" | "sub_county"; sort?: number };
 
 export type CompanyResult = {
   id: string; slug: string; name: string; tagline: string | null; description: string | null;
@@ -21,6 +21,7 @@ export type ItineraryDay = { day: number; title: string; text: string };
 
 export type CountyStat = {
   id: number; slug: string; name: string; description: string | null; image_url: string | null; featured: boolean;
+  flag_url: string | null; capital: string | null;
   tours: number; companies: number; hotels: number; vehicles: number; experts: number;
 };
 

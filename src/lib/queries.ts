@@ -11,8 +11,8 @@ export const getCategories = cache(async (): Promise<Category[]> => {
 
 export const getLocations = cache(async (): Promise<Location[]> => {
   const supabase = await createClient();
-  const { data } = await supabase.from("locations").select("id, slug, name, county, kind").order("sort");
-  return data ?? [];
+  const { data } = await supabase.from("locations").select("id, slug, name, kind, sort, c:counties(name)").order("sort").order("name");
+  return (data ?? []).map(({ c, ...l }) => ({ ...l, county: (c as unknown as { name: string } | null)?.name ?? null })) as Location[];
 });
 
 export const getCountyStats = cache(async (onlyFeatured = false): Promise<CountyStat[]> => {

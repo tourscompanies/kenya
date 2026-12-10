@@ -1,16 +1,10 @@
-import { PageTitle, Panel } from "@/components/dashboard/shell";
-import { PasswordForm, ProfileForm } from "@/components/dashboard/account-forms";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { getViewer, homeFor } from "@/lib/viewer";
 
-export default async function AccountPage() {
-  const { user, profile } = await getSessionProfile();
-  return (
-    <>
-      <PageTitle title="Account" text={user?.email} />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Your details"><ProfileForm fullName={profile?.full_name ?? ""} phone={profile?.phone ?? ""} /></Panel>
-        <Panel title="Password"><PasswordForm /></Panel>
-      </div>
-    </>
-  );
+/** Password-reset links land here and go on to the right account page. */
+export default async function AccountRedirect() {
+  const v = await getViewer();
+  if (!v) redirect("/login");
+  const home = homeFor(v);
+  redirect(home === "/admin" ? "/dashboard/customer/account" : `${home}/account`);
 }

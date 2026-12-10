@@ -1,3 +1,4 @@
+import { locationGroups } from "@/lib/locations";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LayoutGrid, Map as MapIcon, Search, SearchX } from "lucide-react";
@@ -97,8 +98,8 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
               <legend className="mb-2 text-sm font-extrabold">Location</legend>
               <select name="loc" defaultValue={sp.loc ?? ""} className="h-10 w-full rounded-lg border border-input bg-white px-2 text-sm" aria-label="Location">
                 <option value="">All of Kenya</option>
-                {locations.map((l) => (
-                  <option key={l.slug} value={l.slug}>{l.name}</option>
+                {locationGroups(locations).map((g) => (
+                  <optgroup key={g.label} label={g.label}>{g.options.map((o) => <option key={o.slug} value={o.slug}>{o.label}</option>)}</optgroup>
                 ))}
               </select>
             </fieldset>

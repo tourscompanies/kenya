@@ -1,3 +1,5 @@
+import { Track } from "@/components/site/track";
+import { FavouriteButton } from "@/components/site/favourite-button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -104,6 +106,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
     <div className="bg-cream">
       {!p.is_sample && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
 
+      <Track view="package_view" package={p.id} />
       <div className="wrap pt-6">
         <nav className="mb-4 text-xs text-muted" aria-label="Breadcrumb">
           <Link href="/" className="hover:underline">Home</Link> / <Link href="/packages" className="hover:underline">Tours</Link>
@@ -127,7 +130,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
             <h1 className="max-w-[900px] text-[clamp(30px,4.2vw,52px)] font-extrabold">{p.title}</h1>
             <p className="mt-1.5 text-sm text-muted">By <Link href={`/companies/${p.company.slug}`} className="font-bold text-ink underline">{p.company.name}</Link></p>
           </div>
-          <ShareButtons url={url} title={p.title} />
+          <div className="flex items-center gap-2"><FavouriteButton kind="package" id={p.id} label /><ShareButtons url={url} title={p.title} /></div>
         </div>
         <dl className="mt-6 grid grid-cols-2 gap-4 rounded-2xl bg-white p-5 sm:grid-cols-3 lg:grid-cols-7">
           <div className="col-span-2 sm:col-span-3 lg:col-span-1 lg:border-r lg:border-line lg:pr-3">

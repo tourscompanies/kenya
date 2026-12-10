@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { locationGroups } from "@/lib/locations";
 import { useState } from "react";
 import Link from "next/link";
 import { List, MapPin, Search } from "lucide-react";
@@ -65,12 +66,9 @@ export function SearchForm({ categories, locations }: { categories: Category[]; 
             <MapPin className="size-5 shrink-0" />
             <select className={ctrl} value={loc} onChange={(e) => setLoc(e.target.value)}>
               <option value="">All locations</option>
-              <optgroup label="Towns">
-                {locations.filter((l) => l.kind === "town").map((l) => <option key={l.slug} value={l.slug}>{l.name}</option>)}
-              </optgroup>
-              <optgroup label="Destinations">
-                {locations.filter((l) => l.kind === "destination").map((l) => <option key={l.slug} value={l.slug}>{l.name}</option>)}
-              </optgroup>
+              {locationGroups(locations).map((g) => (
+                <optgroup key={g.label} label={g.label}>{g.options.map((o) => <option key={o.slug} value={o.slug}>{o.label}</option>)}</optgroup>
+              ))}
             </select>
           </span>
         </label>

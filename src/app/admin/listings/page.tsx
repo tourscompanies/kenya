@@ -1,3 +1,4 @@
+import { requirePerm } from "@/lib/viewer";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
@@ -8,6 +9,7 @@ import { cn, formatKes } from "@/lib/utils";
 const tabs = { packages: ["Packages", "/packages", "price_from", "title"], hotels: ["Hotels", "/hotels", "price_from", "name"], vehicles: ["Car hire", "/car-hire", "daily_rate", "name"] } as const;
 
 export default async function AdminListings({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
+  await requirePerm("listings.feature");
   const { t = "packages" } = await searchParams;
   const table = (t in tabs ? t : "packages") as keyof typeof tabs;
   const [, publicPath, priceCol, nameCol] = tabs[table];

@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { locationGroups } from "@/lib/locations";
 import { Button } from "@/components/ui/button";
 import { saveCompany } from "@/app/actions/dashboard";
 import { AreaField, FormNotice, ImageUpload, SelectField, TextField } from "./fields";
@@ -22,7 +23,7 @@ export function CompanyForm({ c, categories, locations, userId, defaultEmail }: 
           <TextField name="name" label="Company name" required defaultValue={c?.name} state={state} />
           <TextField name="tagline" label="Tagline" defaultValue={c?.tagline ?? ""} placeholder="e.g. Private safaris from Nairobi" state={state} />
           <SelectField name="categoryId" label="Main category" defaultValue={c?.category_id ?? ""} state={state} options={[["", "Choose…"], ...categories.map((x) => [x.id, x.name] as [number, string])]} />
-          <SelectField name="locationId" label="Based in" defaultValue={c?.location_id ?? ""} state={state} options={[["", "Choose…"], ...locations.filter((l) => l.kind === "town").map((x) => [x.id, x.name] as [number, string])]} />
+          <SelectField name="locationId" label="Based in" defaultValue={c?.location_id ?? ""} state={state} options={[["", "Choose…"]]} groups={locationGroups(locations).map((g) => ({ label: g.label, options: g.options.map((o) => [o.id, o.label] as [number, string]) }))} />
         </div>
         <AreaField name="description" label="About your company" rows={6} defaultValue={c?.description ?? ""} state={state} hint="What you do, how long you’ve operated, what makes your trips different." />
         <div className="grid gap-4 md:grid-cols-2">

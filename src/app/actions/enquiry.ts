@@ -80,7 +80,9 @@ export async function submitEnquiry(input: EnquiryInput): Promise<EnquiryResult>
 
   const travellers = d.kind === "booking" ? Math.max(1, (d.adults ?? 0) + (d.youths ?? 0) + (d.children ?? 0)) : d.travellers;
   const message = [lines.join("\n"), d.message].filter(Boolean).join("\n\n");
+  const { data: { user } } = await supabase.auth.getUser();
   const { error } = await supabase.from("enquiries").insert({
+    customer_id: user?.id ?? null,
     company_id: company.id,
     package_id: d.packageId || null,
     departure_id: d.departureId || null,
@@ -113,7 +115,7 @@ export async function submitEnquiry(input: EnquiryInput): Promise<EnquiryResult>
         travellers,
         travelDate: d.travelDate || undefined,
         message: message || undefined,
-        dashboardUrl: `${siteUrl()}/dashboard/enquiries`,
+        dashboardUrl: `${siteUrl()}/dashboard/company/enquiries`,
       })
     : false;
   return { ok: true, emailed };
@@ -128,6 +130,7 @@ export async function submitReview(input: ReviewInput): Promise<ReviewResult> {
   if (d.website) return { ok: true };
   if (limited("rev:" + (await clientIp()))) return { ok: false, error: "Please wait a few minutes before posting another review." };
   const supabase = await createClient();
-  const { error } = await supabase.from("reviews").insert({ package_id: d.packageId, name: d.name, email: d.email, rating: d.rating, title: d.title || null, body: d.body });
+  const { data: { user } } = await supabase.auth.getUser();
+  const { error } = await supabase.from("reviews").insert({ user_id: user?.id ?? null, package_id: d.packageId, name: d.name, email: d.email, rating: d.rating, title: d.title || null, body: d.body });
   return error ? { ok: false, error: "We couldn’t save your review. Please try again." } : { ok: true };
 }

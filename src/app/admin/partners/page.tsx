@@ -1,3 +1,4 @@
+import { requirePerm } from "@/lib/viewer";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,6 +7,7 @@ import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AdminList() {
+  await requirePerm("content.manage");
   const supabase = await createClient();
   const { data } = await supabase.from("partners").select("*").order("sort").order("name");
   return (

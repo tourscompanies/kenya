@@ -1,5 +1,5 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,18 +35,30 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: bool
   );
 }
 
-export function SignupForm() {
+export function SignupForm({ defaultType = "company" }: { defaultType?: "company" | "customer" }) {
   const [state, action, pending] = useActionState(signUp, undefined);
+  const [type, setType] = useState(defaultType);
   if (state?.message) return <Notice state={state} />;
   return (
     <form action={action} className="space-y-4">
       <Notice state={state} />
+      <fieldset>
+        <legend className="mb-2 text-sm font-bold">I want to</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {([["customer", "Plan a trip", "Save tours and track enquiries"], ["company", "List my business", "Tour operator, hotel or car hire"]] as const).map(([v, t, d]) => (
+            <label key={v} className={`cursor-pointer rounded-xl border-2 p-3 text-sm transition ${type === v ? "border-brand bg-brand-mint" : "border-line hover:border-brand/50"}`}>
+              <input type="radio" name="accountType" value={v} checked={type === v} onChange={() => setType(v)} className="sr-only" />
+              <strong className="block">{t}</strong><span className="text-xs text-muted">{d}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <div>
         <Label htmlFor="fullName">Your name</Label>
         <Input id="fullName" name="fullName" autoComplete="name" />
       </div>
       <div>
-        <Label htmlFor="email">Work email</Label>
+        <Label htmlFor="email">{type === "company" ? "Work email" : "Email"}</Label>
         <Input id="email" name="email" type="email" autoComplete="email" required />
       </div>
       <div>

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Logo } from "./logo";
+import { NewsletterForm } from "./newsletter-form";
 
 export function Footer() {
   const col = "mb-2.5 block text-[13px] hover:text-white hover:underline";
   return (
-    <footer className="mt-16 bg-brand-deep pb-5 pt-12 text-[#d0e0d2]">
+    <footer className="mt-16 bg-brand-deep pt-12 text-[#d0e0d2]">
       <div className="wrap">
         <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.55fr_1fr_1fr_1fr]">
           <div className="sm:col-span-2 lg:col-span-1">
@@ -12,6 +13,8 @@ export function Footer() {
             <p className="mt-4 max-w-[290px] text-[13px] text-[#b2c5b4]">
               An independent directory connecting travellers with tour companies, safari operators and travel agencies across Kenya.
             </p>
+            <h3 className="mb-2.5 mt-6 text-sm font-bold text-white">Travel ideas in your inbox</h3>
+            <div className="max-w-[320px]"><NewsletterForm /></div>
           </div>
           <div>
             <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">Explore</h3>
@@ -38,7 +41,8 @@ export function Footer() {
             <Link className={col} href="/for-businesses">How listings work</Link>
             <Link className={col} href="/top-companies">Claim a top rank</Link>
             <Link className={col} href="/partners">Our partners</Link>
-            <Link className={col} href="/login">Business sign in</Link>
+            <Link className={col} href="/login">Sign in</Link>
+            <Link className={col} href="/signup?type=customer">Traveller account</Link>
           </div>
         </div>
         <div className="mt-8 flex flex-wrap justify-between gap-4 border-t border-white/15 pt-5 text-[11px] text-[#a8bcab]">
@@ -53,6 +57,9 @@ export function Footer() {
           <a className="underline" href="https://unsplash.com/photos/the-sun-is-setting-over-the-beach-with-palm-trees-Z-yATRnA0es">Flo P</a>.
         </p>
       </div>
+      {/* Illustrated Kenya skyline: decorative, full width, sits on the very bottom edge */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/kenya-tourism-footer.svg" alt="" aria-hidden width={1944} height={171} loading="lazy" decoding="async" className="mt-6 block h-auto w-full select-none" />
     </footer>
   );
 }
