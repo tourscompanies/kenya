@@ -12,6 +12,13 @@ export const enquirySchema = z.object({
   companyId: z.uuid(),
   packageId: z.uuid().optional().or(z.literal("")),
   departureId: z.uuid().optional().or(z.literal("")),
+  hotelId: z.uuid().optional().or(z.literal("")),
+  vehicleId: z.uuid().optional().or(z.literal("")),
+  kind: z.enum(["enquiry", "booking"]).optional(),
+  adults: z.coerce.number().int().min(0).max(100).optional(),
+  youths: z.coerce.number().int().min(0).max(100).optional(),
+  children: z.coerce.number().int().min(0).max(100).optional(),
+  extras: z.array(z.string().max(120)).max(20).optional(),
   name: z.string().trim().min(2, "Enter your name").max(120),
   email: z.email("Enter a valid email address").max(200),
   phone,
@@ -68,6 +75,14 @@ export const packageSchema = z.object({
   suits: list,
   itinerary: list,
   coverUrl: url,
+  gallery: list,
+  minAge: z.coerce.number().int().min(0).max(99).optional().or(z.literal("")),
+  languages: list,
+  videoUrl: url,
+  youthPrice: z.coerce.number().int().min(0).optional().or(z.literal("")),
+  childPrice: z.coerce.number().int().min(0).optional().or(z.literal("")),
+  extras: list,
+  faqs: list,
   status: z.enum(["draft", "published"]),
 });
 
@@ -98,4 +113,112 @@ export function parseSuits(lines: string[]) {
 /** "Title: text" lines → [{day, title, text}] */
 export function parseItinerary(lines: string[]) {
   return parseSuits(lines).map((s, i) => ({ day: i + 1, ...s }));
+}
+
+export const reviewSchema = z.object({
+  packageId: z.uuid(),
+  name: z.string().trim().min(2, "Enter your name").max(80),
+  email: z.email("Enter a valid email address").max(200),
+  rating: z.coerce.number().int().min(1, "Choose a rating").max(5),
+  title: z.string().trim().max(120).optional().or(z.literal("")),
+  body: z.string().trim().min(10, "Write at least a sentence").max(3000),
+  website: z.string().max(0).optional().or(z.literal("")),
+});
+export type ReviewInput = z.input<typeof reviewSchema>;
+
+export const hotelSchema = z.object({
+  name: z.string().trim().min(2, "Enter a name").max(140),
+  hotelType: z.string().trim().min(2).max(40),
+  starRating: z.coerce.number().int().min(1).max(5).optional().or(z.literal("")),
+  summary: z.string().trim().max(300).optional().or(z.literal("")),
+  description: z.string().trim().max(8000).optional().or(z.literal("")),
+  locationId: z.coerce.number().int().positive("Choose a location"),
+  address: z.string().trim().max(240).optional().or(z.literal("")),
+  priceFrom: z.coerce.number().int().min(0).optional().or(z.literal("")),
+  amenities: list,
+  rooms: list,
+  checkIn: z.string().trim().max(20).optional().or(z.literal("")),
+  checkOut: z.string().trim().max(20).optional().or(z.literal("")),
+  phone,
+  whatsapp: phone,
+  email: z.email().optional().or(z.literal("")),
+  coverUrl: url,
+  gallery: list,
+  status: z.enum(["draft", "published"]),
+});
+
+export const vehicleSchema = z.object({
+  name: z.string().trim().min(2, "Enter a name").max(140),
+  vehicleType: z.string().trim().min(2).max(60),
+  seats: z.coerce.number().int().min(1).max(80).optional().or(z.literal("")),
+  transmission: z.enum(["Automatic", "Manual"]).optional().or(z.literal("")),
+  fuel: z.string().trim().max(30).optional().or(z.literal("")),
+  dailyRate: z.coerce.number().int().min(0).optional().or(z.literal("")),
+  withDriver: z.coerce.boolean(),
+  selfDrive: z.coerce.boolean(),
+  popUpRoof: z.coerce.boolean(),
+  features: list,
+  description: z.string().trim().max(5000).optional().or(z.literal("")),
+  locationId: z.coerce.number().int().positive("Choose a location"),
+  coverUrl: url,
+  gallery: list,
+  status: z.enum(["draft", "published"]),
+});
+
+export const expertSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  title: z.string().trim().max(120).optional().or(z.literal("")),
+  bio: z.string().trim().max(2000).optional().or(z.literal("")),
+  photoUrl: url,
+  countyId: z.coerce.number().int().positive().optional().or(z.literal("")),
+  whatsapp: phone,
+  phone,
+  email: z.email().optional().or(z.literal("")),
+  languages: list,
+  specialties: list,
+  popular: z.coerce.boolean(),
+  active: z.coerce.boolean(),
+  sort: z.coerce.number().int().min(0).max(10000).optional().or(z.literal("")),
+});
+
+export const partnerSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  logoUrl: url,
+  website: url,
+  description: z.string().trim().max(600).optional().or(z.literal("")),
+  kind: z.string().trim().max(40).optional().or(z.literal("")),
+  active: z.coerce.boolean(),
+  sort: z.coerce.number().int().min(0).max(10000).optional().or(z.literal("")),
+});
+
+export const bidSchema = z.object({
+  scope: z.enum(["overall", "category", "county"]),
+  scopeSlug: z.string().trim().max(80).optional().or(z.literal("")),
+  amount: z.coerce.number().int().min(100, "The minimum bid is KSh 100").max(10_000_000),
+});
+
+/** "Name: price" or "Name: price: sleeps" lines → rooms */
+export function parseRooms(lines: string[]) {
+  return lines.map((l) => {
+    const [name, price, sleeps] = l.split(":").map((x) => x.trim());
+    return { name, price: price ? Number(price.replace(/\D/g, "")) || null : null, sleeps: sleeps ? Number(sleeps.replace(/\D/g, "")) || null : null };
+  });
+}
+/** "Name: price: person|booking" lines → extras */
+export function parseExtras(lines: string[]) {
+  return lines
+    .map((l) => {
+      const [name, price, per] = l.split(":").map((x) => x.trim());
+      return { name, price: Number((price ?? "").replace(/\D/g, "")) || 0, per: per?.toLowerCase().startsWith("b") ? "booking" : "person" };
+    })
+    .filter((e) => e.name);
+}
+/** "Question? Answer" pairs, one per line, split on the first "?" */
+export function parseFaqs(lines: string[]) {
+  return lines
+    .map((l) => {
+      const i = l.indexOf("?");
+      return i > 0 ? { q: l.slice(0, i + 1).trim(), a: l.slice(i + 1).replace(/^\s*[:\-–]\s*/, "").trim() } : { q: l, a: "" };
+    })
+    .filter((f) => f.q);
 }

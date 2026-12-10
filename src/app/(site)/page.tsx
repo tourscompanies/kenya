@@ -6,14 +6,13 @@ import { CompanyCard } from "@/components/site/company-card";
 import { PackageCard } from "@/components/site/package-card";
 import { CategoryIcon } from "@/components/site/icons";
 import { createClient } from "@/lib/supabase/server";
-import { getCategories, getLocations } from "@/lib/queries";
-import type { CompanyResult, PackageResult } from "@/lib/types";
+import { getCategories, getCountyStats, getLocations, HOTEL_SELECT, VEHICLE_SELECT } from "@/lib/queries";
+import type { CompanyResult, Hotel, PackageResult, Vehicle } from "@/lib/types";
+import { CountyCard } from "@/components/site/county-card";
+import { HotelCard } from "@/components/site/hotel-card";
+import { VehicleCard } from "@/components/site/vehicle-card";
+import { ExperienceTabs } from "@/components/site/experience-tabs";
 
-const destinations = [
-  { slug: "maasai-mara", name: "Maasai Mara", kicker: "Wildlife & safari", text: "Open plains & extraordinary wildlife", img: "https://images.unsplash.com/photo-1745526220488-6d7b179ac084?auto=format&fit=crop&w=1100&q=80" },
-  { slug: "amboseli", name: "Amboseli", kicker: "Nature & adventure", text: "Elephants & mountain views", img: "https://images.unsplash.com/photo-1791714703346-c06e7e5adb82?auto=format&fit=crop&w=900&q=80" },
-  { slug: "diani", name: "Diani Beach", kicker: "Sun, sand & sea", text: "Escape to the Kenyan coast", img: "https://images.unsplash.com/photo-1691161510065-298039a5b51b?auto=format&fit=crop&w=900&q=80" },
-];
 
 const faqs = [
   ["How do I check whether a tour company is licensed?", "Ask the provider for its current tourism licence and confirm its details through the Tourism Regulatory Authority. A directory listing alone is not proof of licensing."],
@@ -24,12 +23,17 @@ const faqs = [
 
 export default async function HomePage() {
   const supabase = await createClient();
-  const [categories, locations, companiesRes, packagesRes] = await Promise.all([
+  const [categories, locations, companiesRes, packagesRes, counties, hotelsRes, vehiclesRes] = await Promise.all([
     getCategories(),
     getLocations(),
     supabase.rpc("search_companies", { lim: 6 }),
-    supabase.rpc("search_packages", { lim: 3 }),
+    supabase.rpc("search_packages", { lim: 6 }),
+    getCountyStats(true),
+    supabase.from("hotels").select(HOTEL_SELECT).eq("status", "published").eq("company.status", "approved").order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(6),
+    supabase.from("vehicles").select(VEHICLE_SELECT).eq("status", "published").eq("company.status", "approved").order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(6),
   ]);
+  const hotels = (hotelsRes.data ?? []) as unknown as Hotel[];
+  const vehicles = (vehiclesRes.data ?? []) as unknown as Vehicle[];
   const companies = (companiesRes.data ?? []) as CompanyResult[];
   const packages = (packagesRes.data ?? []) as PackageResult[];
   const iconFor = (slug: string | null) => categories.find((c) => c.slug === slug)?.icon;
@@ -109,54 +113,43 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-[#e3e7de] bg-[#f0f2eb] py-12 md:py-[70px]" id="companies">
+      <section className="border-y border-[#e3e7de] bg-[#f0f2eb] py-12 md:py-[70px]" id="destinations">
         <div className="wrap">
-          <SectionHeading eyebrow="The directory" title="Explore tour companies in Kenya" text="Discover travel specialists by location, service and the type of trip you want to take." link={{ href: "/companies", label: "View all companies" }} />
-          <div className="grid gap-[18px] md:grid-cols-2 xl:grid-cols-3">
-            {companies.map((c) => (
-              <CompanyCard key={c.id} c={c} icon={iconFor(c.category_slug)} />
+          <SectionHeading eyebrow="From the savanna to the sea" title="Featured counties" text="Pick a county to see its tours, companies, hotels and car hire." link={{ href: "/counties", label: "All 47 counties" }} />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {counties.slice(0, 8).map((c, i) => (
+              <div key={c.slug} className={i === 0 ? "sm:col-span-2 lg:row-span-2" : ""}>
+                <CountyCard c={c} i={i} large={i === 0} />
+              </div>
             ))}
-          </div>
-          {hasSamples && <p className="mt-3.5 text-[11px] text-[#6d796e]">Listings marked “Sample” are fictional examples, not licensed or verified businesses.</p>}
-        </div>
-      </section>
-
-      <section className="border-b border-line bg-white py-12 md:py-[70px]" id="packages">
-        <div className="wrap">
-          <SectionHeading eyebrow="Find your next adventure" title="Explore travel packages in Kenya" text="Browse itineraries from different tour companies and travel agencies. Compare destinations, prices and inclusions before making an enquiry." link={{ href: "/packages", label: "View all packages" }} />
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {packages.map((p) => (
-              <PackageCard key={p.id} p={p} />
-            ))}
-          </div>
-          <div className="mt-7 text-center">
-            <Button asChild variant="accent">
-              <Link href="/packages">Browse all travel packages <ArrowRight /></Link>
-            </Button>
           </div>
         </div>
       </section>
 
-      <section className="py-12 md:py-[70px]" id="destinations">
+      <section className="bg-white py-12 md:py-[70px]" id="experiences">
         <div className="wrap">
-          <SectionHeading eyebrow="From the savanna to the sea" title="Where will Kenya take you?" text="Find local operators who specialise in the places you want to explore." link={{ href: "/companies?cat=safari-operators", label: "Explore safari operators" }} />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1.28fr_1fr_1fr]">
-            {destinations.map((d, i) => (
-              <Link
-                key={d.slug}
-                href={`/packages?loc=${d.slug}`}
-                className={`relative isolate flex min-h-[220px] items-end overflow-hidden rounded-[14px] bg-[#50664c] bg-cover bg-center p-4 text-white hover:outline-3 hover:outline-offset-2 hover:outline-accent md:min-h-[292px] md:p-6 ${i === 0 ? "sm:col-span-2 lg:col-span-1" : ""}`}
-                style={{ backgroundImage: `url('${d.img}')` }}
-              >
-                <span className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,#10291fdf_0%,#152a2220_75%)]" />
-                <span>
-                  <small className="block text-[10px] font-extrabold uppercase tracking-[0.13em]">{d.kicker}</small>
-                  <span className="my-1.5 block text-[22px] font-extrabold md:text-[26px]">{d.name}</span>
-                  <span className="block text-[13px] text-[#e9eee7]">{d.text}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
+          <SectionHeading eyebrow="Handpicked across Kenya" title="Top local experiences" text="Featured companies, packages, places to stay and vehicles, chosen by our team." />
+          <ExperienceTabs
+            tabs={[
+              {
+                id: "companies", label: "Featured companies", href: "/companies", more: "View all companies",
+                content: <div className="grid gap-[18px] md:grid-cols-2 xl:grid-cols-3">{companies.map((c) => <CompanyCard key={c.id} c={c} icon={iconFor(c.category_slug)} />)}</div>,
+              },
+              {
+                id: "packages", label: "Featured packages", href: "/packages", more: "View all packages",
+                content: <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{packages.map((p) => <PackageCard key={p.id} p={p} />)}</div>,
+              },
+              {
+                id: "hotels", label: "Featured hotels", href: "/hotels", more: "View all hotels & lodges",
+                content: hotels.length ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{hotels.map((h) => <HotelCard key={h.id} h={h} />)}</div> : <Empty text="No hotels listed yet." />,
+              },
+              {
+                id: "cars", label: "Featured car hire", href: "/car-hire", more: "View all car hire",
+                content: vehicles.length ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{vehicles.map((v) => <VehicleCard key={v.id} v={v} />)}</div> : <Empty text="No vehicles listed yet." />,
+              },
+            ]}
+          />
+          {hasSamples && <p className="mt-6 text-center text-[11px] text-[#6d796e]">Listings marked “Sample” are fictional examples, not licensed or verified businesses.</p>}
         </div>
       </section>
 
@@ -251,4 +244,8 @@ function SectionHeading({ eyebrow, title, text, link }: { eyebrow: string; title
       )}
     </div>
   );
+}
+
+function Empty({ text }: { text: string }) {
+  return <p className="rounded-2xl border border-dashed border-line bg-paper p-8 text-center text-sm text-muted">{text}</p>;
 }

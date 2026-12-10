@@ -54,3 +54,27 @@ export function seatsLabel(left: number) {
   if (left <= 3) return `${["", "One", "Two", "Three"][left]} places left`;
   return "Available";
 }
+
+/** Normalises a Kenyan phone number for wa.me links: 0712 345 678 → 254712345678. */
+export function waNumber(phone: string | null | undefined) {
+  if (!phone) return null;
+  let d = phone.replace(/\D/g, "");
+  if (d.startsWith("0")) d = "254" + d.slice(1);
+  if (d.length === 9 && /^[17]/.test(d)) d = "254" + d;
+  return d.length >= 10 ? d : null;
+}
+
+export function waLink(phone: string | null | undefined, message: string) {
+  const n = waNumber(phone) ?? waNumber(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER);
+  return n ? `https://wa.me/${n}?text=${encodeURIComponent(message)}` : null;
+}
+
+export function plural(n: number, one: string, many = one + "s") {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** Contact link for "get in touch" buttons: the site's email when configured, otherwise the business sign-up page. */
+export function contactHref(subject: string) {
+  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+  return email ? `mailto:${email}?subject=${encodeURIComponent(subject)}` : "/for-businesses";
+}

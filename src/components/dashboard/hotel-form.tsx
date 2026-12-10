@@ -1,0 +1,50 @@
+"use client";
+import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { saveHotel } from "@/app/actions/dashboard";
+import { AreaField, FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
+import { HOTEL_TYPES } from "@/lib/constants";
+import type { Hotel, Location } from "@/lib/types";
+
+export function HotelForm({ h, locations, userId }: { h: Hotel | null; locations: Location[]; userId: string }) {
+  const [state, action, pending] = useActionState(saveHotel, undefined);
+  return (
+    <form action={action} className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      {h && <input type="hidden" name="id" value={h.id} />}
+      <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">
+        <FormNotice state={state} />
+        <div className="grid gap-4 md:grid-cols-3">
+          <TextField name="name" label="Property name" required defaultValue={h?.name} state={state} className="md:col-span-3" />
+          <SelectField name="hotelType" label="Type" defaultValue={h?.hotel_type ?? "Hotel"} state={state} options={HOTEL_TYPES.map((t) => [t, t] as [string, string])} />
+          <SelectField name="starRating" label="Star rating" defaultValue={h?.star_rating ?? ""} state={state} options={[["", "Not rated"], ["1", "1 star"], ["2", "2 stars"], ["3", "3 stars"], ["4", "4 stars"], ["5", "5 stars"]]} />
+          <TextField name="priceFrom" type="number" min={0} label="From (KSh per night)" defaultValue={h?.price_from ?? ""} state={state} />
+          <SelectField name="locationId" label="Location" defaultValue={h?.location_id ?? ""} state={state} options={[["", "Choose…"], ...locations.map((l) => [l.id, l.name] as [number, string])]} />
+          <TextField name="address" label="Address" defaultValue={h?.address ?? ""} state={state} className="md:col-span-2" />
+          <TextField name="checkIn" label="Check-in" defaultValue={h?.check_in ?? ""} placeholder="14:00" state={state} />
+          <TextField name="checkOut" label="Check-out" defaultValue={h?.check_out ?? ""} placeholder="10:00" state={state} />
+        </div>
+        <TextField name="summary" label="Short summary" defaultValue={h?.summary ?? ""} state={state} />
+        <AreaField name="description" label="Description" rows={5} defaultValue={h?.description ?? ""} state={state} />
+        <div className="grid gap-4 md:grid-cols-2">
+          <AreaField name="rooms" label="Rooms (one per line, “Name: price: sleeps”)" rows={4} defaultValue={(h?.rooms ?? []).map((r) => [r.name, r.price ?? "", r.sleeps ?? ""].join(": ")).join("\n")} state={state} placeholder={"Twin room: 12000: 2\nFamily room: 21000: 4"} />
+          <AreaField name="amenities" label="Amenities (one per line)" rows={4} defaultValue={(h?.amenities ?? []).join("\n")} state={state} placeholder={"Pool\nWi-Fi\nRestaurant"} />
+        </div>
+        <h2 className="border-t border-line pt-5 font-extrabold">Booking contacts</h2>
+        <p className="-mt-3 text-xs text-muted">Leave blank to use your company’s details. WhatsApp powers the “Book on WhatsApp” button.</p>
+        <div className="grid gap-4 md:grid-cols-3">
+          <TextField name="whatsapp" type="tel" label="WhatsApp" defaultValue={h?.whatsapp ?? ""} placeholder="+254 7…" state={state} />
+          <TextField name="phone" type="tel" label="Phone" defaultValue={h?.phone ?? ""} state={state} />
+          <TextField name="email" type="email" label="Reservations email" defaultValue={h?.email ?? ""} state={state} />
+        </div>
+      </div>
+      <div className="space-y-5">
+        <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">
+          <ImageUpload name="coverUrl" label="Cover photo" userId={userId} defaultValue={h?.cover_url} />
+          <MultiImageUpload name="gallery" label="Gallery photos" userId={userId} defaultValue={h?.gallery ?? []} />
+          <SelectField name="status" label="Visibility" defaultValue={h?.status ?? "draft"} state={state} options={[["draft", "Draft (hidden)"], ["published", "Published"]]} />
+        </div>
+        <Button type="submit" className="w-full" disabled={pending}>{pending ? "Saving…" : h ? "Save property" : "Add property"}</Button>
+      </div>
+    </form>
+  );
+}

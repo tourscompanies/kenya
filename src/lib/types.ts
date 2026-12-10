@@ -18,3 +18,39 @@ export type PackageResult = {
 export type Departure = { id: string; start_date: string; end_date: string; seats_total: number; seats_left: number; price: number | null };
 export type Suit = { title: string; text: string };
 export type ItineraryDay = { day: number; title: string; text: string };
+
+export type CountyStat = {
+  id: number; slug: string; name: string; description: string | null; image_url: string | null; featured: boolean;
+  tours: number; companies: number; hotels: number; vehicles: number; experts: number;
+};
+
+export type Hotel = {
+  id: string; slug: string; name: string; hotel_type: string; star_rating: number | null; summary: string | null; description: string | null;
+  price_from: number | null; currency: string; amenities: string[]; rooms: { name: string; price: number | null; sleeps: number | null }[];
+  check_in: string | null; check_out: string | null; cover_url: string | null; gallery: string[]; phone: string | null; whatsapp: string | null; email: string | null;
+  address: string | null; featured: boolean; is_sample: boolean; status: string; location_id: number | null;
+  location?: { name: string; slug: string; county?: { name: string; slug: string } | null } | null;
+  company?: { id: string; name: string; slug: string; whatsapp: string | null; phone: string | null; is_sample: boolean } | null;
+};
+
+export type Vehicle = {
+  id: string; slug: string; name: string; vehicle_type: string; seats: number | null; transmission: string | null; fuel: string | null;
+  daily_rate: number | null; currency: string; with_driver: boolean; self_drive: boolean; pop_up_roof: boolean; features: string[];
+  description: string | null; cover_url: string | null; gallery: string[]; featured: boolean; is_sample: boolean; status: string; location_id: number | null;
+  location?: { name: string; slug: string; county?: { name: string; slug: string } | null } | null;
+  company?: { id: string; name: string; slug: string; whatsapp: string | null; phone: string | null; is_sample: boolean } | null;
+};
+
+export type Expert = {
+  id: string; name: string; title: string | null; bio: string | null; photo_url: string | null; whatsapp: string | null; phone: string | null;
+  email: string | null; languages: string[]; specialties: string[]; popular: boolean; is_sample: boolean; active: boolean; sort: number;
+  county_id: number | null; county?: { name: string; slug: string } | null;
+};
+
+export type Partner = { id: string; name: string; logo_url: string | null; website: string | null; description: string | null; kind: string; active: boolean; sort: number };
+export type Extra = { name: string; price: number; per: "person" | "booking" };
+export type Faq = { q: string; a: string };
+export type BoardRow = {
+  place: number; company_id: string; name: string; slug: string; tagline: string | null; logo_url: string | null; category: string | null;
+  location: string | null; is_sample: boolean; amount: number; claims: number; last_claim: string | null; total: number;
+};

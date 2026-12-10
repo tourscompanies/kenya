@@ -1,0 +1,98 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { PageHero, SectionTitle } from "@/components/site/page-hero";
+import { PackageCard } from "@/components/site/package-card";
+import { CompanyCard } from "@/components/site/company-card";
+import { HotelCard } from "@/components/site/hotel-card";
+import { VehicleCard } from "@/components/site/vehicle-card";
+import { ExpertCard } from "@/components/site/expert-card";
+import { createClient } from "@/lib/supabase/server";
+import { getCategories, getCountyStats, HOTEL_SELECT_COUNTY, VEHICLE_SELECT_COUNTY } from "@/lib/queries";
+import type { CompanyResult, Expert, Hotel, PackageResult, Vehicle } from "@/lib/types";
+import { plural } from "@/lib/utils";
+
+const getCounty = cache(async (slug: string) => (await getCountyStats()).find((c) => c.slug === slug));
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const c = await getCounty((await params).slug);
+  if (!c) return { title: "County not found" };
+  return {
+    title: `Tours, Hotels & Car Hire in ${c.name} County`,
+    description: `${plural(c.tours, "tour")} and travel companies in ${c.name} County, Kenya. ${c.description ?? ""}`.trim().slice(0, 155),
+    alternates: { canonical: `/counties/${c.slug}` },
+  };
+}
+
+export default async function CountyPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const c = await getCounty(slug);
+  if (!c) notFound();
+  const supabase = await createClient();
+  const [pk, co, ho, ve, ex, categories] = await Promise.all([
+    supabase.rpc("search_packages", { county: slug, lim: 6 }),
+    supabase.rpc("search_companies", { county: slug, lim: 6 }),
+    supabase.from("hotels").select(HOTEL_SELECT_COUNTY).eq("status", "published").eq("company.status", "approved").eq("location.county.slug", slug).order("featured", { ascending: false }).limit(6),
+    supabase.from("vehicles").select(VEHICLE_SELECT_COUNTY).eq("status", "published").eq("company.status", "approved").eq("location.county.slug", slug).order("featured", { ascending: false }).limit(6),
+    supabase.from("experts").select("*, county:counties(name, slug)").eq("county_id", c.id).order("popular", { ascending: false }).order("sort").limit(4),
+    getCategories(),
+  ]);
+  const packages = (pk.data ?? []) as PackageResult[];
+  const companies = (co.data ?? []) as CompanyResult[];
+  const hotels = (ho.data ?? []) as unknown as Hotel[];
+  const vehicles = (ve.data ?? []) as unknown as Vehicle[];
+  const experts = (ex.data ?? []) as Expert[];
+  const nothing = !packages.length && !companies.length && !hotels.length && !vehicles.length && !experts.length;
+
+  return (
+    <>
+      <PageHero crumb={[{ href: "/counties", label: "Counties" }, { label: c.name }]} title={`${c.name} County`} text={c.description ?? `Tours, companies, hotels and car hire in ${c.name} County, Kenya.`} image={c.image_url}>
+        <div className="mt-5 flex flex-wrap gap-2 text-sm">
+          {[[c.tours, "tour"], [c.companies, "company", "companies"], [c.hotels, "hotel"], [c.vehicles, "vehicle"], [c.experts, "expert"]].map(([n, one, many]) => (
+            <span key={one as string} className="rounded-full bg-white/15 px-3.5 py-1.5 font-bold backdrop-blur">{plural(n as number, one as string, many as string | undefined)}</span>
+          ))}
+        </div>
+      </PageHero>
+      <div className="wrap space-y-14 py-10">
+        {nothing && (
+          <div className="rounded-2xl border border-line bg-white p-10 text-center">
+            <h2 className="text-xl font-extrabold">Nothing listed in {c.name} yet</h2>
+            <p className="mt-1 text-sm text-muted">Run tours or a hotel here? Be the first to list.</p>
+            <Link href="/signup" className="mt-4 inline-flex h-11 items-center rounded-[9px] bg-brand px-5 text-sm font-bold text-white">List your business</Link>
+          </div>
+        )}
+        {packages.length > 0 && (
+          <section>
+            <SectionTitle eyebrow="Tours" title={`Tours in ${c.name}`} link={{ href: `/packages?county=${slug}`, label: "All tours" }} />
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{packages.map((p) => <PackageCard key={p.id} p={p} />)}</div>
+          </section>
+        )}
+        {companies.length > 0 && (
+          <section>
+            <SectionTitle eyebrow="Companies" title={`Tour companies in ${c.name}`} link={{ href: `/companies?county=${slug}`, label: "All companies" }} />
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{companies.map((x) => <CompanyCard key={x.id} c={x} icon={categories.find((k) => k.slug === x.category_slug)?.icon} />)}</div>
+          </section>
+        )}
+        {hotels.length > 0 && (
+          <section>
+            <SectionTitle eyebrow="Stay" title={`Hotels & lodges in ${c.name}`} link={{ href: `/hotels?county=${slug}`, label: "All hotels" }} />
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{hotels.map((h) => <HotelCard key={h.id} h={h} />)}</div>
+          </section>
+        )}
+        {vehicles.length > 0 && (
+          <section>
+            <SectionTitle eyebrow="Get around" title={`Car hire in ${c.name}`} link={{ href: `/car-hire?county=${slug}`, label: "All car hire" }} />
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{vehicles.map((v) => <VehicleCard key={v.id} v={v} />)}</div>
+          </section>
+        )}
+        {experts.length > 0 && (
+          <section>
+            <SectionTitle eyebrow="Local knowledge" title={`Travel experts in ${c.name}`} link={{ href: `/experts?county=${slug}`, label: "All experts" }} />
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{experts.map((e) => <ExpertCard key={e.id} e={e} />)}</div>
+          </section>
+        )}
+      </div>
+    </>
+  );
+}

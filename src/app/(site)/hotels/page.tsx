@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import { PageHero } from "@/components/site/page-hero";
+import { HotelCard } from "@/components/site/hotel-card";
+import { ListingFilters } from "@/components/site/listing-filters";
+import { createClient } from "@/lib/supabase/server";
+import { getCounties, HOTEL_SELECT, HOTEL_SELECT_COUNTY } from "@/lib/queries";
+import type { Hotel } from "@/lib/types";
+import { HOTEL_TYPES } from "@/lib/constants";
+
+type SP = Promise<Record<string, string | undefined>>;
+
+export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
+  const sp = await searchParams;
+  const county = (await getCounties()).find((c) => c.slug === sp.county)?.name;
+  return {
+    title: `Hotels, Lodges & Camps in ${county ? `${county} County` : "Kenya"}`,
+    description: `Compare hotels, safari lodges, tented camps and beach resorts${county ? ` in ${county}` : " across Kenya"}. See nightly rates and contact the property directly.`,
+    alternates: { canonical: `/hotels${sp.county ? `?county=${sp.county}` : ""}` },
+    robots: sp.q || sp.type || sp.stars || sp.sort ? { index: false, follow: true } : undefined,
+  };
+}
+
+export default async function HotelsPage({ searchParams }: { searchParams: SP }) {
+  const sp = await searchParams;
+  const supabase = await createClient();
+  const counties = await getCounties();
+  let q = supabase.from("hotels").select(sp.county ? HOTEL_SELECT_COUNTY : HOTEL_SELECT).eq("status", "published").eq("company.status", "approved");
+  if (sp.county) q = q.eq("location.county.slug", sp.county);
+  if (sp.type) q = q.eq("hotel_type", sp.type);
+  if (sp.stars) q = q.gte("star_rating", Number(sp.stars));
+  if (sp.q) q = q.ilike("name", `%${sp.q.replace(/[%_]/g, "")}%`);
+  q = sp.sort === "price_asc" ? q.order("price_from", { ascending: true, nullsFirst: false }) : sp.sort === "price_desc" ? q.order("price_from", { ascending: false, nullsFirst: false }) : q.order("featured", { ascending: false }).order("created_at", { ascending: false });
+  const { data } = await q.limit(60);
+  const hotels = (data ?? []) as unknown as Hotel[];
+  const countyName = counties.find((c) => c.slug === sp.county)?.name;
+  return (
+    <>
+      <PageHero crumb={[{ label: "Hotels & lodges" }]} title={`Hotels & lodges${countyName ? ` in ${countyName}` : " in Kenya"}`} text="Safari lodges, tented camps, beach resorts and city hotels, listed by the businesses that run them." image="https://images.unsplash.com/photo-1691161510065-298039a5b51b?auto=format&fit=crop&w=1600&q=70" />
+      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_1fr]">
+        <aside>
+          <ListingFilters
+            action="/hotels"
+            q={sp.q}
+            hidden={{ sort: sp.sort }}
+            groups={[
+              { name: "county", label: "County", type: "select", value: sp.county, options: [["", "All counties"], ...counties.map((c) => [c.slug, c.name] as [string, string])] },
+              { name: "type", label: "Type", value: sp.type, options: [["", "All types"], ...HOTEL_TYPES.map((t) => [t, t] as [string, string])] },
+              { name: "stars", label: "Stars", value: sp.stars, options: [["", "Any"], ["3", "3 stars and up"], ["4", "4 stars and up"], ["5", "5 stars"]] },
+              { name: "sort", label: "Sort by", type: "select", value: sp.sort, options: [["", "Recommended"], ["price_asc", "Price: low to high"], ["price_desc", "Price: high to low"]] },
+            ]}
+          />
+        </aside>
+        <div>
+          <p className="mb-5 text-sm text-muted"><strong className="text-ink">{hotels.length}</strong> {hotels.length === 1 ? "property" : "properties"} found</p>
+          {hotels.length ? (
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{hotels.map((h) => <HotelCard key={h.id} h={h} />)}</div>
+          ) : (
+            <p className="rounded-2xl border border-line bg-white p-10 text-center text-sm text-muted">No properties match these filters yet.</p>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

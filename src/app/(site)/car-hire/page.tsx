@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import { PageHero } from "@/components/site/page-hero";
+import { VehicleCard } from "@/components/site/vehicle-card";
+import { ListingFilters } from "@/components/site/listing-filters";
+import { createClient } from "@/lib/supabase/server";
+import { getCounties, VEHICLE_SELECT, VEHICLE_SELECT_COUNTY } from "@/lib/queries";
+import type { Vehicle } from "@/lib/types";
+import { VEHICLE_TYPES } from "@/lib/constants";
+
+type SP = Promise<Record<string, string | undefined>>;
+
+export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
+  const sp = await searchParams;
+  const county = (await getCounties()).find((c) => c.slug === sp.county)?.name;
+  return {
+    title: `Car Hire & Safari Vehicles in ${county ? `${county} County` : "Kenya"}`,
+    description: `Hire safari Land Cruisers, vans and self-drive cars${county ? ` in ${county}` : " in Kenya"}, with or without a driver. Compare daily rates and enquire directly.`,
+    alternates: { canonical: `/car-hire${sp.county ? `?county=${sp.county}` : ""}` },
+    robots: sp.q || sp.type || sp.drive || sp.sort ? { index: false, follow: true } : undefined,
+  };
+}
+
+export default async function CarHirePage({ searchParams }: { searchParams: SP }) {
+  const sp = await searchParams;
+  const supabase = await createClient();
+  const counties = await getCounties();
+  let q = supabase.from("vehicles").select(sp.county ? VEHICLE_SELECT_COUNTY : VEHICLE_SELECT).eq("status", "published").eq("company.status", "approved");
+  if (sp.county) q = q.eq("location.county.slug", sp.county);
+  if (sp.type) q = q.eq("vehicle_type", sp.type);
+  if (sp.drive === "driver") q = q.eq("with_driver", true);
+  if (sp.drive === "self") q = q.eq("self_drive", true);
+  if (sp.q) q = q.ilike("name", `%${sp.q.replace(/[%_]/g, "")}%`);
+  q = sp.sort === "price_asc" ? q.order("daily_rate", { ascending: true, nullsFirst: false }) : sp.sort === "seats" ? q.order("seats", { ascending: false, nullsFirst: false }) : q.order("featured", { ascending: false }).order("created_at", { ascending: false });
+  const { data } = await q.limit(60);
+  const vehicles = (data ?? []) as unknown as Vehicle[];
+  const countyName = counties.find((c) => c.slug === sp.county)?.name;
+  return (
+    <>
+      <PageHero crumb={[{ label: "Car hire" }]} title={`Car hire${countyName ? ` in ${countyName}` : " in Kenya"}`} text="Safari Land Cruisers with pop-up roofs, vans for groups and self-drive cars for the city." image="https://images.unsplash.com/photo-1791718499505-de8dadeff884?auto=format&fit=crop&w=1600&q=70" />
+      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_1fr]">
+        <aside>
+          <ListingFilters
+            action="/car-hire"
+            q={sp.q}
+            groups={[
+              { name: "county", label: "County", type: "select", value: sp.county, options: [["", "All counties"], ...counties.map((c) => [c.slug, c.name] as [string, string])] },
+              { name: "type", label: "Vehicle type", value: sp.type, options: [["", "All vehicles"], ...VEHICLE_TYPES.map((t) => [t, t] as [string, string])] },
+              { name: "drive", label: "Driving", value: sp.drive, options: [["", "Either"], ["driver", "With a driver"], ["self", "Self-drive"]] },
+              { name: "sort", label: "Sort by", type: "select", value: sp.sort, options: [["", "Recommended"], ["price_asc", "Lowest daily rate"], ["seats", "Most seats"]] },
+            ]}
+          />
+        </aside>
+        <div>
+          <p className="mb-5 text-sm text-muted"><strong className="text-ink">{vehicles.length}</strong> {vehicles.length === 1 ? "vehicle" : "vehicles"} found</p>
+          {vehicles.length ? (
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{vehicles.map((v) => <VehicleCard key={v.id} v={v} />)}</div>
+          ) : (
+            <p className="rounded-2xl border border-line bg-white p-10 text-center text-sm text-muted">No vehicles match these filters yet.</p>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

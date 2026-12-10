@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Building2, CalendarDays, Gauge, Inbox, LayoutGrid, Menu, Package, ShieldCheck, UserRound, X, type LucideIcon } from "lucide-react";
+import { BedDouble, Building2, CalendarDays, CarFront, Gauge, Handshake, Inbox, LayoutGrid, Map, Menu, MessageSquareQuote, Package, ShieldCheck, Trophy, UserRound, Users, X, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/site/logo";
 import { cn } from "@/lib/utils";
 
-const icons: Record<string, LucideIcon> = { gauge: Gauge, building: Building2, package: Package, inbox: Inbox, calendar: CalendarDays, user: UserRound, shield: ShieldCheck, grid: LayoutGrid };
+const icons: Record<string, LucideIcon> = { gauge: Gauge, building: Building2, package: Package, inbox: Inbox, calendar: CalendarDays, user: UserRound, shield: ShieldCheck, grid: LayoutGrid, bed: BedDouble, car: CarFront, trophy: Trophy, users: Users, partners: Handshake, map: Map, reviews: MessageSquareQuote };
 export type NavItem = { href: string; label: string; icon: string; badge?: number; exact?: boolean };
 
 export function Sidebar({ items, section }: { items: NavItem[]; section: string }) {
@@ -44,7 +44,7 @@ export function Sidebar({ items, section }: { items: NavItem[]; section: string 
         {open ? <X className="size-5" /> : <Menu className="size-5" />}
       </button>
       <aside className={cn("fixed inset-y-0 left-0 z-40 w-[260px] -translate-x-full bg-white shadow-[0_0_25px_#22303e14] transition-transform lg:translate-x-0", open && "translate-x-0")}>
-        <div className="flex h-[70px] items-center px-6"><Logo /></div>
+        <div className="flex h-[70px] items-center px-6"><Logo size="sm" /></div>
         {nav}
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" onClick={() => setOpen(false)} />}

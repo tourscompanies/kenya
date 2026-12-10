@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "./supabase/server";
-import type { Category, Location } from "./types";
+import type { Category, CountyStat, Location } from "./types";
 
 export const getCategories = cache(async (): Promise<Category[]> => {
   const supabase = await createClient();
@@ -14,3 +14,20 @@ export const getLocations = cache(async (): Promise<Location[]> => {
   const { data } = await supabase.from("locations").select("id, slug, name, county, kind").order("sort");
   return data ?? [];
 });
+
+export const getCountyStats = cache(async (onlyFeatured = false): Promise<CountyStat[]> => {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("county_stats", { only_featured: onlyFeatured });
+  return (data ?? []) as CountyStat[];
+});
+
+export const getCounties = cache(async () => {
+  const supabase = await createClient();
+  const { data } = await supabase.from("counties").select("id, slug, name").order("name");
+  return (data ?? []) as { id: number; slug: string; name: string }[];
+});
+
+export const HOTEL_SELECT = "*, location:locations(name, slug, county:counties(name, slug)), company:companies!inner(id, name, slug, whatsapp, phone, is_sample, status)";
+export const VEHICLE_SELECT = "*, location:locations(name, slug, county:counties(name, slug)), company:companies!inner(id, name, slug, whatsapp, phone, is_sample, status)";
+export const HOTEL_SELECT_COUNTY = "*, location:locations!inner(name, slug, county:counties!inner(name, slug)), company:companies!inner(id, name, slug, whatsapp, phone, is_sample, status)";
+export const VEHICLE_SELECT_COUNTY = "*, location:locations!inner(name, slug, county:counties!inner(name, slug)), company:companies!inner(id, name, slug, whatsapp, phone, is_sample, status)";

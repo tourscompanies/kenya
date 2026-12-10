@@ -1,0 +1,44 @@
+import Link from "next/link";
+import Image from "next/image";
+import { CarFront, Fuel, MapPin, Settings2, Users } from "lucide-react";
+import type { Vehicle } from "@/lib/types";
+import { formatKes } from "@/lib/utils";
+
+export function VehicleCard({ v }: { v: Vehicle }) {
+  return (
+    <article className="group relative flex flex-col overflow-hidden rounded-[15px] border border-line bg-white shadow-[0_4px_18px_#095a2d09]">
+      <div className="relative h-[180px] bg-gradient-to-br from-[#e8f5ec] to-[#d2e6d8]">
+        {v.cover_url ? (
+          <Image src={v.cover_url} alt={v.name} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+        ) : (
+          <CarFront className="absolute inset-0 m-auto size-16 text-brand/40" />
+        )}
+        {v.is_sample && <span className="absolute left-3 top-3 rounded-[5px] bg-white px-2 py-0.5 text-[10px] font-bold text-[#a51b21]">Sample</span>}
+        <span className="absolute bottom-3 left-3 rounded-[7px] bg-white px-2.5 py-1 text-xs font-bold">{v.vehicle_type}</span>
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="mb-1 text-lg font-extrabold">
+          <Link href={`/car-hire/${v.slug}`} className="after:absolute after:inset-0">{v.name}</Link>
+        </h3>
+        <p className="flex items-center gap-1 text-xs text-muted"><MapPin className="size-3.5" /> {v.location?.name ?? "Kenya"} · {v.company?.name}</p>
+        <div className="my-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[#46564d]">
+          {v.seats && <span className="flex items-center gap-1"><Users className="size-3.5" /> {v.seats} seats</span>}
+          {v.transmission && <span className="flex items-center gap-1"><Settings2 className="size-3.5" /> {v.transmission}</span>}
+          {v.fuel && <span className="flex items-center gap-1"><Fuel className="size-3.5" /> {v.fuel}</span>}
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {v.with_driver && <span className="rounded bg-brand-mint px-2 py-0.5 text-[11px] font-bold text-brand">With driver</span>}
+          {v.self_drive && <span className="rounded bg-[#e7f1ff] px-2 py-0.5 text-[11px] font-bold text-[#2f6fd6]">Self-drive</span>}
+          {v.pop_up_roof && <span className="rounded bg-[#fff2d6] px-2 py-0.5 text-[11px] font-bold text-[#8a5300]">Pop-up roof</span>}
+        </div>
+        <div className="mt-auto flex items-end justify-between border-t border-line pt-3.5">
+          <div>
+            <small className="block text-[11px] text-muted">From, per day</small>
+            <strong className="text-xl tracking-[-0.03em] text-brand">{formatKes(v.daily_rate, v.currency)}</strong>
+          </div>
+          <span className="text-xs font-bold text-brand">View →</span>
+        </div>
+      </div>
+    </article>
+  );
+}

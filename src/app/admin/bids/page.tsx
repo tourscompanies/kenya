@@ -1,0 +1,54 @@
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { PageTitle, Panel } from "@/components/dashboard/shell";
+import { setBidStatus } from "@/app/actions/admin";
+import { createClient } from "@/lib/supabase/server";
+import { cn, formatDate, formatKes } from "@/lib/utils";
+
+export default async function AdminBids({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  const { status = "pending" } = await searchParams;
+  const supabase = await createClient();
+  let q = supabase.from("rank_claims").select("*, company:companies(name, slug, email, phone)").order("created_at", { ascending: false }).limit(200);
+  if (["pending", "active", "rejected"].includes(status)) q = q.eq("status", status);
+  const { data } = await q;
+  return (
+    <>
+      <PageTitle title="Top 100 bids" text="Confirm a bid once you’ve received payment; it then counts on the public board. Paystack can replace this step later." />
+      <div className="mb-4 flex gap-2">
+        {[["pending", "Awaiting payment"], ["active", "Live"], ["rejected", "Rejected"], ["all", "All"]].map(([v, l]) => (
+          <Link key={v} href={`?status=${v}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", status === v ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>
+        ))}
+      </div>
+      <Panel>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[820px] text-sm">
+            <thead><tr className="text-left text-xs uppercase tracking-wider text-muted"><th className="pb-3">Company</th><th className="pb-3">Board</th><th className="pb-3">Amount</th><th className="pb-3">Placed</th><th className="pb-3">Status</th><th className="pb-3 text-right">Action</th></tr></thead>
+            <tbody>
+              {(data ?? []).map((b) => {
+                const c = b.company as { name: string; slug: string; email: string | null; phone: string | null } | null;
+                return (
+                  <tr key={b.id} className="border-t border-[#eceef1] align-top">
+                    <td className="py-3"><strong>{c?.name}</strong><span className="block text-xs text-muted">{[c?.email, c?.phone].filter(Boolean).join(" · ")}</span></td>
+                    <td className="py-3 capitalize">{b.scope}{b.scope_slug ? `: ${b.scope_slug}` : ""}</td>
+                    <td className="py-3 font-bold">{formatKes(b.amount)}</td>
+                    <td className="py-3">{formatDate(b.created_at.slice(0, 10))}</td>
+                    <td className="py-3"><Badge variant={b.status === "active" ? "default" : b.status === "pending" ? "warning" : "sample"}>{b.status}</Badge>{b.payment_ref && <span className="block text-xs text-muted">Ref {b.payment_ref}</span>}</td>
+                    <td className="py-3">
+                      <form action={setBidStatus} className="flex flex-wrap justify-end gap-1.5">
+                        <input type="hidden" name="id" value={b.id} />
+                        {b.status !== "active" && <input name="paymentRef" placeholder="Payment ref" className="h-8 w-32 rounded-md border border-line px-2 text-xs" />}
+                        {b.status !== "active" && <button name="status" value="active" className="rounded-md bg-brand px-2.5 py-1 text-xs font-bold text-white">Confirm paid</button>}
+                        {b.status !== "rejected" && <button name="status" value="rejected" className="rounded-md border border-line px-2.5 py-1 text-xs font-bold">Reject</button>}
+                      </form>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {!data?.length && <p className="py-6 text-center text-sm text-muted">No bids here.</p>}
+        </div>
+      </Panel>
+    </>
+  );
+}

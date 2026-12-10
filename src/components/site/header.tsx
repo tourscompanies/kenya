@@ -7,11 +7,12 @@ import { getSessionProfile } from "@/lib/supabase/server";
 
 export const navLinks = [
   { href: "/companies", label: "Tour Companies" },
-  { href: "/companies?cat=travel-agencies", label: "Travel Agencies" },
-  { href: "/packages", label: "Travel Packages" },
-  { href: "/#destinations", label: "Destinations" },
-  { href: "/#categories", label: "Experiences" },
-  { href: "/#guide", label: "Travel Guide" },
+  { href: "/packages", label: "Packages" },
+  { href: "/hotels", label: "Hotels" },
+  { href: "/car-hire", label: "Car Hire" },
+  { href: "/counties", label: "Counties" },
+  { href: "/experts", label: "Experts" },
+  { href: "/top-companies", label: "Top 100" },
 ];
 
 export async function Header() {
@@ -25,6 +26,7 @@ export async function Header() {
           <span className="flex gap-5">
             <Link href="/#guide" className="hover:underline">Travel help</Link>
             <Link href="/for-businesses" className="hover:underline">For businesses</Link>
+            <Link href="/partners" className="hover:underline">Partners</Link>
             <a href="https://www.tra.go.ke/" target="_blank" rel="noopener" className="hover:underline">Tourism regulator ↗</a>
           </span>
         </div>

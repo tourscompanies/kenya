@@ -8,7 +8,7 @@ export function Footer() {
       <div className="wrap">
         <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.55fr_1fr_1fr_1fr]">
           <div className="sm:col-span-2 lg:col-span-1">
-            <Logo light />
+            <Logo light size="lg" />
             <p className="mt-4 max-w-[290px] text-[13px] text-[#b2c5b4]">
               An independent directory connecting travellers with tour companies, safari operators and travel agencies across Kenya.
             </p>
@@ -19,12 +19,16 @@ export function Footer() {
             <Link className={col} href="/companies?cat=travel-agencies">Travel agencies</Link>
             <Link className={col} href="/companies?cat=holiday-specialists">Holiday specialists</Link>
             <Link className={col} href="/packages">Travel packages</Link>
-            <Link className={col} href="/#destinations">Destinations</Link>
+            <Link className={col} href="/hotels">Hotels & lodges</Link>
+            <Link className={col} href="/car-hire">Car hire</Link>
+            <Link className={col} href="/counties">Counties</Link>
           </div>
           <div>
             <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">For travellers</h3>
             <Link className={col} href="/companies">Find a company</Link>
             <Link className={col} href="/packages">Compare packages</Link>
+            <Link className={col} href="/experts">Travel experts</Link>
+            <Link className={col} href="/top-companies">Top 100 companies</Link>
             <Link className={col} href="/#guide">Travel guide</Link>
             <a className={col} href="https://www.tra.go.ke/" target="_blank" rel="noopener">Licence information ↗</a>
           </div>
@@ -32,11 +36,13 @@ export function Footer() {
             <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">For businesses</h3>
             <Link className={col} href="/signup">List your company</Link>
             <Link className={col} href="/for-businesses">How listings work</Link>
+            <Link className={col} href="/top-companies">Claim a top rank</Link>
+            <Link className={col} href="/partners">Our partners</Link>
             <Link className={col} href="/login">Business sign in</Link>
           </div>
         </div>
         <div className="mt-8 flex flex-wrap justify-between gap-4 border-t border-white/15 pt-5 text-[11px] text-[#a8bcab]">
-          <span>© {new Date().getFullYear()} Tour Companies Kenya.</span>
+          <span>© {new Date().getFullYear()} Tour Companies in Kenya.</span>
           <span>A listing is not proof of licensing. Check with the Tourism Regulatory Authority before booking.</span>
         </div>
         <p className="mt-2.5 text-[11px] text-[#a8bcab]">

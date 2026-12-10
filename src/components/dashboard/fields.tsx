@@ -106,3 +106,65 @@ export function ImageUpload({ name, label, userId, defaultValue, aspect = "aspec
     </div>
   );
 }
+
+/** Several photos uploaded to Supabase Storage; URLs are kept one per line in a hidden field. */
+export function MultiImageUpload({ name, label, userId, defaultValue = [], max = 12 }: { name: string; label: string; userId: string; defaultValue?: string[]; max?: number }) {
+  const [urls, setUrls] = useState<string[]>(defaultValue.filter(Boolean));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div>
+      <Label>{label}</Label>
+      <input type="hidden" name={name} value={urls.join("\n")} />
+      <div className="grid grid-cols-3 gap-2">
+        {urls.map((u, i) => (
+          <div key={u} className="relative aspect-square overflow-hidden rounded-lg bg-[#f7f8f5]">
+            <Image src={u} alt="" fill sizes="120px" className="object-cover" />
+            <button type="button" onClick={() => setUrls((x) => x.filter((_, j) => j !== i))} className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-white/90 text-accent" aria-label="Remove photo"><Trash2 className="size-3" /></button>
+          </div>
+        ))}
+        {urls.length < max && (
+          <label className="grid aspect-square cursor-pointer place-items-center rounded-lg border border-dashed border-input bg-[#f7f8f5] text-center text-[11px] text-muted">
+            <span>{busy ? <Loader2 className="mx-auto size-5 animate-spin" /> : <ImageUp className="mx-auto size-5" />}{busy ? "Uploading" : "Add photos"}</span>
+            <input
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              className="sr-only"
+              disabled={busy}
+              onChange={async (e) => {
+                const files = Array.from(e.target.files ?? []).slice(0, max - urls.length);
+                if (!files.length) return;
+                setBusy(true);
+                setError(null);
+                const sb = createClient();
+                const added: string[] = [];
+                for (const file of files) {
+                  if (file.size > 5 * 1024 * 1024) { setError(`${file.name} is over 5 MB and was skipped.`); continue; }
+                  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+                  const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+                  const { error: upErr } = await sb.storage.from("media").upload(path, file, { contentType: file.type });
+                  if (upErr) { setError("Some photos failed to upload."); continue; }
+                  added.push(sb.storage.from("media").getPublicUrl(path).data.publicUrl);
+                }
+                setUrls((x) => [...x, ...added]);
+                setBusy(false);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        )}
+      </div>
+      {error && <p className="mt-1 text-xs text-accent">{error}</p>}
+    </div>
+  );
+}
+
+export function CheckField({ name, label, defaultChecked, hint }: { name: string; label: string; defaultChecked?: boolean; hint?: string }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+      <input type="checkbox" name={name} value="on" defaultChecked={defaultChecked} className="mt-0.5 size-4 accent-[#118743]" />
+      <span><span className="font-semibold">{label}</span>{hint && <span className="block text-xs text-muted">{hint}</span>}</span>
+    </label>
+  );
+}

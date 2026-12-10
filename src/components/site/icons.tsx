@@ -1,4 +1,4 @@
-import { Building2, Car, Compass, Mountain, Plane, Sun, type LucideIcon } from "lucide-react";
+import { BedDouble, Building2, Car, Compass, Mountain, Plane, Sun, type LucideIcon } from "lucide-react";
 
 export const categoryIcons: Record<string, LucideIcon> = {
   compass: Compass,
@@ -7,6 +7,7 @@ export const categoryIcons: Record<string, LucideIcon> = {
   car: Car,
   mountain: Mountain,
   building: Building2,
+  bed: BedDouble,
 };
 
 export function CategoryIcon({ name, className }: { name: string; className?: string }) {

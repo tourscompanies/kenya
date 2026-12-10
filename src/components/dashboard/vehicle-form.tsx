@@ -1,0 +1,43 @@
+"use client";
+import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { saveVehicle } from "@/app/actions/dashboard";
+import { AreaField, CheckField, FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
+import { VEHICLE_TYPES } from "@/lib/constants";
+import type { Location, Vehicle } from "@/lib/types";
+
+export function VehicleForm({ v, locations, userId }: { v: Vehicle | null; locations: Location[]; userId: string }) {
+  const [state, action, pending] = useActionState(saveVehicle, undefined);
+  return (
+    <form action={action} className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      {v && <input type="hidden" name="id" value={v.id} />}
+      <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">
+        <FormNotice state={state} />
+        <div className="grid gap-4 md:grid-cols-3">
+          <TextField name="name" label="Vehicle name" required defaultValue={v?.name} placeholder="Toyota Land Cruiser 79" state={state} className="md:col-span-3" />
+          <SelectField name="vehicleType" label="Type" defaultValue={v?.vehicle_type ?? VEHICLE_TYPES[0]} state={state} options={VEHICLE_TYPES.map((t) => [t, t] as [string, string])} />
+          <TextField name="seats" type="number" min={1} label="Seats" defaultValue={v?.seats ?? ""} state={state} />
+          <TextField name="dailyRate" type="number" min={0} label="From (KSh per day)" defaultValue={v?.daily_rate ?? ""} state={state} />
+          <SelectField name="transmission" label="Gearbox" defaultValue={v?.transmission ?? ""} state={state} options={[["", "—"], ["Manual", "Manual"], ["Automatic", "Automatic"]]} />
+          <SelectField name="fuel" label="Fuel" defaultValue={v?.fuel ?? ""} state={state} options={[["", "—"], ["Diesel", "Diesel"], ["Petrol", "Petrol"], ["Hybrid", "Hybrid"], ["Electric", "Electric"]]} />
+          <SelectField name="locationId" label="Based in" defaultValue={v?.location_id ?? ""} state={state} options={[["", "Choose…"], ...locations.map((l) => [l.id, l.name] as [number, string])]} />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <CheckField name="withDriver" label="With driver" defaultChecked={v?.with_driver ?? true} />
+          <CheckField name="selfDrive" label="Self-drive" defaultChecked={v?.self_drive ?? false} />
+          <CheckField name="popUpRoof" label="Pop-up roof" defaultChecked={v?.pop_up_roof ?? false} />
+        </div>
+        <AreaField name="description" label="Description" rows={4} defaultValue={v?.description ?? ""} state={state} />
+        <AreaField name="features" label="Features (one per line)" rows={4} defaultValue={(v?.features ?? []).join("\n")} state={state} placeholder={"Fridge\nCharging points\nRadio call"} />
+      </div>
+      <div className="space-y-5">
+        <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">
+          <ImageUpload name="coverUrl" label="Main photo" userId={userId} defaultValue={v?.cover_url} />
+          <MultiImageUpload name="gallery" label="More photos" userId={userId} defaultValue={v?.gallery ?? []} />
+          <SelectField name="status" label="Visibility" defaultValue={v?.status ?? "draft"} state={state} options={[["draft", "Draft (hidden)"], ["published", "Published"]]} />
+        </div>
+        <Button type="submit" className="w-full" disabled={pending}>{pending ? "Saving…" : v ? "Save vehicle" : "Add vehicle"}</Button>
+      </div>
+    </form>
+  );
+}

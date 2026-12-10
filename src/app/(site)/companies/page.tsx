@@ -41,6 +41,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
       q: sp.q || null,
       cat: sp.cat || null,
       loc: sp.loc || null,
+      county: sp.county || null,
       near_lat: sp.lat ? Number(sp.lat) : null,
       near_lng: sp.lng ? Number(sp.lng) : null,
       radius_km: sp.lat ? Number(sp.radius) || 100 : null,

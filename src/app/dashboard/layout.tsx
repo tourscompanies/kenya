@@ -17,7 +17,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/dashboard", label: "Overview", icon: "gauge", exact: true },
     { href: "/dashboard/company", label: "Company profile", icon: "building" },
     { href: "/dashboard/packages", label: "Packages & dates", icon: "package" },
+    { href: "/dashboard/hotels", label: "Hotels & lodges", icon: "bed" },
+    { href: "/dashboard/vehicles", label: "Car hire", icon: "car" },
     { href: "/dashboard/enquiries", label: "Enquiries", icon: "inbox", badge: count ?? 0 },
+    { href: "/dashboard/top-100", label: "Top 100 bids", icon: "trophy" },
     { href: "/dashboard/account", label: "Account", icon: "user" },
   ];
   if (profile?.role === "admin") items.push({ href: "/admin", label: "Admin", icon: "shield" });

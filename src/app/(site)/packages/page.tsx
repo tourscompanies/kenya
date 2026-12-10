@@ -50,6 +50,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
     supabase.rpc("search_packages", {
       q: sp.q || null,
       loc: sp.loc || null,
+      county: sp.county || null,
       style: sp.style || null,
       max_days: sp.max_days ? Number(sp.max_days) : null,
       max_price: sp.max_price ? Number(sp.max_price) : null,

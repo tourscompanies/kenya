@@ -2,17 +2,18 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { savePackage } from "@/app/actions/dashboard";
-import { AreaField, FormNotice, ImageUpload, SelectField, TextField } from "./fields";
-import type { ItineraryDay, Location, Suit } from "@/lib/types";
+import { AreaField, FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
+import { TRAVEL_STYLES } from "@/lib/constants";
+import type { Extra, Faq, ItineraryDay, Location, Suit } from "@/lib/types";
 
 export type PackageValues = {
   id: string; title: string; summary: string | null; description: string | null; destination: string | null; location_id: number | null;
   travel_style: string | null; duration_days: number; duration_nights: number; price_from: number | null; group_size_max: number | null;
   highlights: string[]; inclusions: string[]; exclusions: string[]; good_to_know: string[]; suits: Suit[]; itinerary: ItineraryDay[];
-  cover_url: string | null; status: "draft" | "published";
+  cover_url: string | null; status: "draft" | "published"; gallery: string[]; min_age: number | null; languages: string[];
+  video_url: string | null; youth_price: number | null; child_price: number | null; extras: Extra[]; faqs: Faq[];
 };
 
-const styles = ["Wildlife Safari", "Beach Holiday", "Adventure", "Cultural", "Family Holiday", "Honeymoon", "Day Trip", "Mountain Climbing", "Business & Events"];
 
 export function PackageForm({ p, locations, userId, companyApproved }: { p: PackageValues | null; locations: Location[]; userId: string; companyApproved: boolean }) {
   const [state, action, pending] = useActionState(savePackage, undefined);
@@ -27,11 +28,15 @@ export function PackageForm({ p, locations, userId, companyApproved }: { p: Pack
         <div className="grid gap-4 md:grid-cols-3">
           <TextField name="destination" label="Destination" defaultValue={p?.destination ?? ""} placeholder="Maasai Mara" state={state} />
           <SelectField name="locationId" label="Destination on map" defaultValue={p?.location_id ?? ""} state={state} options={[["", "None"], ...locations.map((l) => [l.id, l.name] as [number, string])]} />
-          <SelectField name="travelStyle" label="Type of trip" defaultValue={p?.travel_style ?? ""} state={state} options={[["", "Choose…"], ...styles.map((s) => [s, s] as [string, string])]} />
+          <SelectField name="travelStyle" label="Type of trip" defaultValue={p?.travel_style ?? ""} state={state} options={[["", "Choose…"], ...TRAVEL_STYLES.map((s) => [s, s] as [string, string])]} />
           <TextField name="durationDays" type="number" min={1} label="Days" required defaultValue={p?.duration_days ?? 3} state={state} />
           <TextField name="durationNights" type="number" min={0} label="Nights" required defaultValue={p?.duration_nights ?? 2} state={state} />
           <TextField name="groupSizeMax" type="number" min={1} label="Max group size" defaultValue={p?.group_size_max ?? ""} state={state} />
-          <TextField name="priceFrom" type="number" min={0} label="Price from (KSh, per person)" defaultValue={p?.price_from ?? ""} state={state} className="md:col-span-2" />
+          <TextField name="priceFrom" type="number" min={0} label="Adult price (KSh)" defaultValue={p?.price_from ?? ""} state={state} />
+          <TextField name="youthPrice" type="number" min={0} label="Youth price, 13–17 (optional)" defaultValue={p?.youth_price ?? ""} state={state} />
+          <TextField name="childPrice" type="number" min={0} label="Child price (optional)" defaultValue={p?.child_price ?? ""} state={state} />
+          <TextField name="minAge" type="number" min={0} label="Minimum age" defaultValue={p?.min_age ?? ""} state={state} />
+          <AreaField name="languages" label="Languages (one per line)" rows={2} defaultValue={(p?.languages ?? []).join("\n")} state={state} className="md:col-span-2" placeholder={"English\nSwahili"} />
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <AreaField name="highlights" label="Highlights (one per line)" rows={4} defaultValue={(p?.highlights ?? []).join("\n")} state={state} />
@@ -40,11 +45,15 @@ export function PackageForm({ p, locations, userId, companyApproved }: { p: Pack
           <AreaField name="exclusions" label="Not included (one per line)" rows={5} defaultValue={(p?.exclusions ?? []).join("\n")} state={state} hint="Be clear about park fees, flights and tips." />
         </div>
         <AreaField name="itinerary" label="Itinerary (one day per line, “Title: what happens”)" rows={5} defaultValue={(p?.itinerary ?? []).map((d) => `${d.title}: ${d.text}`).join("\n")} state={state} placeholder={"Nairobi to the Mara: Morning pick-up, arrive for lunch and an evening game drive.\nFull day in the reserve: …"} />
+        <AreaField name="extras" label="Optional extras (one per line, “Name: price: person or booking”)" rows={3} defaultValue={(p?.extras ?? []).map((e) => `${e.name}: ${e.price}: ${e.per}`).join("\n")} state={state} placeholder={"Hot-air balloon safari: 55000: person\nPrivate vehicle upgrade: 15000: booking"} hint="Travellers can tick these in the booking box; the total updates automatically." />
+        <AreaField name="faqs" label="FAQ (one per line, “Question? Answer”)" rows={3} defaultValue={(p?.faqs ?? []).map((f) => `${f.q} ${f.a}`).join("\n")} state={state} placeholder="Are park fees included? No, they are paid separately." />
         <AreaField name="suits" label="Who it suits (one per line, “Who: why”)" rows={3} defaultValue={(p?.suits ?? []).map((s) => (s.text ? `${s.title}: ${s.text}` : s.title)).join("\n")} state={state} placeholder="First-time visitors: A compact way to see the Mara." />
       </div>
       <div className="space-y-5">
         <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">
           <ImageUpload name="coverUrl" label="Cover photo" userId={userId} defaultValue={p?.cover_url} />
+          <MultiImageUpload name="gallery" label="Gallery photos" userId={userId} defaultValue={p?.gallery ?? []} />
+          <TextField name="videoUrl" type="url" label="Video link (optional)" defaultValue={p?.video_url ?? ""} placeholder="https://youtube.com/…" state={state} />
           <SelectField name="status" label="Visibility" defaultValue={p?.status ?? "draft"} state={state} options={[["draft", "Draft (hidden)"], ["published", "Published"]]} hint={companyApproved ? undefined : "Published packages appear once your company is approved."} />
         </div>
         <Button type="submit" className="w-full" disabled={pending}>{pending ? "Saving…" : p ? "Save package" : "Create package"}</Button>

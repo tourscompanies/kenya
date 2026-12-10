@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { companySchema, departureSchema, packageSchema, parseItinerary, parseSuits } from "@/lib/validation";
+import { companySchema, departureSchema, hotelSchema, packageSchema, parseExtras, parseFaqs, parseItinerary, parseRooms, parseSuits, vehicleSchema } from "@/lib/validation";
 import { slugify } from "@/lib/utils";
 
 export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string[] | undefined> } | undefined;
@@ -18,7 +18,7 @@ async function requireUser() {
   return { supabase, user };
 }
 
-async function uniqueSlug(supabase: Awaited<ReturnType<typeof createClient>>, table: "companies" | "packages", base: string, ignoreId?: string) {
+async function uniqueSlug(supabase: Awaited<ReturnType<typeof createClient>>, table: "companies" | "packages" | "hotels" | "vehicles", base: string, ignoreId?: string) {
   const root = slugify(base) || "listing";
   for (let i = 0; i < 6; i++) {
     const slug = i === 0 ? root : `${root}-${Math.random().toString(36).slice(2, 6)}`;
@@ -93,6 +93,14 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
     suits: parseSuits(d.suits),
     itinerary: parseItinerary(d.itinerary),
     cover_url: empty(d.coverUrl),
+    gallery: d.gallery,
+    min_age: empty(d.minAge),
+    languages: d.languages,
+    video_url: empty(d.videoUrl),
+    youth_price: empty(d.youthPrice),
+    child_price: empty(d.childPrice),
+    extras: parseExtras(d.extras),
+    faqs: parseFaqs(d.faqs),
     status: d.status,
   };
   if (id) {
@@ -163,4 +171,72 @@ export async function updateProfile(_: FormState, fd: FormData): Promise<FormSta
   const { error } = await supabase.from("profiles").update({ full_name, phone }).eq("id", user.id);
   revalidatePath("/dashboard", "layout");
   return error ? { message: "We couldn’t save your details." } : { ok: true, message: "Details saved." };
+}
+
+async function myCompany() {
+  const { supabase, user } = await requireUser();
+  const { data: company } = await supabase.from("companies").select("id").eq("owner_id", user.id).maybeSingle();
+  return { supabase, company };
+}
+
+export async function saveHotel(_: FormState, fd: FormData): Promise<FormState> {
+  const parsed = hotelSchema.safeParse(obj(fd));
+  if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, message: "Check the highlighted fields." };
+  const { supabase, company } = await myCompany();
+  if (!company) return { message: "Create your company profile first." };
+  const d = parsed.data;
+  const id = String(fd.get("id") || "");
+  const row = {
+    name: d.name, hotel_type: d.hotelType, star_rating: empty(d.starRating), summary: empty(d.summary), description: empty(d.description),
+    location_id: d.locationId, address: empty(d.address), price_from: empty(d.priceFrom), amenities: d.amenities, rooms: parseRooms(d.rooms),
+    check_in: empty(d.checkIn), check_out: empty(d.checkOut), phone: empty(d.phone), whatsapp: empty(d.whatsapp), email: empty(d.email),
+    cover_url: empty(d.coverUrl), gallery: d.gallery, status: d.status,
+  };
+  if (id) {
+    const { data, error } = await supabase.from("hotels").update(row).eq("id", id).eq("company_id", company.id).select("slug").single();
+    if (error || !data) return { message: "We couldn’t save this property." };
+    revalidatePath(`/hotels/${data.slug}`);
+    revalidatePath("/dashboard/hotels");
+    return { ok: true, message: d.status === "published" ? "Saved and published." : "Saved as a draft." };
+  }
+  const slug = await uniqueSlug(supabase, "hotels", d.name);
+  const { data, error } = await supabase.from("hotels").insert({ ...row, slug, company_id: company.id }).select("id").single();
+  if (error || !data) return { message: "We couldn’t create this property." };
+  revalidatePath("/dashboard/hotels");
+  redirect(`/dashboard/hotels/${data.id}?created=1`);
+}
+
+export async function saveVehicle(_: FormState, fd: FormData): Promise<FormState> {
+  const parsed = vehicleSchema.safeParse(obj(fd));
+  if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, message: "Check the highlighted fields." };
+  const { supabase, company } = await myCompany();
+  if (!company) return { message: "Create your company profile first." };
+  const d = parsed.data;
+  const id = String(fd.get("id") || "");
+  const row = {
+    name: d.name, vehicle_type: d.vehicleType, seats: empty(d.seats), transmission: empty(d.transmission), fuel: empty(d.fuel), daily_rate: empty(d.dailyRate),
+    with_driver: d.withDriver, self_drive: d.selfDrive, pop_up_roof: d.popUpRoof, features: d.features, description: empty(d.description),
+    location_id: d.locationId, cover_url: empty(d.coverUrl), gallery: d.gallery, status: d.status,
+  };
+  if (id) {
+    const { data, error } = await supabase.from("vehicles").update(row).eq("id", id).eq("company_id", company.id).select("slug").single();
+    if (error || !data) return { message: "We couldn’t save this vehicle." };
+    revalidatePath(`/car-hire/${data.slug}`);
+    revalidatePath("/dashboard/vehicles");
+    return { ok: true, message: d.status === "published" ? "Saved and published." : "Saved as a draft." };
+  }
+  const slug = await uniqueSlug(supabase, "vehicles", d.name);
+  const { data, error } = await supabase.from("vehicles").insert({ ...row, slug, company_id: company.id }).select("id").single();
+  if (error || !data) return { message: "We couldn’t add this vehicle." };
+  revalidatePath("/dashboard/vehicles");
+  redirect(`/dashboard/vehicles/${data.id}?created=1`);
+}
+
+export async function deleteListing(fd: FormData) {
+  const { supabase } = await requireUser();
+  const table = String(fd.get("table"));
+  if (table !== "hotels" && table !== "vehicles") return;
+  await supabase.from(table).delete().eq("id", String(fd.get("id")));
+  revalidatePath(`/dashboard/${table}`);
+  redirect(`/dashboard/${table}`);
 }

@@ -12,6 +12,10 @@ import { submitEnquiry } from "@/app/actions/enquiry";
 type Props = {
   companyId: string;
   companyName: string;
+  hotelId?: string;
+  vehicleId?: string;
+  dateLabel?: string;
+  messagePlaceholder?: string;
   packageId?: string;
   departureId?: string;
   departureLabel?: string;
@@ -19,13 +23,13 @@ type Props = {
   isSample?: boolean;
 };
 
-export function EnquiryForm({ companyId, companyName, packageId, departureId, departureLabel, travellers = 2, isSample }: Props) {
+export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLabel = "Preferred date", messagePlaceholder, packageId, departureId, departureLabel, travellers = 2, isSample }: Props) {
   const [pending, start] = useTransition();
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const { register, handleSubmit, formState: { errors } } = useForm<EnquiryInput>({
     resolver: zodResolver(enquirySchema),
-    values: { companyId, packageId: packageId ?? "", departureId: departureId ?? "", name: "", email: "", phone: "", travellers, travelDate: "", message: "", website: "" },
+    values: { companyId, hotelId: hotelId ?? "", vehicleId: vehicleId ?? "", packageId: packageId ?? "", departureId: departureId ?? "", name: "", email: "", phone: "", travellers, travelDate: "", message: "", website: "" },
     resetOptions: { keepDirtyValues: true },
   });
 
@@ -79,20 +83,20 @@ export function EnquiryForm({ companyId, companyName, packageId, departureId, de
       </div>
       <div className="grid gap-3.5 sm:grid-cols-2">
         <div>
-          <Label htmlFor="enq-trav">Travellers</Label>
+          <Label htmlFor="enq-trav">{hotelId ? "Guests" : vehicleId ? "Passengers" : "Travellers"}</Label>
           <Input id="enq-trav" type="number" min={1} max={100} aria-invalid={!!errors.travellers} {...register("travellers")} />
           {errors.travellers && <p className="mt-1 text-xs text-accent">{errors.travellers.message}</p>}
         </div>
         {!departureId && (
           <div>
-            <Label htmlFor="enq-date">Preferred date</Label>
+            <Label htmlFor="enq-date">{dateLabel}</Label>
             <Input id="enq-date" type="date" {...register("travelDate")} />
           </div>
         )}
       </div>
       <div>
         <Label htmlFor="enq-msg">Message</Label>
-        <Textarea id="enq-msg" rows={4} placeholder="Tell them about your trip: interests, budget, accommodation level…" {...register("message")} />
+        <Textarea id="enq-msg" rows={4} placeholder={messagePlaceholder ?? "Tell them about your trip: interests, budget, accommodation level…"} {...register("message")} />
       </div>
       {serverError && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#a51b21]" role="alert">{serverError}</p>}
       <Button type="submit" className="w-full" disabled={pending}>

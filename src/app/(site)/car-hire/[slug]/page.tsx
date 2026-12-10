@@ -1,0 +1,94 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { CarFront, Check, Fuel, MapPin, Settings2, UserRound, Users } from "lucide-react";
+import { Gallery } from "@/components/site/gallery";
+import { ContactCard } from "@/components/site/contact-card";
+import { createClient } from "@/lib/supabase/server";
+import { VEHICLE_SELECT } from "@/lib/queries";
+import type { Vehicle } from "@/lib/types";
+import { siteUrl } from "@/lib/utils";
+
+const getVehicle = cache(async (slug: string) => {
+  const supabase = await createClient();
+  const { data } = await supabase.from("vehicles").select(VEHICLE_SELECT).eq("slug", slug).eq("status", "published").eq("company.status", "approved").maybeSingle();
+  return data as unknown as Vehicle | null;
+});
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const v = await getVehicle((await params).slug);
+  if (!v) return { title: "Vehicle not found" };
+  return {
+    title: `${v.name} for Hire in ${v.location?.name ?? "Kenya"}`,
+    description: (v.description || `${v.vehicle_type} with ${v.seats ?? ""} seats for hire in Kenya.`).slice(0, 155),
+    alternates: { canonical: `/car-hire/${v.slug}` },
+    openGraph: { images: v.cover_url ? [v.cover_url] : undefined },
+    robots: v.is_sample ? { index: false } : undefined,
+  };
+}
+
+export default async function VehiclePage({ params }: { params: Promise<{ slug: string }> }) {
+  const v = await getVehicle((await params).slug);
+  if (!v || !v.company) notFound();
+  const specs: [typeof Users, string, string | null][] = [
+    [CarFront, "Type", v.vehicle_type],
+    [Users, "Seats", v.seats ? String(v.seats) : null],
+    [Settings2, "Gearbox", v.transmission],
+    [Fuel, "Fuel", v.fuel],
+    [UserRound, "Driving", [v.with_driver && "With driver", v.self_drive && "Self-drive"].filter(Boolean).join(" or ") || null],
+  ];
+  return (
+    <div className="bg-cream">
+      <div className="wrap pt-6">
+        <nav className="mb-4 text-xs text-muted" aria-label="Breadcrumb">
+          <Link href="/car-hire" className="hover:underline">Car hire</Link> / <span>{v.vehicle_type}</span>
+        </nav>
+        {v.cover_url || v.gallery.length ? <Gallery images={[v.cover_url ?? "", ...v.gallery]} title={v.name} /> : <div className="grid h-[240px] place-items-center rounded-2xl bg-gradient-to-br from-[#e8f5ec] to-[#d2e6d8]"><CarFront className="size-20 text-brand/40" /></div>}
+      </div>
+      <div className="wrap grid gap-8 py-8 lg:grid-cols-[1fr_360px]">
+        <div className="min-w-0 space-y-10">
+          <header>
+            {v.is_sample && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-bold text-[#a51b21]">Sample listing</span>}
+            <h1 className="mt-2 text-[clamp(30px,4vw,48px)] font-extrabold">{v.name}</h1>
+            <p className="mt-1 flex items-center gap-1.5 text-muted"><MapPin className="size-4" /> Based in {v.location?.name ?? "Kenya"} · by <Link href={`/companies/${v.company.slug}`} className="font-bold text-ink underline">{v.company.name}</Link></p>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+              {specs.map(([Icon, l, val]) => (
+                <div key={l} className="rounded-xl bg-white p-3.5">
+                  <Icon className="size-4 text-brand" />
+                  <p className="mt-1.5 text-[11px] font-bold uppercase tracking-wider text-muted">{l}</p>
+                  <p className="text-sm font-bold">{val || "—"}</p>
+                </div>
+              ))}
+            </div>
+          </header>
+          {v.description && (
+            <section>
+              <h2 className="mb-3 text-2xl font-extrabold">About this vehicle</h2>
+              <p className="whitespace-pre-line text-[#46564d]">{v.description}</p>
+            </section>
+          )}
+          {(v.features.length > 0 || v.pop_up_roof) && (
+            <section>
+              <h2 className="mb-3 text-2xl font-extrabold">Features</h2>
+              <ul className="grid gap-3 rounded-2xl bg-white p-6 sm:grid-cols-2 md:grid-cols-3">
+                {Array.from(new Set([...(v.pop_up_roof ? ["Pop-up roof for game viewing"] : []), ...v.features])).map((a) => (
+                  <li key={a} className="flex items-center gap-2.5 text-sm font-semibold"><span className="grid size-6 place-items-center rounded-full bg-[#e6ebdf] text-brand"><Check className="size-3.5" /></span>{a}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <p className="rounded-xl border border-line bg-white p-4 text-sm text-[#46564d]">Ask the company what the daily rate includes: mileage limits, fuel, the driver’s allowance, insurance excess and park entry for the vehicle.</p>
+        </div>
+        <aside>
+          <ContactCard
+            priceLabel="per day" price={v.daily_rate} currency={v.currency} companyId={v.company.id} companyName={v.company.name} isSample={v.is_sample}
+            whatsapp={v.company.whatsapp} phone={v.company.phone}
+            waMessage={`Hello, I'd like to hire the ${v.name} (${siteUrl()}/car-hire/${v.slug}).\nPick-up date: \nNumber of days: \nWith driver or self-drive: `}
+            vehicleId={v.id} dateLabel="Pick-up date" messagePlaceholder="Number of days, pick-up and drop-off places, with driver or self-drive…"
+          />
+        </aside>
+      </div>
+    </div>
+  );
+}
