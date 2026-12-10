@@ -13,6 +13,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getCategories, getLocations } from "@/lib/queries";
 import type { CompanyResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { PageLinks } from "@/components/site/page-links";
+import { companyImage } from "@/lib/fallback-images";
+import { PageHero } from "@/components/site/page-hero";
 
 type SP = Promise<Record<string, string | undefined>>;
 const PER_PAGE = 12;
@@ -65,22 +68,12 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
 
   return (
     <>
-      <section className="bg-[linear-gradient(90deg,#064823ed,#06482390),url('https://images.unsplash.com/photo-1745526220488-6d7b179ac084?auto=format&fit=crop&w=1600&q=70')] bg-cover bg-center pb-12 pt-10 text-white md:pb-14">
-        <div className="wrap">
-          <nav className="text-xs text-[#e0f1e5]" aria-label="Breadcrumb">
-            <Link href="/">Home</Link> / <span>Tour companies</span>
-          </nav>
-          <h1 className="my-3 text-[clamp(34px,4.6vw,58px)] font-extrabold">
-            {catName ?? "Tour companies"} in {locName ?? "Kenya"}
-          </h1>
-          <p className="max-w-[650px] text-[#e8f5ec]">Discover travel specialists by location, service and the type of trip you want to take.</p>
-        </div>
-      </section>
+      <PageHero crumb={[{ label: "Tour companies" }]} title={`${catName ?? "Tour companies"} in ${locName ?? "Kenya"}`} text="Discover travel specialists by location, service and the type of trip you want to take." image={sp.cat ? companyImage(sp.cat, sp.cat, 1800) : undefined} />
 
-      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_1fr]">
+      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
           <FilterPanel active={[sp.q, sp.cat, sp.loc, sp.lat].filter(Boolean).length}>
-          <form action="/companies" className="space-y-5 rounded-2xl border border-line bg-white p-5 lg:sticky lg:top-24">
+          <form action="/companies" className="space-y-5 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3] lg:sticky lg:top-24">
             {sp.view && <input type="hidden" name="view" value={sp.view} />}
             <div className="relative">
               <Search className="absolute left-3 top-3.5 size-4 text-muted" />
@@ -88,7 +81,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
             </div>
             <fieldset>
               <legend className="mb-2 text-sm font-extrabold">Category</legend>
-              <div className="space-y-1.5 text-sm">
+              <div className="space-y-0.5 text-sm">
                 <Radio name="cat" value="" label="All categories" checked={!sp.cat} />
                 {categories.map((c) => (
                   <Radio key={c.slug} name="cat" value={c.slug} label={c.name} checked={sp.cat === c.slug} />
@@ -151,20 +144,12 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
             </div>
           ) : (
             <>
-              <div className="grid gap-[18px] md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {companies.map((c) => (
                   <CompanyCard key={c.id} c={c} icon={categories.find((x) => x.slug === c.category_slug)?.icon} />
                 ))}
               </div>
-              {pages > 1 && (
-                <nav className="mt-8 flex justify-center gap-1.5" aria-label="Pagination">
-                  {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-                    <Link key={n} href={href({ page: n === 1 ? undefined : String(n) })} aria-current={n === page ? "page" : undefined} className={cn("grid size-9 place-items-center rounded-lg text-sm font-bold", n === page ? "bg-brand text-white" : "border border-line bg-white")}>
-                      {n}
-                    </Link>
-                  ))}
-                </nav>
-              )}
+              <PageLinks page={page} pages={pages} href={href} />
             </>
           )}
           {companies.some((c) => c.is_sample) && <p className="mt-4 text-[11px] text-[#6d796e]">Listings marked “Sample” are fictional examples, not licensed or verified businesses.</p>}
@@ -176,7 +161,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
 
 function Radio({ name, value, label, checked }: { name: string; value: string; label: string; checked: boolean }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2">
+    <label className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 transition hover:bg-[#f2f5f0] has-[:checked]:bg-brand-mint has-[:checked]:font-semibold has-[:checked]:text-brand">
       <input type="radio" name={name} value={value} defaultChecked={checked} className="size-4 accent-[#118743]" />
       {label}
     </label>

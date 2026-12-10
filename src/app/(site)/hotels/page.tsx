@@ -40,7 +40,7 @@ export default async function HotelsPage({ searchParams }: { searchParams: SP })
   return (
     <>
       <PageHero crumb={[{ label: "Hotels & lodges" }]} title={`Hotels & lodges${countyName ? ` in ${countyName}` : " in Kenya"}`} text="Safari lodges, tented camps, beach resorts and city hotels, listed by the businesses that run them." image="https://images.unsplash.com/photo-1691161510065-298039a5b51b?auto=format&fit=crop&w=1600&q=70" />
-      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_1fr]">
+      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
           <ListingFilters
             action="/hotels"

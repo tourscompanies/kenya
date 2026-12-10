@@ -9,7 +9,8 @@ import { AutoSubmitSelect } from "@/components/site/auto-submit-select";
 import { createClient } from "@/lib/supabase/server";
 import { getLocations } from "@/lib/queries";
 import type { PackageResult } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { PageLinks } from "@/components/site/page-links";
+import { PageHero } from "@/components/site/page-hero";
 
 type SP = Promise<Record<string, string | undefined>>;
 const PER_PAGE = 12;
@@ -71,20 +72,12 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
 
   return (
     <>
-      <section className="bg-[linear-gradient(90deg,#064823ed,#06482380),url('https://images.unsplash.com/photo-1745526220488-6d7b179ac084?auto=format&fit=crop&w=1600&q=70')] bg-cover bg-center pb-12 pt-10 text-white md:pb-14">
-        <div className="wrap">
-          <nav className="text-xs text-[#e0f1e5]" aria-label="Breadcrumb">
-            <Link href="/">Home</Link> / <span>Travel packages</span>
-          </nav>
-          <h1 className="my-3 text-[clamp(34px,4.6vw,58px)] font-extrabold">Travel packages {locName ? `in ${locName}` : "in Kenya"}</h1>
-          <p className="max-w-[650px] text-[#e8f5ec]">Browse itineraries from different tour companies and travel agencies. Compare destinations, prices and inclusions before making an enquiry.</p>
-        </div>
-      </section>
+      <PageHero crumb={[{ label: "Travel packages" }]} title={`Travel packages ${locName ? `in ${locName}` : "in Kenya"}`} text="Browse itineraries from different tour companies and travel agencies. Compare destinations, prices and inclusions before making an enquiry."  />
 
-      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_1fr]">
+      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
           <FilterPanel active={[sp.q, sp.loc, sp.style, sp.max_days, sp.max_price].filter(Boolean).length}>
-          <form action="/packages" className="space-y-5 rounded-2xl border border-line bg-white p-5 lg:sticky lg:top-24">
+          <form action="/packages" className="space-y-5 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3] lg:sticky lg:top-24">
             {sp.sort && <input type="hidden" name="sort" value={sp.sort} />}
             <Input name="q" defaultValue={sp.q} placeholder="Search packages" aria-label="Search packages" />
             <Filter label="Destination">
@@ -140,13 +133,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
               {packages.map((p) => <PackageCard key={p.id} p={p} />)}
             </div>
           )}
-          {pages > 1 && (
-            <nav className="mt-8 flex justify-center gap-1.5" aria-label="Pagination">
-              {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-                <Link key={n} href={href({ page: n === 1 ? undefined : String(n) })} aria-current={n === page ? "page" : undefined} className={cn("grid size-9 place-items-center rounded-lg text-sm font-bold", n === page ? "bg-brand text-white" : "border border-line bg-white")}>{n}</Link>
-              ))}
-            </nav>
-          )}
+          <PageLinks page={page} pages={pages} href={href} />
           {packages.some((p) => p.is_sample) && <p className="mt-4 text-[11px] text-[#6d796e]">Packages marked “Sample offer” show illustrative prices, not live offers.</p>}
         </div>
       </div>
@@ -158,14 +145,14 @@ function Filter({ label, children }: { label: string; children: React.ReactNode 
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-extrabold">{label}</legend>
-      <div className="space-y-1.5 text-sm">{children}</div>
+      <div className="space-y-0.5 text-sm">{children}</div>
     </fieldset>
   );
 }
 
 function Radio({ name, value, label, checked }: { name: string; value: string; label: string; checked: boolean }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2">
+    <label className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 transition hover:bg-[#f2f5f0] has-[:checked]:bg-brand-mint has-[:checked]:font-semibold has-[:checked]:text-brand">
       <input type="radio" name={name} value={value} defaultChecked={checked} className="size-4 accent-[#118743]" />
       {label}
     </label>

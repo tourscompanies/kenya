@@ -1,59 +1,59 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, BadgeCheck, MapPin } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ArrowUpRight, BadgeCheck, MapPin, Sparkles } from "lucide-react";
 import { CategoryIcon } from "./icons";
+import { companyImage } from "@/lib/fallback-images";
 import type { CompanyResult } from "@/lib/types";
 
 export function CompanyCard({ c, icon }: { c: CompanyResult; icon?: string }) {
-  const tags = [...c.destinations, ...c.services].slice(0, 4);
+  const tags = [...c.destinations, ...c.services].slice(0, 3);
+  const about = c.tagline ?? c.description;
   return (
-    <article className="relative flex flex-col overflow-hidden rounded-[15px] border border-[#e0e4db] bg-white shadow-[0_3px_12px_#11874306]">
-      <div className="flex items-center gap-3.5 border-b border-[#edf0e9] px-5 py-5">
-        <div className="relative grid size-[62px] shrink-0 place-items-center overflow-hidden rounded-[13px] bg-brand-mint text-brand">
-          {c.logo_url ? (
-            <Image src={c.logo_url} alt={`${c.name} logo`} fill sizes="62px" className="object-cover" />
-          ) : (
-            <CategoryIcon name={icon ?? "compass"} className="size-8" />
-          )}
+    <article className="group relative flex flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_10px_30px_-18px_#0b2a1c59] ring-1 ring-[#e6ebe3] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_-20px_#0b2a1c73]">
+      <div className="relative h-[150px] overflow-hidden bg-brand-deep">
+        <Image src={c.cover_url ?? companyImage(c.category_slug, c.slug, 700)} alt="" fill sizes="(max-width:768px) 100vw, (max-width:1280px) 50vw, 30vw" className="object-cover transition duration-700 group-hover:scale-[1.06]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,#0b2a1c00_40%,#0b2a1c8c)]" />
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {c.category && <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-brand shadow-sm">{c.category}</span>}
+          {c.featured && <span className="flex items-center gap-1 rounded-full bg-[#f4b400] px-2.5 py-1 text-[11px] font-bold text-[#3d2600]"><Sparkles className="size-3" /> Featured</span>}
+          {c.is_sample && <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-white">Sample</span>}
         </div>
-        <div className="min-w-0">
-          <h3 className="mb-1.5 text-[19px] font-extrabold">
-            <Link href={`/companies/${c.slug}`} className="after:absolute after:inset-0">
-              {c.name}
-            </Link>
-          </h3>
-          <p className="flex items-center gap-1 text-xs text-muted">
-            <MapPin className="size-3.5" /> {c.location ?? "Kenya"}, Kenya
-            {c.distance_km != null && <span>· {Math.round(c.distance_km)} km away</span>}
-          </p>
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {c.is_sample && <Badge variant="sample">Sample listing</Badge>}
-            {c.licence_verified && (
-              <Badge>
-                <BadgeCheck className="size-3" /> Licence checked
-              </Badge>
-            )}
-            {c.featured && <Badge variant="solid">Featured</Badge>}
+        <span className="absolute bottom-3 right-3 grid size-9 place-items-center rounded-full bg-white/90 text-brand opacity-0 shadow transition group-hover:opacity-100"><ArrowUpRight className="size-4" /></span>
+      </div>
+
+      <div className="relative flex flex-1 flex-col px-5 pb-5">
+        <div className="-mt-8 mb-3 flex items-end gap-3">
+          <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-brand-mint text-brand shadow-md">
+            {c.logo_url ? <Image src={c.logo_url} alt={`${c.name} logo`} fill sizes="64px" className="object-cover" /> : <CategoryIcon name={icon ?? "compass"} className="size-7" />}
+          </div>
+          {c.licence_verified && <span className="mb-1 flex items-center gap-1 rounded-full bg-brand-mint px-2 py-0.5 text-[11px] font-bold text-brand"><BadgeCheck className="size-3.5" /> Licence checked</span>}
+        </div>
+        <h3 className="line-clamp-2 text-[17px] font-bold leading-snug text-ink group-hover:text-brand">
+          <Link href={`/companies/${c.slug}`} className="after:absolute after:inset-0">{titleCase(c.name)}</Link>
+        </h3>
+        <p className="mt-1 flex items-center gap-1 text-[13px] text-muted">
+          <MapPin className="size-3.5 shrink-0 text-accent" /> <span className="truncate">{c.location ?? "Kenya"}, Kenya</span>
+          {c.distance_km != null && <span className="shrink-0">· {Math.round(c.distance_km)} km</span>}
+        </p>
+        {about && <p className="mt-3 line-clamp-2 text-[13px] leading-relaxed text-[#56645b]">{about}</p>}
+        {tags.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {tags.map((t) => <span key={t} className="rounded-full bg-[#f2f5f0] px-2.5 py-1 text-[11px] font-medium text-[#4f6554]">{t}</span>)}
+          </div>
+        )}
+        <div className="mt-auto pt-5">
+          <div className="flex items-center justify-between border-t border-[#eef1ec] pt-4">
+            <span className="text-[13px] font-bold text-brand">View profile</span>
+            <span className="flex items-center gap-1 text-xs font-semibold text-muted transition group-hover:text-accent">Enquire free <ArrowUpRight className="size-3.5" /></span>
           </div>
         </div>
       </div>
-      <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
-        <p className="line-clamp-3 text-[13px] text-[#59675e]">{c.description ?? c.tagline}</p>
-        <div className="mb-4 mt-3 flex flex-wrap gap-1.5">
-          {tags.map((t) => (
-            <span key={t} className="rounded-[5px] bg-[#f0f4ee] px-2 py-1 text-[10px] text-[#4f6554]">
-              {t}
-            </span>
-          ))}
-        </div>
-        <Button size="sm" className="relative z-10 mt-auto h-10 w-full" asChild>
-          <Link href={`/companies/${c.slug}`}>
-            View profile <ArrowRight />
-          </Link>
-        </Button>
-      </div>
     </article>
   );
+}
+
+/** Imported names are often in capitals ("ABERDARE COUNTRY CLUB"); show them in title case. */
+function titleCase(name: string) {
+  if (name !== name.toUpperCase()) return name;
+  return name.toLowerCase().replace(/(^|[\s(\-/&])([a-z])/g, (_, p, ch) => p + ch.toUpperCase()).replace(/\b(Ltd|Llc|Plc)\b/g, (m) => m.toUpperCase());
 }

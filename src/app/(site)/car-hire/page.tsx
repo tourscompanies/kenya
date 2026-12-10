@@ -44,7 +44,7 @@ export default async function CarHirePage({ searchParams }: { searchParams: SP }
   return (
     <>
       <PageHero crumb={[{ label: "Car hire" }]} title={`Car hire${countyName ? ` in ${countyName}` : " in Kenya"}`} text="Safari Land Cruisers with pop-up roofs, vans for groups and self-drive cars for the city." image="https://images.unsplash.com/photo-1791718499505-de8dadeff884?auto=format&fit=crop&w=1600&q=70" />
-      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_1fr]">
+      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
           <ListingFilters
             action="/car-hire"

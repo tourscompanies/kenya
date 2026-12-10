@@ -39,6 +39,7 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 96px;
+    overflow-x: clip; /* safety net: nothing can push the page sideways on phones */
   }
   body {
     background: var(--color-paper);
