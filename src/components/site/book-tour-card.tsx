@@ -10,12 +10,15 @@ import { WhatsAppIcon } from "./whatsapp-icon";
 import { enquirySchema, type EnquiryInput } from "@/lib/validation";
 import { submitEnquiry } from "@/app/actions/enquiry";
 import type { Departure, Extra } from "@/lib/types";
-import { cn, formatKes, formatRange, seatsLabel, waLink } from "@/lib/utils";
+import Image from "next/image";
+import Link from "next/link";
+import { cn, formatKes, formatRange, seatsLabel } from "@/lib/utils";
 
 type Props = {
   packageId: string; title: string; url: string; companyId: string; companyName: string; isSample: boolean;
   whatsapp: string | null; currency: string; adultPrice: number | null; youthPrice: number | null; childPrice: number | null;
   minAge: number | null; groupSizeMax: number | null; extras: Extra[]; departures: Departure[]; initialDeparture?: string;
+  operator?: { name: string; slug: string; tagline: string | null; logo: string | null };
 };
 
 function Counter({ label, hint, price, value, onChange, min = 0, max }: { label: string; hint: string; price: string; value: number; onChange: (n: number) => void; min?: number; max: number }) {
@@ -26,9 +29,9 @@ function Counter({ label, hint, price, value, onChange, min = 0, max }: { label:
         <p className="text-xs text-muted">{price}</p>
       </div>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} className="grid size-8 place-items-center rounded-full border border-line disabled:opacity-30" aria-label={`Fewer ${label.toLowerCase()}`}><Minus className="size-3.5" /></button>
+        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} className="grid size-8 place-items-center rounded-full border border-line bg-[#f0f7f1] text-brand transition hover:border-brand disabled:opacity-30" aria-label={`Fewer ${label.toLowerCase()}`}><Minus className="size-3.5" /></button>
         <span className="w-5 text-center font-bold" aria-live="polite">{value}</span>
-        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} className="grid size-8 place-items-center rounded-full border border-line disabled:opacity-30" aria-label={`More ${label.toLowerCase()}`}><Plus className="size-3.5" /></button>
+        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} className="grid size-8 place-items-center rounded-full border border-line bg-[#f0f7f1] text-brand transition hover:border-brand disabled:opacity-30" aria-label={`More ${label.toLowerCase()}`}><Plus className="size-3.5" /></button>
       </div>
     </div>
   );
@@ -67,7 +70,8 @@ export function BookTourCard(p: Props) {
     total != null ? `Estimated total: ${formatKes(total, p.currency)}` : "",
     p.url,
   ].filter(Boolean).join("\n");
-  const wa = p.isSample ? null : waLink(p.whatsapp, summary);
+  const waNum = p.isSample ? null : p.whatsapp;
+  const wa = waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(summary)}` : null;
 
   const { register, handleSubmit, formState: { errors } } = useForm<EnquiryInput>({
     resolver: zodResolver(enquirySchema),
@@ -75,10 +79,12 @@ export function BookTourCard(p: Props) {
   });
 
   return (
-    <div id="book" className="scroll-mt-28 overflow-hidden rounded-2xl bg-white shadow-[0_10px_35px_#095a2d14]">
-      <div className="bg-[#1f3a2c] px-6 py-4 text-white">
-        <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#bcd3c3]">From</p>
-        <p className="text-[30px] font-extrabold leading-none tracking-[-0.04em]">{formatKes(p.adultPrice, p.currency)} <span className="text-sm font-semibold tracking-normal text-[#bcd3c3]">per adult</span></p>
+    <div id="book" className="scroll-mt-40 overflow-hidden rounded-[22px] border border-line border-t-[5px] border-t-brand bg-white shadow-[0_15px_45px_#1a352814]">
+      <div className="border-b border-line px-6 pb-5 pt-5">
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">Plan your adventure</p>
+        <p className="mt-2 text-xs text-muted">From</p>
+        <p className="text-[34px] font-extrabold leading-tight tracking-[-0.05em] text-accent">{formatKes(p.adultPrice, p.currency)} {p.adultPrice != null && <span className="text-sm font-semibold tracking-normal text-muted">/ adult</span>}</p>
+        <p className="mt-0.5 text-[11px] text-muted">Estimate · the company confirms the final price</p>
       </div>
 
       {step === "done" ? (
@@ -131,14 +137,14 @@ export function BookTourCard(p: Props) {
           )}
 
           <div className="mt-5 flex items-baseline justify-between border-t border-line pt-4">
-            <span className="font-bold">Total</span>
-            <strong className="text-2xl tracking-[-0.03em]">{formatKes(total, p.currency)}</strong>
+            <span className="text-sm font-bold">Total estimate</span>
+            <strong className="text-2xl tracking-[-0.04em] text-brand">{formatKes(total, p.currency)}</strong>
           </div>
           {p.extras.length > 0 || total != null ? <p className="text-right text-[11px] text-muted">Estimate, before park fees and confirmation</p> : null}
 
-          <Button className="mt-4 h-12 w-full rounded-full" disabled={!ready} onClick={() => setStep("details")}>Book now <ArrowRight /></Button>
+          <Button variant="accent" className="mt-4 h-12 w-full rounded-xl" disabled={!ready} onClick={() => setStep("details")}>Book now <ArrowRight /></Button>
           {wa ? (
-            <a href={ready ? wa : undefined} target="_blank" rel="noopener" aria-disabled={!ready} className={cn("mt-2.5 flex h-12 items-center justify-center gap-2 rounded-full bg-[#25d366] text-sm font-bold text-white hover:bg-[#1ebe5b]", !ready && "pointer-events-none opacity-50")}>
+            <a href={ready ? wa : undefined} target="_blank" rel="noopener" aria-disabled={!ready} className={cn("mt-2.5 flex h-12 items-center justify-center gap-2 rounded-xl bg-[#25d366] text-sm font-bold text-white hover:bg-[#1ebe5b]", !ready && "pointer-events-none opacity-50")}>
               <WhatsAppIcon className="size-5" /> Book via WhatsApp
             </a>
           ) : (
@@ -163,7 +169,7 @@ export function BookTourCard(p: Props) {
           )}
         >
           <button type="button" onClick={() => setStep("tickets")} className="text-sm font-bold text-brand hover:underline">← Change tickets</button>
-          <div className="rounded-lg bg-cream p-3 text-sm">
+          <div className="rounded-xl bg-[#f0f7f1] p-3 text-sm">
             <p className="font-bold">{dateText}</p>
             <p className="text-muted">{people} traveller{people === 1 ? "" : "s"}{chosen.length ? ` · ${chosen.length} extra${chosen.length === 1 ? "" : "s"}` : ""} · {formatKes(total, p.currency)}</p>
           </div>
@@ -189,8 +195,24 @@ export function BookTourCard(p: Props) {
             <Textarea id="bk-msg" rows={3} placeholder="Pick-up point, dietary needs, room arrangement…" {...register("message")} />
           </div>
           {serverError && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#a51b21]" role="alert">{serverError}</p>}
-          <Button type="submit" className="h-12 w-full rounded-full" disabled={pending}>{pending ? "Sending…" : "Send booking request"}</Button>
+          <Button type="submit" variant="accent" className="h-12 w-full rounded-xl" disabled={pending}>{pending ? "Sending…" : "Send booking request"}</Button>
         </form>
+      )}
+      {p.operator && (
+        <div className="flex items-center gap-3 border-t border-line bg-[#f0f7f1] px-6 py-4">
+          <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-brand text-lg font-bold text-white">
+            {p.operator.logo ? <Image src={p.operator.logo} alt="" fill sizes="48px" className="object-cover" /> : p.operator.name.slice(0, 1)}
+          </span>
+          <div className="min-w-0 text-sm">
+            <p className="text-[11px] text-muted">Your tour operator</p>
+            <p className="truncate font-extrabold">{p.operator.name}</p>
+            {p.operator.tagline && <p className="truncate text-xs text-muted">{p.operator.tagline}</p>}
+            <div className="mt-0.5 flex gap-3 text-xs font-bold text-brand">
+              <Link href={`/companies/${p.operator.slug}`} className="hover:underline">View profile →</Link>
+              <Link href={`/companies/${p.operator.slug}#enquire`} className="hover:underline">Ask a question</Link>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

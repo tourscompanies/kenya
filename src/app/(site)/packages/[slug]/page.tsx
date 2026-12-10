@@ -4,8 +4,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { CalendarDays, Check, Clock, Compass, Languages, MapPin, Sparkles, Star, UserRound, Users, X } from "lucide-react";
-import { Gallery } from "@/components/site/gallery";
+import { Check, Clock, Compass, Languages, MapPin, ShieldCheck, Sparkles, Star, UserRound, Users, X } from "lucide-react";
+import { PackageHero } from "@/components/site/package-hero";
+import { JumpNav } from "@/components/site/jump-nav";
 import { BookTourCard } from "@/components/site/book-tour-card";
 import { Itinerary } from "@/components/site/itinerary";
 import { ShareButtons } from "@/components/site/share-buttons";
@@ -14,7 +15,7 @@ import { PackageCard } from "@/components/site/package-card";
 import { DirectoryMap } from "@/components/site/map";
 import { createClient } from "@/lib/supabase/server";
 import type { Departure, Extra, Faq, ItineraryDay, PackageResult, Suit } from "@/lib/types";
-import { cn, durationLabel, formatDate, formatKes, formatRange, seatsLabel, siteUrl } from "@/lib/utils";
+import { cn, durationLabel, formatDate, formatKes, formatRange, seatsLabel, siteUrl, whatsappFor } from "@/lib/utils";
 
 const getPackage = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -39,16 +40,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     robots: p.is_sample ? { index: false } : undefined,
   };
 }
-
-const sections = [
-  ["overview", "Overview"],
-  ["included", "Included"],
-  ["itinerary", "Itinerary"],
-  ["dates", "Dates"],
-  ["map", "Map"],
-  ["faq", "FAQ"],
-  ["reviews", "Reviews"],
-];
 
 export default async function PackagePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ dep?: string }> }) {
   const p = await getPackage((await params).slug);
@@ -102,227 +93,206 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
     provider: { "@type": "TravelAgency", name: p.company.name, url: `${siteUrl()}/companies/${p.company.slug}` },
   };
 
+  const sectionList: [string, string][] = [
+    ["overview", "Overview"], ["included", "Included"],
+    ...(itinerary.length ? [["itinerary", "Itinerary"] as [string, string]] : []),
+    ["dates", "Dates & prices"],
+    ...(point ? [["map", "Map"] as [string, string]] : []),
+    ...(faqs.length || p.good_to_know.length ? [["faq", "FAQ"] as [string, string]] : []),
+    ["reviews", "Reviews"], ["book", "Book"],
+  ];
+  let n = 0;
+  const num = () => String(++n).padStart(2, "0");
+  const firstDate = upcoming.find((d) => d.seats_left > 0);
+  const highlightIcons = [MapPin, Compass, Sparkles, Users, Star, Clock];
+
   return (
-    <div className="bg-cream">
+    <div className="bg-[#f3f6f3] pb-24 lg:pb-0">
       {!p.is_sample && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
-
       <Track view="package_view" package={p.id} />
-      <div className="wrap pt-6">
-        <nav className="mb-4 text-xs text-muted" aria-label="Breadcrumb">
-          <Link href="/" className="hover:underline">Home</Link> / <Link href="/packages" className="hover:underline">Tours</Link>
-          {p.destination && <> / <span>{p.destination}</span></>}
-        </nav>
-        <Gallery images={[p.cover_url ?? "", ...(p.gallery ?? [])]} title={p.title} videoUrl={p.video_url} />
-      </div>
 
-      <div className="wrap pt-7">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              {p.featured && <span className="rounded-md bg-accent px-2 py-0.5 text-[11px] font-bold text-white">Featured</span>}
-              {p.is_sample && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-[11px] font-bold text-[#a51b21]">Sample offer</span>}
-              {avg ? (
-                <a href="#reviews" className="flex items-center gap-1 text-sm font-bold"><Star className="size-4 fill-[#f4b400] text-[#f4b400]" /> {avg.toFixed(2)} <span className="font-normal text-muted">({reviewCount} {reviewCount === 1 ? "review" : "reviews"})</span></a>
-              ) : (
-                <a href="#reviews" className="text-sm text-muted hover:underline">No reviews yet</a>
-              )}
-            </div>
-            <h1 className="max-w-[900px] text-[clamp(30px,4.2vw,52px)] font-extrabold">{p.title}</h1>
-            <p className="mt-1.5 text-sm text-muted">By <Link href={`/companies/${p.company.slug}`} className="font-bold text-ink underline">{p.company.name}</Link></p>
-          </div>
-          <div className="flex items-center gap-2"><FavouriteButton kind="package" id={p.id} label /><ShareButtons url={url} title={p.title} /></div>
-        </div>
-        <dl className="mt-6 grid grid-cols-2 gap-4 rounded-2xl bg-white p-5 sm:grid-cols-3 lg:grid-cols-7">
-          <div className="col-span-2 sm:col-span-3 lg:col-span-1 lg:border-r lg:border-line lg:pr-3">
-            <dt className="text-[11px] font-bold uppercase tracking-wider text-muted">From</dt>
-            <dd className="text-2xl font-extrabold tracking-[-0.03em] text-brand">{formatKes(p.price_from, p.currency)}</dd>
-          </div>
-          {meta.map(([Icon, label, value]) => (
-            <div key={label} className="flex items-start gap-2.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#e6ebdf] text-brand"><Icon className="size-4" /></span>
-              <div className="min-w-0">
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-muted">{label}</dt>
-                <dd className="text-sm font-bold">{value ?? "—"}</dd>
+      <div className="wrap pt-5">
+        <nav className="mb-4 flex items-center gap-2 text-[13px] text-muted" aria-label="Breadcrumb">
+          <Link href="/" className="hover:text-ink">Home</Link><span className="opacity-40">/</span>
+          <Link href="/packages" className="hover:text-ink">Tours</Link>
+          {p.destination && <><span className="opacity-40">/</span><span>{p.destination}</span></>}
+        </nav>
+        <PackageHero
+          images={[p.cover_url ?? "", ...(p.gallery ?? [])]}
+          title={p.title}
+          videoUrl={p.video_url}
+          overlay={
+            <>
+              <div className="mb-4 flex flex-wrap items-center gap-2 text-xs font-bold">
+                {p.featured && <span className="rounded-md bg-brand px-2.5 py-1 uppercase tracking-wider">Featured</span>}
+                {p.is_sample && <span className="rounded-md bg-[#fff0d8] px-2.5 py-1 uppercase tracking-wider text-[#825813]">Sample offer</span>}
+                {avg ? (
+                  <a href="#reviews" className="flex items-center gap-1 rounded-md bg-white/15 px-2.5 py-1 backdrop-blur"><Star className="size-3.5 fill-[#f4b400] text-[#f4b400]" /> {avg.toFixed(1)} · {reviewCount} {reviewCount === 1 ? "review" : "reviews"}</a>
+                ) : (
+                  <a href="#reviews" className="rounded-md bg-white/15 px-2.5 py-1 backdrop-blur hover:bg-white/25">No reviews yet</a>
+                )}
               </div>
-            </div>
-          ))}
-        </dl>
+              <h1 className="text-[clamp(34px,4.6vw,62px)] font-extrabold leading-[1.04] tracking-[-0.04em]">{p.title}</h1>
+              <p className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/90">
+                {p.destination && <><MapPin className="size-4" /> {p.destination} <span className="mx-1 size-1 rounded-full bg-white/70" /></>}
+                By <Link href={`/companies/${p.company.slug}`} className="font-bold text-white underline-offset-4 hover:underline">{p.company.name}</Link>
+              </p>
+              {p.summary && <p className="mt-3 max-w-[620px] text-[15px] leading-relaxed text-white/85 md:text-base">{p.summary}</p>}
+            </>
+          }
+          actions={<div className="flex gap-2"><FavouriteButton kind="package" id={p.id} label className="h-10 rounded-xl border-0 px-4" /><ShareButtons url={url} title={p.title} /></div>}
+          facts={
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
+              {meta.map(([Icon, label, value]) => (
+                <div key={label} className="flex items-center gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf4ec] text-brand"><Icon className="size-5" /></span>
+                  <div className="min-w-0"><dt className="text-xs text-muted">{label}</dt><dd className="truncate text-sm font-bold">{value ?? "—"}</dd></div>
+                </div>
+              ))}
+            </dl>
+          }
+        />
       </div>
 
-      <div className="sticky top-[68px] z-30 mt-6 border-y border-line bg-cream/95 backdrop-blur lg:top-[76px]">
-        <nav className="wrap flex gap-1 overflow-auto py-2.5" aria-label="Sections">
-          {sections.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-[#3d5748] hover:bg-[#1f3a2c] hover:text-white">{label}</a>
-          ))}
-          <a href="#book" className="ml-auto whitespace-nowrap rounded-full bg-brand px-4 py-1.5 text-[13px] font-bold text-white lg:hidden">Book</a>
-        </nav>
-      </div>
+      <JumpNav sections={sectionList} />
 
-      <div className="wrap grid gap-8 py-10 lg:grid-cols-[1fr_370px]">
-        <div className="min-w-0 space-y-14">
-          <section id="overview" className="scroll-mt-40">
-            <SectionTitle kicker="About this tour" title="Overview" />
-            {p.description && <p className="max-w-[760px] whitespace-pre-line text-[#46564d]">{p.description}</p>}
+      <div className="wrap grid items-start gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_370px]">
+        <div className="min-w-0 space-y-5">
+          <Panel id="overview" num={num()} kicker="About this tour" title="Overview">
+            {p.description && <p className="whitespace-pre-line text-[16px] leading-[1.8] text-[#3f5146] md:text-[17px]">{p.description}</p>}
             {p.highlights.length > 0 && (
               <>
-                <h3 className="mb-3 mt-7 text-lg font-extrabold">Highlights</h3>
-                <ul className="grid gap-3 sm:grid-cols-2">
-                  {p.highlights.map((h: string) => (
-                    <li key={h} className="flex gap-3 rounded-xl bg-white p-4 text-sm font-semibold"><Sparkles className="mt-0.5 size-4 shrink-0 text-accent" /> {h}</li>
-                  ))}
+                <h3 className="mb-3 mt-7 text-base font-extrabold">Trip highlights</h3>
+                <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {p.highlights.map((h: string, i: number) => {
+                    const I = highlightIcons[i % highlightIcons.length];
+                    return <li key={h} className="flex flex-col gap-2.5 rounded-2xl bg-[#f0f7f1] p-4 text-sm font-bold"><I className="size-5 text-brand" />{h}</li>;
+                  })}
                 </ul>
               </>
             )}
-          </section>
+          </Panel>
 
-          <section id="included" className="scroll-mt-40">
-            <SectionTitle kicker="Inclusions" title="What’s included" />
-            <div className="rounded-2xl bg-white p-6 md:p-7">
-              <ul className="grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
-                {p.inclusions.map((x: string) => (
-                  <li key={x} className="flex gap-3 text-sm font-semibold"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#e6ebdf] text-brand"><Check className="size-3.5" /></span> {x}</li>
-                ))}
-              </ul>
+          <Panel id="included" num={num()} kicker="Inclusions" title="What’s included">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div>
+                <h3 className="mb-3 text-sm font-extrabold">Included in the package</h3>
+                <ul className="space-y-2.5">{p.inclusions.map((x: string) => <li key={x} className="flex gap-3 text-sm"><span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#e4f1e8] text-brand"><Check className="size-3.5" /></span>{x}</li>)}</ul>
+              </div>
               {p.exclusions.length > 0 && (
-                <>
-                  <h3 className="mb-3.5 mt-7 border-t border-dashed border-line pt-6 text-xs font-extrabold uppercase tracking-[0.12em] text-[#4f6554]">Not included</h3>
-                  <ul className="grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
-                    {p.exclusions.map((x: string) => (
-                      <li key={x} className="flex gap-3 text-sm font-semibold"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#fbeff0] text-accent"><X className="size-3.5" /></span> {x}</li>
-                    ))}
-                  </ul>
-                </>
+                <div>
+                  <h3 className="mb-3 text-sm font-extrabold">Not included</h3>
+                  <ul className="space-y-2.5">{p.exclusions.map((x: string) => <li key={x} className="flex gap-3 text-sm"><span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#f9e7e6] text-accent"><X className="size-3.5" /></span>{x}</li>)}</ul>
+                </div>
               )}
             </div>
             {suits.length > 0 && (
-              <div className="mt-4 rounded-2xl bg-[#1f3a2c] p-6 text-white md:p-7">
-                <h3 className="mb-4 text-xl font-extrabold">Who this trip is perfect for</h3>
-                <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-                  {suits.map((s) => (
-                    <li key={s.title} className="flex gap-3">
-                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
-                      <span><strong className="block text-sm">{s.title}</strong>{s.text && <span className="text-sm text-[#c9d8cd]">{s.text}</span>}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="mt-7 rounded-2xl bg-[linear-gradient(135deg,#123d27,#1a5a37)] p-6 text-white">
+                <h3 className="mb-4 text-lg font-extrabold">Who this trip is perfect for</h3>
+                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  {suits.map((s) => <div key={s.title}><p className="flex items-center gap-2 text-sm font-bold"><span className="size-1.5 rounded-full bg-[#f4b400]" />{s.title}</p>{s.text && <p className="mt-1 text-[13px] leading-relaxed text-white/75">{s.text}</p>}</div>)}
+                </div>
               </div>
             )}
-          </section>
+          </Panel>
 
           {itinerary.length > 0 && (
-            <section id="itinerary" className="scroll-mt-40">
-              <SectionTitle kicker="Day by day" title="Tour plan" />
+            <Panel id="itinerary" num={num()} kicker="Day by day" title="Your itinerary">
               <Itinerary days={itinerary} />
-            </section>
+            </Panel>
           )}
 
-          <section id="dates" className="scroll-mt-40">
-            <SectionTitle kicker="Availability" title="Dates and prices" />
+          <Panel id="dates" num={num()} kicker="Availability" title="Dates & prices">
             {upcoming.length ? (
-              <div className="overflow-hidden rounded-2xl bg-white">
-                <table className="w-full text-sm">
-                  <thead className="bg-[#f6f7f2] text-left text-xs uppercase tracking-wider text-muted"><tr><th className="p-4">Departure</th><th className="hidden p-4 sm:table-cell">Availability</th><th className="p-4">Price</th><th className="p-4" /></tr></thead>
-                  <tbody>
-                    {upcoming.slice(0, 12).map((d) => {
-                      const sold = d.seats_left <= 0;
-                      return (
-                        <tr key={d.id} className={cn("border-t border-line", sold && "text-[#9aa39d]")}>
-                          <td className="p-4"><span className="flex items-center gap-2 font-bold"><CalendarDays className="size-4 shrink-0 text-brand" /> {formatRange(d.start_date, d.end_date)}</span></td>
-                          <td className={cn("hidden p-4 sm:table-cell", !sold && d.seats_left <= 3 && "font-bold text-[#c2621a]")}>{seatsLabel(d.seats_left)}</td>
-                          <td className="p-4 font-bold">{formatKes(d.price ?? p.price_from, p.currency)}</td>
-                          <td className="p-4 text-right">
-                            {sold ? <span className="text-xs">Sold out</span> : <Link href={`?dep=${d.id}#book`} scroll={false} className={cn("whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold", dep === d.id ? "bg-brand text-white" : "border border-brand text-brand hover:bg-brand-mint")}>{dep === d.id ? "Selected" : "Select"}</Link>}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <>
+                <p className="mb-4 text-sm text-muted">Pick a departure to estimate your trip cost. The company confirms availability before you pay.</p>
+                <div className="overflow-x-auto rounded-2xl border border-line">
+                  <table className="w-full whitespace-nowrap text-sm">
+                    <thead className="bg-[#f0f7f1] text-left text-[11px] uppercase tracking-wider text-muted"><tr><th className="px-4 py-3">Departure</th><th className="px-4 py-3">Availability</th><th className="px-4 py-3">Price</th><th className="px-4 py-3"><span className="sr-only">Select</span></th></tr></thead>
+                    <tbody>
+                      {upcoming.slice(0, 12).map((d) => {
+                        const sold = d.seats_left <= 0;
+                        const few = !sold && d.seats_left <= 3;
+                        return (
+                          <tr key={d.id} className={cn("border-t border-line", dep === d.id && "bg-[#f0f7f1]")}>
+                            <td className={cn("px-4 py-3.5 font-bold", sold && "text-[#9aa39d]")}>{formatRange(d.start_date, d.end_date)}</td>
+                            <td className="px-4 py-3.5"><span className={cn("rounded-full px-2.5 py-1 text-[11px] font-bold", sold ? "bg-[#f1eeee] text-[#777]" : few ? "bg-[#fff0d8] text-[#8a5a15]" : "bg-[#e4f2e9] text-[#166e3d]")}>{seatsLabel(d.seats_left)}</span></td>
+                            <td className={cn("px-4 py-3.5 font-extrabold", sold && "text-[#9aa39d]")}>{formatKes(d.price ?? p.price_from, p.currency)}</td>
+                            <td className="px-4 py-3.5 text-right">
+                              {sold ? <span className="text-xs text-muted">Sold out</span> : <Link href={`?dep=${d.id}#book`} scroll={false} className={cn("rounded-lg px-3.5 py-1.5 text-xs font-bold", dep === d.id ? "bg-brand text-white" : "border border-line bg-white text-brand hover:border-brand")}>{dep === d.id ? "Selected" : "Select"}</Link>}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             ) : (
-              <p className="rounded-2xl bg-white p-6 text-sm text-muted">This tour runs on request. Choose your preferred date in the booking box and the company will confirm.</p>
+              <p className="rounded-2xl bg-[#f0f7f1] p-5 text-sm text-[#3f5146]">This tour runs on request. Choose your preferred date in the booking box and the company will confirm.</p>
             )}
-          </section>
+          </Panel>
 
           {point && (
-            <section id="map" className="scroll-mt-40">
-              <SectionTitle kicker="Where you’ll go" title="Tour map" />
-              <div className="overflow-hidden rounded-2xl bg-white p-2">
-                <DirectoryMap height={360} points={[{ id: p.id, lat: point.lat, lng: point.lng, title: p.destination ?? p.title, subtitle: p.title }]} />
+            <Panel id="map" num={num()} kicker="Where you’ll go" title="Tour map">
+              <div className="overflow-hidden rounded-2xl border border-line">
+                <DirectoryMap height={340} points={[{ id: p.id, lat: point.lat, lng: point.lng, title: p.destination ?? p.title, subtitle: p.title }]} />
               </div>
-            </section>
+            </Panel>
           )}
 
           {(faqs.length > 0 || p.good_to_know.length > 0) && (
-            <section id="faq" className="scroll-mt-40">
-              <SectionTitle kicker="Before you go" title="Good to know & FAQ" />
+            <Panel id="faq" num={num()} kicker="Before you go" title="Good to know & FAQ">
               {p.good_to_know.length > 0 && (
-                <ul className="mb-4 space-y-2.5 rounded-2xl bg-white p-6">
-                  {p.good_to_know.map((g: string) => <li key={g} className="flex gap-3 text-sm"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-brand" /> {g}</li>)}
+                <ul className="mb-4 space-y-2.5 rounded-2xl bg-[#f0f7f1] p-5">
+                  {p.good_to_know.map((g: string) => <li key={g} className="flex gap-3 text-sm"><span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-white text-brand"><Check className="size-3.5" /></span>{g}</li>)}
                 </ul>
               )}
-              <div className="space-y-2">
+              <div className="divide-y divide-line">
                 {faqs.map((f, i) => (
-                  <details key={f.q} open={i === 0} className="group rounded-xl bg-white px-5 py-4">
-                    <summary className="flex cursor-pointer list-none justify-between gap-4 font-bold after:text-xl after:leading-none after:text-[#65836c] after:content-['+'] group-open:after:content-['−']">{f.q}</summary>
-                    <p className="mt-2 text-sm text-[#46564d]">{f.a}</p>
+                  <details key={f.q} open={i === 0} className="group py-4">
+                    <summary className="flex cursor-pointer list-none justify-between gap-4 font-bold after:text-xl after:leading-none after:text-brand after:content-['+'] group-open:after:content-['−']">{f.q}</summary>
+                    <p className="mt-2.5 text-sm leading-relaxed text-muted">{f.a}</p>
                   </details>
                 ))}
               </div>
-              <p className="mt-4 text-xs text-muted">Check the company’s tourism licence with the <a className="font-bold text-brand underline" href="https://www.tra.go.ke/" target="_blank" rel="noopener">Tourism Regulatory Authority</a> before paying.</p>
-            </section>
+              <p className="mt-5 flex items-start gap-2.5 text-[13px] text-muted"><ShieldCheck className="size-5 shrink-0 text-brand" /> <span>Check the company’s tourism licence with the <a className="font-bold text-brand underline" href="https://www.tra.go.ke/" target="_blank" rel="noopener">Tourism Regulatory Authority</a> before paying.</span></p>
+            </Panel>
           )}
 
-          <section id="reviews" className="scroll-mt-40">
-            <SectionTitle kicker="Traveller reviews" title="Reviews" />
-            <div className="mb-5 flex flex-wrap items-center gap-5 rounded-2xl bg-white p-6">
-              <div className="text-center">
-                <p className="text-5xl font-extrabold">{avg ? avg.toFixed(1) : "—"}</p>
-                <p className="text-xs text-muted">out of 5</p>
-              </div>
+          <Panel id="reviews" num={num()} kicker="Traveller reviews" title="Reviews">
+            <div className="mb-5 flex flex-wrap items-center gap-6 rounded-2xl bg-[#f0f7f1] p-5">
+              <p className="text-5xl font-extrabold tracking-[-0.04em] text-brand">{avg ? avg.toFixed(1) : "—"}<span className="text-base font-semibold text-muted"> / 5</span></p>
               <div>
-                <div className="flex gap-0.5">{[1, 2, 3, 4, 5].map((n) => <Star key={n} className={cn("size-5", avg && avg >= n - 0.25 ? "fill-[#f4b400] text-[#f4b400]" : "text-[#cfd6cf]")} />)}</div>
-                <p className="mt-1 text-sm text-muted">{reviewCount ? `${reviewCount} ${reviewCount === 1 ? "review" : "reviews"}` : "No reviews yet."}</p>
+                <div className="flex gap-0.5">{[1, 2, 3, 4, 5].map((k) => <Star key={k} className={cn("size-5", avg && avg >= k - 0.25 ? "fill-[#f4b400] text-[#f4b400]" : "text-[#cfd6cf]")} />)}</div>
+                <p className="mt-1 text-sm font-semibold">{reviewCount ? `${reviewCount} ${reviewCount === 1 ? "review" : "reviews"}` : "No reviews yet."}</p>
               </div>
             </div>
             {reviews && reviews.length > 0 && (
               <ul className="mb-6 space-y-3">
                 {reviews.map((r) => (
-                  <li key={r.id} className="rounded-2xl bg-white p-5">
+                  <li key={r.id} className="rounded-2xl border border-line p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <strong>{r.name}</strong>
-                      <span className="flex gap-0.5">{[1, 2, 3, 4, 5].map((n) => <Star key={n} className={cn("size-4", r.rating >= n ? "fill-[#f4b400] text-[#f4b400]" : "text-[#cfd6cf]")} />)}</span>
+                      <span className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-full bg-brand text-sm font-bold text-white">{r.name.slice(0, 1).toUpperCase()}</span><span><strong className="block text-sm">{r.name}</strong><span className="text-xs text-muted">{formatDate(r.created_at.slice(0, 10))}</span></span></span>
+                      <span className="flex gap-0.5">{[1, 2, 3, 4, 5].map((k) => <Star key={k} className={cn("size-4", r.rating >= k ? "fill-[#f4b400] text-[#f4b400]" : "text-[#cfd6cf]")} />)}</span>
                     </div>
-                    <p className="text-xs text-muted">{formatDate(r.created_at.slice(0, 10))}</p>
-                    {r.title && <p className="mt-2 font-bold">{r.title}</p>}
-                    <p className="mt-1 whitespace-pre-line text-sm text-[#46564d]">{r.body}</p>
+                    {r.title && <p className="mt-3 font-bold">{r.title}</p>}
+                    <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[#46564d]">{r.body}</p>
                   </li>
                 ))}
               </ul>
             )}
             {p.is_sample ? <p className="text-sm text-muted">Reviews are switched off on sample offers.</p> : <ReviewForm packageId={p.id} />}
-          </section>
-
-          <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-white p-5">
-            <span className="grid size-14 place-items-center rounded-xl bg-brand-mint text-xl font-extrabold text-brand">{p.company.name.slice(0, 1)}</span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Your tour operator</p>
-              <p className="font-extrabold">{p.company.name}</p>
-              {p.company.tagline && <p className="text-sm text-muted">{p.company.tagline}</p>}
-            </div>
-            <Link href={`/companies/${p.company.slug}`} className="rounded-full border border-brand px-4 py-2 text-sm font-bold text-brand hover:bg-brand-mint">View profile</Link>
-          </section>
+          </Panel>
         </div>
 
-        <aside>
-          <div className="lg:sticky lg:top-36 lg:max-h-[calc(100dvh-10rem)] [scrollbar-width:thin] lg:overflow-y-auto lg:overscroll-contain lg:px-1 lg:pb-2 lg:-mx-1">
-            <BookTourCard
-              packageId={p.id} title={p.title} url={url} companyId={p.company.id} companyName={p.company.name} isSample={p.is_sample}
-              whatsapp={p.company.whatsapp ?? p.company.phone} currency={p.currency} adultPrice={p.price_from} youthPrice={p.youth_price} childPrice={p.child_price}
-              minAge={p.min_age} groupSizeMax={p.group_size_max} extras={extras} departures={departures} initialDeparture={dep}
-            />
-            <Link href={`/companies/${p.company.slug}#enquire`} className="mt-3 block text-center text-sm font-bold text-brand hover:underline">Have a question? Ask {p.company.name.split(" —")[0]}</Link>
-          </div>
+        <aside className="lg:sticky lg:top-[136px] lg:max-h-[calc(100dvh-150px)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-[22px] [scrollbar-width:thin]">
+          <BookTourCard
+            packageId={p.id} title={p.title} url={url} companyId={p.company.id} companyName={p.company.name} isSample={p.is_sample}
+            whatsapp={whatsappFor(p.company.whatsapp, p.company.phone)} currency={p.currency} adultPrice={p.price_from} youthPrice={p.youth_price} childPrice={p.child_price}
+            minAge={p.min_age} groupSizeMax={p.group_size_max} extras={extras} departures={departures} initialDeparture={dep}
+            operator={{ name: p.company.name, slug: p.company.slug, tagline: p.company.tagline, logo: p.company.logo_url }}
+          />
         </aside>
       </div>
 
@@ -334,7 +304,25 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
           </div>
         </section>
       )}
+
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-white px-4 py-3 shadow-[0_-8px_24px_-12px_#0003] lg:hidden">
+        <div>
+          <p className="text-[11px] text-muted">{p.price_from != null ? "From, per adult" : "Price"}</p>
+          <p className="text-xl font-extrabold leading-tight text-accent">{formatKes(p.price_from, p.currency)}</p>
+        </div>
+        <a href="#book" className="rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white">{firstDate ? "View dates & book" : "Request to book"}</a>
+      </div>
     </div>
+  );
+}
+
+function Panel({ id, num, kicker, title, children }: { id: string; num: string; kicker: string; title: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-40 rounded-[22px] border border-line bg-white p-6 shadow-[0_4px_16px_#173b2706] md:p-8">
+      <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">{num} / {kicker}</p>
+      <h2 className="mb-5 mt-1.5 text-[clamp(24px,2.4vw,30px)] font-extrabold tracking-[-0.03em]">{title}</h2>
+      {children}
+    </section>
   );
 }
 

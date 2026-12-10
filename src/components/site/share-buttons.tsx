@@ -8,7 +8,7 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
   const cls = "grid size-9 place-items-center rounded-full border border-line bg-white text-[#46564d] hover:border-brand hover:text-brand";
   return (
     <div className="flex items-center gap-2">
-      <span className="mr-1 text-xs font-bold text-muted">Share</span>
+      <span className="mr-1 text-xs font-bold text-current opacity-80">Share</span>
       <a className={cls} href={`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`} target="_blank" rel="noopener" aria-label="Share on WhatsApp"><WhatsAppIcon /></a>
       <a className={cls} href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener" aria-label="Share on Facebook">
         <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden><path d="M14 8V6.5c0-.7.5-1 1-1h2V2h-3c-3 0-4 2-4 4.5V8H8v3.5h2V22h4V11.5h2.7L17 8h-3Z" /></svg>
