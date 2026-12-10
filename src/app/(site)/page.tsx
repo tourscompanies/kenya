@@ -129,11 +129,11 @@ export default async function HomePage() {
           fill
           priority
           sizes="100vw"
-          className="-z-10 object-cover object-[78%_center] md:object-[50%_35%]"
+          className="-z-10 object-cover object-[45%_center] md:origin-[0%_50%] md:scale-[1.12] md:object-[0%_50%]"
         />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#f4f7f2f2_0%,#f4f7f2d9_58%,#f4f7f2_100%)] md:bg-[linear-gradient(90deg,#f4f7f2ed_0%,#f4f7f2d9_28%,#f4f7f24d_42%,#f4f7f200_52%)]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#f4f7f2f2_0%,#f4f7f2d9_58%,#f4f7f2_100%)] md:bg-[linear-gradient(90deg,#f4f7f2ed_0%,#f4f7f2d1_22%,#f4f7f259_34%,#f4f7f200_42%)]" />
         <div className="wrap relative grid items-center pb-28 pt-6 md:pb-28 md:pt-7">
-          <div className="md:max-w-[46%] xl:max-w-[44%]">
+          <div className="md:max-w-[46%] lg:max-w-[470px]">
             <svg
               aria-hidden
               viewBox="0 0 120 40"
@@ -151,7 +151,7 @@ export default async function HomePage() {
             </svg>
             <h1
               id="hero-title"
-              className="text-[clamp(34px,4.1vw,60px)] font-extrabold leading-[1.04] text-[#0f2418]"
+              className="text-[clamp(34px,3.9vw,56px)] font-extrabold leading-[1.04] text-[#0f2418]"
             >
               Explore Kenya,
               <br />
@@ -209,7 +209,7 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
-        <div className="absolute left-[50%] top-[7%] z-[6] hidden w-[190px] rotate-2 rounded-2xl bg-white p-4 text-center shadow-[0_20px_40px_-14px_#0b2a1c80] lg:block 2xl:left-[46%]">
+        <div className="absolute bottom-[130px] right-4 z-[6] hidden w-[190px] rotate-2 rounded-2xl border-[3px] border-brand bg-white p-4 text-center shadow-[0_20px_40px_-14px_#0b2a1c80] ring-4 ring-white/70 lg:block xl:right-10">
           <span className="flex items-center justify-center gap-1 text-xs font-bold text-accent">
             <Sparkles className="size-3.5" /> Free for travellers
           </span>
