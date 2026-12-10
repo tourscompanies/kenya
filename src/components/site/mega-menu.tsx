@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, BedDouble, CarFront, Compass, Handshake, Hourglass, MapPin, Star, Users, Trophy } from "lucide-react";
+import { ArrowRight, BedDouble, CarFront, ChevronDown, Compass, Handshake, Hourglass, MapPin, Star, Users, Trophy } from "lucide-react";
 import { CategoryIcon } from "./icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { ArrowDown01Icon, BedDoubleIcon, Building03Icon, Car01Icon, ChampionIcon, GridViewIcon, Location01Icon, TravelBagIcon } from "@hugeicons/core-free-icons";
+import { BedDoubleIcon, Building03Icon, Car01Icon, ChampionIcon, GridViewIcon, Location01Icon, TravelBagIcon } from "@hugeicons/core-free-icons";
 
 /** Menu icons from the Hugeicons stroke-rounded set, the same family the Magies site uses. */
 const MENU_ICONS: Record<string, IconSvgElement> = { companies: Building03Icon, packages: TravelBagIcon, destinations: Location01Icon, stays: BedDoubleIcon, cars: Car01Icon, more: GridViewIcon };
@@ -164,11 +164,11 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
             type="button"
             aria-expanded={open === m.id}
             onClick={() => setOpen(open === m.id ? null : m.id)}
-            className={cn("group flex items-center gap-1.5 rounded-lg px-1.5 py-2 2xl:px-2.5 transition hover:text-accent", open === m.id && "text-accent")}
+            className={cn("group flex items-center gap-1 rounded-lg px-1.5 py-2 2xl:px-2.5 transition hover:text-accent", open === m.id && "text-accent")}
           >
-            <MenuIcon icon={MENU_ICONS[m.id]} className={cn("text-brand transition", open === m.id && "text-accent")} />
+            <MenuIcon icon={MENU_ICONS[m.id]} className={cn("hidden text-brand transition 2xl:block", open === m.id && "text-accent")} />
             {m.label}
-            <MenuIcon icon={ArrowDown01Icon} size={14} className={cn("hidden transition 2xl:block", open === m.id && "rotate-180")} />
+            <ChevronDown className={cn("size-4 shrink-0 transition", open === m.id && "rotate-180")} strokeWidth={2} aria-hidden />
           </button>
           {open === m.id && (
             <div className="absolute inset-x-0 top-full z-50 border-t border-line bg-white shadow-[0_24px_48px_-20px_#0b2a1c40]" onMouseEnter={() => enter(m.id)}>
