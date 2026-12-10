@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <title>Traveller overlooking a Kenyan national park with hot-air balloons</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fb8f0"/>
+      <stop offset=".45" stop-color="#a9dcf7"/>
+      <stop offset=".72" stop-color="#e6f5fb"/>
+      <stop offset="1" stop-color="#fff1d2"/>
+    </linearGradient>
+    <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6d8fb3"/>
+      <stop offset="1" stop-color="#9fb8cc"/>
+    </linearGradient>
+    <linearGradient id="plain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9c070"/>
+      <stop offset=".5" stop-color="#b3b357"/>
+      <stop offset="1" stop-color="#8f9a3e"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4fb6c9"/>
+      <stop offset="1" stop-color="#7fd3de"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a98a6b"/>
+      <stop offset="1" stop-color="#6e5640"/>
+    </linearGradient>
+    <linearGradient id="jacket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2b632"/>
+      <stop offset="1" stop-color="#d48f12"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fffbe6"/>
+      <stop offset=".4" stop-color="#fff1b8" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fff1b8" stop-opacity="0"/>
+    </radialGradient>
+    <g id="acacia">
+      <path d="M0 0c-2-30 2-55-6-80M0-40c8-12 20-22 34-30M-4-58c-10-8-20-12-32-14" stroke="#4a3a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="-2" cy="-88" rx="70" ry="16" fill="#456b2f"/>
+      <ellipse cx="22" cy="-96" rx="46" ry="12" fill="#55803a"/>
+      <ellipse cx="-34" cy="-82" rx="30" ry="9" fill="#3d5f29"/>
+    </g>
+    <g id="giraffe" fill="#7a5a32">
+      <path d="M0 0l3-26 4 0 1 26zM14 0l2-26 4 0 0 26zM-2-24h26l2-8c0-6-6-10-14-10H2c-4 0-6 4-4 10zM18-38l8-34 6 2-6 34z"/>
+      <path d="M26-72l12-2 2 5-11 4z"/>
+    </g>
+    <g id="elephant" fill="#6a6a66">
+      <path d="M0 0v-18c0-14 10-22 26-22h14c12 0 20 8 20 18v2c8 2 12 10 12 20h-6c0-6-2-10-6-12v12h-8v-10H16v10H8V-6c-2 2-2 4-2 6z"/>
+    </g>
+    <g id="cloud" fill="#fff">
+      <ellipse cx="0" cy="0" rx="90" ry="26"/>
+      <ellipse cx="-40" cy="-14" rx="44" ry="26"/>
+      <ellipse cx="30" cy="-22" rx="52" ry="34"/>
+    </g>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1180" cy="250" r="230" fill="url(#sun)"/>
+  <use href="#cloud" transform="translate(420 150)" opacity=".85"/>
+  <use href="#cloud" transform="translate(1460 120) scale(1)" opacity=".9"/>
+  <use href="#cloud" transform="translate(880 90)" opacity=".6"/>
+  <use href="#cloud" transform="translate(1280 420)" opacity=".7"/>
+
+  <!-- Kilimanjaro on the horizon -->
+  <path d="M560 560 C760 470 880 400 1010 352 C1060 334 1120 330 1170 348 C1300 396 1440 470 1600 520 V600 H560Z" fill="url(#mtn)"/>
+  <path d="M1010 352 C1060 334 1120 330 1170 348 C1150 368 1128 360 1110 378 C1092 362 1074 372 1058 364 C1044 380 1028 366 1010 352Z" fill="#fff"/>
+  <path d="M1170 348 C1200 360 1230 372 1250 384 C1230 388 1212 380 1196 392 C1186 376 1176 372 1170 348Z" fill="#f4f8fb"/>
+  <!-- far hills -->
+  <path d="M0 560 C180 520 320 540 460 528 C640 512 760 548 900 540 C1100 528 1300 560 1600 548 V640 H0Z" fill="#8cb07a"/>
+  <path d="M0 590 C220 570 420 590 640 578 C900 566 1200 598 1600 584 V660 H0Z" fill="#a4b86a"/>
+
+  <!-- savanna plain -->
+  <path d="M0 610 C300 596 600 616 900 604 C1200 594 1400 612 1600 606 V900 H0Z" fill="url(#plain)"/>
+  <!-- river / swamp -->
+  <path d="M-20 720 C180 690 360 700 520 680 C700 658 820 676 980 660 C1120 646 1260 656 1400 640 L1400 652 C1260 670 1130 668 990 684 C830 702 710 690 540 712 C380 732 190 728 -20 756Z" fill="url(#water)" opacity=".9"/>
+
+  <!-- trees and wildlife -->
+  <use href="#acacia" transform="translate(150 640)"/>
+  <use href="#acacia" transform="translate(330 630) scale(.7)"/>
+  <use href="#acacia" transform="translate(620 626) scale(.55)"/>
+  <use href="#acacia" transform="translate(1500 640) scale(.85)"/>
+  <use href="#acacia" transform="translate(760 760) scale(1.3)"/>
+  <use href="#giraffe" transform="translate(460 640)"/>
+  <use href="#giraffe" transform="translate(500 646) scale(.8)"/>
+  <use href="#elephant" transform="translate(250 700)"/>
+  <use href="#elephant" transform="translate(320 704) scale(.75)"/>
+  <use href="#elephant" transform="translate(1440 700) scale(.9)"/>
+  <path d="M0 820 C260 800 520 826 820 808 C1120 792 1360 820 1600 806 V900 H0Z" fill="#7e8a35" opacity=".7"/>
+
+  <!-- hot-air balloons -->
+  <g transform="translate(1270 150)">
+    <path d="M0-110 C62-110 96-62 92-14 C88 30 46 58 22 92 H-22 C-46 58-88 30-92-14 C-96-62-62-110 0-110Z" fill="#cf2028"/>
+    <path d="M0-110 C30-110 42-62 40-14 C38 30 22 58 10 92 H-10 C-22 58-38 30-40-14 C-42-62-30-110 0-110Z" fill="#f4b400"/>
+    <path d="M0-110 C12-110 14-62 14-14 C14 30 8 58 4 92 H-4 C-8 58-14 30-14-14 C-14-62-12-110 0-110Z" fill="#118743"/>
+    <path d="M-90-30 C-30-16 30-16 90-30" stroke="#fff" stroke-opacity=".5" stroke-width="5" fill="none"/>
+    <path d="M-20 92 L-14 118 M20 92 L14 118" stroke="#5b4630" stroke-width="2"/>
+    <rect x="-16" y="118" width="32" height="22" rx="4" fill="#8a5a2b"/>
+  </g>
+  <g transform="translate(990 250) scale(.45)">
+    <path d="M0-110 C62-110 96-62 92-14 C88 30 46 58 22 92 H-22 C-46 58-88 30-92-14 C-96-62-62-110 0-110Z" fill="#118743"/>
+    <path d="M0-110 C30-110 42-62 40-14 C38 30 22 58 10 92 H-10 C-22 58-38 30-40-14 C-42-62-30-110 0-110Z" fill="#fff"/>
+    <path d="M0-110 C12-110 14-62 14-14 C14 30 8 58 4 92 H-4 C-8 58-14 30-14-14 C-14-62-12-110 0-110Z" fill="#cf2028"/>
+    <path d="M-20 92 L-14 118 M20 92 L14 118" stroke="#5b4630" stroke-width="3"/>
+    <rect x="-16" y="118" width="32" height="22" rx="4" fill="#8a5a2b"/>
+  </g>
+  <g transform="translate(1490 330) scale(.3)">
+    <path d="M0-110 C62-110 96-62 92-14 C88 30 46 58 22 92 H-22 C-46 58-88 30-92-14 C-96-62-62-110 0-110Z" fill="#f4b400"/>
+    <path d="M0-110 C30-110 42-62 40-14 C38 30 22 58 10 92 H-10 C-22 58-38 30-40-14 C-42-62-30-110 0-110Z" fill="#cf2028"/>
+    <path d="M-20 92 L-14 118 M20 92 L14 118" stroke="#5b4630" stroke-width="4"/>
+    <rect x="-16" y="118" width="32" height="22" rx="4" fill="#8a5a2b"/>
+  </g>
+
+  <!-- foreground rock -->
+  <path d="M780 900 C800 800 860 730 960 706 C1040 688 1140 690 1230 704 C1330 720 1400 780 1430 900Z" fill="url(#rock)"/>
+  <path d="M860 760 C920 730 990 722 1060 726 M1180 716 C1250 724 1320 750 1370 800" stroke="#5a4532" stroke-width="4" fill="none" opacity=".5"/>
+  <path d="M800 900 C840 860 880 850 940 860 M1300 860 C1350 850 1400 870 1420 900" stroke="#8a6d50" stroke-width="6" fill="none" opacity=".5"/>
+
+  <!-- traveller, seen from behind, arms raised -->
+  <g transform="translate(1100 712)">
+    <!-- legs crossed, jeans -->
+    <path d="M-70 0 C-60-16-30-22 0-22 C30-22 60-16 70 0 C60 10 30 14 0 14 C-30 14-60 10-70 0Z" fill="#35577d"/>
+    <path d="M-74 -2 C-88 0-96 8-92 14 C-80 16-66 10-60 4Z M74 -2 C88 0 96 8 92 14 C80 16 66 10 60 4Z" fill="#5b3a1e"/>
+    <!-- arms raised -->
+    <path d="M-46-150 C-84-196-112-236-150-282" stroke="url(#jacket)" stroke-width="30" stroke-linecap="round" fill="none"/>
+    <path d="M46-150 C84-196 112-236 150-282" stroke="url(#jacket)" stroke-width="30" stroke-linecap="round" fill="none"/>
+    <circle cx="-156" cy="-292" r="14" fill="#b9805a"/>
+    <circle cx="156" cy="-292" r="14" fill="#b9805a"/>
+    <path d="M-166-300l-10-12M-160-306l-4-16M-150-306l2-14M156-306l-2-14M166-300l10-12M160-306l4-16" stroke="#b9805a" stroke-width="5" stroke-linecap="round"/>
+    <!-- torso jacket -->
+    <path d="M-62-20 C-66-80-62-130-48-158 C-30-172 30-172 48-158 C62-130 66-80 62-20 C30-10-30-10-62-20Z" fill="url(#jacket)"/>
+    <!-- hair -->
+    <path d="M-34-186 C-44-150-40-118-24-96 L24-96 C40-118 44-150 34-186Z" fill="#5b3a1e"/>
+    <!-- backpack -->
+    <path d="M-34-128 C-40-130-34-150-26-150 H26 C34-150 40-130 34-128 Z" fill="#7a4e24"/>
+    <rect x="-44" y="-134" width="88" height="112" rx="22" fill="#8a5a2b"/>
+    <rect x="-34" y="-82" width="68" height="44" rx="10" fill="#9c6a36"/>
+    <path d="M-34-82 H34" stroke="#6b431e" stroke-width="3"/>
+    <rect x="-8" y="-74" width="16" height="6" rx="2" fill="#d9b27a"/>
+    <path d="M-40-120 C-58-110-60-80-56-50 M40-120 C58-110 60-80 56-50" stroke="#6b431e" stroke-width="6" fill="none"/>
+    <!-- head and wide-brim hat -->
+    <ellipse cx="0" cy="-196" rx="26" ry="28" fill="#5b3a1e"/>
+    <ellipse cx="0" cy="-214" rx="66" ry="16" fill="#d6a45a"/>
+    <ellipse cx="0" cy="-218" rx="66" ry="14" fill="#e3b46c"/>
+    <path d="M-28-218 C-28-250-16-258 0-258 C16-258 28-250 28-218Z" fill="#d6a45a"/>
+    <path d="M-28-224 C-10-218 10-218 28-224 L28-216 C10-210-10-210-28-216Z" fill="#6b431e"/>
+  </g>
+</svg>

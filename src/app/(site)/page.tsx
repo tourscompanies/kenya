@@ -51,10 +51,10 @@ export default async function HomePage() {
     <>
       <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-[#f4f7f2]">
         <div
-          className="absolute inset-0 -z-10 bg-cover bg-[70%_40%] md:bg-right"
-          style={{ backgroundImage: "url('https://images.unsplash.com/photo-1745526220488-6d7b179ac084?auto=format&fit=crop&w=2000&q=80')" }}
+          className="absolute inset-0 -z-10 bg-cover bg-[72%_center] md:bg-center"
+          style={{ backgroundImage: "url('/hero-national-park.svg')" }}
         />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#f4f7f2_0%,#f4f7f2f2_30%,#f4f7f2a8_48%,transparent_70%)] max-md:bg-[linear-gradient(180deg,#f4f7f2f5_0%,#f4f7f2d9_60%,#f4f7f2_100%)]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#f4f7f2f0_0%,#f4f7f2cc_28%,#f4f7f260_46%,transparent_62%)] max-md:bg-[linear-gradient(180deg,#f4f7f2f5_0%,#f4f7f2d9_60%,#f4f7f2_100%)]" />
         <div className="wrap relative grid items-center pb-36 pt-12 md:min-h-[520px] md:pb-40 md:pt-16 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <svg aria-hidden viewBox="0 0 120 40" className="mb-2 h-8 w-24 text-brand/60"><path d="M2 34c20-4 34-18 58-20s38 10 56-10" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" /><path d="M108 2l10 3-8 7z" fill="currentColor" /></svg>
@@ -76,7 +76,7 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="relative hidden h-full lg:block">
-            <div className="absolute right-0 top-6 w-[210px] rotate-2 rounded-2xl bg-white p-5 text-center shadow-[0_20px_40px_-18px_#0b2a1c66]">
+            <div className="absolute -right-4 top-1/2 w-[210px] -translate-y-1/3 rotate-2 rounded-2xl bg-white p-5 text-center shadow-[0_20px_40px_-18px_#0b2a1c66]">
               <span className="flex items-center justify-center gap-1 text-xs font-bold text-accent"><Sparkles className="size-3.5" /> Free for travellers</span>
               <strong className="mt-1 block text-[28px] font-extrabold leading-tight text-brand">No booking fees</strong>
               <span className="text-sm text-muted">Enquire straight with the operator</span>
