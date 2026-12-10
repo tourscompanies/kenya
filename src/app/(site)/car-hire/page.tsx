@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/site/page-hero";
+import Link from "next/link";
 import { VehicleCard } from "@/components/site/vehicle-card";
+import { CompanyCard } from "@/components/site/company-card";
 import { ListingFilters } from "@/components/site/listing-filters";
 import { createClient } from "@/lib/supabase/server";
 import { getCounties, VEHICLE_SELECT, VEHICLE_SELECT_COUNTY } from "@/lib/queries";
-import type { Vehicle } from "@/lib/types";
+import type { CompanyResult, Vehicle } from "@/lib/types";
 import { VEHICLE_TYPES } from "@/lib/constants";
 
 type SP = Promise<Record<string, string | undefined>>;
@@ -31,7 +33,12 @@ export default async function CarHirePage({ searchParams }: { searchParams: SP }
   if (sp.drive === "self") q = q.eq("self_drive", true);
   if (sp.q) q = q.ilike("name", `%${sp.q.replace(/[%_]/g, "")}%`);
   q = sp.sort === "price_asc" ? q.order("daily_rate", { ascending: true, nullsFirst: false }) : sp.sort === "seats" ? q.order("seats", { ascending: false, nullsFirst: false }) : q.order("featured", { ascending: false }).order("created_at", { ascending: false });
-  const { data } = await q.limit(60);
+  const [{ data }, firmsRes] = await Promise.all([
+    q.limit(60),
+    supabase.rpc("search_companies", { cat: "car-hire-transfers", county: sp.county || null, q: sp.q || null, lim: 24 }),
+  ]);
+  const firms = (firmsRes.data ?? []) as CompanyResult[];
+  const firmTotal = firms[0]?.total ?? 0;
   const vehicles = (data ?? []) as unknown as Vehicle[];
   const countyName = counties.find((c) => c.slug === sp.county)?.name;
   return (
@@ -55,7 +62,16 @@ export default async function CarHirePage({ searchParams }: { searchParams: SP }
           {vehicles.length ? (
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{vehicles.map((v) => <VehicleCard key={v.id} v={v} />)}</div>
           ) : (
-            <p className="rounded-2xl border border-line bg-white p-10 text-center text-sm text-muted">No vehicles match these filters yet.</p>
+            <p className="rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted">No individual vehicles listed{countyName ? ` in ${countyName}` : ""} yet. Contact the car hire companies below for what they have available.</p>
+          )}
+          {firms.length > 0 && (
+            <section className="mt-10">
+              <div className="mb-4 flex items-end justify-between gap-3">
+                <h2 className="text-2xl font-extrabold">Car hire &amp; transfer companies{countyName ? ` in ${countyName}` : ""}</h2>
+                <Link href={`/companies?cat=car-hire-transfers${sp.county ? `&county=${sp.county}` : ""}`} className="whitespace-nowrap text-sm font-bold text-brand hover:underline">All {firmTotal} →</Link>
+              </div>
+              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{firms.map((c) => <CompanyCard key={c.id} c={c} icon="car" />)}</div>
+            </section>
           )}
         </div>
       </div>
