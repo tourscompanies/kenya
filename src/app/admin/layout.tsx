@@ -14,11 +14,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const can = (p: string) => v.permissions.has(p);
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
-  const [{ count: pending }, { count: bids }, { count: reviews }, { count: claims }] = await Promise.all([
+  const [{ count: pending }, { count: bids }, { count: reviews }, { count: claims }, { count: plans }] = await Promise.all([
     supabase.from("companies").select("id", head).eq("status", "pending"),
     supabase.from("rank_claims").select("id", head).eq("status", "pending"),
     supabase.from("reviews").select("id", head).eq("status", "pending"),
     supabase.from("listing_claims").select("id", head).eq("status", "pending"),
+    supabase.from("memberships").select("id", head).eq("status", "pending"),
   ]);
   const g = (label: string, items: (NavItem | false)[]): NavGroup => ({ label, items: items.filter(Boolean) as NavItem[] });
   const groups = [
@@ -35,6 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       can("listings.moderate") && { href: "/admin/packages", label: "Packages", icon: "package" },
       can("listings.feature") && { href: "/admin/listings", label: "Featured listings", icon: "star" },
       can("finance.view") && { href: "/admin/bids", label: "Top 100 bids", icon: "trophy", badge: bids ?? 0 },
+      can("finance.view") && { href: "/admin/memberships", label: "Memberships", icon: "star", badge: plans ?? 0 },
     ]),
     g("Destinations", [can("destinations.manage") && { href: "/admin/counties", label: "Counties", icon: "map" }]),
     g("Customers & sales", [

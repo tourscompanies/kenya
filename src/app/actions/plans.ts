@@ -1,0 +1,38 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { PERIODS, priceFor, type Period, type PlanId } from "@/lib/plans";
+
+export type PlanState = { ok?: boolean; message?: string; needAuth?: boolean } | undefined;
+
+export async function requestPlan(_: PlanState, fd: FormData): Promise<PlanState> {
+  const plan = String(fd.get("plan")) as PlanId;
+  const period = (plan === "lifetime" ? "lifetime" : String(fd.get("period"))) as Period | "lifetime";
+  if (!["standard", "gold", "platinum", "lifetime"].includes(plan)) return { message: "Choose a plan." };
+  if (period !== "lifetime" && !PERIODS.some((p) => p.id === period)) return { message: "Choose a billing period." };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { needAuth: true, message: "Sign in with your business account to upgrade." };
+  const { data: company } = await supabase.from("companies").select("id, status").eq("owner_id", user.id).maybeSingle();
+  if (!company) return { message: "List or claim your business first, then choose a plan." };
+  const { data: open } = await supabase.from("memberships").select("id").eq("company_id", company.id).eq("status", "pending").maybeSingle();
+  if (open) return { message: "You already have a plan request waiting. We’ll contact you with payment details." };
+  // the amount is set here from the price list, never from the browser
+  const { error } = await supabase.from("memberships").insert({ company_id: company.id, plan, period, amount: priceFor(plan, period) });
+  if (error) return { message: "We couldn’t record your request. Please try again." };
+  revalidatePath("/dashboard/company");
+  return { ok: true, message: "Request received. Our team will send you payment details and switch on your plan once paid." };
+}
+
+export async function reviewMembership(fd: FormData) {
+  const supabase = await createClient();
+  const id = String(fd.get("id"));
+  const { data, error } = fd.get("op") === "activate"
+    ? await supabase.rpc("activate_membership", { mid: id, ref: String(fd.get("ref") ?? "").trim() || null })
+    : await supabase.rpc("cancel_membership", { mid: id });
+  revalidatePath("/admin/memberships");
+  revalidatePath("/", "layout");
+  const msg = error ? "You don’t have permission to do that." : data === "ok" ? (fd.get("op") === "activate" ? "Plan activated." : "Plan cancelled.") : String(data);
+  redirect(`/admin/memberships?msg=${encodeURIComponent(msg)}`);
+}

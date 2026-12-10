@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { BadgeCheck, Clock, Globe, Mail, MapPin, MessageCircle, Phone, ShieldAlert } from "lucide-react";
 import { DAYS, DAY_NAMES } from "@/lib/get-listed";
+import { PLAN_LEVEL_NAMES } from "@/lib/plans";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/site/icons";
@@ -49,10 +50,12 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   if (!c) notFound();
 
   const supabase = await createClient();
-  const [{ data: pk }, { data: pt }] = await Promise.all([
+  const [{ data: pk }, { data: pt }, { data: lvl }] = await Promise.all([
     supabase.rpc("search_packages", { company: c.slug, lim: 50 }),
     supabase.rpc("company_coords", { cid: c.id }),
+    supabase.rpc("plan_level", { cid: c.id }),
   ]);
+  const planLevel = Number(lvl ?? 0);
   const packages = (pk ?? []) as PackageResult[];
   const point = (pt?.[0] ?? undefined) as { lat: number | null; lng: number | null } | undefined;
 
@@ -95,6 +98,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                   {c.category && <Badge variant="muted">{c.category.name}</Badge>}
                   {c.is_sample && <Badge variant="sample">Sample listing</Badge>}
                   {c.licence_verified ? <Badge><BadgeCheck className="size-3" /> Licence checked</Badge> : null}
+                  {planLevel >= 2 && <span className="inline-flex items-center gap-1 rounded-md bg-[linear-gradient(135deg,#ffd76a,#f4b400)] px-2 py-0.5 text-[11px] font-extrabold text-[#3d2600]">★ {PLAN_LEVEL_NAMES[Math.min(3, planLevel)]} member</span>}
                 </div>
               </div>
             </div>

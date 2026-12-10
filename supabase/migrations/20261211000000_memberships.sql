@@ -1,0 +1,4 @@
+-- Applied as memberships and search_companies_plan_rank:
+-- memberships table (RLS: owners request, finance staff read), plan_level(), featured_members(),
+-- activate_membership() / cancel_membership() gated by finance.manage with audit log and owner notification,
+-- staff alert on new requests, and search_companies orders paying members above free listings.

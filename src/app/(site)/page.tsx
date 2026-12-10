@@ -19,6 +19,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FeaturedListings } from "@/components/site/featured-listings";
 import { SponsoredTop } from "@/components/site/sponsored-top";
 import { HeroSearch } from "@/components/site/home/hero-search";
 import { DestinationCarousel } from "@/components/site/home/destination-carousel";
@@ -233,6 +234,7 @@ export default async function HomePage() {
 
       <section className="pb-10 pt-12 md:pt-14" id="destinations">
         <div className="wrap">
+          <div className="mb-10"><FeaturedListings /></div>
           <div className="mb-10"><SponsoredTop scope="overall" where="tour companies in Kenya" /></div>
           <div className="mb-6 flex items-end justify-between gap-4">
             <h2 className="flex items-center gap-3 text-[clamp(26px,2.8vw,36px)] font-extrabold">

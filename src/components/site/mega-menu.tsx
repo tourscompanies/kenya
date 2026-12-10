@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, BedDouble, CarFront, Compass, Handshake, Hourglass, MapPin, Star, Users } from "lucide-react";
+import { ArrowRight, BedDouble, CarFront, Compass, Handshake, Hourglass, MapPin, Star, Users, Trophy } from "lucide-react";
 import { CategoryIcon } from "./icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { ArrowDown01Icon, BedDoubleIcon, Building03Icon, Car01Icon, ChampionIcon, GridViewIcon, Location01Icon, TravelBagIcon } from "@hugeicons/core-free-icons";
@@ -141,6 +141,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
             ["/experts", "Travel experts", "Local guides and specialists by county", Users],
             ["/partners", "Our partners", "Organisations we work with", Handshake],
             ["/for-businesses", "For businesses", "How listings and enquiries work", Compass],
+            ["/pricing", "Pricing & featured plans", "Get featured on the homepage and county pages", Trophy],
           ].map(([href, t, d, I]) => {
             const Icon = I as typeof Users;
             return (
