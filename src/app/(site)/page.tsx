@@ -122,17 +122,21 @@ export default async function HomePage() {
         aria-labelledby="hero-title"
         className="relative isolate overflow-hidden bg-[#f4f7f2]"
       >
-        <Image
-          src="/hero-safari.webp"
-          alt="Two travellers on a rock watching elephants, zebras and hot-air balloons over the savanna"
-          fill
-          priority
-          sizes="100vw"
-          className="-z-10 object-cover object-[75%_center] md:object-center"
-        />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#f4f7f2eb_0%,#f4f7f2c2_26%,#f4f7f259_40%,transparent_54%)] max-md:bg-[linear-gradient(180deg,#f4f7f2f5_0%,#f4f7f2d9_60%,#f4f7f2_100%)]" />
+        {/* Photo sits on the right and is zoomed towards the travellers, so the text column stays on a clean background */}
+        <div className="absolute inset-y-0 right-0 -z-10 w-full overflow-hidden md:w-[64%] xl:w-[60%]">
+          <Image
+            src="/hero-safari.webp"
+            alt="Two travellers on a rock watching elephants, zebras and hot-air balloons over the savanna"
+            fill
+            priority
+            sizes="(max-width:768px) 100vw, 64vw"
+            className="object-cover object-[78%_center] md:origin-[88%_55%] md:scale-[1.3] md:object-[82%_center]"
+          />
+          <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,#f4f7f2_0%,#f4f7f2b3_10%,#f4f7f21a_30%,transparent_42%)] md:block" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,#f4f7f2f2_0%,#f4f7f2d9_58%,#f4f7f2_100%)] md:hidden" />
+        </div>
         <div className="wrap relative grid items-center pb-28 pt-6 md:pb-28 md:pt-7">
-          <div>
+          <div className="md:max-w-[46%] xl:max-w-[44%]">
             <svg
               aria-hidden
               viewBox="0 0 120 40"
