@@ -42,7 +42,7 @@ export default async function CustomerHome() {
       <div className="grid gap-6 lg:grid-cols-[1.75fr_1fr]">
         {feature && (
           <Link href={`/counties/${feature.slug}`} className={`group relative isolate flex min-h-[420px] overflow-hidden ${blob} p-8 text-white shadow-[10px_10px_30px_#d8d0c2,-10px_-10px_30px_#ffffff] ring-8 ring-[#f7f4ee]`}>
-            {feature.image_url ? <Image src={feature.image_url} alt={`${feature.name} County`} fill priority sizes="(max-width:1024px) 100vw, 60vw" className="-z-10 object-cover transition duration-700 group-hover:scale-105" /> : <div className="absolute inset-0 -z-10 bg-gradient-to-br from-brand to-brand-deep" />}
+            <Image src={feature.image_url ?? countyImage(feature.slug, 1400)} alt={`${feature.name} County`} fill priority sizes="(max-width:1024px) 100vw, 60vw" className="-z-10 object-cover transition duration-700 group-hover:scale-105" />
             <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,#0b1f3acc_0%,#0b1f3a66_45%,transparent_75%)]" />
             <div className="mt-6 max-w-sm">
               <span className="text-xs font-semibold uppercase tracking-[0.22em] text-white/85">Featured destination</span>
