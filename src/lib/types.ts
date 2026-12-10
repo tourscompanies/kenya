@@ -31,7 +31,7 @@ export type Hotel = {
   check_in: string | null; check_out: string | null; cover_url: string | null; gallery: string[]; phone: string | null; whatsapp: string | null; email: string | null;
   address: string | null; featured: boolean; is_sample: boolean; status: string; location_id: number | null;
   location?: { name: string; slug: string; county?: { name: string; slug: string } | null } | null;
-  company?: { id: string; name: string; slug: string; whatsapp: string | null; phone: string | null; is_sample: boolean } | null;
+  company?: { id: string; name: string; slug: string; whatsapp: string | null; phone: string | null; is_sample: boolean; owner_id?: string | null } | null;
 };
 
 export type Vehicle = {
@@ -39,7 +39,7 @@ export type Vehicle = {
   daily_rate: number | null; currency: string; with_driver: boolean; self_drive: boolean; pop_up_roof: boolean; features: string[];
   description: string | null; cover_url: string | null; gallery: string[]; featured: boolean; is_sample: boolean; status: string; location_id: number | null;
   location?: { name: string; slug: string; county?: { name: string; slug: string } | null } | null;
-  company?: { id: string; name: string; slug: string; whatsapp: string | null; phone: string | null; is_sample: boolean } | null;
+  company?: { id: string; name: string; slug: string; whatsapp: string | null; phone: string | null; is_sample: boolean; owner_id?: string | null } | null;
 };
 
 export type Expert = {

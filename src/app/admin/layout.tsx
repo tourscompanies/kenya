@@ -14,10 +14,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const can = (p: string) => v.permissions.has(p);
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
-  const [{ count: pending }, { count: bids }, { count: reviews }] = await Promise.all([
+  const [{ count: pending }, { count: bids }, { count: reviews }, { count: claims }] = await Promise.all([
     supabase.from("companies").select("id", head).eq("status", "pending"),
     supabase.from("rank_claims").select("id", head).eq("status", "pending"),
     supabase.from("reviews").select("id", head).eq("status", "pending"),
+    supabase.from("listing_claims").select("id", head).eq("status", "pending"),
   ]);
   const g = (label: string, items: (NavItem | false)[]): NavGroup => ({ label, items: items.filter(Boolean) as NavItem[] });
   const groups = [
@@ -28,6 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     g("Business directory", [
       can("companies.view") && { href: "/admin/companies", label: "All companies", icon: "building", exact: true },
       can("companies.view") && { href: "/admin/companies?status=pending", label: "Pending registrations", icon: "inbox", badge: pending ?? 0 },
+      can("companies.manage") && { href: "/admin/claims", label: "Listing claims", icon: "shield", badge: claims ?? 0 },
     ]),
     g("Travel marketplace", [
       can("listings.moderate") && { href: "/admin/packages", label: "Packages", icon: "package" },

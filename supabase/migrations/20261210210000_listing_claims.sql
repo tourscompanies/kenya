@@ -1,0 +1,3 @@
+-- Applied as listing_claims: claims table with RLS, staff alert trigger, and review_claim() (checks companies.manage,
+-- hands the listing to the claimant, makes a customer account a company account, notifies, writes the audit log).
+-- See the applied migration in Supabase for the full body.

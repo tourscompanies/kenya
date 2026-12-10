@@ -112,6 +112,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
           <ContactCard
             priceLabel="per night" price={h.price_from} currency={h.currency} companyId={h.company.id} companyName={h.company.name} isSample={h.is_sample}
             whatsapp={h.whatsapp ?? h.company.whatsapp} phone={h.phone ?? h.company.phone} email={h.email}
+            claim={!h.is_sample && !h.company.is_sample && !h.company.owner_id ? { slug: h.company.slug, name: h.name } : null}
             waMessage={`Hello, I'd like to book ${h.name} (${siteUrl()}/hotels/${h.slug}).\nCheck-in: \nCheck-out: \nGuests: `}
             hotelId={h.id} dateLabel="Check-in date" messagePlaceholder="Check-out date, room type, number of rooms, any special requests…"
           />

@@ -78,3 +78,11 @@ export function contactHref(subject: string) {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   return email ? `mailto:${email}?subject=${encodeURIComponent(subject)}` : "/for-businesses";
 }
+
+/** A WhatsApp number for a listing: its own WhatsApp, else its phone when that is a Kenyan mobile (07xx / 01xx). */
+export function whatsappFor(whatsapp: string | null | undefined, phone: string | null | undefined) {
+  const own = waNumber(whatsapp);
+  if (own) return own;
+  const p = waNumber(phone);
+  return p && /^254[17]\d{8}$/.test(p) ? p : null;
+}

@@ -12,6 +12,8 @@ import { CategoryIcon } from "@/components/site/icons";
 import { PackageCard } from "@/components/site/package-card";
 import { DirectoryMap } from "@/components/site/map";
 import { EnquiryForm } from "@/components/site/enquiry-form";
+import { CallWhatsApp } from "@/components/site/call-whatsapp";
+import { ClaimCard } from "@/components/site/claim-card";
 import { createClient } from "@/lib/supabase/server";
 import type { PackageResult } from "@/lib/types";
 import { siteUrl } from "@/lib/utils";
@@ -95,6 +97,9 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 </div>
               </div>
             </div>
+            {!c.is_sample && (
+              <CallWhatsApp className="mt-5 border-t border-line pt-5" phone={c.phone} whatsapp={c.whatsapp} message={`Hello ${c.name}, I found you on Tour Companies in Kenya (${siteUrl()}/companies/${c.slug}). `} />
+            )}
           </div>
 
           <section className="mt-8">
@@ -156,6 +161,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 </ul>
               </Card>
             )}
+            {!c.is_sample && !c.owner_id && <ClaimCard slug={c.slug} name={c.name} />}
             <Card className="p-5" id="enquire">
               <h2 className="text-lg font-extrabold">Send an enquiry</h2>
               <p className="mb-4 mt-1 text-sm text-muted">Ask {c.name} about a trip, dates or prices.</p>

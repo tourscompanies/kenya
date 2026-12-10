@@ -27,7 +27,7 @@ export const getCounties = cache(async () => {
   return (data ?? []) as { id: number; slug: string; name: string }[];
 });
 
-export const HOTEL_SELECT = "*, location:locations(name, slug, county:counties(name, slug)), company:companies!inner(id, name, slug, whatsapp, phone, is_sample, status)";
-export const VEHICLE_SELECT = "*, location:locations(name, slug, county:counties(name, slug)), company:companies!inner(id, name, slug, whatsapp, phone, is_sample, status)";
-export const HOTEL_SELECT_COUNTY = "*, location:locations!inner(name, slug, county:counties!inner(name, slug)), company:companies!inner(id, name, slug, whatsapp, phone, is_sample, status)";
-export const VEHICLE_SELECT_COUNTY = "*, location:locations!inner(name, slug, county:counties!inner(name, slug)), company:companies!inner(id, name, slug, whatsapp, phone, is_sample, status)";
+export const HOTEL_SELECT = "*, location:locations(name, slug, county:counties(name, slug)), company:companies!inner(id, name, slug, whatsapp, phone, is_sample, status, owner_id)";
+export const VEHICLE_SELECT = "*, location:locations(name, slug, county:counties(name, slug)), company:companies!inner(id, name, slug, whatsapp, phone, is_sample, status, owner_id)";
+export const HOTEL_SELECT_COUNTY = "*, location:locations!inner(name, slug, county:counties!inner(name, slug)), company:companies!inner(id, name, slug, whatsapp, phone, is_sample, status, owner_id)";
+export const VEHICLE_SELECT_COUNTY = "*, location:locations!inner(name, slug, county:counties!inner(name, slug)), company:companies!inner(id, name, slug, whatsapp, phone, is_sample, status, owner_id)";
