@@ -166,12 +166,12 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
             onClick={() => setOpen(open === m.id ? null : m.id)}
             className={cn("group flex items-center gap-1 rounded-lg px-1.5 py-2 2xl:px-2.5 transition hover:text-accent", open === m.id && "text-accent")}
           >
-            <MenuIcon icon={MENU_ICONS[m.id]} className={cn("hidden text-brand transition 2xl:block", open === m.id && "text-accent")} />
+            <MenuIcon icon={MENU_ICONS[m.id]} size={17} className={cn("shrink-0 text-brand transition", open === m.id && "text-accent")} />
             {m.label}
-            <ChevronDown className={cn("size-4 shrink-0 transition", open === m.id && "rotate-180")} strokeWidth={2} aria-hidden />
+            <ChevronDown className={cn("size-3.5 shrink-0 transition", open === m.id && "rotate-180")} strokeWidth={2} aria-hidden />
           </button>
           {open === m.id && (
-            <div className="absolute inset-x-0 top-full z-50 border-t border-line bg-white shadow-[0_24px_48px_-20px_#0b2a1c40]" onMouseEnter={() => enter(m.id)}>
+            <div className="absolute inset-x-0 top-full z-50 whitespace-normal rounded-b-2xl border-t border-line bg-white shadow-[0_24px_48px_-20px_#0b2a1c40]" onMouseEnter={() => enter(m.id)}>
               <div className="wrap py-6">
                 {m.panel}
                 <div className="mt-4 border-t border-line pt-3">
