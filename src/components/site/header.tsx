@@ -49,12 +49,12 @@ export async function Header() {
                 <Button asChild variant="outline" className="hidden xl:inline-flex">
                   <Link href="/login">Sign in</Link>
                 </Button>
-                <Button asChild size="sm" className="h-10 px-4">
+                <Button asChild size="sm" className="hidden h-10 px-4 sm:inline-flex">
                   <Link href="/signup">List your company <ArrowRight /></Link>
                 </Button>
               </>
             )}
-            <MobileNav links={[...navLinks, user ? { href: dashHref, label: "Dashboard" } : { href: "/login", label: "Sign in" }]} />
+            <MobileNav links={[...navLinks, ...(user ? [{ href: dashHref, label: "Dashboard" }] : [{ href: "/signup", label: "List your company" }, { href: "/login", label: "Sign in" }])]} />
           </div>
         </div>
       </header>

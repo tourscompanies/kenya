@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FilterPanel } from "@/components/site/filter-panel";
 import { Input } from "@/components/ui/input";
 import { PackageCard } from "@/components/site/package-card";
 import { AutoSubmitSelect } from "@/components/site/auto-submit-select";
@@ -81,6 +82,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
 
       <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_1fr]">
         <aside>
+          <FilterPanel active={[sp.q, sp.loc, sp.style, sp.max_days, sp.max_price].filter(Boolean).length}>
           <form action="/packages" className="space-y-5 rounded-2xl border border-line bg-white p-5 lg:sticky lg:top-24">
             {sp.sort && <input type="hidden" name="sort" value={sp.sort} />}
             <Input name="q" defaultValue={sp.q} placeholder="Search packages" aria-label="Search packages" />
@@ -111,6 +113,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
               <Link href="/packages" className="block text-center text-xs font-bold text-brand hover:underline">Clear all filters</Link>
             )}
           </form>
+          </FilterPanel>
         </aside>
 
         <div>
