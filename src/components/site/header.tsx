@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BadgeCheck, Heart, MessageCircle, ShieldCheck, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
@@ -22,7 +22,11 @@ export async function Header() {
     <>
       <div className="hidden bg-brand-deep text-xs text-[#dbe6dc] md:block">
         <div className="wrap flex justify-between py-[7px]">
-          <span>🇰🇪 &nbsp; Discover Kenya. Travel with confidence.</span>
+          <span className="flex gap-5">
+            <span className="flex items-center gap-1.5"><BadgeCheck className="size-3.5" /> No booking fees</span>
+            <span className="flex items-center gap-1.5"><MessageCircle className="size-3.5" /> Enquire directly with operators</span>
+            <span className="hidden items-center gap-1.5 lg:flex"><ShieldCheck className="size-3.5" /> Licence information before you book</span>
+          </span>
           <span className="flex gap-5">
             <Link href="/#guide" className="hover:underline">Travel help</Link>
             <Link href="/for-businesses" className="hover:underline">For businesses</Link>
@@ -42,6 +46,8 @@ export async function Header() {
             ))}
           </nav>
           <div className="flex items-center gap-2 md:gap-3.5">
+            <Link href={user ? "/dashboard/customer/saved" : "/login?next=/dashboard/customer/saved"} aria-label="Saved" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint sm:grid"><Heart className="size-5" /></Link>
+            {!user && <Link href="/signup?type=customer" aria-label="Traveller account" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint sm:grid"><UserRound className="size-5" /></Link>}
             {user ? (
               <Button asChild size="sm" className="h-10 px-4">
                 <Link href={dashHref}>Dashboard <ArrowRight /></Link>

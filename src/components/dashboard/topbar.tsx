@@ -33,7 +33,7 @@ export function Breadcrumbs() {
   );
 }
 
-function NotificationsBell() {
+export function NotificationsBell() {
   const [items, setItems] = useState<NotificationRow[]>([]);
   const [unread, setUnread] = useState(0);
   const [, start] = useTransition();
@@ -89,7 +89,6 @@ export function Topbar({ name, email, roleLabel, dashboards, searchAction, onMen
   name: string; email: string; roleLabel: string; dashboards: { href: string; label: string }[]; searchAction?: string; onMenu: () => void;
 }) {
   const router = useRouter();
-  const initials = (name || email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase()).join("");
   return (
     <header className="sticky top-0 z-20 px-4 pt-3 md:px-6">
       <div className="flex h-[62px] items-center gap-3 rounded-xl bg-white/95 px-3 shadow-[0_0_10px_#22303e0f] backdrop-blur md:px-5">
@@ -111,45 +110,52 @@ export function Topbar({ name, email, roleLabel, dashboards, searchAction, onMen
           <span className="flex-1" />
         )}
         <NotificationsBell />
-        <Dropdown.Root>
-          <Dropdown.Trigger className="flex items-center gap-2.5 rounded-full p-1 hover:bg-[#f2f4f2]" aria-label="Account menu">
-            <span className="relative grid size-10 place-items-center rounded-full bg-brand text-sm font-bold text-white">
-              {initials}
-              <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-white bg-[#71dd37]" />
-            </span>
-          </Dropdown.Trigger>
-          <Dropdown.Portal>
-            <Dropdown.Content align="end" sideOffset={8} className="z-50 w-64 rounded-xl border border-line bg-white p-2 shadow-xl">
-              <div className="flex items-center gap-3 px-2 py-2.5">
-                <span className="grid size-10 place-items-center rounded-full bg-brand text-sm font-bold text-white">{initials}</span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-bold">{name || "Account"}</span>
-                  <span className="block truncate text-xs text-muted">{roleLabel}</span>
-                </span>
-              </div>
-              <Dropdown.Separator className="my-1 h-px bg-line" />
-              {dashboards.length > 1 && (
-                <>
-                  <Dropdown.Label className="px-2 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wider text-[#a1acb8]">Switch dashboard</Dropdown.Label>
-                  {dashboards.map((d) => (
-                    <Dropdown.Item key={d.href} asChild>
-                      <Link href={d.href} className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm outline-none hover:bg-[#f2f4f2] focus:bg-[#f2f4f2]"><LayoutDashboard className="size-4 text-muted" /> {d.label}</Link>
-                    </Dropdown.Item>
-                  ))}
-                  <Dropdown.Separator className="my-1 h-px bg-line" />
-                </>
-              )}
-              <Dropdown.Item asChild>
-                <Link href={dashboards.some((d) => d.href === "/dashboard/company") && roleLabel.startsWith("Company") ? "/dashboard/company/account" : "/dashboard/customer/account"} className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm outline-none hover:bg-[#f2f4f2] focus:bg-[#f2f4f2]"><UserRound className="size-4 text-muted" /> My account</Link>
-              </Dropdown.Item>
-              <form action="/auth/signout" method="post">
-                <button className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-accent hover:bg-accent-soft"><LogOut className="size-4" /> Sign out</button>
-              </form>
-              <p className="px-2 pt-1 text-[11px] text-muted">{email}</p>
-            </Dropdown.Content>
-          </Dropdown.Portal>
-        </Dropdown.Root>
+        <AccountMenu name={name} email={email} roleLabel={roleLabel} dashboards={dashboards} />
       </div>
     </header>
+  );
+}
+
+export function AccountMenu({ name, email, roleLabel, dashboards }: { name: string; email: string; roleLabel: string; dashboards: { href: string; label: string }[] }) {
+  const initials = (name || email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase()).join("");
+  return (
+    <Dropdown.Root>
+      <Dropdown.Trigger className="flex items-center gap-2.5 rounded-full p-1 hover:bg-[#f2f4f2]" aria-label="Account menu">
+        <span className="relative grid size-10 place-items-center rounded-full bg-brand text-sm font-bold text-white">
+          {initials}
+          <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-white bg-[#71dd37]" />
+        </span>
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content align="end" sideOffset={8} className="z-50 w-64 rounded-xl border border-line bg-white p-2 shadow-xl">
+          <div className="flex items-center gap-3 px-2 py-2.5">
+            <span className="grid size-10 place-items-center rounded-full bg-brand text-sm font-bold text-white">{initials}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-bold">{name || "Account"}</span>
+              <span className="block truncate text-xs text-muted">{roleLabel}</span>
+            </span>
+          </div>
+          <Dropdown.Separator className="my-1 h-px bg-line" />
+          {dashboards.length > 1 && (
+            <>
+              <Dropdown.Label className="px-2 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wider text-[#a1acb8]">Switch dashboard</Dropdown.Label>
+              {dashboards.map((d) => (
+                <Dropdown.Item key={d.href} asChild>
+                  <Link href={d.href} className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm outline-none hover:bg-[#f2f4f2] focus:bg-[#f2f4f2]"><LayoutDashboard className="size-4 text-muted" /> {d.label}</Link>
+                </Dropdown.Item>
+              ))}
+              <Dropdown.Separator className="my-1 h-px bg-line" />
+            </>
+          )}
+          <Dropdown.Item asChild>
+            <Link href={dashboards.some((d) => d.href === "/dashboard/company") && roleLabel.startsWith("Company") ? "/dashboard/company/account" : "/dashboard/customer/account"} className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm outline-none hover:bg-[#f2f4f2] focus:bg-[#f2f4f2]"><UserRound className="size-4 text-muted" /> My account</Link>
+          </Dropdown.Item>
+          <form action="/auth/signout" method="post">
+            <button className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-accent hover:bg-accent-soft"><LogOut className="size-4" /> Sign out</button>
+          </form>
+          <p className="px-2 pt-1 text-[11px] text-muted">{email}</p>
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
   );
 }

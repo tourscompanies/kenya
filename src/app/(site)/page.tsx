@@ -1,14 +1,17 @@
 import Link from "next/link";
-import { ArrowRight, BedDouble, Building2, CarFront, Compass, Globe, MapPin, MessageSquare, Repeat, ShieldCheck, Star, Trophy, Users } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, BadgeCheck, BedDouble, Building2, CarFront, Compass, Globe, MapPin, MessageSquare, Palmtree, Plane, ShieldCheck, Sparkles, Star, Trophy, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SearchForm } from "@/components/site/search-form";
+import { HeroSearch } from "@/components/site/home/hero-search";
+import { DestinationCarousel } from "@/components/site/home/destination-carousel";
+import { NewsletterForm } from "@/components/site/newsletter-form";
+import { durationLabel, formatKes } from "@/lib/utils";
 import { CompanyCard } from "@/components/site/company-card";
 import { PackageCard } from "@/components/site/package-card";
 import { CategoryIcon } from "@/components/site/icons";
 import { createClient } from "@/lib/supabase/server";
 import { getCategories, getCountyStats, getLocations, HOTEL_SELECT, VEHICLE_SELECT } from "@/lib/queries";
 import type { CompanyResult, Hotel, PackageResult, Vehicle } from "@/lib/types";
-import { CountyCard } from "@/components/site/county-card";
 import { HotelCard } from "@/components/site/hotel-card";
 import { VehicleCard } from "@/components/site/vehicle-card";
 import { ExperienceTabs } from "@/components/site/experience-tabs";
@@ -23,18 +26,20 @@ const faqs = [
 
 export default async function HomePage() {
   const supabase = await createClient();
-  const [categories, locations, companiesRes, packagesRes, counties, hotelsRes, vehiclesRes, reviewsRes] = await Promise.all([
+  const [categories, locations, companiesRes, packagesRes, counties, hotelsRes, vehiclesRes, dealsRes, coCount, pkCount] = await Promise.all([
     getCategories(),
     getLocations(),
     supabase.rpc("search_companies", { lim: 6 }),
     supabase.rpc("search_packages", { lim: 6 }),
-    getCountyStats(true),
+    getCountyStats(),
     supabase.from("hotels").select(HOTEL_SELECT).eq("status", "published").eq("company.status", "approved").order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(6),
     supabase.from("vehicles").select(VEHICLE_SELECT).eq("status", "published").eq("company.status", "approved").order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(6),
-    // Testimonials come only from reviews our team approved; nothing is written for the page.
-    supabase.from("reviews").select("id, name, rating, title, body, package:packages(title, slug)").eq("status", "approved").gte("rating", 4).order("created_at", { ascending: false }).limit(3),
+    supabase.rpc("search_packages", { only_featured: true, lim: 3 }),
+    supabase.from("companies").select("id", { count: "exact", head: true }).eq("status", "approved"),
+    supabase.from("packages").select("id, company:companies!inner(status)", { count: "exact", head: true }).eq("status", "published").eq("company.status", "approved"),
   ]);
-  const reviews = (reviewsRes.data ?? []) as unknown as { id: string; name: string; rating: number; title: string | null; body: string; package: { title: string; slug: string } | null }[];
+  const deals = ((dealsRes.data ?? []) as PackageResult[]).length ? (dealsRes.data as PackageResult[]) : ((packagesRes.data ?? []) as PackageResult[]).slice(0, 3);
+  const popular = [...counties].sort((a, b) => Number(b.featured) - Number(a.featured) || b.tours - a.tours || Number(!!b.image_url) - Number(!!a.image_url)).slice(0, 10);
   const hotels = (hotelsRes.data ?? []) as unknown as Hotel[];
   const vehicles = (vehiclesRes.data ?? []) as unknown as Vehicle[];
   const companies = (companiesRes.data ?? []) as CompanyResult[];
@@ -44,55 +49,117 @@ export default async function HomePage() {
 
   return (
     <>
-      <section
-        aria-labelledby="hero-title"
-        className="relative isolate flex min-h-[460px] items-center bg-[#415747] bg-cover bg-[center_56%] text-white md:min-h-[540px]"
-        style={{ backgroundImage: "url('https://images.unsplash.com/photo-1791718499505-de8dadeff884?auto=format&fit=crop&w=2000&q=82')" }}
-      >
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(9,31,23,.94)_0%,rgba(14,36,26,.78)_38%,rgba(12,35,25,.24)_75%,rgba(12,35,25,.13)),linear-gradient(0deg,#102c23a0,transparent_45%)]" />
-        <div className="wrap relative pb-[100px] pt-12 md:pb-[106px] md:pt-16">
-          <span className="eyebrow text-white before:h-px before:w-6 before:bg-accent before:content-['']">Your gateway to extraordinary Kenya</span>
-          <h1 id="hero-title" className="my-5 max-w-[880px] text-[clamp(40px,5.3vw,77px)] font-extrabold leading-[1.04]">
-            Find the right tour
-            <br />
-            company. <em className="font-semibold italic text-white">Explore Kenya.</em>
-          </h1>
-          <p className="max-w-[590px] text-[15px] leading-[1.7] text-[#e0e8df] md:text-[17px]">
-            Discover safari operators, travel agencies and local tour specialists. Compare your options and find a travel partner for your next unforgettable journey.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#eff3e9] md:text-[13px]">
-            <span className="flex items-center gap-1.5"><Compass className="size-4" /> Local travel expertise</span>
-            <span className="flex items-center gap-1.5"><Repeat className="size-4" /> Compare companies</span>
-            <span className="flex items-center gap-1.5"><MessageSquare className="size-4" /> Request travel quotes</span>
+      <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-[#f4f7f2]">
+        <div
+          className="absolute inset-0 -z-10 bg-cover bg-[70%_40%] md:bg-right"
+          style={{ backgroundImage: "url('https://images.unsplash.com/photo-1745526220488-6d7b179ac084?auto=format&fit=crop&w=2000&q=80')" }}
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#f4f7f2_0%,#f4f7f2f2_30%,#f4f7f2a8_48%,transparent_70%)] max-md:bg-[linear-gradient(180deg,#f4f7f2f5_0%,#f4f7f2d9_60%,#f4f7f2_100%)]" />
+        <div className="wrap relative grid items-center pb-36 pt-12 md:min-h-[520px] md:pb-40 md:pt-16 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <svg aria-hidden viewBox="0 0 120 40" className="mb-2 h-8 w-24 text-brand/60"><path d="M2 34c20-4 34-18 58-20s38 10 56-10" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" /><path d="M108 2l10 3-8 7z" fill="currentColor" /></svg>
+            <h1 id="hero-title" className="text-[clamp(40px,5.6vw,74px)] font-extrabold leading-[1.02] text-[#0f2418]">
+              Explore Kenya,
+              <br />
+              Create <span className="relative inline-block italic text-accent">Memories<svg aria-hidden viewBox="0 0 300 20" className="absolute -bottom-2 left-0 h-3 w-full text-accent/70"><path d="M3 15C80 4 210 2 297 9" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></svg></span>
+            </h1>
+            <p className="mt-6 max-w-[520px] text-[16px] leading-[1.7] text-[#41564a] md:text-[17px]">
+              Find safari operators, travel agencies, hotels and car hire across all 47 counties. Compare options and enquire directly, with no booking fees.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/counties" className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white shadow-[0_10px_24px_-10px_#118743] transition hover:bg-[#0c7037]">Explore destinations <ArrowRight className="size-4" /></Link>
+              <Link href="/packages" className="inline-flex h-12 items-center rounded-xl bg-white px-6 text-sm font-bold text-ink shadow-[0_6px_18px_-10px_#0b2a1c66] ring-1 ring-[#e3e7e1] transition hover:ring-brand">View packages</Link>
+            </div>
+            <p className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#41564a]">
+              <span className="flex items-center gap-2"><span className="grid size-8 place-items-center rounded-full bg-brand text-white"><Building2 className="size-4" /></span><strong className="text-ink">{coCount.count ?? 0}</strong> companies listed</span>
+              <span className="flex items-center gap-2"><span className="grid size-8 place-items-center rounded-full bg-accent text-white"><Compass className="size-4" /></span><strong className="text-ink">{pkCount.count ?? 0}</strong> tours to compare</span>
+            </p>
           </div>
-          <div className="absolute bottom-10 right-0 hidden items-center gap-2 text-xs md:flex">
-            <MapPin className="size-4" /> Maasai Mara, Kenya
+          <div className="relative hidden h-full lg:block">
+            <div className="absolute right-0 top-6 w-[210px] rotate-2 rounded-2xl bg-white p-5 text-center shadow-[0_20px_40px_-18px_#0b2a1c66]">
+              <span className="flex items-center justify-center gap-1 text-xs font-bold text-accent"><Sparkles className="size-3.5" /> Free for travellers</span>
+              <strong className="mt-1 block text-[28px] font-extrabold leading-tight text-brand">No booking fees</strong>
+              <span className="text-sm text-muted">Enquire straight with the operator</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="wrap relative z-[5] -mt-[63px]">
-        <SearchForm categories={categories} locations={locations} />
-        <div className="grid grid-cols-2 gap-4 border-b border-line py-6 lg:grid-cols-4">
+      <div className="wrap relative z-[5] -mt-28">
+        <HeroSearch counties={[...counties].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ slug: c.slug, name: c.name }))} categories={categories} />
+      </div>
+
+      <section className="pb-10 pt-12 md:pt-14" id="destinations">
+        <div className="wrap">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <h2 className="flex items-center gap-3 text-[clamp(26px,2.8vw,36px)] font-extrabold">Popular destinations <Plane className="size-6 -rotate-12 text-brand/60" /></h2>
+            <Link href="/counties" className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-bold text-brand hover:underline">View all 47 counties <ArrowRight className="size-4" /></Link>
+          </div>
+          <DestinationCarousel counties={popular} />
+        </div>
+      </section>
+
+      <section className="pb-10" id="deals">
+        <div className="wrap grid gap-4 lg:grid-cols-[1.15fr_2fr]">
+          <Link href="/packages" className="group relative isolate flex min-h-[250px] flex-col overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#0b5a2e,#118743_55%,#1aa057)] p-7 text-white">
+            <Plane className="absolute right-8 top-8 -z-10 size-24 -rotate-12 text-white/20 transition duration-500 group-hover:translate-x-2" />
+            <svg aria-hidden viewBox="0 0 200 120" className="absolute -bottom-6 -right-6 -z-10 w-64 text-white/10"><circle cx="120" cy="120" r="110" fill="currentColor" /><path d="M20 100c40-30 90-40 160-20" stroke="#fff" strokeOpacity=".25" strokeWidth="2" strokeDasharray="5 6" fill="none" /></svg>
+            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#bfe3cb]">Handpicked by our team</span>
+            <h2 className="mt-2 text-[clamp(30px,3vw,40px)] font-extrabold leading-tight">Top tours<br />this week</h2>
+            <p className="mt-2 max-w-xs text-sm text-white/85">Featured packages from Kenyan operators. Prices are set by each company.</p>
+            <span className="mt-auto inline-flex w-fit items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-brand">See all tours <ArrowRight className="size-4" /></span>
+          </Link>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {deals.map((p, i) => (
+              <Link key={p.id} href={`/packages/${p.slug}`} className="group flex flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_8px_26px_-16px_#0b2a1c66] ring-1 ring-[#e9ece6] transition hover:-translate-y-0.5">
+                <div className="relative h-[150px] bg-brand-mint">
+                  {p.cover_url && <Image src={p.cover_url} alt={p.title} fill sizes="(max-width:640px) 100vw, 22vw" className="object-cover transition duration-500 group-hover:scale-105" />}
+                  <span className={`absolute left-3 top-3 rounded-md px-2 py-0.5 text-[11px] font-bold text-white ${["bg-brand", "bg-accent", "bg-[#5b45c9]"][i % 3]}`}>{p.is_sample ? "Sample offer" : "Featured"}</span>
+                </div>
+                <div className="flex flex-1 flex-col p-4">
+                  <strong className="line-clamp-1">{p.title}</strong>
+                  <span className="text-xs text-muted">{durationLabel(p.duration_days, p.duration_nights)}{p.destination ? ` · ${p.destination}` : ""}</span>
+                  <span className="mt-2 text-lg font-extrabold text-accent">{p.price_from ? <><small className="mr-1 text-xs font-semibold text-muted">from</small>{formatKes(p.price_from, p.currency)}</> : <small className="text-sm font-semibold text-muted">Price on request</small>}</span>
+                  <span className="mt-auto pt-2 text-xs font-bold text-brand">View details →</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="pb-10">
+        <div className="wrap grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
           {[
-            [ShieldCheck, "Licence information", "Check before booking"],
-            [Globe, "Across Kenya", "Explore by town or county"],
-            [Repeat, "Easy comparison", "Find the right fit"],
-            [MessageSquare, "Direct enquiries", "Connect with travel providers"],
-          ].map(([Icon, t, s]) => {
+            [ShieldCheck, "Licence information", "Check before you book", "bg-[#e6f3ea] text-brand"],
+            [MessageSquare, "Direct enquiries", "Talk to the operator", "bg-[#fdeaea] text-accent"],
+            [BadgeCheck, "No booking fees", "Free for travellers", "bg-[#fff3dc] text-[#b26b00]"],
+            [Globe, "All 47 counties", "Coast to the lakes", "bg-[#e7f0fb] text-[#2f6fd6]"],
+            [Star, "Handpicked listings", "Featured by our team", "bg-[#ece9fb] text-[#5b45c9]"],
+          ].map(([Icon, t, d, tone]) => {
             const I = Icon as typeof ShieldCheck;
             return (
-              <div key={t as string} className="flex items-center gap-3 lg:justify-center">
-                <I className="size-[26px] text-brand" />
-                <span>
-                  <strong className="block text-[13px]">{t as string}</strong>
-                  <small className="hidden text-[11px] text-muted sm:block">{s as string}</small>
-                </span>
+              <div key={t as string} className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-[#e9ece6]">
+                <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone as string}`}><I className="size-5" /></span>
+                <span><strong className="block text-sm">{t as string}</strong><small className="text-xs text-muted">{d as string}</small></span>
               </div>
             );
           })}
         </div>
-      </div>
+      </section>
+
+      <section className="pb-6">
+        <div className="wrap">
+          <div className="relative isolate grid items-center gap-6 overflow-hidden rounded-[24px] bg-[linear-gradient(120deg,#8f1218,#cf2028_55%,#e2474e)] p-7 text-white md:grid-cols-[1.2fr_1fr] md:p-10">
+            <Palmtree className="absolute -bottom-4 right-4 -z-10 size-40 text-white/15" />
+            <div>
+              <h2 className="text-[clamp(26px,2.8vw,36px)] font-extrabold leading-tight">Get travel ideas &amp; offers from Kenyan operators</h2>
+              <p className="mt-2 text-sm text-white/85">Occasional emails with new tours, seasonal trips and destinations. Unsubscribe any time.</p>
+            </div>
+            <div className="rounded-2xl bg-white/10 p-4 backdrop-blur"><NewsletterForm source="home" onRed /></div>
+          </div>
+        </div>
+      </section>
 
       <section className="py-12 md:py-14" id="categories">
         <div className="wrap">
@@ -111,19 +178,6 @@ export default async function HomePage() {
                 <small className="mt-1 text-[11px] text-muted">{c.description}</small>
                 <span className="mt-auto self-end text-lg text-[#7d917f]">→</span>
               </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-y border-[#e3e7de] bg-[#f0f2eb] py-12 md:py-[70px]" id="destinations">
-        <div className="wrap">
-          <SectionHeading eyebrow="From the savanna to the sea" title="Featured counties" text="Pick a county to see its tours, companies, hotels and car hire." link={{ href: "/counties", label: "All 47 counties" }} />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[...counties].sort((a, b) => b.tours - a.tours || Number(!!b.image_url) - Number(!!a.image_url)).slice(0, 8).map((c, i) => (
-              <div key={c.slug} className={i === 0 ? "sm:col-span-2 lg:row-span-2" : ""}>
-                <CountyCard c={c} i={i} large={i === 0} />
-              </div>
             ))}
           </div>
         </div>
@@ -188,24 +242,6 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
-
-      {reviews.length > 0 && (
-        <section className="pb-12 md:pb-14" id="reviews">
-          <div className="wrap">
-            <SectionHeading eyebrow="Reviews checked by our team" title="What travellers say" />
-            <div className="grid gap-4 md:grid-cols-3">
-              {reviews.map((r) => (
-                <figure key={r.id} className="rounded-[22px] border border-[#e6e9e2] bg-white p-6 shadow-[0_6px_20px_-12px_#1b3a2a40]">
-                  <div className="mb-2 flex">{Array.from({ length: 5 }, (_, i) => <Star key={i} className={`size-4 ${i < r.rating ? "fill-[#f4b400] text-[#f4b400]" : "text-line"}`} />)}</div>
-                  {r.title && <strong className="block">{r.title}</strong>}
-                  <blockquote className="mt-1 line-clamp-5 text-sm text-[#4c5d52]">{r.body}</blockquote>
-                  <figcaption className="mt-4 text-xs text-muted"><strong className="text-ink">{r.name}</strong>{r.package && <> · <Link href={`/packages/${r.package.slug}`} className="hover:text-brand">{r.package.title}</Link></>}</figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       <section className="pb-12 md:pb-14">
         <div className="wrap">
