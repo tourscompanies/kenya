@@ -102,7 +102,7 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
 
       <div className="wrap grid gap-8 py-10 lg:grid-cols-[1fr_330px]">
         <div className="min-w-0 space-y-14">
-          <section id="highlights">
+          <section id="highlights" className="scroll-mt-40">
             <SectionTitle kicker="Overview" title="Trip highlights" />
             {p.description && <p className="mb-5 max-w-[720px] whitespace-pre-line text-[#46564d]">{p.description}</p>}
             <ul className="grid gap-3 sm:grid-cols-2">
@@ -115,7 +115,7 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
           </section>
 
           {itinerary.length > 0 && (
-            <section id="itinerary">
+            <section id="itinerary" className="scroll-mt-40">
               <SectionTitle kicker="Day by day" title="Itinerary" />
               <ol className="space-y-3">
                 {itinerary.map((d, i) => (
@@ -134,7 +134,7 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
             </section>
           )}
 
-          <section id="included">
+          <section id="included" className="scroll-mt-40">
             <SectionTitle kicker="Inclusions" title="What’s included" />
             <div className="rounded-2xl bg-white p-6 md:p-7">
               <ul className="grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
@@ -175,7 +175,7 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
             )}
           </section>
 
-          <section id="dates">
+          <section id="dates" className="scroll-mt-40">
             <SectionTitle kicker="Availability" title="Dates and prices" />
             <BookingWidget
               departures={departures}
@@ -192,7 +192,7 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
           </section>
 
           {p.good_to_know.length > 0 && (
-            <section id="good-to-know">
+            <section id="good-to-know" className="scroll-mt-40">
               <SectionTitle kicker="Before you go" title="Good to know" />
               <ul className="space-y-2.5 rounded-2xl bg-white p-6">
                 {p.good_to_know.map((g: string) => (

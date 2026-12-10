@@ -32,7 +32,7 @@ export async function Header() {
       <header className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="wrap relative flex h-[68px] items-center justify-between gap-6 lg:h-[76px]">
           <Logo />
-          <nav className="hidden items-center gap-[18px] text-[13px] font-semibold lg:flex" aria-label="Main navigation">
+          <nav className="hidden items-center gap-[18px] whitespace-nowrap text-[13px] font-semibold xl:flex" aria-label="Main navigation">
             {navLinks.map((l) => (
               <Link key={l.label} href={l.href} className="hover:text-accent">
                 {l.label}
