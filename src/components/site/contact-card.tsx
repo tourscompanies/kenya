@@ -15,7 +15,7 @@ export function ContactCard(p: {
   const n = p.isSample ? null : whatsappFor(p.whatsapp, p.phone);
   const wa = n ? `https://wa.me/${n}?text=${encodeURIComponent(p.waMessage)}` : null;
   return (
-    <div className="space-y-4 lg:sticky lg:top-24">
+    <div className="space-y-4 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] [scrollbar-width:thin] lg:overflow-y-auto lg:overscroll-contain lg:px-1 lg:pb-2 lg:-mx-1">
       <Card className="p-6">
         {p.price != null ? (
           <>

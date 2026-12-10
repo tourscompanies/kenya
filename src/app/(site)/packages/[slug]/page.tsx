@@ -315,7 +315,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
         </div>
 
         <aside>
-          <div className="lg:sticky lg:top-36">
+          <div className="lg:sticky lg:top-36 lg:max-h-[calc(100dvh-10rem)] [scrollbar-width:thin] lg:overflow-y-auto lg:overscroll-contain lg:px-1 lg:pb-2 lg:-mx-1">
             <BookTourCard
               packageId={p.id} title={p.title} url={url} companyId={p.company.id} companyName={p.company.name} isSample={p.is_sample}
               whatsapp={p.company.whatsapp ?? p.company.phone} currency={p.currency} adultPrice={p.price_from} youthPrice={p.youth_price} childPrice={p.child_price}

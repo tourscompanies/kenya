@@ -149,7 +149,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         </div>
 
         <aside className="lg:pt-[88px]">
-          <div className="space-y-5 lg:sticky lg:top-24">
+          <div className="space-y-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] [scrollbar-width:thin] lg:overflow-y-auto lg:overscroll-contain lg:px-1 lg:pb-2 lg:-mx-1">
             {!c.is_sample && (c.phone || c.email || c.website || c.whatsapp) && (
               <Card className="p-5">
                 <h2 className="mb-3 font-extrabold">Contact</h2>
