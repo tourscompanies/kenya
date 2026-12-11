@@ -235,7 +235,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             <Card className="p-5" id="enquire">
               <h2 className="text-lg font-extrabold">Send an enquiry</h2>
               <p className="mb-4 mt-1 text-sm text-muted">Ask {name} about a trip, dates or prices. No booking fees.</p>
-              <EnquiryForm companyId={c.id} companyName={c.name} isSample={c.is_sample} />
+              <EnquiryForm companyId={c.id} companyName={name} isSample={c.is_sample} />
             </Card>
           </div>
         </aside>

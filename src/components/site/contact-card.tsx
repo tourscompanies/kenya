@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import { EnquiryForm } from "./enquiry-form";
 import { ClaimCard } from "./claim-card";
-import { formatKes, whatsappFor } from "@/lib/utils";
+import { formatKes, niceName, whatsappFor } from "@/lib/utils";
 
 /** Sticky price + WhatsApp + enquiry card for hotel and vehicle pages. */
 export function ContactCard(p: {
@@ -12,6 +12,7 @@ export function ContactCard(p: {
   hotelId?: string; vehicleId?: string; dateLabel: string; messagePlaceholder: string;
   claim?: { slug: string; name: string } | null;
 }) {
+  const company = niceName(p.companyName.split(" —")[0]);
   const n = p.isSample ? null : whatsappFor(p.whatsapp, p.phone);
   const wa = n ? `https://wa.me/${n}?text=${encodeURIComponent(p.waMessage)}` : null;
   return (
@@ -40,13 +41,13 @@ export function ContactCard(p: {
             {p.email && <a href={`mailto:${p.email}`} className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-line font-semibold hover:bg-brand-mint"><Mail className="size-4 text-brand" /> Email</a>}
           </div>
         )}
-        <p className="mt-3 text-center text-xs text-muted">Listed by <strong className="text-ink">{p.companyName}</strong></p>
+        <p className="mt-3 text-center text-xs text-muted">Listed by <strong className="text-ink">{company}</strong></p>
       </Card>
       {p.claim && <ClaimCard slug={p.claim.slug} name={p.claim.name} />}
       <Card className="p-5" id="enquire">
         <h2 className="text-lg font-extrabold">Request to book</h2>
-        <p className="mb-4 mt-1 text-sm text-muted">Send your dates. {p.companyName.split(" —")[0]} confirms availability and price.</p>
-        <EnquiryForm companyId={p.companyId} companyName={p.companyName} hotelId={p.hotelId} vehicleId={p.vehicleId} dateLabel={p.dateLabel} messagePlaceholder={p.messagePlaceholder} isSample={p.isSample} />
+        <p className="mb-4 mt-1 text-sm text-muted">Send your dates. {company} confirms availability and price.</p>
+        <EnquiryForm companyId={p.companyId} companyName={company} hotelId={p.hotelId} vehicleId={p.vehicleId} dateLabel={p.dateLabel} messagePlaceholder={p.messagePlaceholder} isSample={p.isSample} />
       </Card>
     </div>
   );

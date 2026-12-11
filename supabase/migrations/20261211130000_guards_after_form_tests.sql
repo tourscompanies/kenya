@@ -1,0 +1,3 @@
+-- Applied via MCP 2026-12-11 after form testing:
+-- companies_guard now also protects verified_until and cover_copy_failed from owners (blue tick only via review_verification)
+-- price_guards: memberships.amount and verifications.amount are forced to the list price on insert by non-staff

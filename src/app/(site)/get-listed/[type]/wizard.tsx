@@ -124,7 +124,7 @@ export function ListingWizard({ type, counties, locations, hotelTypes, signedIn,
               <div className="grid gap-4 md:grid-cols-2">
                 <Field label="Business name *" className="md:col-span-2"><input className={input} value={d.name} onChange={(e) => set("name", e.target.value)} placeholder={type.hotel ? "e.g. Acacia Tented Camp" : "e.g. Savanna Trails Safaris Ltd"} maxLength={120} /></Field>
                 {type.categoryChoices && (
-                  <Field label="Type of business *" className="md:col-span-2">
+                  <Field group label="Type of business *" className="md:col-span-2">
                     <div className="flex flex-wrap gap-2">
                       {type.categoryChoices.map((c) => <Chip key={c.slug} on={d.categorySlug === c.slug} onClick={() => set("categorySlug", c.slug)}>{c.name}</Chip>)}
                     </div>
@@ -133,7 +133,7 @@ export function ListingWizard({ type, counties, locations, hotelTypes, signedIn,
                 {type.hotel && (
                   <>
                     <Field label="Property type"><select className={input} value={d.hotelType} onChange={(e) => set("hotelType", e.target.value)}>{hotelTypes.map((h) => <option key={h}>{h}</option>)}</select></Field>
-                    <Field label="Star rating (if classified)">
+                    <Field group label="Star rating (if classified)">
                       <div className="flex gap-1.5">
                         <Chip on={!d.stars} onClick={() => set("stars", "")}>Not rated</Chip>
                         {HOTEL_STARS.map((s) => <Chip key={s} on={d.stars === s} onClick={() => set("stars", s)}>{s}<Star className="size-3 fill-current" /></Chip>)}
@@ -316,14 +316,16 @@ function Card({ title, text, children }: { title: string; text?: string; childre
   );
 }
 
-function Field({ label: l, hint, className, children }: { label: string; hint?: string; className?: string; children: React.ReactNode }) {
-  return (
-    <div className={className}>
+/** A label wrapping its input (so screen readers and taps work); chip groups use role="group" instead. */
+function Field({ label: l, hint, className, children, group }: { label: string; hint?: string; className?: string; children: React.ReactNode; group?: boolean }) {
+  const inner = (
+    <>
       <span className={label}>{l}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-muted">{hint}</span>}
-    </div>
+    </>
   );
+  return group ? <div role="group" aria-label={l.replace(" *", "")} className={className}>{inner}</div> : <label className={cn("block", className)}>{inner}</label>;
 }
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
