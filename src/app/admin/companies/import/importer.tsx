@@ -80,14 +80,14 @@ export function PhotoCopier() {
       if (r.lastError) reason = r.lastError;
       setMsg(`Copied ${copied} photos${failed ? `, ${failed} could not be downloaded (${reason})` : ""}. ${r.remaining} left…`);
       if (i === 0 && r.copied === 0 && r.failed > 0) { setMsg(`Stopped: none of the first ${r.failed} photos could be saved. Reason: ${reason}`); break; }
-      if (r.remaining === 0 || r.copied + r.failed === 0) { setMsg(`Done: ${copied} photos saved to our storage${failed ? `, ${failed} could not be downloaded (last reason: ${reason}; their original links are kept)` : ""}.`); break; }
+      if (r.remaining === 0 || r.copied + r.failed === 0) { setMsg(`Done: ${copied} photos and logos saved to our storage${failed ? `, ${failed} could not be downloaded (last reason: ${reason}; their original links are kept)` : ""}.`); break; }
     }
     setBusy(false);
   }
   return (
     <div className="space-y-3">
       <button type="button" onClick={run} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-bold text-white disabled:opacity-60">
-        {busy ? <Loader2 className="size-4 animate-spin" /> : <FileUp className="size-4" />} {busy ? "Saving photos…" : "Save imported photos to our storage"}
+        {busy ? <Loader2 className="size-4 animate-spin" /> : <FileUp className="size-4" />} {busy ? "Saving photos and logos…" : "Save imported photos and logos to our storage"}
       </button>
       {msg && <p className="text-sm text-muted" role="status">{msg}</p>}
     </div>

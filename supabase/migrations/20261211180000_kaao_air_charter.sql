@@ -1,0 +1,5 @@
+-- Applied via MCP on 2026-12-11:
+--   kaao_air_charter_import: backup of all Air Charter companies to ops_backup_kaao_import; KAAO logos and empty
+--     contacts/descriptions filled (fill-only) for 15 existing members; 16 missing passenger/charter/balloon
+--     operators added to Air Charter (source: kaao.co.ke/members).
+--   logo_copy_failed: companies.logo_copy_failed flag (staff-only) for the photo/logo copy tool.

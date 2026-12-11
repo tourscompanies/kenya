@@ -24,7 +24,7 @@ export async function revalidateAfterImport() {
   revalidatePath("/admin/companies");
 }
 
-const PHOTO_HOSTS = ["lh3.googleusercontent.com", "upload.wikimedia.org", "digital.ihg.com", "www.cialaresort.com", "demo.enkoroksafaricamp.com"];
+const PHOTO_HOSTS = ["lh3.googleusercontent.com", "upload.wikimedia.org", "digital.ihg.com", "www.cialaresort.com", "demo.enkoroksafaricamp.com", "kaao.co.ke"];
 
 /**
  * Copies imported cover photos (Google Maps etc.) into our own Supabase Storage so they keep working if the source link
@@ -38,44 +38,51 @@ export async function copyImportedPhotos(retryFailed = false): Promise<{ copied:
   if (!((perms ?? []) as { permission: string }[]).some((p) => p.permission === "companies.manage")) return { copied: 0, failed: 0, remaining: 0, error: "You don’t have permission." };
 
   const own = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL}/storage/v1/object/public/`;
-  if (retryFailed) await supabase.from("companies").update({ cover_copy_failed: false }).eq("cover_copy_failed", true);
-  const pending = () => supabase.from("companies").select("id, cover_url", { count: "exact" }).not("cover_source", "is", null).not("cover_url", "is", null).eq("cover_copy_failed", false).not("cover_url", "like", `${own}%`);
-  const { data: rows } = await pending().order("id").limit(12);
+  if (retryFailed) {
+    await supabase.from("companies").update({ cover_copy_failed: false }).eq("cover_copy_failed", true);
+    await supabase.from("companies").update({ logo_copy_failed: false }).eq("logo_copy_failed", true);
+  }
+  // Covers first, then logos (e.g. KAAO member logos). Both are copied into our storage so they never break.
+  const pendingCovers = () => supabase.from("companies").select("id, cover_url", { count: "exact" }).not("cover_source", "is", null).not("cover_url", "is", null).eq("cover_copy_failed", false).not("cover_url", "like", `${own}%`);
+  const pendingLogos = () => supabase.from("companies").select("id, logo_url", { count: "exact" }).like("logo_url", "https://kaao.co.ke/%").eq("logo_copy_failed", false);
+  const { data: coverRows } = await pendingCovers().order("id").limit(12);
+  const field: "cover_url" | "logo_url" = coverRows?.length ? "cover_url" : "logo_url";
+  const rows = (coverRows?.length ? coverRows : (await pendingLogos().order("id").limit(12)).data ?? []) as { id: string; cover_url?: string; logo_url?: string }[];
   let copied = 0, failed = 0, lastError: string | undefined;
-  for (const r of rows ?? []) {
-    const src = r.cover_url as string;
+  for (const r of rows) {
+    const src = (r[field] ?? "") as string;
     try {
       const u = new URL(src);
       if (u.protocol !== "https:" || !PHOTO_HOSTS.includes(u.hostname)) throw new Error("host");
       const res = await fetch(src, {
         signal: AbortSignal.timeout(20000), redirect: "follow", cache: "no-store",
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; TourCompaniesKenya/1.0; +https://kenya.hcode.site)", Accept: "image/jpeg,image/png,image/*;q=0.8" },
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; TourCompaniesKenya/1.0; +https://kenya.hcode.site)", Accept: "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8" },
       });
       const type = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
       if (!res.ok) throw new Error(`download ${res.status}`);
-      if (!/^image\/(jpeg|jpg|png|webp|avif)$/.test(type)) throw new Error(`not an image (${type || "no type"})`);
+      if (!/^image\/(jpeg|jpg|png|webp|avif|gif)$/.test(type)) throw new Error(`not an image (${type || "no type"})`);
       const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length < 1000 || buf.length > 5 * 1024 * 1024) throw new Error(`size ${buf.length}`);
-      const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : type === "image/avif" ? "avif" : "jpg";
-      const path = `${user.id}/imported/${r.id}-${Date.now().toString(36)}.${ext}`;
+      if (buf.length < 300 || buf.length > 5 * 1024 * 1024) throw new Error(`size ${buf.length}`);
+      const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : type === "image/avif" ? "avif" : type === "image/gif" ? "gif" : "jpg";
+      const path = `${user.id}/imported/${field === "logo_url" ? "logo-" : ""}${r.id}-${Date.now().toString(36)}.${ext}`;
       const up = await supabase.storage.from("media").upload(path, buf, { contentType: type === "image/jpg" ? "image/jpeg" : type, upsert: false });
       if (up.error) throw new Error(`upload: ${up.error.message}`);
       const url = supabase.storage.from("media").getPublicUrl(path).data.publicUrl;
-      const { error: upd } = await supabase.from("companies").update({ cover_url: url }).eq("id", r.id);
+      const { error: upd } = await supabase.from("companies").update({ [field]: url }).eq("id", r.id);
       if (upd) throw new Error(`save: ${upd.message}`);
-      await supabase.from("hotels").update({ cover_url: url }).eq("company_id", r.id).eq("cover_url", src);
+      if (field === "cover_url") await supabase.from("hotels").update({ cover_url: url }).eq("company_id", r.id).eq("cover_url", src);
       copied++;
     } catch (e) {
       lastError = e instanceof Error ? e.message : String(e);
-      console.error("copyImportedPhotos", r.id, lastError);
+      console.error("copyImportedPhotos", field, r.id, lastError);
       // Keep the original link and flag it so the next batch moves on.
-      await supabase.from("companies").update({ cover_copy_failed: true }).eq("id", r.id);
+      await supabase.from("companies").update(field === "cover_url" ? { cover_copy_failed: true } : { logo_copy_failed: true }).eq("id", r.id);
       failed++;
     }
   }
-  const { count } = await pending().limit(1);
+  const [{ count: c1 }, { count: c2 }] = await Promise.all([pendingCovers().limit(1), pendingLogos().limit(1)]);
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/companies", "layout");
   revalidatePath("/hotels", "layout");
-  return { copied, failed, remaining: count ?? 0, lastError };
+  return { copied, failed, remaining: (c1 ?? 0) + (c2 ?? 0), lastError };
 }

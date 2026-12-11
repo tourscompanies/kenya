@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "www.cialaresort.com" },
       { protocol: "https", hostname: "demo.enkoroksafaricamp.com" },
       { protocol: "https", hostname: "digital.ihg.com" },
+      // Logos from the Kenya Association of Air Operators member directory (until copied into our storage)
+      { protocol: "https", hostname: "kaao.co.ke", pathname: "/wp-content/uploads/**" },
       { protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" },
     ],
   },
