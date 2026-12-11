@@ -4,11 +4,13 @@ import Link from "next/link";
 import { VehicleCard } from "@/components/site/vehicle-card";
 import { CompanyCard } from "@/components/site/company-card";
 import { ListingFilters } from "@/components/site/listing-filters";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getCounties, VEHICLE_SELECT, VEHICLE_SELECT_COUNTY } from "@/lib/queries";
 import type { CompanyResult, Vehicle } from "@/lib/types";
 import { VEHICLE_TYPES } from "@/lib/constants";
 import { getBadges } from "@/lib/badges";
+
+export const revalidate = 120;
 
 type SP = Promise<Record<string, string | undefined>>;
 

@@ -13,11 +13,13 @@ import { ShareButtons } from "@/components/site/share-buttons";
 import { ReviewForm } from "@/components/site/review-form";
 import { PackageCard } from "@/components/site/package-card";
 import { DirectoryMap } from "@/components/site/map";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { Departure, Extra, Faq, ItineraryDay, PackageResult, Suit } from "@/lib/types";
 import { cn, durationLabel, formatDate, formatKes, formatRange, seatsLabel, siteUrl, whatsappFor } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
+
+export const revalidate = 120;
 
 const getPackage = cache(async (slug: string) => {
   const supabase = await createClient();

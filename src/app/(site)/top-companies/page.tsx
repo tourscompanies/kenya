@@ -5,6 +5,7 @@ import { Crown, MapPin, Trophy } from "lucide-react";
 import { ClaimBar } from "@/components/site/claim-bar";
 import { CategoryIcon } from "@/components/site/icons";
 import { getSessionProfile } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { getCategories, getCounties } from "@/lib/queries";
 import type { BoardRow } from "@/lib/types";
 import { cn, formatKes } from "@/lib/utils";
@@ -47,12 +48,13 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
   const page = Math.max(1, Number(sp.page) || 1);
   const today = sp.period === "today";
   const nairobiMidnight = new Date(Date.UTC(new Date(Date.now() + 3 * 3_600_000).getUTCFullYear(), new Date(Date.now() + 3 * 3_600_000).getUTCMonth(), new Date(Date.now() + 3 * 3_600_000).getUTCDate()) - 3 * 3_600_000).toISOString();
-  const { supabase, user } = await getSessionProfile();
-  const [categories, counties, boardRes, activityRes] = await Promise.all([
+  const pub = createPublicClient();
+  const [{ supabase, user }, categories, counties, boardRes, activityRes] = await Promise.all([
+    getSessionProfile(),
     getCategories(),
     getCounties(),
-    supabase.rpc("rank_board", { p_scope: b.scope, p_slug: b.slug ?? null, lim: PER_PAGE, off: (page - 1) * PER_PAGE, p_since: today ? nairobiMidnight : null }),
-    supabase.rpc("rank_activity", { lim: 10 }),
+    pub.rpc("rank_board", { p_scope: b.scope, p_slug: b.slug ?? null, lim: PER_PAGE, off: (page - 1) * PER_PAGE, p_since: today ? nairobiMidnight : null }),
+    pub.rpc("rank_activity", { lim: 10 }),
   ]);
   const rows = (boardRes.data ?? []) as BoardRow[];
   const badges = await getBadges(rows.map((r) => r.company_id));

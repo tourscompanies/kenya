@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Clock } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { PageHero } from "@/components/site/page-hero";
 import { PageLinks } from "@/components/site/page-links";
 import { readingMinutes, toPlain } from "@/lib/rich-text";
 import { cn, formatDate, siteUrl } from "@/lib/utils";
+
+export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: "Kenya travel blog: safari tips, guides and news",

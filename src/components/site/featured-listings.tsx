@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Crown, MapPin, Sparkles } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { PLAN_LEVEL_NAMES } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { InitialsCover } from "@/components/site/initials-cover";

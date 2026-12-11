@@ -1,5 +1,6 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { audit } from "@/lib/viewer";
@@ -31,6 +32,7 @@ export async function applyCompanyOp(ids: string[], op: string) {
   const supabase = await requireAdmin(perm);
   for (const id of ids) await companyOp(supabase, id, op);
   await audit(`company.${op}`, "companies", ids.length === 1 ? ids[0] : null, { ids });
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin", "layout");
   revalidatePath("/companies");
   revalidatePath("/");
@@ -54,6 +56,7 @@ async function companyOp(supabase: Awaited<ReturnType<typeof createClient>>, id:
     if (!patch) return;
     await supabase.from("companies").update(patch).eq("id", id);
   }
+  revalidateTag(PUBLIC_DATA);
   revalidatePath(`/companies/${c.slug}`);
 }
 
@@ -62,6 +65,7 @@ export async function setPackageStatus(fd: FormData) {
   await audit("package.status", "packages", String(fd.get("id")), { status: String(fd.get("status")) });
   const status = String(fd.get("status")) === "published" ? "published" : "draft";
   await supabase.from("packages").update({ status }).eq("id", String(fd.get("id")));
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/packages");
   revalidatePath("/packages");
 }
@@ -71,6 +75,7 @@ export async function removeSampleData() {
   await audit("samples.remove", "companies");
   await supabase.from("experts").delete().eq("is_sample", true);
   await supabase.from("companies").delete().eq("is_sample", true);
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/", "layout");
 }
 
@@ -88,6 +93,7 @@ export async function setListingStatus(fd: FormData) {
   const id = String(fd.get("id"));
   await audit(`${table}.status`, table, id, { status });
   await supabase.from(table).update({ status }).eq("id", id);
+  revalidateTag(PUBLIC_DATA);
   revalidatePath(`/admin/${table}`);
   revalidatePath(table === "vehicles" ? "/car-hire" : `/${table}`);
 }
@@ -99,6 +105,7 @@ export async function setBidStatus(fd: FormData) {
   if (!["active", "rejected", "pending"].includes(status)) return;
   const ref = String(fd.get("paymentRef") ?? "").trim().slice(0, 80);
   await supabase.from("rank_claims").update({ status, ...(status === "active" ? { payment_provider: "manual", payment_ref: ref || null } : {}) }).eq("id", String(fd.get("id")));
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/bids");
   revalidatePath("/top-companies");
 }
@@ -109,6 +116,7 @@ export async function setReviewStatus(fd: FormData) {
   const status = String(fd.get("status"));
   if (status === "delete") await supabase.from("reviews").delete().eq("id", String(fd.get("id")));
   else if (["approved", "rejected", "pending"].includes(status)) await supabase.from("reviews").update({ status }).eq("id", String(fd.get("id")));
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/reviews");
   revalidatePath("/packages", "layout");
 }
@@ -126,6 +134,7 @@ export async function toggleFeatured(fd: FormData) {
   } else if (op === "unpublish" || op === "publish") {
     await supabase.from(table as "packages").update({ status: op === "publish" ? "published" : "draft" }).eq("id", id);
   }
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin", "layout");
   revalidatePath("/", "layout");
 }
@@ -143,6 +152,7 @@ export async function saveExpert(_: AdminFormState, fd: FormData): Promise<Admin
   const id = String(fd.get("id") || "");
   const { error } = id ? await supabase.from("experts").update(row).eq("id", id) : await supabase.from("experts").insert(row);
   if (error) return { message: "We couldn’t save this expert." };
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/experts");
   revalidatePath("/experts");
   if (!id) redirect("/admin/experts");
@@ -159,6 +169,7 @@ export async function savePartner(_: AdminFormState, fd: FormData): Promise<Admi
   const id = String(fd.get("id") || "");
   const { error } = id ? await supabase.from("partners").update(row).eq("id", id) : await supabase.from("partners").insert(row);
   if (error) return { message: "We couldn’t save this partner." };
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/partners");
   revalidatePath("/partners");
   if (!id) redirect("/admin/partners");
@@ -171,6 +182,7 @@ export async function deleteRow(fd: FormData) {
   const table = String(fd.get("table"));
   if (table !== "experts" && table !== "partners") return;
   await supabase.from(table).delete().eq("id", String(fd.get("id")));
+  revalidateTag(PUBLIC_DATA);
   revalidatePath(`/admin/${table}`);
   revalidatePath(`/${table}`);
   redirect(`/admin/${table}`);
@@ -189,6 +201,7 @@ export async function saveCounty(_: AdminFormState, fd: FormData): Promise<Admin
     sort: Number(fd.get("sort")) || 100,
   }).eq("id", id);
   if (error) return { message: "We couldn’t save this county." };
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/", "layout");
   return { ok: true, message: "Saved." };
 }
@@ -204,6 +217,7 @@ export async function setUserRole(fd: FormData) {
   if (user?.id === id && role !== "admin") return; // never demote yourself by accident
   await supabase.from("profiles").update({ role, admin_role: role === "admin" ? adminRole || "read_only" : null }).eq("id", id);
   await audit("user.role", "profiles", id, { role, adminRole });
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/users");
   revalidatePath("/admin/staff");
 }
@@ -217,6 +231,7 @@ export async function setRolePermission(fd: FormData) {
   if (on) await supabase.from("admin_role_permissions").insert({ role_slug: role, permission_slug: perm });
   else await supabase.from("admin_role_permissions").delete().eq("role_slug", role).eq("permission_slug", perm);
   await audit(on ? "permission.grant" : "permission.revoke", "admin_role_permissions", role, { perm });
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/staff");
 }
 
@@ -224,6 +239,7 @@ export async function setNewsletterStatus(fd: FormData) {
   const supabase = await requireAdmin("marketing.manage");
   const status = String(fd.get("status")) === "unsubscribed" ? "unsubscribed" : "subscribed";
   await supabase.from("newsletter_subscribers").update({ status }).eq("id", Number(fd.get("id")));
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/newsletter");
 }
 
@@ -248,6 +264,7 @@ export async function saveCategory(fd: FormData) {
     await supabase.from("categories").insert({ ...row, slug });
   }
   await audit("category.save", "categories", id ? String(id) : null, { name: d.name });
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/categories");
   revalidatePath("/", "layout");
 }
@@ -260,6 +277,7 @@ export async function deleteCategory(fd: FormData) {
   if (count) return;
   await audit("category.delete", "categories", String(id));
   await supabase.from("categories").delete().eq("id", id);
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/categories");
   revalidatePath("/", "layout");
 }

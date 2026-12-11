@@ -11,12 +11,14 @@ import { CompanyCard } from "@/components/site/company-card";
 import { HotelCard } from "@/components/site/hotel-card";
 import { VehicleCard } from "@/components/site/vehicle-card";
 import { ExpertCard } from "@/components/site/expert-card";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getCategories, getCountyStats, HOTEL_SELECT_COUNTY, VEHICLE_SELECT_COUNTY } from "@/lib/queries";
 import type { CompanyResult, Expert, Hotel, PackageResult, Vehicle } from "@/lib/types";
 import { plural } from "@/lib/utils";
 import { countyImage } from "@/lib/fallback-images";
 import { getBadges } from "@/lib/badges";
+
+export const revalidate = 120;
 
 const getCounty = cache(async (slug: string) => (await getCountyStats()).find((c) => c.slug === slug));
 
@@ -109,4 +111,9 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
       </div>
     </>
   );
+}
+
+/** Built on first visit, then served from cache (refreshed every 2 minutes or when edited). */
+export function generateStaticParams() {
+  return [];
 }

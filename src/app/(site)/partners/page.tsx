@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Handshake } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { Partner } from "@/lib/types";
 import { contactHref } from "@/lib/utils";
+
+export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: "Our Partners",

@@ -1,5 +1,6 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { DAYS, LISTING_TYPES } from "@/lib/get-listed";
@@ -76,6 +77,7 @@ export async function submitListing(input: unknown): Promise<ListingResult> {
       phone: d.phone, whatsapp: d.whatsapp || null, email: d.email || null, amenities: d.amenities, status: "published",
     });
   }
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard", "layout");
   return { ok: true, slug: company.slug };
 }

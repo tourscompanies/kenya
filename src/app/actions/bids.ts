@@ -1,5 +1,6 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { bidSchema } from "@/lib/validation";
 
@@ -23,6 +24,7 @@ export async function placeBid(_: BidState, fd: FormData): Promise<BidState> {
     amount: d.amount,
   });
   if (error) return { message: "We couldn’t record your bid. Please try again." };
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard/company/top-100");
   return { ok: true, message: "Bid received. It goes live on the board as soon as payment is confirmed." };
 }

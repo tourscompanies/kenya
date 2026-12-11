@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/site/page-hero";
 import { ExpertCard } from "@/components/site/expert-card";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getCounties } from "@/lib/queries";
 import type { Expert } from "@/lib/types";
 import { cn, contactHref } from "@/lib/utils";
+
+export const revalidate = 120;
 
 type SP = Promise<{ county?: string }>;
 

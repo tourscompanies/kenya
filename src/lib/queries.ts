@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { createClient } from "./supabase/server";
+import { createPublicClient as createClient } from "./supabase/public";
 import type { Category, CountyStat, Location } from "./types";
 
 export const getCategories = cache(async (): Promise<Category[]> => {

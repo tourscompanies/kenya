@@ -3,10 +3,12 @@ import { Pagination } from "@/components/dashboard/pagination";
 import { PageHero } from "@/components/site/page-hero";
 import { HotelCard } from "@/components/site/hotel-card";
 import { ListingFilters } from "@/components/site/listing-filters";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getCounties, HOTEL_SELECT, HOTEL_SELECT_COUNTY } from "@/lib/queries";
 import type { Hotel } from "@/lib/types";
 import { HOTEL_TYPES } from "@/lib/constants";
+
+export const revalidate = 120;
 
 type SP = Promise<Record<string, string | undefined>>;
 

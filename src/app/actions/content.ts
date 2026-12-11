@@ -1,5 +1,6 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -62,6 +63,7 @@ export async function savePage(_: ContentState, fd: FormData): Promise<ContentSt
   const { data, error } = id ? await supabase.from("pages").update(row).eq("id", id).select("id").single() : await supabase.from("pages").insert(row).select("id").single();
   if (error) return error.code === "23505" ? { errors: { slug: ["Another page already uses this address."] } } : { message: "We couldn’t save this page." };
   await audit("page.save", "pages", data.id, { slug, status: d.status });
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/pages");
   revalidatePath(`/${slug}`);
   revalidatePath("/", "layout");
@@ -82,6 +84,7 @@ export async function savePost(_: ContentState, fd: FormData): Promise<ContentSt
   const { data, error } = id ? await supabase.from("posts").update(row).eq("id", id).select("id").single() : await supabase.from("posts").insert(row).select("id").single();
   if (error) return error.code === "23505" ? { errors: { slug: ["Another post already uses this address."] } } : { message: "We couldn’t save this post." };
   await audit("post.save", "posts", data.id, { slug, status: d.status });
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/posts");
   revalidatePath("/blog");
   revalidatePath(`/blog/${slug}`);
@@ -96,6 +99,7 @@ export async function deleteContent(fd: FormData) {
   const id = String(fd.get("id"));
   await audit(`${table === "pages" ? "page" : "post"}.delete`, table, id);
   await supabase.from(table).delete().eq("id", id);
+  revalidateTag(PUBLIC_DATA);
   revalidatePath(`/admin/${table}`);
   revalidatePath(table === "posts" ? "/blog" : "/", "layout");
   redirect(`/admin/${table}`);

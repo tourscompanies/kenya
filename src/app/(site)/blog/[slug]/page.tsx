@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Clock } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { RichText } from "@/components/editor/rich-text";
 import { readingMinutes, toPlain } from "@/lib/rich-text";
 import { formatDate, siteUrl } from "@/lib/utils";
+
+export const revalidate = 120;
 
 type Post = { id: string; slug: string; title: string; excerpt: string | null; content: string; cover_url: string | null; category: string | null; tags: string[]; meta_title: string | null; meta_description: string | null; published_at: string | null; updated_at: string };
 
@@ -80,4 +82,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       </div>
     </article>
   );
+}
+
+/** Built on first visit, then served from cache (refreshed every 2 minutes or when edited). */
+export function generateStaticParams() {
+  return [];
 }

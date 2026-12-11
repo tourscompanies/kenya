@@ -9,13 +9,15 @@ import { Input } from "@/components/ui/input";
 import { CompanyCard } from "@/components/site/company-card";
 import { DirectoryMap } from "@/components/site/map";
 import { NearMeButton } from "@/components/site/near-me";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getCategories, getLocations } from "@/lib/queries";
 import type { CompanyResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PageLinks } from "@/components/site/page-links";
 import { PageHero } from "@/components/site/page-hero";
 import { getBadges } from "@/lib/badges";
+
+export const revalidate = 120;
 
 type SP = Promise<Record<string, string | undefined>>;
 const PER_PAGE = 12;

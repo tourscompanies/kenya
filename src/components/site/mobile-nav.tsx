@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useSignedIn } from "./header-account";
 import { Menu, X } from "lucide-react";
 
-export function MobileNav({ links }: { links: { href: string; label: string }[] }) {
+export function MobileNav({ links: base }: { links: { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
+  const signedIn = useSignedIn();
+  const links = [...base, ...(signedIn ? [{ href: "/dashboard", label: "Dashboard" }] : [{ href: "/get-listed", label: "List your company" }, { href: "/login", label: "Sign in" }])];
   return (
     <>
       <button

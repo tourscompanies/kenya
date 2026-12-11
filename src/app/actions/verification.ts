@@ -1,5 +1,6 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { VERIFICATION_PRICE } from "@/lib/plans";
@@ -23,6 +24,7 @@ export async function requestVerification(_: VerifyState, fd: FormData): Promise
     note: String(fd.get("note") ?? "").trim().slice(0, 600) || null,
   });
   if (error) return { message: error.code === "23505" ? "You already have a request being checked." : "We couldn’t send your request. Please try again." };
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard/company/verification");
   return { ok: true, message: "Request received. We’ll call you to arrange payment and check your documents, usually within 2 working days." };
 }
@@ -33,6 +35,7 @@ export async function reviewVerification(fd: FormData) {
   const { data, error } = await supabase.rpc("review_verification", {
     vid: String(fd.get("id")), approve, ref: String(fd.get("ref") ?? "").trim() || null, note: String(fd.get("note") ?? "").trim() || null,
   });
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/verifications");
   revalidatePath("/", "layout");
   const msg = error ? "You don’t have permission to do that." : data === "ok" ? (approve ? "Verified. The blue tick is now live for a year." : "Request rejected.") : String(data);

@@ -6,11 +6,13 @@ import { FilterPanel } from "@/components/site/filter-panel";
 import { Input } from "@/components/ui/input";
 import { PackageCard } from "@/components/site/package-card";
 import { AutoSubmitSelect } from "@/components/site/auto-submit-select";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getLocations } from "@/lib/queries";
 import type { PackageResult } from "@/lib/types";
 import { PageLinks } from "@/components/site/page-links";
 import { PageHero } from "@/components/site/page-hero";
+
+export const revalidate = 120;
 
 type SP = Promise<Record<string, string | undefined>>;
 const PER_PAGE = 12;

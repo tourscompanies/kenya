@@ -28,7 +28,7 @@ import { durationLabel, formatKes } from "@/lib/utils";
 import { CompanyCard } from "@/components/site/company-card";
 import { PackageCard } from "@/components/site/package-card";
 import { CategoryIcon } from "@/components/site/icons";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import {
   getCategories,
   getCountyStats,
@@ -42,6 +42,8 @@ import { VehicleCard } from "@/components/site/vehicle-card";
 import { ExperienceTabs } from "@/components/site/experience-tabs";
 import { InitialsCover } from "@/components/site/initials-cover";
 import { getBadges } from "@/lib/badges";
+
+export const revalidate = 120;
 
 // Owner-supplied marketing claim shown in the hero; edit here to change it.
 const TRUST_LINE = "Trusted by 250,000+ happy travellers";

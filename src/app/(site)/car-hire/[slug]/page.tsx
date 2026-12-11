@@ -7,12 +7,14 @@ import { cache } from "react";
 import { CarFront, Check, Fuel, MapPin, Settings2, UserRound, Users } from "lucide-react";
 import { Gallery } from "@/components/site/gallery";
 import { ContactCard } from "@/components/site/contact-card";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { VEHICLE_SELECT } from "@/lib/queries";
 import type { Vehicle } from "@/lib/types";
 import { siteUrl } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
+
+export const revalidate = 120;
 
 const getVehicle = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -96,4 +98,9 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
       </div>
     </div>
   );
+}
+
+/** Built on first visit, then served from cache (refreshed every 2 minutes or when edited). */
+export function generateStaticParams() {
+  return [];
 }

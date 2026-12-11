@@ -1,5 +1,6 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,6 +17,7 @@ export async function toggleFavourite(kind: FavKind, id: string): Promise<{ sign
   const { data: existing } = await supabase.from("favourites").select("id").eq("user_id", user.id).eq(col, id).maybeSingle();
   if (existing) await supabase.from("favourites").delete().eq("id", existing.id);
   else await supabase.from("favourites").insert({ user_id: user.id, [col]: id });
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard/customer", "layout");
   return { signedIn: true, saved: !existing };
 }
@@ -51,6 +53,7 @@ export async function deleteMyReview(fd: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
   await supabase.from("reviews").delete().eq("id", String(fd.get("id"))).eq("user_id", user.id);
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard/customer/reviews");
   revalidatePath("/packages", "layout");
 }

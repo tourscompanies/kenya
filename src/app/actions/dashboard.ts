@@ -1,5 +1,6 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -66,6 +67,7 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
     const coverChanged = (existing.cover_url ?? null) !== row.cover_url;
     const { error } = await supabase.from("companies").update(coverChanged ? { ...row, cover_source: null } : row).eq("id", existing.id);
     if (error) return { message: "We couldn’t save your profile. Please try again." };
+    revalidateTag(PUBLIC_DATA);
     revalidatePath(`/companies/${existing.slug}`);
   } else {
     const slug = await uniqueSlug(supabase, "companies", d.name);
@@ -73,6 +75,7 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
       // Added by staff: no owner yet (the business can claim it), live straight away.
       const { data: created, error } = await supabase.from("companies").insert({ ...row, slug, owner_id: null, status: "approved" }).select("id").single();
       if (error || !created) return { message: "We couldn’t create this company." };
+      revalidateTag(PUBLIC_DATA);
       revalidatePath("/admin/companies");
       redirect(`/admin/companies/${created.id}?created=1`);
     }
@@ -80,10 +83,12 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
     if (error) return { message: "We couldn’t create your profile. Please try again." };
   }
   if (admin) {
+    revalidateTag(PUBLIC_DATA);
     revalidatePath("/admin/companies");
     revalidatePath("/companies");
     return { ok: true, message: "Company saved." };
   }
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard", "layout");
   return { ok: true, message: existing ? "Profile saved." : "Profile created. It will appear on the site once our team approves it." };
 }
@@ -128,6 +133,7 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
     const q = admin ? supabase.from("packages").update({ ...row, company_id: company.id }).eq("id", id) : supabase.from("packages").update(row).eq("id", id).eq("company_id", company.id);
     const { data, error } = await q.select("slug").single();
     if (error || !data) return { message: "We couldn’t save this package." };
+    revalidateTag(PUBLIC_DATA);
     revalidatePath(`/packages/${data.slug}`);
     revalidatePath(base);
     return { ok: true, message: d.status === "published" ? "Saved and published." : "Saved as a draft." };
@@ -135,6 +141,7 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
   const slug = await uniqueSlug(supabase, "packages", d.title);
   const { data, error } = await supabase.from("packages").insert({ ...row, slug, company_id: company.id }).select("id").single();
   if (error || !data) return { message: "We couldn’t create this package." };
+  revalidateTag(PUBLIC_DATA);
   revalidatePath(base);
   redirect(`${base}/${data.id}?created=1`);
 }
@@ -145,6 +152,7 @@ export async function deletePackage(fd: FormData) {
   if (admin && !(await hasPerm(supabase, "listings.moderate"))) throw new Error("You don’t have permission to do that.");
   await supabase.from("packages").delete().eq("id", String(fd.get("id")));
   const base = admin ? "/admin/packages" : "/dashboard/company/packages";
+  revalidateTag(PUBLIC_DATA);
   revalidatePath(base);
   redirect(base);
 }
@@ -164,6 +172,7 @@ export async function addDeparture(_: FormState, fd: FormData): Promise<FormStat
     price: empty(d.price),
   });
   if (error) return { message: "We couldn’t add this departure." };
+  revalidateTag(PUBLIC_DATA);
   revalidatePath(`/dashboard/company/packages/${packageId}`);
   return { ok: true, message: "Departure added." };
 }
@@ -172,12 +181,14 @@ export async function updateSeats(fd: FormData) {
   const { supabase } = await requireUser();
   const left = Math.max(0, Number(fd.get("seatsLeft")) || 0);
   await supabase.from("departures").update({ seats_left: left }).eq("id", String(fd.get("id")));
+  revalidateTag(PUBLIC_DATA);
   revalidatePath(`/dashboard/company/packages/${fd.get("packageId")}`);
 }
 
 export async function deleteDeparture(fd: FormData) {
   const { supabase } = await requireUser();
   await supabase.from("departures").delete().eq("id", String(fd.get("id")));
+  revalidateTag(PUBLIC_DATA);
   revalidatePath(`/dashboard/company/packages/${fd.get("packageId")}`);
 }
 
@@ -186,6 +197,7 @@ export async function setEnquiryStatus(fd: FormData) {
   const status = String(fd.get("status"));
   if (!["new", "replied", "closed"].includes(status)) return;
   await supabase.from("enquiries").update({ status }).eq("id", String(fd.get("id")));
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard", "layout");
 }
 
@@ -194,6 +206,7 @@ export async function updateProfile(_: FormState, fd: FormData): Promise<FormSta
   const full_name = String(fd.get("fullName") ?? "").trim().slice(0, 120) || null;
   const phone = String(fd.get("phone") ?? "").trim().slice(0, 40) || null;
   const { error } = await supabase.from("profiles").update({ full_name, phone }).eq("id", user.id);
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard", "layout");
   return error ? { message: "We couldn’t save your details." } : { ok: true, message: "Details saved." };
 }
@@ -238,6 +251,7 @@ export async function saveHotel(_: FormState, fd: FormData): Promise<FormState> 
     const q = admin ? supabase.from("hotels").update({ ...row, company_id: company.id }).eq("id", id) : supabase.from("hotels").update(row).eq("id", id).eq("company_id", company.id);
     const { data, error } = await q.select("slug").single();
     if (error || !data) return { message: "We couldn’t save this property." };
+    revalidateTag(PUBLIC_DATA);
     revalidatePath(`/hotels/${data.slug}`);
     revalidatePath(base);
     return { ok: true, message: d.status === "published" ? "Saved and published." : "Saved as a draft." };
@@ -245,6 +259,7 @@ export async function saveHotel(_: FormState, fd: FormData): Promise<FormState> 
   const slug = await uniqueSlug(supabase, "hotels", d.name);
   const { data, error } = await supabase.from("hotels").insert({ ...row, slug, company_id: company.id }).select("id").single();
   if (error || !data) return { message: "We couldn’t create this property." };
+  revalidateTag(PUBLIC_DATA);
   revalidatePath(base);
   redirect(`${base}/${data.id}?created=1`);
 }
@@ -266,6 +281,7 @@ export async function saveVehicle(_: FormState, fd: FormData): Promise<FormState
     const q = admin ? supabase.from("vehicles").update({ ...row, company_id: company.id }).eq("id", id) : supabase.from("vehicles").update(row).eq("id", id).eq("company_id", company.id);
     const { data, error } = await q.select("slug").single();
     if (error || !data) return { message: "We couldn’t save this vehicle." };
+    revalidateTag(PUBLIC_DATA);
     revalidatePath(`/car-hire/${data.slug}`);
     revalidatePath(base);
     return { ok: true, message: d.status === "published" ? "Saved and published." : "Saved as a draft." };
@@ -273,6 +289,7 @@ export async function saveVehicle(_: FormState, fd: FormData): Promise<FormState
   const slug = await uniqueSlug(supabase, "vehicles", d.name);
   const { data, error } = await supabase.from("vehicles").insert({ ...row, slug, company_id: company.id }).select("id").single();
   if (error || !data) return { message: "We couldn’t add this vehicle." };
+  revalidateTag(PUBLIC_DATA);
   revalidatePath(base);
   redirect(`${base}/${data.id}?created=1`);
 }
@@ -285,6 +302,7 @@ export async function deleteListing(fd: FormData) {
   if (admin && !(await hasPerm(supabase, "listings.moderate"))) throw new Error("You don’t have permission to do that.");
   await supabase.from(table).delete().eq("id", String(fd.get("id")));
   const base = admin ? `/admin/${table}` : `/dashboard/company/${table}`;
+  revalidateTag(PUBLIC_DATA);
   revalidatePath(base);
   revalidatePath(table === "hotels" ? "/hotels" : "/car-hire");
   redirect(base);

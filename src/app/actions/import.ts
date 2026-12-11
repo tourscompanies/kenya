@@ -1,5 +1,6 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 
 export type ContactRow = {
@@ -17,6 +18,7 @@ export async function importContactBatch(rows: ContactRow[]) {
 }
 
 export async function revalidateAfterImport() {
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/companies", "layout");
   revalidatePath("/hotels", "layout");
   revalidatePath("/admin/companies");
@@ -72,6 +74,7 @@ export async function copyImportedPhotos(retryFailed = false): Promise<{ copied:
     }
   }
   const { count } = await pending().limit(1);
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/companies", "layout");
   revalidatePath("/hotels", "layout");
   return { copied, failed, remaining: count ?? 0, lastError };

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { PageHero } from "@/components/site/page-hero";
 import { RichText } from "@/components/editor/rich-text";
 import { toPlain } from "@/lib/rich-text";
 import { formatDate, siteUrl } from "@/lib/utils";
+
+export const revalidate = 120;
 
 type Page = { slug: string; title: string; excerpt: string | null; content: string; cover_url: string | null; meta_title: string | null; meta_description: string | null; updated_at: string };
 
@@ -42,4 +44,9 @@ export default async function ContentPage({ params }: { params: Promise<{ slug: 
       </article>
     </>
   );
+}
+
+/** Built on first visit, then served from cache (refreshed every 2 minutes or when edited). */
+export function generateStaticParams() {
+  return [];
 }

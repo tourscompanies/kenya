@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, BedDouble, Car, ChevronRight, Compass, Eye, Home, LayoutDashboard, MapPin, MessageSquare, PartyPopper, Plane, Search, ShieldCheck, Star, UserCheck, Users } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { LISTING_TYPES } from "@/lib/get-listed";
+
+export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: "Get Listed: Add Your Tour Company, Hotel or Car Hire for Free",

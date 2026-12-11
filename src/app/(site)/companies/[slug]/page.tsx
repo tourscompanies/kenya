@@ -15,7 +15,7 @@ import { DirectoryMap } from "@/components/site/map";
 import { EnquiryForm } from "@/components/site/enquiry-form";
 import { CallWhatsApp } from "@/components/site/call-whatsapp";
 import { ClaimCard } from "@/components/site/claim-card";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { CompanyResult, Hotel, PackageResult } from "@/lib/types";
 import { formatDate, niceName, siteUrl } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
@@ -28,6 +28,8 @@ import { CompanyCard } from "@/components/site/company-card";
 import { DirectionsButton, Fact, MobileActionBar, Section, directionsUrl } from "@/components/site/listing-ui";
 import { HOTEL_SELECT } from "@/lib/queries";
 import { getBadges } from "@/lib/badges";
+
+export const revalidate = 120;
 
 const getCompany = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -265,4 +267,9 @@ function SocialLinks({ items }: { items: [string, string][] }) {
       ))}
     </div>
   );
+}
+
+/** Built on first visit, then served from cache (refreshed every 2 minutes or when edited). */
+export function generateStaticParams() {
+  return [];
 }

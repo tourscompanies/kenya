@@ -1,5 +1,6 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -42,6 +43,7 @@ export async function reviewClaim(fd: FormData) {
     approve: fd.get("decision") === "approve",
     note: String(fd.get("note") ?? "").trim() || null,
   });
+  revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/claims");
   revalidatePath("/admin", "layout");
   if (error) redirect(`/admin/claims?msg=${encodeURIComponent("You don’t have permission to review claims.")}`);

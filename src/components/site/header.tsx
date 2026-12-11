@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Heart, MessageCircle, ShieldCheck, Trophy, UserRound } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { BadgeCheck, MessageCircle, ShieldCheck, Trophy } from "lucide-react";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
+import { HeaderAccount } from "./header-account";
 import { getCategories, getCountyStats } from "@/lib/queries";
 import { MegaMenu } from "./mega-menu";
 
@@ -18,10 +18,8 @@ export const navLinks = [
 ];
 
 export async function Header() {
-  const [{ user, profile, supabase }, categories, counties] = await Promise.all([getSessionProfile(), getCategories(), getCountyStats()]);
-  const { data: styleRows } = await supabase.rpc("package_styles");
+  const [categories, counties, { data: styleRows }] = await Promise.all([getCategories(), getCountyStats(), createPublicClient().rpc("package_styles")]);
   const styles = ((styleRows ?? []) as { travel_style: string }[]).map((r) => r.travel_style).filter(Boolean);
-  const dashHref = profile?.role === "admin" ? "/admin" : "/dashboard";
   return (
     <>
       <div className="hidden bg-brand-deep text-xs text-[#dbe6dc] md:block">
@@ -44,30 +42,12 @@ export async function Header() {
           <Logo />
 <MegaMenu categories={categories} counties={counties} styles={styles} />
           <div className="flex items-center gap-2 md:gap-3.5">
-            {user ? (
-              <>
-                <Link href="/dashboard/customer/saved" aria-label="Saved" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint sm:grid"><Heart className="size-5" /></Link>
-                <Link href={dashHref} aria-label="My account" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint sm:grid"><UserRound className="size-5" /></Link>
-                <Button asChild size="sm" className="h-10 px-4">
-                  <Link href={dashHref}>Dashboard <ArrowRight /></Link>
-                </Button>
-              </>
-            ) : (
-              <>
-                <Link href="/login" aria-label="Sign in" className="hidden size-10 place-items-center rounded-full border border-line hover:border-brand hover:text-brand xl:grid 2xl:hidden"><UserRound className="size-5" /></Link>
-                <Button asChild variant="outline" className="hidden 2xl:inline-flex">
-                  <Link href="/login">Sign in</Link>
-                </Button>
-                <Button asChild size="sm" className="hidden h-10 px-4 sm:inline-flex">
-                  <Link href="/get-listed">List your company <ArrowRight /></Link>
-                </Button>
-              </>
-            )}
+            <HeaderAccount />
             <Link href="/top-companies" className="relative flex items-center gap-1 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] px-3 py-1.5 text-xs font-extrabold text-[#3d2600] ring-2 ring-[#ffe9a8] xl:hidden">
               <span className="top100-ping pointer-events-none absolute inset-0 rounded-full" aria-hidden />
               <Trophy className="relative size-4 text-[#7a4a00]" /> <span className="relative">Top 100</span>
             </Link>
-            <MobileNav links={[...navLinks, ...(user ? [{ href: dashHref, label: "Dashboard" }] : [{ href: "/get-listed", label: "List your company" }, { href: "/login", label: "Sign in" }])]} />
+            <MobileNav links={navLinks} />
           </div>
         </div>
       </header>

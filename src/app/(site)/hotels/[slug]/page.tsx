@@ -13,13 +13,15 @@ import { ShareButtons } from "@/components/site/share-buttons";
 import { DirectoryMap } from "@/components/site/map";
 import { VerifiedTick } from "@/components/site/verified-tick";
 import { DirectionsButton, Fact, MobileActionBar, Section, directionsUrl } from "@/components/site/listing-ui";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { HOTEL_SELECT, HOTEL_SELECT_COUNTY } from "@/lib/queries";
 import { getBadges } from "@/lib/badges";
 import type { Hotel } from "@/lib/types";
 import { capacityFrom, formatKes, niceName, siteUrl } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
+
+export const revalidate = 120;
 
 const getHotel = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -193,4 +195,9 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
       {!h.is_sample && <MobileActionBar price={h.price_from ? formatKes(h.price_from, h.currency) : null} priceNote="per night, from" phone={h.phone ?? h.company.phone} whatsapp={h.whatsapp ?? h.company.whatsapp} message={waMessage} />}
     </div>
   );
+}
+
+/** Built on first visit, then served from cache (refreshed every 2 minutes or when edited). */
+export function generateStaticParams() {
+  return [];
 }
