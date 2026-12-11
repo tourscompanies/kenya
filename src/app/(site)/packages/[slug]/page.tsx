@@ -17,6 +17,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { Departure, Extra, Faq, ItineraryDay, PackageResult, Suit } from "@/lib/types";
 import { cn, durationLabel, formatDate, formatKes, formatRange, seatsLabel, siteUrl, whatsappFor } from "@/lib/utils";
 import { packageImage } from "@/lib/fallback-images";
+import { toPlain } from "@/lib/rich-text";
+import { RichText } from "@/components/editor/rich-text";
 
 const getPackage = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -35,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!p) return { title: "Package not found" };
   return {
     title: `${p.title} — ${durationLabel(p.duration_days, p.duration_nights)}`,
-    description: (p.summary || p.description || "").slice(0, 155),
+    description: p.summary || toPlain(p.description, 155),
     alternates: { canonical: `/packages/${p.slug}` },
     openGraph: { images: p.cover_url ? [p.cover_url] : undefined },
     robots: p.is_sample ? { index: false } : undefined,
@@ -84,7 +86,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
     "@context": "https://schema.org",
     "@type": "TouristTrip",
     name: p.title,
-    description: p.summary ?? p.description,
+    description: p.summary ?? toPlain(p.description, 500),
     url,
     image: [p.cover_url, ...(p.gallery ?? [])].filter(Boolean),
     touristType: p.travel_style ?? undefined,
@@ -160,7 +162,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
       <div className="wrap grid items-start gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_370px]">
         <div className="min-w-0 space-y-5">
           <Panel id="overview" num={num()} kicker="About this tour" title="Overview">
-            {p.description && <p className="whitespace-pre-line text-[16px] leading-[1.8] text-[#3f5146] md:text-[17px]">{p.description}</p>}
+            <RichText html={p.description} className="text-[16px] leading-[1.8] text-[#3f5146] md:text-[17px]" />
             {p.highlights.length > 0 && (
               <>
                 <h3 className="mb-3 mt-7 text-base font-extrabold">Trip highlights</h3>

@@ -4,10 +4,11 @@ import { ArrowUpRight, BadgeCheck, MapPin, Sparkles } from "lucide-react";
 import { CategoryIcon } from "./icons";
 import { companyImage } from "@/lib/fallback-images";
 import type { CompanyResult } from "@/lib/types";
+import { toPlain } from "@/lib/rich-text";
 
 export function CompanyCard({ c, icon }: { c: CompanyResult; icon?: string }) {
   const tags = [...c.destinations, ...c.services].slice(0, 3);
-  const about = c.tagline ?? c.description;
+  const about = c.tagline ?? toPlain(c.description, 200);
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_10px_30px_-18px_#0b2a1c59] ring-1 ring-[#e6ebe3] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_-20px_#0b2a1c73]">
       <div className="relative h-[150px] overflow-hidden bg-brand-deep">

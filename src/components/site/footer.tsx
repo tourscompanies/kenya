@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { Logo } from "./logo";
 import { NewsletterForm } from "./newsletter-form";
+import { createClient } from "@/lib/supabase/server";
 
-export function Footer() {
+export async function Footer() {
+  const supabase = await createClient();
+  const { data: pages } = await supabase.from("pages").select("slug, title").eq("status", "published").eq("show_in_footer", true).order("sort").order("title").limit(8);
   const col = "mb-2.5 block text-[13px] hover:text-white hover:underline";
   return (
     <footer className="mt-16 bg-brand-deep pt-12 text-[#d0e0d2]">
@@ -32,7 +35,7 @@ export function Footer() {
             <Link className={col} href="/packages">Compare packages</Link>
             <Link className={col} href="/experts">Travel experts</Link>
             <Link className={col} href="/top-companies">Top 100 companies</Link>
-            <Link className={col} href="/#guide">Travel guide</Link>
+            <Link className={col} href="/blog">Travel blog</Link>
             <a className={col} href="https://www.tra.go.ke/" target="_blank" rel="noopener">Licence information ↗</a>
           </div>
           <div>
@@ -46,6 +49,11 @@ export function Footer() {
             <Link className={col} href="/signup?type=customer">Traveller account</Link>
           </div>
         </div>
+        {!!pages?.length && (
+          <nav className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[13px]" aria-label="Site information">
+            {pages.map((p) => <Link key={p.slug} href={`/${p.slug}`} className="hover:text-white hover:underline">{p.title}</Link>)}
+          </nav>
+        )}
         <div className="mt-8 flex flex-wrap justify-between gap-4 border-t border-white/15 pt-5 text-[11px] text-[#a8bcab]">
           <span>© {new Date().getFullYear()} Tour Companies in Kenya.</span>
           <span>A listing is not proof of licensing. Check with the Tourism Regulatory Authority before booking.</span>

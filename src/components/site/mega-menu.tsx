@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, BedDouble, CarFront, ChevronDown, Compass, Handshake, Hourglass, MapPin, Star, Users, Trophy } from "lucide-react";
+import { ArrowRight, BedDouble, CarFront, ChevronDown, Compass, Newspaper, Handshake, Hourglass, MapPin, Star, Users, Trophy } from "lucide-react";
 import { CategoryIcon } from "./icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { BedDoubleIcon, Building03Icon, Car01Icon, ChampionIcon, GridViewIcon, Location01Icon, TravelBagIcon } from "@hugeicons/core-free-icons";
@@ -136,12 +136,13 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
     {
       id: "more", label: "More", href: "/experts",
       panel: (
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
           {[
             ["/experts", "Travel experts", "Local guides and specialists by county", Users],
             ["/partners", "Our partners", "Organisations we work with", Handshake],
             ["/for-businesses", "For businesses", "How listings and enquiries work", Compass],
             ["/pricing", "Pricing & featured plans", "Get featured on the homepage and county pages", Trophy],
+            ["/blog", "Travel blog", "Safari tips, destination guides and news", Newspaper],
           ].map(([href, t, d, I]) => {
             const Icon = I as typeof Users;
             return (

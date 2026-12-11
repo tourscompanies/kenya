@@ -6,6 +6,7 @@ import { saveHotel } from "@/app/actions/dashboard";
 import { AreaField, FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
 import { HOTEL_TYPES } from "@/lib/constants";
 import type { Hotel, Location } from "@/lib/types";
+import { RichEditor } from "@/components/editor/rich-editor";
 
 export function HotelForm({ h, locations, userId }: { h: Hotel | null; locations: Location[]; userId: string }) {
   const [state, action, pending] = useActionState(saveHotel, undefined);
@@ -25,7 +26,7 @@ export function HotelForm({ h, locations, userId }: { h: Hotel | null; locations
           <TextField name="checkOut" label="Check-out" defaultValue={h?.check_out ?? ""} placeholder="10:00" state={state} />
         </div>
         <TextField name="summary" label="Short summary" defaultValue={h?.summary ?? ""} state={state} />
-        <AreaField name="description" label="Description" rows={5} defaultValue={h?.description ?? ""} state={state} />
+        <RichEditor name="description" label="Description" defaultValue={h?.description ?? ""} userId={userId} minHeight={240} error={state?.errors?.description?.[0]} />
         <div className="grid gap-4 md:grid-cols-2">
           <AreaField name="rooms" label="Rooms (one per line, “Name: price: sleeps”)" rows={4} defaultValue={(h?.rooms ?? []).map((r) => [r.name, r.price ?? "", r.sleeps ?? ""].join(": ")).join("\n")} state={state} placeholder={"Twin room: 12000: 2\nFamily room: 21000: 4"} />
           <AreaField name="amenities" label="Amenities (one per line)" rows={4} defaultValue={(h?.amenities ?? []).join("\n")} state={state} placeholder={"Pool\nWi-Fi\nRestaurant"} />

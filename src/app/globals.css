@@ -98,3 +98,25 @@
 .top100-ping { animation: top100-ping 2.4s ease-out infinite; }
 .top100-shine { animation: top100-shine 3.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .top100-ping, .top100-shine { animation: none; } }
+
+/* Content written in the rich-text editor (pages, posts, listing descriptions) */
+.rich-text { color: #46564d; line-height: 1.75; font-size: 15px; overflow-wrap: anywhere; }
+.rich-text > * + * { margin-top: 1em; }
+.rich-text h2 { margin-top: 1.6em; font-size: 1.5rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; color: var(--color-ink); }
+.rich-text h3 { margin-top: 1.4em; font-size: 1.2rem; font-weight: 700; color: var(--color-ink); }
+.rich-text h4 { margin-top: 1.2em; font-weight: 700; color: var(--color-ink); }
+.rich-text a { color: var(--color-brand); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.rich-text strong, .rich-text b { color: var(--color-ink); font-weight: 700; }
+.rich-text ul { list-style: disc; padding-left: 1.3em; }
+.rich-text ol { list-style: decimal; padding-left: 1.3em; }
+.rich-text li + li { margin-top: 0.35em; }
+.rich-text li::marker { color: var(--color-brand); }
+.rich-text blockquote { border-left: 4px solid var(--color-brand); background: #f2f8f3; border-radius: 0 14px 14px 0; padding: 0.9em 1.2em; font-style: italic; color: #2f4237; }
+.rich-text img { border-radius: 16px; width: 100%; height: auto; }
+.rich-text hr { border: 0; border-top: 1px solid var(--color-line); margin: 2em 0; }
+.rich-text code { background: #f2f5f0; border-radius: 6px; padding: 0.1em 0.4em; font-size: 0.9em; }
+.rich-text pre { background: #14231a; color: #e8f5ec; border-radius: 12px; padding: 1em; overflow-x: auto; }
+.rich-text > :first-child { margin-top: 0; }
+.rich-editor .ProseMirror { outline: none; min-height: var(--editor-min, 220px); }
+.rich-editor .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #9aa69e; float: left; height: 0; pointer-events: none; }
+.rich-editor .ProseMirror img.ProseMirror-selectednode { outline: 3px solid var(--color-brand); }

@@ -6,6 +6,7 @@ import { savePackage } from "@/app/actions/dashboard";
 import { AreaField, FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
 import { TRAVEL_STYLES } from "@/lib/constants";
 import type { Extra, Faq, ItineraryDay, Location, Suit } from "@/lib/types";
+import { RichEditor } from "@/components/editor/rich-editor";
 
 export type PackageValues = {
   id: string; title: string; summary: string | null; description: string | null; destination: string | null; location_id: number | null;
@@ -25,7 +26,7 @@ export function PackageForm({ p, locations, userId, companyApproved }: { p: Pack
         <FormNotice state={state} />
         <TextField name="title" label="Package title" required defaultValue={p?.title} placeholder="3-Day Maasai Mara Safari" state={state} />
         <TextField name="summary" label="Short summary" defaultValue={p?.summary ?? ""} placeholder="One sentence shown on listing cards" state={state} />
-        <AreaField name="description" label="Description" rows={5} defaultValue={p?.description ?? ""} state={state} />
+        <RichEditor name="description" label="Description" defaultValue={p?.description ?? ""} userId={userId} minHeight={260} error={state?.errors?.description?.[0]} />
         <div className="grid gap-4 md:grid-cols-3">
           <TextField name="destination" label="Destination" defaultValue={p?.destination ?? ""} placeholder="Maasai Mara" state={state} />
           <SelectField name="locationId" label="Destination on map" defaultValue={p?.location_id ?? ""} state={state} options={[["", "None"]]} groups={locationGroups(locations).map((g) => ({ label: g.label, options: g.options.map((o) => [o.id, o.label] as [number, string]) }))} />

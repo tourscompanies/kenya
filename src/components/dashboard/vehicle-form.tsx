@@ -6,6 +6,7 @@ import { saveVehicle } from "@/app/actions/dashboard";
 import { AreaField, CheckField, FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
 import { VEHICLE_TYPES } from "@/lib/constants";
 import type { Location, Vehicle } from "@/lib/types";
+import { RichEditor } from "@/components/editor/rich-editor";
 
 export function VehicleForm({ v, locations, userId }: { v: Vehicle | null; locations: Location[]; userId: string }) {
   const [state, action, pending] = useActionState(saveVehicle, undefined);
@@ -28,7 +29,7 @@ export function VehicleForm({ v, locations, userId }: { v: Vehicle | null; locat
           <CheckField name="selfDrive" label="Self-drive" defaultChecked={v?.self_drive ?? false} />
           <CheckField name="popUpRoof" label="Pop-up roof" defaultChecked={v?.pop_up_roof ?? false} />
         </div>
-        <AreaField name="description" label="Description" rows={4} defaultValue={v?.description ?? ""} state={state} />
+        <RichEditor name="description" label="Description" defaultValue={v?.description ?? ""} userId={userId} minHeight={200} error={state?.errors?.description?.[0]} />
         <AreaField name="features" label="Features (one per line)" rows={4} defaultValue={(v?.features ?? []).join("\n")} state={state} placeholder={"Fridge\nCharging points\nRadio call"} />
       </div>
       <div className="space-y-5">

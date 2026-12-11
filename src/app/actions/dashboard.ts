@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { companySchema, departureSchema, hotelSchema, packageSchema, parseExtras, parseFaqs, parseItinerary, parseRooms, parseSuits, vehicleSchema } from "@/lib/validation";
 import { slugify } from "@/lib/utils";
+import { cleanRich } from "@/lib/rich-text";
 
 export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string[] | undefined> } | undefined;
 
@@ -39,7 +40,7 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
   const row = {
     name: d.name,
     tagline: empty(d.tagline),
-    description: empty(d.description),
+    description: cleanRich(d.description),
     category_id: d.categoryId,
     location_id: d.locationId,
     address: empty(d.address),
@@ -78,7 +79,7 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
   const row = {
     title: d.title,
     summary: empty(d.summary),
-    description: empty(d.description),
+    description: cleanRich(d.description),
     destination: empty(d.destination),
     location_id: empty(d.locationId),
     travel_style: empty(d.travelStyle),
@@ -187,7 +188,7 @@ export async function saveHotel(_: FormState, fd: FormData): Promise<FormState> 
   const d = parsed.data;
   const id = String(fd.get("id") || "");
   const row = {
-    name: d.name, hotel_type: d.hotelType, star_rating: empty(d.starRating), summary: empty(d.summary), description: empty(d.description),
+    name: d.name, hotel_type: d.hotelType, star_rating: empty(d.starRating), summary: empty(d.summary), description: cleanRich(d.description),
     location_id: d.locationId, address: empty(d.address), price_from: empty(d.priceFrom), amenities: d.amenities, rooms: parseRooms(d.rooms),
     check_in: empty(d.checkIn), check_out: empty(d.checkOut), phone: empty(d.phone), whatsapp: empty(d.whatsapp), email: empty(d.email),
     cover_url: empty(d.coverUrl), gallery: d.gallery, status: d.status,
@@ -215,7 +216,7 @@ export async function saveVehicle(_: FormState, fd: FormData): Promise<FormState
   const id = String(fd.get("id") || "");
   const row = {
     name: d.name, vehicle_type: d.vehicleType, seats: empty(d.seats), transmission: empty(d.transmission), fuel: empty(d.fuel), daily_rate: empty(d.dailyRate),
-    with_driver: d.withDriver, self_drive: d.selfDrive, pop_up_roof: d.popUpRoof, features: d.features, description: empty(d.description),
+    with_driver: d.withDriver, self_drive: d.selfDrive, pop_up_roof: d.popUpRoof, features: d.features, description: cleanRich(d.description),
     location_id: d.locationId, cover_url: empty(d.coverUrl), gallery: d.gallery, status: d.status,
   };
   if (id) {

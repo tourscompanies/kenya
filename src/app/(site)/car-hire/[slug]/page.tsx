@@ -12,6 +12,8 @@ import { VEHICLE_SELECT } from "@/lib/queries";
 import type { Vehicle } from "@/lib/types";
 import { siteUrl } from "@/lib/utils";
 import { vehicleImage } from "@/lib/fallback-images";
+import { toPlain } from "@/lib/rich-text";
+import { RichText } from "@/components/editor/rich-text";
 
 const getVehicle = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -24,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!v) return { title: "Vehicle not found" };
   return {
     title: `${v.name} for Hire in ${v.location?.name ?? "Kenya"}`,
-    description: (v.description || `${v.vehicle_type} with ${v.seats ?? ""} seats for hire in Kenya.`).slice(0, 155),
+    description: toPlain(v.description, 155) || `${v.vehicle_type} with ${v.seats ?? ""} seats for hire in Kenya.`,
     alternates: { canonical: `/car-hire/${v.slug}` },
     openGraph: { images: v.cover_url ? [v.cover_url] : undefined },
     robots: v.is_sample ? { index: false } : undefined,
@@ -69,7 +71,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
           {v.description && (
             <section>
               <h2 className="mb-3 text-2xl font-extrabold">About this vehicle</h2>
-              <p className="whitespace-pre-line text-[#46564d]">{v.description}</p>
+              <RichText html={v.description} />
             </section>
           )}
           {(v.features.length > 0 || v.pop_up_roof) && (

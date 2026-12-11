@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { saveCompany } from "@/app/actions/dashboard";
 import { AreaField, FormNotice, ImageUpload, SelectField, TextField } from "./fields";
 import type { Category, Location } from "@/lib/types";
+import { RichEditor } from "@/components/editor/rich-editor";
 
 export type CompanyValues = {
   name?: string; tagline?: string | null; description?: string | null; category_id?: number | null; location_id?: number | null;
@@ -25,7 +26,7 @@ export function CompanyForm({ c, categories, locations, userId, defaultEmail }: 
           <SelectField name="categoryId" label="Main category" defaultValue={c?.category_id ?? ""} state={state} options={[["", "Choose…"], ...categories.map((x) => [x.id, x.name] as [number, string])]} />
           <SelectField name="locationId" label="Based in" defaultValue={c?.location_id ?? ""} state={state} options={[["", "Choose…"]]} groups={locationGroups(locations).map((g) => ({ label: g.label, options: g.options.map((o) => [o.id, o.label] as [number, string]) }))} />
         </div>
-        <AreaField name="description" label="About your company" rows={6} defaultValue={c?.description ?? ""} state={state} hint="What you do, how long you’ve operated, what makes your trips different." />
+        <RichEditor name="description" label="About your company" defaultValue={c?.description ?? ""} userId={userId} minHeight={220} hint="What you do, how long you’ve operated, what makes your trips different." error={state?.errors?.description?.[0]} />
         <div className="grid gap-4 md:grid-cols-2">
           <AreaField name="services" label="Services (one per line)" rows={4} defaultValue={(c?.services ?? []).join("\n")} state={state} placeholder={"Private safaris\nAirport transfers"} />
           <AreaField name="destinations" label="Destinations (one per line)" rows={4} defaultValue={(c?.destinations ?? []).join("\n")} state={state} placeholder={"Maasai Mara\nAmboseli"} />

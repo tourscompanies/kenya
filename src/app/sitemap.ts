@@ -7,11 +7,13 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const sb = createSb(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
-  const [companies, packages, categories, locations] = await Promise.all([
+  const [companies, packages, categories, locations, pages, posts] = await Promise.all([
     sb.from("companies").select("slug, updated_at").eq("status", "approved").eq("is_sample", false),
     sb.from("packages").select("slug, updated_at, company:companies!inner(status)").eq("status", "published").eq("is_sample", false).eq("company.status", "approved"),
     sb.from("categories").select("slug"),
     sb.from("locations").select("slug, kind"),
+    sb.from("pages").select("slug, updated_at").eq("status", "published"),
+    sb.from("posts").select("slug, updated_at").eq("status", "published"),
   ]);
   const now = new Date();
   return [
@@ -19,6 +21,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/companies`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/packages`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/for-businesses`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${base}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
+    ...(pages.data ?? []).map((p) => ({ url: `${base}/${p.slug}`, lastModified: p.updated_at, changeFrequency: "monthly" as const, priority: 0.5 })),
+    ...(posts.data ?? []).map((p) => ({ url: `${base}/blog/${p.slug}`, lastModified: p.updated_at, changeFrequency: "monthly" as const, priority: 0.6 })),
     ...(categories.data ?? []).map((c) => ({ url: `${base}/companies?cat=${c.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...(locations.data ?? []).map((l) => ({ url: l.kind === "destination" ? `${base}/packages?loc=${l.slug}` : `${base}/companies?loc=${l.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...(companies.data ?? []).map((c) => ({ url: `${base}/companies/${c.slug}`, lastModified: c.updated_at, changeFrequency: "weekly" as const, priority: 0.8 })),

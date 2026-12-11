@@ -20,6 +20,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { PackageResult } from "@/lib/types";
 import { siteUrl } from "@/lib/utils";
 import { companyImage } from "@/lib/fallback-images";
+import { toPlain } from "@/lib/rich-text";
+import { RichText } from "@/components/editor/rich-text";
 
 const getCompany = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -38,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const where = c.location?.name ? ` in ${c.location.name}` : "";
   return {
     title: `${c.name} — ${c.category?.name ?? "Tour company"}${where}`,
-    description: (c.tagline || c.description || "").slice(0, 155),
+    description: c.tagline || toPlain(c.description, 155),
     alternates: { canonical: `/companies/${c.slug}` },
     openGraph: { images: c.cover_url ? [c.cover_url] : undefined },
     robots: c.is_sample ? { index: false } : undefined,
@@ -64,7 +66,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
     "@context": "https://schema.org",
     "@type": "TravelAgency",
     name: c.name,
-    description: c.description ?? undefined,
+    description: toPlain(c.description, 500) || undefined,
     url: `${siteUrl()}/companies/${c.slug}`,
     image: c.cover_url ?? c.logo_url ?? undefined,
     telephone: c.is_sample ? undefined : c.phone ?? undefined,
@@ -111,7 +113,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           <section className="mt-8">
             <span className="eyebrow">About</span>
             <h2 className="mb-3 mt-1.5 text-2xl font-extrabold">About {c.name}</h2>
-            <p className="whitespace-pre-line text-[#46564d]">{c.description}</p>
+            <RichText html={c.description} />
             {c.services.length > 0 && (
               <>
                 <h3 className="mb-2.5 mt-6 font-extrabold">Services</h3>

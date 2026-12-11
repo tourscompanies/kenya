@@ -13,6 +13,8 @@ import { HOTEL_SELECT } from "@/lib/queries";
 import type { Hotel } from "@/lib/types";
 import { formatKes, siteUrl } from "@/lib/utils";
 import { hotelImage } from "@/lib/fallback-images";
+import { toPlain } from "@/lib/rich-text";
+import { RichText } from "@/components/editor/rich-text";
 
 const getHotel = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -25,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!h) return { title: "Property not found" };
   return {
     title: `${h.name} — ${h.hotel_type} in ${h.location?.name ?? "Kenya"}`,
-    description: (h.summary || h.description || "").slice(0, 155),
+    description: h.summary || toPlain(h.description, 155),
     alternates: { canonical: `/hotels/${h.slug}` },
     openGraph: { images: h.cover_url ? [h.cover_url] : undefined },
     robots: h.is_sample ? { index: false } : undefined,
@@ -36,7 +38,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
   const h = await getHotel((await params).slug);
   if (!h || !h.company) notFound();
   const jsonLd = {
-    "@context": "https://schema.org", "@type": "LodgingBusiness", name: h.name, description: h.description ?? h.summary ?? undefined,
+    "@context": "https://schema.org", "@type": "LodgingBusiness", name: h.name, description: toPlain(h.description, 500) || h.summary || undefined,
     url: `${siteUrl()}/hotels/${h.slug}`, image: h.cover_url ?? undefined, starRating: h.star_rating ? { "@type": "Rating", ratingValue: h.star_rating } : undefined,
     priceRange: h.price_from ? `From ${formatKes(h.price_from, h.currency)} per night` : undefined,
     address: { "@type": "PostalAddress", addressLocality: h.location?.name, addressRegion: h.location?.county?.name, addressCountry: "KE", streetAddress: h.address ?? undefined },
@@ -79,7 +81,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
           {(h.description || h.summary) && (
             <section>
               <h2 className="mb-3 text-2xl font-extrabold">Overview</h2>
-              <p className="whitespace-pre-line text-[#46564d]">{h.description || h.summary}</p>
+              <RichText html={h.description || h.summary} />
             </section>
           )}
           {h.rooms.length > 0 && (
