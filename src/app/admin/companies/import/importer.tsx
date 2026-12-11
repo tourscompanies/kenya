@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Papa from "papaparse";
 import { FileUp, Loader2 } from "lucide-react";
-import { importContactBatch, revalidateAfterImport, type ContactRow } from "@/app/actions/import";
+import { copyImportedPhotos, importContactBatch, revalidateAfterImport, type ContactRow } from "@/app/actions/import";
 
 const pick = (r: Record<string, string>, ...keys: string[]) => keys.map((k) => (r[k] ?? "").trim()).find(Boolean) ?? "";
 const SOCIAL = ["facebook", "instagram", "linkedin", "youtube", "x"];
@@ -61,6 +61,32 @@ export function ContactImporter() {
           Done: {totals.rows} rows read, <strong>{totals.changed}</strong> listings updated, {totals.not_found} not found.
         </p>
       )}
+    </div>
+  );
+}
+
+/** Copies imported cover photos into our storage in small batches, showing progress. */
+export function PhotoCopier() {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  async function run() {
+    setBusy(true);
+    let copied = 0, failed = 0;
+    for (let i = 0; i < 60; i++) {
+      const r = await copyImportedPhotos();
+      if (r.error) { setMsg(r.error); break; }
+      copied += r.copied; failed += r.failed;
+      setMsg(`Copied ${copied} photos${failed ? `, ${failed} could not be downloaded` : ""}. ${r.remaining} left…`);
+      if (r.remaining === 0 || r.copied + r.failed === 0) { setMsg(`Done: ${copied} photos saved to our storage${failed ? `, ${failed} could not be downloaded (their original links are kept)` : ""}.`); break; }
+    }
+    setBusy(false);
+  }
+  return (
+    <div className="space-y-3">
+      <button type="button" onClick={run} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-bold text-white disabled:opacity-60">
+        {busy ? <Loader2 className="size-4 animate-spin" /> : <FileUp className="size-4" />} {busy ? "Saving photos…" : "Save imported photos to our storage"}
+      </button>
+      {msg && <p className="text-sm text-muted" role="status">{msg}</p>}
     </div>
   );
 }

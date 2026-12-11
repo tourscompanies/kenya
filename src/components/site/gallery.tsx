@@ -27,7 +27,6 @@ export function Gallery({ images, title, videoUrl }: { images: string[]; title: 
     };
   }, [open, close, step]);
 
-  if (!pics.length) return null;
   const shown = pics.slice(0, 5);
   if (!pics.length)
     return (

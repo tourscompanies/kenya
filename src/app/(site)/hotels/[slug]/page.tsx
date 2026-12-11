@@ -4,14 +4,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { BedDouble, Check, Clock, MapPin, Users } from "lucide-react";
+import { BedDouble, BadgeCheck, Building2, Check, ChevronRight, Clock, LogIn, LogOut, MapPin, ShieldCheck, Tag, Users, Wallet } from "lucide-react";
 import { Gallery } from "@/components/site/gallery";
 import { ContactCard } from "@/components/site/contact-card";
-import { Stars } from "@/components/site/hotel-card";
+import { HotelCard, Stars } from "@/components/site/hotel-card";
+import { JumpNav } from "@/components/site/jump-nav";
+import { ShareButtons } from "@/components/site/share-buttons";
+import { DirectoryMap } from "@/components/site/map";
+import { VerifiedTick } from "@/components/site/verified-tick";
+import { DirectionsButton, Fact, MobileActionBar, Section, directionsUrl } from "@/components/site/listing-ui";
 import { createClient } from "@/lib/supabase/server";
-import { HOTEL_SELECT } from "@/lib/queries";
+import { HOTEL_SELECT, HOTEL_SELECT_COUNTY } from "@/lib/queries";
+import { getBadges } from "@/lib/badges";
 import type { Hotel } from "@/lib/types";
-import { formatKes, siteUrl } from "@/lib/utils";
+import { capacityFrom, formatKes, niceName, siteUrl } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 
@@ -24,8 +30,9 @@ const getHotel = cache(async (slug: string) => {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const h = await getHotel((await params).slug);
   if (!h) return { title: "Property not found" };
+  const name = niceName(h.name);
   return {
-    title: `${h.name} — ${h.hotel_type} in ${h.location?.name ?? "Kenya"}`,
+    title: `${name} — ${h.hotel_type} in ${h.location?.name ?? "Kenya"}`,
     description: h.summary || toPlain(h.description, 155),
     alternates: { canonical: `/hotels/${h.slug}` },
     openGraph: { images: h.cover_url ? [h.cover_url] : undefined },
@@ -36,89 +43,154 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function HotelPage({ params }: { params: Promise<{ slug: string }> }) {
   const h = await getHotel((await params).slug);
   if (!h || !h.company) notFound();
+  const supabase = await createClient();
+  const name = niceName(h.name);
+  const county = h.location?.county;
+  const [{ data: pt }, { data: near }, badges] = await Promise.all([
+    supabase.rpc("company_coords", { cid: h.company.id }),
+    county
+      ? supabase.from("hotels").select(HOTEL_SELECT_COUNTY).eq("status", "published").eq("company.status", "approved").eq("location.county.slug", county.slug).neq("id", h.id).order("cover_url", { ascending: true, nullsFirst: false }).limit(3)
+      : Promise.resolve({ data: [] }),
+    getBadges([h.company.id]),
+  ]);
+  const point = (pt?.[0] ?? null) as { lat: number | null; lng: number | null } | null;
+  const nearby = (near ?? []) as unknown as Hotel[];
+  const verified = badges.get(h.company.id)?.verified ?? false;
+  const cap = capacityFrom(h.description) ?? capacityFrom(h.summary);
+  const where = [h.address, h.location?.name, county && `${county.name} County`].filter(Boolean).join(", ");
+  const directions = directionsUrl(name, point?.lat, point?.lng, h.location?.name);
+  const pics = [h.cover_url ?? "", ...h.gallery].filter(Boolean);
+  const waMessage = `Hello, I'd like to book ${name} (${siteUrl()}/hotels/${h.slug}).\nCheck-in: \nCheck-out: \nGuests: `;
+  const sections: [string, string][] = [["overview", "Overview"], ...(h.rooms.length ? [["rooms", "Rooms"] as [string, string]] : []), ...(h.amenities.length ? [["amenities", "Amenities"] as [string, string]] : []), ["location", "Location"], ["good-to-know", "Good to know"]];
+
   const jsonLd = {
-    "@context": "https://schema.org", "@type": "LodgingBusiness", name: h.name, description: toPlain(h.description, 500) || h.summary || undefined,
+    "@context": "https://schema.org", "@type": "LodgingBusiness", name, description: toPlain(h.description, 500) || h.summary || undefined,
     url: `${siteUrl()}/hotels/${h.slug}`, image: h.cover_url ?? undefined, starRating: h.star_rating ? { "@type": "Rating", ratingValue: h.star_rating } : undefined,
     priceRange: h.price_from ? `From ${formatKes(h.price_from, h.currency)} per night` : undefined,
-    address: { "@type": "PostalAddress", addressLocality: h.location?.name, addressRegion: h.location?.county?.name, addressCountry: "KE", streetAddress: h.address ?? undefined },
+    address: { "@type": "PostalAddress", addressLocality: h.location?.name, addressRegion: county?.name, addressCountry: "KE", streetAddress: h.address ?? undefined },
+    geo: point?.lat != null ? { "@type": "GeoCoordinates", latitude: point.lat, longitude: point.lng } : undefined,
     amenityFeature: h.amenities.map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true })),
   };
+
   return (
-    <div className="bg-cream">
+    <div className="bg-[#f6f7f2] pb-24 lg:pb-12">
       {!h.is_sample && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
       <Track view="hotel_view" hotel={h.id} />
+
       <div className="wrap pt-6">
-        <nav className="mb-4 text-xs text-muted" aria-label="Breadcrumb">
-          <Link href="/hotels" className="hover:underline">Hotels & lodges</Link>
-          {h.location?.county && <> / <Link href={`/hotels?county=${h.location.county.slug}`} className="hover:underline">{h.location.county.name}</Link></>}
+        <nav className="mb-4 flex flex-wrap items-center gap-1 text-xs text-muted" aria-label="Breadcrumb">
+          <Link href="/" className="hover:text-ink">Home</Link><ChevronRight className="size-3" />
+          <Link href="/hotels" className="hover:text-ink">Hotels & lodges</Link>
+          {county && <><ChevronRight className="size-3" /><Link href={`/hotels?county=${county.slug}`} className="hover:text-ink">{county.name}</Link></>}
         </nav>
-        <Gallery images={[h.cover_url ?? "", ...h.gallery]} title={h.name} />
-      </div>
-      <div className="wrap grid gap-8 py-8 lg:grid-cols-[1fr_360px]">
-        <div className="min-w-0 space-y-10">
-          <header>
+
+        <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="rounded-md bg-brand-mint px-2 py-0.5 text-xs font-bold text-brand">{h.hotel_type}</span>
+              <span className="rounded-full bg-brand-mint px-3 py-1 text-xs font-bold text-brand">{h.hotel_type}</span>
               <Stars n={h.star_rating} />
-              {h.is_sample && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-bold text-[#a51b21]">Sample listing</span>}
+              {h.is_sample && <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-[#a51b21]">Sample listing</span>}
             </div>
-            <div className="mt-2 flex items-start gap-3"><h1 className="text-[clamp(30px,4vw,48px)] font-extrabold">{h.name}</h1><FavouriteButton kind="hotel" id={h.id} className="mt-2 shrink-0 border border-line" /></div>
-            <p className="mt-1 flex items-center gap-1.5 text-muted"><MapPin className="size-4" /> {[h.address, h.location?.name, h.location?.county && `${h.location.county.name} County`].filter(Boolean).join(", ")}</p>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {[[Clock, "Check-in", h.check_in], [Clock, "Check-out", h.check_out], [BedDouble, "Room types", String(h.rooms.length || "—")], [Users, "Listed by", h.company.name.split(" —")[0]]].map(([I, l, v]) => {
-                const Icon = I as typeof Clock;
-                return (
-                  <div key={l as string} className="rounded-xl bg-white p-3.5">
-                    <Icon className="size-4 text-brand" />
-                    <p className="mt-1.5 text-[11px] font-bold uppercase tracking-wider text-muted">{l as string}</p>
-                    <p className="text-sm font-bold">{(v as string) || "—"}</p>
-                  </div>
-                );
-              })}
+            <h1 className="mt-2 text-[clamp(30px,4vw,48px)] font-bold leading-[1.08] tracking-[-0.02em]">
+              {name}{verified && <VerifiedTick size={28} className="ml-2 -mt-1" />}
+            </h1>
+            <p className="mt-2 flex items-center gap-1.5 text-[15px] text-[#56645b]"><MapPin className="size-4 shrink-0 text-accent" /> {where || "Kenya"} <a href="#location" className="ml-1 font-semibold text-brand underline-offset-4 hover:underline">Show on map</a></p>
+          </div>
+          <div className="flex items-center gap-2">
+            <ShareButtons url={`${siteUrl()}/hotels/${h.slug}`} title={name} />
+            <FavouriteButton kind="hotel" id={h.id} className="border border-line bg-white" />
+          </div>
+        </header>
+
+        <Gallery images={pics} title={name} />
+      </div>
+
+      <JumpNav sections={sections} label="Property sections" className="mt-8 bg-[#f6f7f2]/95" />
+
+      <div className="wrap grid grid-cols-1 gap-8 pt-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0 space-y-6">
+          <Section id="overview" eyebrow="Overview" title={`About ${name}`}>
+            <div className="mb-6 grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-3">
+              <Fact icon={Wallet} label="From" value={h.price_from ? `${formatKes(h.price_from, h.currency)} / night` : null} />
+              <Fact icon={BedDouble} label="Rooms" value={cap ? `${cap.rooms} rooms` : h.rooms.length ? `${h.rooms.length} room types` : null} />
+              <Fact icon={Users} label="Sleeps" value={cap ? `Up to ${cap.beds} guests` : null} />
+              <Fact icon={LogIn} label="Check-in" value={h.check_in} />
+              <Fact icon={LogOut} label="Check-out" value={h.check_out} />
+              <Fact icon={Building2} label="Listed by" value={<Link href={`/companies/${h.company.slug}`} className="hover:text-brand">{niceName(h.company.name)}</Link>} />
             </div>
-          </header>
-          {(h.description || h.summary) && (
-            <section>
-              <h2 className="mb-3 text-2xl font-extrabold">Overview</h2>
-              <RichText html={h.description || h.summary} />
-            </section>
-          )}
+            {h.description || h.summary ? (
+              <RichText html={h.description || h.summary} className="text-[15.5px]" />
+            ) : (
+              <p className="text-[15px] text-[#56645b]">{name} is a {h.hotel_type.toLowerCase()} in {h.location?.name ?? "Kenya"}. Message the property directly for rates, availability and photos.</p>
+            )}
+          </Section>
+
           {h.rooms.length > 0 && (
-            <section>
-              <h2 className="mb-3 text-2xl font-extrabold">Rooms & rates</h2>
-              <div className="overflow-hidden rounded-2xl bg-white">
-                <table className="w-full text-sm">
-                  <thead className="bg-[#f6f7f2] text-left text-xs uppercase tracking-wider text-muted"><tr><th className="p-4">Room</th><th className="p-4">Sleeps</th><th className="p-4 text-right">Per night</th></tr></thead>
-                  <tbody>
-                    {h.rooms.map((r) => (
-                      <tr key={r.name} className="border-t border-line"><td className="p-4 font-bold">{r.name}</td><td className="p-4">{r.sleeps ?? "—"}</td><td className="p-4 text-right font-bold text-brand">{formatKes(r.price, h.currency)}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
+            <Section id="rooms" eyebrow="Stay" title="Rooms & rates">
+              <div className="grid gap-3 md:grid-cols-2">
+                {h.rooms.map((r) => (
+                  <div key={r.name} className="flex items-center justify-between gap-3 rounded-2xl border border-line p-4">
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-11 place-items-center rounded-xl bg-brand-mint text-brand"><BedDouble className="size-5" /></span>
+                      <div><p className="font-bold">{r.name}</p><p className="text-xs text-muted">{r.sleeps ? `Sleeps ${r.sleeps}` : "Ask for capacity"}</p></div>
+                    </div>
+                    <p className="text-right text-lg font-bold text-brand">{r.price ? formatKes(r.price, h.currency) : "Ask"}<span className="block text-[11px] font-medium text-muted">per night</span></p>
+                  </div>
+                ))}
               </div>
-            </section>
+            </Section>
           )}
+
           {h.amenities.length > 0 && (
-            <section>
-              <h2 className="mb-3 text-2xl font-extrabold">Amenities</h2>
-              <ul className="grid gap-3 rounded-2xl bg-white p-6 sm:grid-cols-2 md:grid-cols-3">
+            <Section id="amenities" eyebrow="Facilities" title="What this place offers">
+              <ul className="grid gap-x-6 gap-y-3.5 sm:grid-cols-2 md:grid-cols-3">
                 {h.amenities.map((a) => (
-                  <li key={a} className="flex items-center gap-2.5 text-sm font-semibold"><span className="grid size-6 place-items-center rounded-full bg-[#e6ebdf] text-brand"><Check className="size-3.5" /></span>{a}</li>
+                  <li key={a} className="flex items-center gap-3 text-[15px]"><span className="grid size-8 place-items-center rounded-full bg-brand-mint text-brand"><Check className="size-4" /></span>{a}</li>
                 ))}
               </ul>
+            </Section>
+          )}
+
+          <Section id="location" eyebrow="Location" title="Where you’ll be" action={<DirectionsButton href={directions} />}>
+            <p className="mb-4 flex items-center gap-2 text-[15px] text-[#46564d]"><MapPin className="size-4 text-accent" /> {where || "Kenya"}</p>
+            {point?.lat != null && point.lng != null ? (
+              <div className="overflow-hidden rounded-2xl ring-1 ring-line"><DirectoryMap height={340} points={[{ id: h.id, lat: point.lat, lng: point.lng, title: name, subtitle: where }]} /></div>
+            ) : (
+              <a href={directions} target="_blank" rel="noopener" className="flex h-40 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#e8f3ec,#f5f8f3)] text-sm font-bold text-brand ring-1 ring-line">Open {name} in Google Maps →</a>
+            )}
+          </Section>
+
+          <Section id="good-to-know" eyebrow="Before you book" title="Good to know">
+            <ul className="grid gap-4 sm:grid-cols-2">
+              <li className="flex gap-3"><Tag className="mt-0.5 size-5 shrink-0 text-brand" /><span><strong className="block">No booking fees</strong><span className="text-sm text-muted">You book and pay the property directly.</span></span></li>
+              <li className="flex gap-3"><Clock className="mt-0.5 size-5 shrink-0 text-brand" /><span><strong className="block">Check-in & check-out</strong><span className="text-sm text-muted">{h.check_in || h.check_out ? `${h.check_in ? `From ${h.check_in}` : ""}${h.check_in && h.check_out ? " · " : ""}${h.check_out ? `Until ${h.check_out}` : ""}` : "Confirm times with the property."}</span></span></li>
+              <li className="flex gap-3"><ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand" /><span><strong className="block">Check the licence</strong><span className="text-sm text-muted">Ask for the TRA licence before paying a deposit.</span></span></li>
+              <li className="flex gap-3"><BadgeCheck className="mt-0.5 size-5 shrink-0 text-brand" /><span><strong className="block">Get it in writing</strong><span className="text-sm text-muted">Ask for a written confirmation with dates, rooms and total price.</span></span></li>
+            </ul>
+          </Section>
+
+          {nearby.length > 0 && (
+            <section>
+              <div className="mb-4 flex items-end justify-between gap-3">
+                <h2 className="text-[22px] font-bold md:text-[26px]">More stays in {county?.name}</h2>
+                <Link href={`/hotels?county=${county?.slug}`} className="text-sm font-bold text-brand hover:underline">View all →</Link>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{nearby.map((x) => <HotelCard key={x.id} h={x} />)}</div>
             </section>
           )}
         </div>
+
         <aside>
           <ContactCard
             priceLabel="per night" price={h.price_from} currency={h.currency} companyId={h.company.id} companyName={h.company.name} isSample={h.is_sample}
             whatsapp={h.whatsapp ?? h.company.whatsapp} phone={h.phone ?? h.company.phone} email={h.email}
-            claim={!h.is_sample && !h.company.is_sample && !h.company.owner_id ? { slug: h.company.slug, name: h.name } : null}
-            waMessage={`Hello, I'd like to book ${h.name} (${siteUrl()}/hotels/${h.slug}).\nCheck-in: \nCheck-out: \nGuests: `}
-            hotelId={h.id} dateLabel="Check-in date" messagePlaceholder="Check-out date, room type, number of rooms, any special requests…"
+            claim={!h.is_sample && !h.company.is_sample && !h.company.owner_id ? { slug: h.company.slug, name } : null}
+            waMessage={waMessage} hotelId={h.id} dateLabel="Check-in date" messagePlaceholder="Check-out date, room type, number of rooms, any special requests…"
           />
         </aside>
       </div>
+
+      {!h.is_sample && <MobileActionBar price={h.price_from ? formatKes(h.price_from, h.currency) : null} priceNote="per night, from" phone={h.phone ?? h.company.phone} whatsapp={h.whatsapp ?? h.company.whatsapp} message={waMessage} />}
     </div>
   );
 }

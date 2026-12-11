@@ -1,0 +1,1 @@
+-- Applied via MCP 2026-12-11: companies.cover_copy_failed (photo copy to storage skips failures)

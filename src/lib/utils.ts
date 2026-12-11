@@ -86,3 +86,15 @@ export function whatsappFor(whatsapp: string | null | undefined, phone: string |
   const p = waNumber(phone);
   return p && /^254[17]\d{8}$/.test(p) ? p : null;
 }
+
+/** Imported names are often in capitals ("FIG TREE CAMP"); show them in title case. Names already in mixed case are kept. */
+export function niceName(name: string) {
+  if (!name || name !== name.toUpperCase()) return name;
+  return name.toLowerCase().replace(/(^|[\s(\-/&.])([a-z])/g, (_, p, ch) => p + ch.toUpperCase()).replace(/\b(Llc|Plc|Kws|Kicc|Tra)\b/gi, (m) => m.toUpperCase());
+}
+
+/** "Registered capacity: 60 rooms, 120 beds" in imported hotel descriptions. */
+export function capacityFrom(text: string | null | undefined) {
+  const m = (text ?? "").match(/(\d+)\s*rooms?\s*,\s*(\d+)\s*beds?/i);
+  return m ? { rooms: Number(m[1]), beds: Number(m[2]) } : null;
+}

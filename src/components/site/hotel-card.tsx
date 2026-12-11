@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Star } from "lucide-react";
 import type { Hotel } from "@/lib/types";
-import { formatKes } from "@/lib/utils";
+import { formatKes, niceName } from "@/lib/utils";
 import { InitialsCover } from "@/components/site/initials-cover";
 
 export function Stars({ n, className = "" }: { n: number | null; className?: string }) {
@@ -25,7 +25,7 @@ export function HotelCard({ h }: { h: Hotel }) {
       <div className="flex flex-1 flex-col p-5">
         <Stars n={h.star_rating} />
         <h3 className="mb-1 mt-1.5 text-lg font-extrabold">
-          <Link href={`/hotels/${h.slug}`} className="after:absolute after:inset-0">{h.name}</Link>
+          <Link href={`/hotels/${h.slug}`} className="after:absolute after:inset-0">{niceName(h.name)}</Link>
         </h3>
         <p className="flex items-center gap-1 text-xs text-muted"><MapPin className="size-3.5" /> {h.location?.name ?? "Kenya"}{h.location?.county ? `, ${h.location.county.name} County` : ""}</p>
         <p className="mt-2 line-clamp-2 text-[13px] text-muted">{h.summary}</p>
