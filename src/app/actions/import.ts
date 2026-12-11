@@ -28,36 +28,44 @@ const PHOTO_HOSTS = ["lh3.googleusercontent.com", "upload.wikimedia.org", "digit
  * Copies imported cover photos (Google Maps etc.) into our own Supabase Storage so they keep working if the source link
  * expires. Runs a small batch per call; the admin page calls it repeatedly. Only known photo hosts are fetched.
  */
-export async function copyImportedPhotos(): Promise<{ copied: number; failed: number; remaining: number; error?: string }> {
+export async function copyImportedPhotos(retryFailed = false): Promise<{ copied: number; failed: number; remaining: number; error?: string; lastError?: string }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { copied: 0, failed: 0, remaining: 0, error: "Sign in first." };
   const { data: perms } = await supabase.rpc("my_permissions");
   if (!((perms ?? []) as { permission: string }[]).some((p) => p.permission === "companies.manage")) return { copied: 0, failed: 0, remaining: 0, error: "You don’t have permission." };
 
-  const own = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/`;
+  const own = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL}/storage/v1/object/public/`;
+  if (retryFailed) await supabase.from("companies").update({ cover_copy_failed: false }).eq("cover_copy_failed", true);
   const pending = () => supabase.from("companies").select("id, cover_url", { count: "exact" }).not("cover_source", "is", null).not("cover_url", "is", null).eq("cover_copy_failed", false).not("cover_url", "like", `${own}%`);
   const { data: rows } = await pending().order("id").limit(12);
-  let copied = 0, failed = 0;
+  let copied = 0, failed = 0, lastError: string | undefined;
   for (const r of rows ?? []) {
     const src = r.cover_url as string;
     try {
       const u = new URL(src);
       if (u.protocol !== "https:" || !PHOTO_HOSTS.includes(u.hostname)) throw new Error("host");
-      const res = await fetch(src, { signal: AbortSignal.timeout(15000), redirect: "follow" });
-      const type = (res.headers.get("content-type") ?? "").split(";")[0];
-      if (!res.ok || !/^image\/(jpeg|png|webp|avif)$/.test(type)) throw new Error("bad response");
+      const res = await fetch(src, {
+        signal: AbortSignal.timeout(20000), redirect: "follow", cache: "no-store",
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; TourCompaniesKenya/1.0; +https://kenya.hcode.site)", Accept: "image/jpeg,image/png,image/*;q=0.8" },
+      });
+      const type = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+      if (!res.ok) throw new Error(`download ${res.status}`);
+      if (!/^image\/(jpeg|jpg|png|webp|avif)$/.test(type)) throw new Error(`not an image (${type || "no type"})`);
       const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length < 2000 || buf.length > 5 * 1024 * 1024) throw new Error("size");
+      if (buf.length < 1000 || buf.length > 5 * 1024 * 1024) throw new Error(`size ${buf.length}`);
       const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : type === "image/avif" ? "avif" : "jpg";
-      const path = `${user.id}/imported/${r.id}.${ext}`;
-      const up = await supabase.storage.from("media").upload(path, buf, { contentType: type, upsert: true });
-      if (up.error) throw up.error;
+      const path = `${user.id}/imported/${r.id}-${Date.now().toString(36)}.${ext}`;
+      const up = await supabase.storage.from("media").upload(path, buf, { contentType: type === "image/jpg" ? "image/jpeg" : type, upsert: false });
+      if (up.error) throw new Error(`upload: ${up.error.message}`);
       const url = supabase.storage.from("media").getPublicUrl(path).data.publicUrl;
-      await supabase.from("companies").update({ cover_url: url }).eq("id", r.id);
+      const { error: upd } = await supabase.from("companies").update({ cover_url: url }).eq("id", r.id);
+      if (upd) throw new Error(`save: ${upd.message}`);
       await supabase.from("hotels").update({ cover_url: url }).eq("company_id", r.id).eq("cover_url", src);
       copied++;
-    } catch {
+    } catch (e) {
+      lastError = e instanceof Error ? e.message : String(e);
+      console.error("copyImportedPhotos", r.id, lastError);
       // Keep the original link and flag it so the next batch moves on.
       await supabase.from("companies").update({ cover_copy_failed: true }).eq("id", r.id);
       failed++;
@@ -66,5 +74,5 @@ export async function copyImportedPhotos(): Promise<{ copied: number; failed: nu
   const { count } = await pending().limit(1);
   revalidatePath("/companies", "layout");
   revalidatePath("/hotels", "layout");
-  return { copied, failed, remaining: count ?? 0 };
+  return { copied, failed, remaining: count ?? 0, lastError };
 }

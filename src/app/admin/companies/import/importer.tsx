@@ -72,12 +72,15 @@ export function PhotoCopier() {
   async function run() {
     setBusy(true);
     let copied = 0, failed = 0;
+    let reason = "";
     for (let i = 0; i < 60; i++) {
-      const r = await copyImportedPhotos();
+      const r = await copyImportedPhotos(i === 0);
       if (r.error) { setMsg(r.error); break; }
       copied += r.copied; failed += r.failed;
-      setMsg(`Copied ${copied} photos${failed ? `, ${failed} could not be downloaded` : ""}. ${r.remaining} left…`);
-      if (r.remaining === 0 || r.copied + r.failed === 0) { setMsg(`Done: ${copied} photos saved to our storage${failed ? `, ${failed} could not be downloaded (their original links are kept)` : ""}.`); break; }
+      if (r.lastError) reason = r.lastError;
+      setMsg(`Copied ${copied} photos${failed ? `, ${failed} could not be downloaded (${reason})` : ""}. ${r.remaining} left…`);
+      if (i === 0 && r.copied === 0 && r.failed > 0) { setMsg(`Stopped: none of the first ${r.failed} photos could be saved. Reason: ${reason}`); break; }
+      if (r.remaining === 0 || r.copied + r.failed === 0) { setMsg(`Done: ${copied} photos saved to our storage${failed ? `, ${failed} could not be downloaded (last reason: ${reason}; their original links are kept)` : ""}.`); break; }
     }
     setBusy(false);
   }
