@@ -58,16 +58,18 @@ export function CompanyCard({ c, icon, badges }: { c: CompanyResult; icon?: stri
           </div>
         )}
         <div className="mt-auto pt-5">
-          <div className="grid grid-cols-2 gap-2.5 border-t border-[#eef1ec] pt-4">
-            <span className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[linear-gradient(135deg,#0d6b35,#118743)] px-3 text-[13px] font-bold text-white shadow-[0_8px_18px_-10px_#118743] transition group-hover:shadow-[0_10px_22px_-10px_#118743]">
-              View profile <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
-            </span>
-            <Link
-              href={`/companies/${c.slug}#enquire`}
-              className="relative z-10 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-[#CF2028]/30 bg-[#fdf0f0] px-3 text-[13px] font-bold text-[#CF2028] transition hover:border-[#CF2028] hover:bg-[#CF2028] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CF2028] focus-visible:ring-offset-2"
-            >
-              <MessageCircle className="size-3.5" /> Enquire free
-            </Link>
+          <div className="@container border-t border-[#eef1ec] pt-4">
+            <div className="grid grid-cols-2 gap-2">
+              <span className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[linear-gradient(135deg,#0d6b35,#118743)] px-2 text-[13px] font-bold text-white shadow-[0_8px_18px_-10px_#118743] transition group-hover:shadow-[0_10px_22px_-10px_#118743]">
+                View profile <ArrowRight className="hidden size-3.5 shrink-0 transition group-hover:translate-x-0.5 @[17rem]:block" />
+              </span>
+              <Link
+                href={`/companies/${c.slug}#enquire`}
+                className="relative z-10 inline-flex h-10 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-[1.5px] border-[#CF2028]/30 bg-[#fdf0f0] px-2 text-[13px] font-bold text-[#CF2028] transition hover:border-[#CF2028] hover:bg-[#CF2028] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CF2028] focus-visible:ring-offset-2"
+              >
+                <MessageCircle className="hidden size-3.5 shrink-0 @[17rem]:block" /><span>Enquire<span className="hidden @[15rem]:inline"> free</span></span>
+              </Link>
+            </div>
           </div>
         </div>
       </div>

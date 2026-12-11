@@ -18,7 +18,7 @@ import { SponsoredTop } from "@/components/site/sponsored-top";
 import { HeroSearch } from "@/components/site/home/hero-search";
 import { DestinationCarousel } from "@/components/site/home/destination-carousel";
 import { NewsletterForm } from "@/components/site/newsletter-form";
-import { durationLabel, formatKes } from "@/lib/utils";
+import { categoryHref, durationLabel, formatKes } from "@/lib/utils";
 import { CompanyCard } from "@/components/site/company-card";
 import { PackageCard } from "@/components/site/package-card";
 import { CategoryIcon } from "@/components/site/icons";
@@ -306,7 +306,7 @@ export default async function HomePage() {
             {categories.map((c) => (
               <Link
                 key={c.slug}
-                href={`/companies?cat=${c.slug}`}
+                href={categoryHref(c.slug)}
                 className="flex min-h-[130px] flex-col items-start rounded-xl border border-line bg-white px-4 py-5 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-soft md:min-h-[150px]"
               >
                 <span className="mb-3.5 grid size-[43px] place-items-center rounded-[11px] bg-[#eaf0e8] text-brand">

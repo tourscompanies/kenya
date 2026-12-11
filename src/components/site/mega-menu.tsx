@@ -13,7 +13,7 @@ const MENU_ICONS: Record<string, IconSvgElement> = { companies: Building03Icon, 
 function MenuIcon({ icon, size = 18, className }: { icon: IconSvgElement; size?: number; className?: string }) {
   return <HugeiconsIcon icon={icon} size={size} strokeWidth={1.6} color="currentColor" className={className} aria-hidden />;
 }
-import { cn } from "@/lib/utils";
+import { cn, categoryHref } from "@/lib/utils";
 
 type Cat = { slug: string; name: string; description: string | null; icon: string | null };
 type County = { slug: string; name: string; flag_url: string | null; tours: number; companies: number; hotels: number; vehicles: number };
@@ -48,9 +48,9 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
             <p className={head}>Browse by category</p>
             <div className="grid grid-cols-2 gap-1 xl:grid-cols-3">
               {categories.map((c) => (
-                <Link key={c.slug} href={`/companies?cat=${c.slug}`} className="flex gap-3 rounded-xl p-2.5 hover:bg-brand-mint">
+                <Link key={c.slug} href={categoryHref(c.slug)} className="flex gap-3 rounded-xl p-2.5 hover:bg-brand-mint">
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf0e8] text-brand"><CategoryIcon name={c.icon ?? "compass"} className="size-5" /></span>
-                  <span><strong className="block text-sm">{c.name}</strong>{c.description && <span className="line-clamp-1 text-xs text-muted">{c.description}</span>}</span>
+                  <span><strong className="block text-sm">{c.name} in Kenya</strong>{c.description && <span className="line-clamp-1 text-xs text-muted">{c.description}</span>}</span>
                 </Link>
               ))}
             </div>
@@ -123,7 +123,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
           <div>
             <p className={head}>Car hire</p>
             <Link href="/car-hire" className={linkCls}><CarFront className="size-4 text-brand" />All vehicles</Link>
-            <Link href="/companies?cat=car-hire-transfers" className={linkCls}><Users className="size-4 text-brand" />Car hire & transfer companies</Link>
+            <Link href={categoryHref("car-hire-transfers")} className={linkCls}><Users className="size-4 text-brand" />Car hire & transfer companies</Link>
           </div>
           <div>
             <p className={head}>Car hire by county</p>

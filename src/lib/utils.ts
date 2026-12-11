@@ -98,3 +98,8 @@ export function capacityFrom(text: string | null | undefined) {
   const m = (text ?? "").match(/(\d+)\s*rooms?\s*,\s*(\d+)\s*beds?/i);
   return m ? { rooms: Number(m[1]), beds: Number(m[2]) } : null;
 }
+
+/** Clean landing-page URL for a category, e.g. /travel-agencies-in-kenya. */
+export function categoryHref(slug: string) {
+  return `/${slug}-in-kenya`;
+}

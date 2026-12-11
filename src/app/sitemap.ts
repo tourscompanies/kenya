@@ -24,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     ...(pages.data ?? []).map((p) => ({ url: `${base}/${p.slug}`, lastModified: p.updated_at, changeFrequency: "monthly" as const, priority: 0.5 })),
     ...(posts.data ?? []).map((p) => ({ url: `${base}/blog/${p.slug}`, lastModified: p.updated_at, changeFrequency: "monthly" as const, priority: 0.6 })),
-    ...(categories.data ?? []).map((c) => ({ url: `${base}/companies?cat=${c.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
+    ...(categories.data ?? []).map((c) => ({ url: `${base}/${c.slug}-in-kenya`, changeFrequency: "weekly" as const, priority: 0.85 })),
     ...(locations.data ?? []).map((l) => ({ url: l.kind === "destination" ? `${base}/packages?loc=${l.slug}` : `${base}/companies?loc=${l.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...(companies.data ?? []).map((c) => ({ url: `${base}/companies/${c.slug}`, lastModified: c.updated_at, changeFrequency: "weekly" as const, priority: 0.8 })),
     ...(packages.data ?? []).map((p) => ({ url: `${base}/packages/${p.slug}`, lastModified: p.updated_at, changeFrequency: "weekly" as const, priority: 0.8 })),

@@ -310,6 +310,8 @@ const catSchema = z.object({
   description: z.string().trim().max(200).optional(),
   icon: z.string().trim().regex(/^[a-z-]{2,20}$/),
   sort: z.coerce.number().int().min(0).max(9999),
+  intro: z.string().trim().max(4000).optional(),
+  metaDescription: z.string().trim().max(170).optional(),
 });
 
 /** Add or edit a directory category. The web address (slug) is fixed once created so links don't break. */
@@ -319,7 +321,10 @@ export async function saveCategory(fd: FormData) {
   if (!parsed.success) return;
   const d = parsed.data;
   const id = Number(fd.get("id")) || null;
-  const row = { name: d.name, description: d.description || null, icon: d.icon, sort: d.sort };
+  const row = {
+    name: d.name, description: d.description || null, icon: d.icon, sort: d.sort,
+    ...(fd.has("intro") ? { intro: d.intro || null, meta_description: d.metaDescription || null } : {}),
+  };
   if (id) await supabase.from("categories").update(row).eq("id", id);
   else {
     const slug = d.name.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");

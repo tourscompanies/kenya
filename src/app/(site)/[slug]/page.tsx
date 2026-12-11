@@ -4,7 +4,8 @@ import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { PageHero } from "@/components/site/page-hero";
 import { RichText } from "@/components/editor/rich-text";
 import { toPlain } from "@/lib/rich-text";
-import { formatDate, siteUrl } from "@/lib/utils";
+import { categoryHref, formatDate, siteUrl } from "@/lib/utils";
+import { CategoryLanding, categoryTitle, loadCategoryPage } from "@/components/site/category-landing";
 
 export const revalidate = 120;
 
@@ -18,7 +19,14 @@ async function load(slug: string) {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const p = await load((await params).slug);
+  const slug = (await params).slug;
+  const cat = await loadCategoryPage(slug);
+  if (cat) {
+    const title = `${categoryTitle(cat)}: compare and enquire free`;
+    const description = cat.meta_description ?? `Find ${cat.name.toLowerCase()} in Kenya. Compare businesses and send free enquiries directly.`;
+    return { title, description, alternates: { canonical: `${siteUrl()}${categoryHref(cat.slug)}` }, openGraph: { title, description } };
+  }
+  const p = await load(slug);
   if (!p) return { title: "Page not found" };
   const description = p.meta_description ?? p.excerpt ?? toPlain(p.content, 160);
   return {
@@ -29,9 +37,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-/** Pages written in Admin → Pages (About us, Terms, Privacy and so on). */
+/** Pages written in Admin → Pages (About us, Terms, Privacy and so on), and category landing pages (/{category}-in-kenya). */
 export default async function ContentPage({ params }: { params: Promise<{ slug: string }> }) {
-  const p = await load((await params).slug);
+  const slug = (await params).slug;
+  const cat = await loadCategoryPage(slug);
+  if (cat) return <CategoryLanding cat={cat} />;
+  const p = await load(slug);
   if (!p) notFound();
   return (
     <>

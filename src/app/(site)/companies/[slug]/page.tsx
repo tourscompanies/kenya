@@ -17,7 +17,7 @@ import { CallWhatsApp } from "@/components/site/call-whatsapp";
 import { ClaimCard } from "@/components/site/claim-card";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { CompanyResult, Hotel, PackageResult } from "@/lib/types";
-import { formatDate, niceName, siteUrl } from "@/lib/utils";
+import { formatDate, niceName, siteUrl, categoryHref } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 import { InitialsCover } from "@/components/site/initials-cover";
@@ -114,7 +114,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           <div className="absolute inset-0 bg-[linear-gradient(180deg,#0b2a1c00_45%,#0b2a1ccc)]" />
           <nav className="absolute left-5 top-5 flex flex-wrap items-center gap-1 rounded-full bg-black/35 px-3 py-1.5 text-xs text-white/90 backdrop-blur" aria-label="Breadcrumb">
             <Link href="/companies" className="hover:text-white">Tour companies</Link>
-            {c.category && <><ChevronRight className="size-3" /><Link href={`/companies?cat=${c.category.slug}`} className="hover:text-white">{c.category.name}</Link></>}
+            {c.category && <><ChevronRight className="size-3" /><Link href={categoryHref(c.category.slug)} className="hover:text-white">{c.category.name}</Link></>}
           </nav>
           <div className="absolute right-5 top-5 flex items-center gap-2">
             <FavouriteButton kind="company" id={c.id} className="bg-white/90" />
@@ -129,7 +129,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                {c.category && <span className="rounded-full bg-brand-mint px-3 py-1 text-xs font-bold text-brand">{c.category.name}</span>}
+                {c.category && <Link href={categoryHref(c.category.slug)} className="rounded-full bg-brand-mint px-3 py-1 text-xs font-bold text-brand hover:bg-brand hover:text-white">{c.category.name}</Link>}
                 {planLevel >= 2 && <PlanBadge level={planLevel} />}
                 {customBadges.map((b) => <CustomBadge key={b.slug} b={b} size="md" />)}
                 {c.licence_verified && <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f3fd] px-3 py-1 text-xs font-bold text-[#1677c4]"><BadgeCheck className="size-3.5" /> Licence checked</span>}
@@ -205,7 +205,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             <section>
               <div className="mb-4 flex items-end justify-between gap-3">
                 <h2 className="text-[22px] font-bold md:text-[26px]">Similar {c.category?.name?.toLowerCase() ?? "companies"}</h2>
-                <Link href={`/companies?cat=${c.category?.slug ?? ""}`} className="text-sm font-bold text-brand hover:underline">View all →</Link>
+                <Link href={c.category ? categoryHref(c.category.slug) : "/companies"} className="text-sm font-bold text-brand hover:underline">View all →</Link>
               </div>
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{similar.map((x) => <CompanyCard key={x.id} c={x} badges={simBadges.get(x.id)} />)}</div>
             </section>

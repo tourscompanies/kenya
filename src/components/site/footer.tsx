@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { Logo } from "./logo";
 import { NewsletterForm } from "./newsletter-form";
+import { categoryHref } from "@/lib/utils";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 
 export async function Footer() {
   const supabase = await createClient();
-  const [{ data: pages }, { data: posts }] = await Promise.all([
+  const [{ data: pages }, { data: posts }, { data: cats }] = await Promise.all([
     supabase.from("pages").select("slug, title").eq("status", "published").eq("show_in_footer", true).order("sort").order("title").limit(8),
     supabase.from("posts").select("slug, title").eq("status", "published").order("published_at", { ascending: false }).limit(4),
+    supabase.from("categories").select("slug, name").order("sort"),
   ]);
   const col = "mb-2.5 block text-[13px] hover:text-white hover:underline";
   return (
     <footer className="mt-16 bg-brand-deep pt-12 text-[#d0e0d2]">
       <div className="wrap">
-        <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.1fr]">
-          <div className="sm:col-span-2 lg:col-span-1">
+        <div className="grid gap-9 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.35fr_1.15fr_1fr_1fr_1fr_1.1fr]">
+          <div className="sm:col-span-2 md:col-span-3 lg:col-span-1">
             <Logo light size="lg" />
             <p className="mt-4 max-w-[290px] text-[13px] text-[#b2c5b4]">
               An independent directory connecting travellers with tour companies, safari operators and travel agencies across Kenya.
@@ -23,10 +25,12 @@ export async function Footer() {
             <div className="max-w-[320px]"><NewsletterForm /></div>
           </div>
           <div>
+            <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">Categories</h3>
+            {(cats ?? []).map((c) => <Link key={c.slug} className={col} href={categoryHref(c.slug)}>{c.name} in Kenya</Link>)}
+          </div>
+          <div>
             <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">Explore</h3>
-            <Link className={col} href="/companies?cat=safari-operators">Safari operators</Link>
-            <Link className={col} href="/companies?cat=travel-agencies">Travel agencies</Link>
-            <Link className={col} href="/companies?cat=holiday-specialists">Holiday specialists</Link>
+            <Link className={col} href="/companies">All tour companies</Link>
             <Link className={col} href="/packages">Travel packages</Link>
             <Link className={col} href="/hotels">Hotels & lodges</Link>
             <Link className={col} href="/car-hire">Car hire</Link>
