@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, Star } from "lucide-react";
+import { ArrowRight, CalendarCheck, MapPin, Star } from "lucide-react";
 import type { Hotel } from "@/lib/types";
 import { formatKes, niceName } from "@/lib/utils";
 import { InitialsCover } from "@/components/site/initials-cover";
@@ -30,12 +30,24 @@ export function HotelCard({ h }: { h: Hotel }) {
         </h3>
         <p className="flex items-center gap-1 text-xs text-muted"><MapPin className="size-3.5" /> {h.location?.name ?? "Kenya"}{h.location?.county ? `, ${h.location.county.name} County` : ""}</p>
         <p className="mt-2 line-clamp-2 text-[13px] text-muted">{h.summary}</p>
-        <div className="mt-auto flex items-end justify-between border-t border-line pt-3.5">
-          <div>
-            <small className="block text-[11px] text-muted">From, per night</small>
-            <strong className="text-xl tracking-[-0.03em] text-brand">{formatKes(h.price_from, h.currency)}</strong>
+        <div className="mt-auto border-t border-line pt-3.5">
+          <div className="mb-3 flex items-baseline justify-between gap-2">
+            <small className="text-[11px] text-muted">{h.price_from ? "From, per night" : "Rates"}</small>
+            <strong className={h.price_from ? "text-xl tracking-[-0.03em] text-brand" : "text-sm font-bold text-[#56645b]"}>{h.price_from ? formatKes(h.price_from, h.currency) : "Ask for prices"}</strong>
           </div>
-          <span className="text-xs font-bold text-brand">View →</span>
+          <div className="@container">
+            <div className="grid grid-cols-2 gap-2">
+              <span className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[linear-gradient(135deg,#0d6b35,#118743)] px-2 text-[13px] font-bold text-white shadow-[0_8px_18px_-10px_#118743] transition group-hover:shadow-[0_10px_22px_-10px_#118743]">
+                View hotel <ArrowRight className="hidden size-3.5 shrink-0 transition group-hover:translate-x-0.5 @[17rem]:block" />
+              </span>
+              <Link
+                href={`/hotels/${h.slug}#enquire`}
+                className="relative z-10 inline-flex h-10 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-[1.5px] border-[#CF2028]/30 bg-[#fdf0f0] px-2 text-[13px] font-bold text-[#CF2028] transition hover:border-[#CF2028] hover:bg-[#CF2028] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CF2028] focus-visible:ring-offset-2"
+              >
+                <CalendarCheck className="hidden size-3.5 shrink-0 @[17rem]:block" /><span>Book<span className="hidden @[15rem]:inline"> now</span></span>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </article>

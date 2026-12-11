@@ -4,8 +4,13 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
   : "xqwlulocgjgqgvwotsrv.supabase.co";
 
+// A new id for every build. When a visitor's open tab belongs to an older build, Next.js does a full page
+// load instead of asking the new server for old files (which was causing "Application error" after deploys).
+const deploymentId = process.env.DEPLOYMENT_ID || `b${Date.now().toString(36)}`;
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  deploymentId,
   poweredByHeader: false,
   images: {
     remotePatterns: [

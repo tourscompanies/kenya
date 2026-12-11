@@ -38,9 +38,21 @@ export function ContactCard(p: {
           p.isSample || !p.phone ? <p className="mt-4 rounded-lg bg-cream p-3 text-xs text-muted">{p.isSample ? "Sample listing: WhatsApp booking is switched off." : "WhatsApp isn’t available for this listing. Use the form below."}</p> : null
         )}
         {!p.isSample && (p.phone || p.email) && (
-          <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-            {p.phone && <a href={`tel:${p.phone.replace(/\s/g, "")}`} className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-line font-semibold hover:bg-brand-mint"><Phone className="size-4 text-brand" /> Call {p.phone}</a>}
-            {p.email && <a href={`mailto:${p.email}`} className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-line font-semibold hover:bg-brand-mint"><Mail className="size-4 text-brand" /> Email</a>}
+          <div className={`mt-3 grid gap-2 text-sm ${p.phone && p.email ? "grid-cols-[1fr_auto]" : ""}`}>
+            {p.phone && (
+              <a href={`tel:${p.phone.replace(/\s/g, "")}`} className="group flex h-12 min-w-0 items-center gap-2.5 rounded-2xl border-[1.5px] border-brand/25 bg-white px-3 transition hover:border-brand hover:bg-brand hover:text-white">
+                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand-mint text-brand transition group-hover:bg-white/20 group-hover:text-white"><Phone className="size-4" /></span>
+                <span className="min-w-0 leading-tight">
+                  <span className="block text-[11px] font-semibold text-muted group-hover:text-white/80">Call</span>
+                  <span className="block truncate font-bold tabular-nums">{p.phone}</span>
+                </span>
+              </a>
+            )}
+            {p.email && (
+              <a href={`mailto:${p.email}`} className="group flex h-12 items-center justify-center gap-2 rounded-2xl border-[1.5px] border-[#CF2028]/25 bg-white px-4 font-bold text-[#CF2028] transition hover:border-[#CF2028] hover:bg-[#CF2028] hover:text-white">
+                <Mail className="size-4" /> Email
+              </a>
+            )}
           </div>
         )}
         <p className="mt-3 text-center text-xs text-muted">Listed by <strong className="text-ink">{company}</strong></p>
