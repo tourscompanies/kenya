@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { WhatsAppEnquiryButton } from "./whatsapp-enquiry-button";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import { enquirySchema, type EnquiryInput } from "@/lib/validation";
 import { submitEnquiry } from "@/app/actions/enquiry";
@@ -73,7 +74,7 @@ export function BookTourCard(p: Props) {
   const waNum = p.isSample ? null : p.whatsapp;
   const wa = waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(summary)}` : null;
 
-  const { register, handleSubmit, formState: { errors } } = useForm<EnquiryInput>({
+  const { register, handleSubmit, getValues, formState: { errors } } = useForm<EnquiryInput>({
     resolver: zodResolver(enquirySchema),
     defaultValues: { companyId: p.companyId, packageId: p.packageId, name: "", email: "", phone: "", travellers: 1, message: "", website: "" },
   });
@@ -196,6 +197,17 @@ export function BookTourCard(p: Props) {
           </div>
           {serverError && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#a51b21]" role="alert">{serverError}</p>}
           <Button type="submit" variant="accent" className="h-12 w-full rounded-xl" disabled={pending}>{pending ? "Sending…" : "Send booking request"}</Button>
+          {waNum && (
+            <WhatsAppEnquiryButton
+              number={waNum}
+              companyId={p.companyId}
+              companyName={p.companyName.split(" —")[0]}
+              buildMessage={() => {
+                const v = getValues();
+                return [summary, v.name && `Name: ${v.name}`, v.phone && `Phone: ${v.phone}`, v.email && `Email: ${v.email}`, v.message && `\n${v.message}`].filter(Boolean).join("\n");
+              }}
+            />
+          )}
         </form>
       )}
       {p.operator && (

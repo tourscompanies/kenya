@@ -10,6 +10,8 @@ export function ContactCard(p: {
   priceLabel: string; price: number | null; currency: string; companyId: string; companyName: string; isSample: boolean;
   whatsapp?: string | null; phone?: string | null; email?: string | null; waMessage: string;
   hotelId?: string; vehicleId?: string; dateLabel: string; messagePlaceholder: string;
+  /** Listing name and link, added to the WhatsApp enquiry. */
+  about?: string;
   claim?: { slug: string; name: string } | null;
 }) {
   const company = niceName(p.companyName.split(" —")[0]);
@@ -47,7 +49,7 @@ export function ContactCard(p: {
       <Card className="p-5" id="enquire">
         <h2 className="text-lg font-extrabold">Request to book</h2>
         <p className="mb-4 mt-1 text-sm text-muted">Send your dates. {company} confirms availability and price.</p>
-        <EnquiryForm companyId={p.companyId} companyName={company} hotelId={p.hotelId} vehicleId={p.vehicleId} dateLabel={p.dateLabel} messagePlaceholder={p.messagePlaceholder} isSample={p.isSample} />
+        <EnquiryForm whatsapp={n} about={p.about} companyId={p.companyId} companyName={company} hotelId={p.hotelId} vehicleId={p.vehicleId} dateLabel={p.dateLabel} messagePlaceholder={p.messagePlaceholder} isSample={p.isSample} />
       </Card>
     </div>
   );

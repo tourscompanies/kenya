@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { preload } from "react-dom";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -38,6 +39,9 @@ import { InitialsCover } from "@/components/site/initials-cover";
 import { getBadges } from "@/lib/badges";
 
 export const revalidate = 120;
+
+const HERO_SRCSET = "/hero/hero-safari-640.webp 640w, /hero/hero-safari-1024.webp 1024w, /hero/hero-safari-1440.webp 1440w, /hero/hero-safari-2000.webp 2000w";
+const HERO_BLUR = "data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAADQBACdASoYAA4APtFUo0uoJKMhsAgBABoJbACdMoGvji13Fz6u832UXeN3sFEq4AD969dt9rIvZ4Kif+7+muUY1ikZ0w9o5khHC/zBA9yg3oGUxsnOef+wo5vaAvqa52Kz9UL1dCdJDXnpoFNhpqkpAqDlOQPbAIae/utpJ4VGDiRKwmOqdsXDNYKxndkqYUoT0HQCMxWLOwYkv/nPdXxZIgGB0d0G/SMeQ8jv6OAyvQ7E7W0Y2U7u41sjVjb8eUfkcxUOuExtwAAA";
 
 // Owner-supplied marketing claim shown in the hero; edit here to change it.
 const TRUST_LINE = "Trusted by 250,000+ happy travellers";
@@ -125,19 +129,29 @@ export default async function HomePage() {
   const hasSamples =
     companies.some((c) => c.is_sample) || packages.some((p) => p.is_sample);
 
+  // Start downloading the hero photo as early as possible (sent as a <link rel="preload"> in the page head).
+  preload("/hero/hero-safari-1440.webp", { as: "image", imageSrcSet: HERO_SRCSET, imageSizes: "100vw", fetchPriority: "high" });
+
   return (
     <>
       <section
         aria-labelledby="hero-title"
         className="relative isolate overflow-hidden bg-[#f4f7f2]"
       >
-        <Image
-          src="/hero-safari.webp"
-          alt="Two travellers on a rock watching elephants, zebras and hot-air balloons over the savanna"
-          fill
-          priority
+        {/* Pre-sized copies in /public/hero are served as-is (no on-the-fly resizing) with top priority; the
+            tiny blurred preview behind it shows instantly while the real photo arrives. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized static files, no optimizer round trip */}
+        <img
+          src="/hero/hero-safari-1440.webp"
+          srcSet={HERO_SRCSET}
           sizes="100vw"
-          className="-z-10 object-cover object-[45%_center] md:origin-[0%_50%] md:scale-[1.12] md:object-[0%_50%]"
+          alt="Two travellers on a rock watching elephants, zebras and hot-air balloons over the savanna"
+          fetchPriority="high"
+          decoding="async"
+          width={2000}
+          height={1126}
+          style={{ backgroundImage: `url(${HERO_BLUR})`, backgroundSize: "cover" }}
+          className="absolute inset-0 -z-10 size-full object-cover object-[45%_center] md:origin-[0%_50%] md:scale-[1.12] md:object-[0%_50%]"
         />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#f4f7f2f2_0%,#f4f7f2d9_58%,#f4f7f2_100%)] md:bg-[linear-gradient(90deg,#f4f7f2ed_0%,#f4f7f2d1_22%,#f4f7f259_34%,#f4f7f200_42%)]" />
         <div className="wrap relative grid items-center pb-28 pt-6 md:pb-28 md:pt-7">
@@ -209,6 +223,8 @@ export default async function HomePage() {
                     alt=""
                     width={42}
                     height={42}
+                    unoptimized
+                    priority
                     className="size-[42px] rounded-full object-cover ring-[3px] ring-white"
                   />
                 ))}

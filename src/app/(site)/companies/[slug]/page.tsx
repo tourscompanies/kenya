@@ -17,7 +17,7 @@ import { CallWhatsApp } from "@/components/site/call-whatsapp";
 import { ClaimCard } from "@/components/site/claim-card";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { CompanyResult, Hotel, PackageResult } from "@/lib/types";
-import { formatDate, niceName, siteUrl, categoryHref } from "@/lib/utils";
+import { formatDate, niceName, siteUrl, categoryHref, whatsappFor } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 import { InitialsCover } from "@/components/site/initials-cover";
@@ -241,7 +241,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             <Card className="p-5" id="enquire">
               <h2 className="text-lg font-extrabold">Send an enquiry</h2>
               <p className="mb-4 mt-1 text-sm text-muted">Ask {name} about a trip, dates or prices. No booking fees.</p>
-              <EnquiryForm companyId={c.id} companyName={name} isSample={c.is_sample} />
+              <EnquiryForm companyId={c.id} companyName={name} isSample={c.is_sample} whatsapp={whatsappFor(c.whatsapp, c.phone)} />
             </Card>
           </div>
         </aside>

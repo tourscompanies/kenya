@@ -91,6 +91,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
           <ContactCard
             priceLabel="per day" price={v.daily_rate} currency={v.currency} companyId={v.company.id} companyName={v.company.name} isSample={v.is_sample}
             whatsapp={v.company.whatsapp} phone={v.company.phone}
+            about={`${v.name} (${siteUrl()}/car-hire/${v.slug})`}
             waMessage={`Hello, I'd like to hire the ${v.name} (${siteUrl()}/car-hire/${v.slug}).\nPick-up date: \nNumber of days: \nWith driver or self-drive: `}
             vehicleId={v.id} dateLabel="Pick-up date" messagePlaceholder="Number of days, pick-up and drop-off places, with driver or self-drive…"
           />

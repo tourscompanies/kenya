@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Hero photos and avatars never change under the same name: let browsers keep them for a year
+      { source: "/hero/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/avatars/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
       {
         source: "/(.*)",
         headers: [

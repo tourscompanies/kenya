@@ -7,6 +7,8 @@ import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { enquirySchema, type EnquiryInput } from "@/lib/validation";
 import { submitEnquiry } from "@/app/actions/enquiry";
+import { waNumber } from "@/lib/utils";
+import { WhatsAppEnquiryButton } from "./whatsapp-enquiry-button";
 
 type Props = {
   companyId: string;
@@ -20,17 +22,24 @@ type Props = {
   departureLabel?: string;
   travellers?: number;
   isSample?: boolean;
+  /** The listing's WhatsApp number (digits, e.g. 2547…). Falls back to the site's own WhatsApp. */
+  whatsapp?: string | null;
+  /** What the enquiry is about, e.g. a hotel or vehicle name, added to the WhatsApp message. */
+  about?: string;
 };
 
-export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLabel = "Preferred date", messagePlaceholder, packageId, departureId, departureLabel, travellers = 2, isSample }: Props) {
+export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLabel = "Preferred date", messagePlaceholder, packageId, departureId, departureLabel, travellers = 2, isSample, whatsapp, about }: Props) {
   const [pending, start] = useTransition();
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const { register, handleSubmit, formState: { errors } } = useForm<EnquiryInput>({
+  const { register, handleSubmit, getValues, formState: { errors } } = useForm<EnquiryInput>({
     resolver: zodResolver(enquirySchema),
     values: { companyId, hotelId: hotelId ?? "", vehicleId: vehicleId ?? "", packageId: packageId ?? "", departureId: departureId ?? "", name: "", email: "", phone: "", travellers, travelDate: "", message: "", website: "" },
     resetOptions: { keepDirtyValues: true },
   });
+
+  const ownWa = whatsapp || null;
+  const waTo = ownWa ?? waNumber(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER);
 
   if (done)
     return (
@@ -112,6 +121,29 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
         </span>
         <ArrowRight className="size-5 shrink-0 opacity-70 transition group-hover:translate-x-1 group-hover:opacity-100" />
       </button>
+      {waTo && (
+        <WhatsAppEnquiryButton
+          number={waTo}
+          companyId={companyId}
+          companyName={companyName}
+          viaSite={!ownWa}
+          disabled={isSample}
+          buildMessage={() => {
+            const v = getValues();
+            return [
+              ownWa ? `Hello ${companyName}, I found you on Tour Companies Kenya.` : `Hello Tour Companies Kenya, I'd like to enquire with ${companyName}.`,
+              about && `Enquiry about: ${about}`,
+              departureLabel && `Departure: ${departureLabel}`,
+              v.name && `Name: ${v.name}`,
+              v.travellers && `Travellers: ${v.travellers}`,
+              v.travelDate && `${dateLabel}: ${v.travelDate}`,
+              v.phone && `Phone: ${v.phone}`,
+              v.email && `Email: ${v.email}`,
+              v.message && `\n${v.message}`,
+            ].filter(Boolean).join("\n");
+          }}
+        />
+      )}
       <p className="text-center text-[11px] text-muted">Your details go only to this company. No payment is taken.</p>
     </form>
   );
