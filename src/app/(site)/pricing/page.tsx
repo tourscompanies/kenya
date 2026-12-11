@@ -11,7 +11,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Pricing: Get Featured on Tour Companies in Kenya",
-  description: "Plans for tour companies, hotels, car hire and travel agencies in Kenya: get featured on the homepage and county pages, rank higher and capture more enquiries.",
+  description: "Plans for tour companies, hotels, car hire and travel agencies in Kenya: get featured on the homepage, county pages and travellers’ dashboards, rank higher and capture more enquiries.",
   alternates: { canonical: "/pricing" },
 };
 

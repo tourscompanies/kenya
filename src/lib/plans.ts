@@ -23,15 +23,15 @@ export const PLANS: { id: PlanId; name: string; tagline: string; monthly: number
   },
   {
     id: "gold", name: "Gold", tagline: "For tour companies, hotels and car hire", monthly: 950, badge: "Most popular", highlight: true,
-    features: ["Everything in Standard", "Featured on your county page", "Higher ranking than Standard", "Gold member badge", "Website link on your profile", "Unlimited packages, rooms & vehicles", "Priority support"],
+    features: ["Everything in Standard", "Featured on travellers’ dashboards", "Featured on your county page", "Higher ranking than Standard", "Gold member badge", "Website link on your profile", "Unlimited packages, rooms & vehicles", "Priority support"],
   },
   {
     id: "platinum", name: "Platinum", tagline: "For established brands that want maximum reach", monthly: 1800, badge: "Premium",
-    features: ["Everything in Gold", "Featured listing on the homepage", "Top-of-page placement", "Highest search ranking", "Platinum member badge", "Featured on every county you serve", "Dedicated onboarding"],
+    features: ["Everything in Gold", "Featured listing on the homepage", "Shown first on travellers’ dashboards", "Top-of-page placement", "Highest search ranking", "Platinum member badge", "Featured on every county you serve", "Dedicated onboarding"],
   },
   {
     id: "lifetime", name: "Lifetime", tagline: "One payment, featured for good", monthly: null, once: 30500, badge: "Best value",
-    features: ["Everything in Platinum", "Lifetime homepage featured listing", "Lifetime Platinum badge", "Never pay a monthly fee", "Dedicated account manager"],
+    features: ["Everything in Platinum", "Lifetime homepage featured listing", "Lifetime top spot on travellers’ dashboards", "Lifetime Platinum badge", "Never pay a monthly fee", "Dedicated account manager"],
   },
 ];
 

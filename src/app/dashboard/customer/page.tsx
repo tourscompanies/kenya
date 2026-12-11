@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, BedDouble, CalendarDays, CarFront, Compass, Heart, Inbox, MapPin, MessageCircle, Plane, Search, Send, Star, Sun, Users,
+  ArrowRight, ArrowUpRight, BedDouble, Crown, CalendarDays, CarFront, Compass, Heart, Inbox, MapPin, MessageCircle, Plane, Search, Send, Star, Sun, Users,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCategories, getCountyStats } from "@/lib/queries";
@@ -10,6 +10,8 @@ import { countyImage } from "@/lib/fallback-images";
 import { categoryHref, formatDate, whatsappFor } from "@/lib/utils";
 import { CategoryIcon } from "@/components/site/icons";
 import { InitialsCover } from "@/components/site/initials-cover";
+import { VerifiedTick } from "@/components/site/verified-tick";
+import { getBadges } from "@/lib/badges";
 import { myEnquiries, mySaved } from "./data";
 
 const WEATHER_CODES: [number, string][] = [[0, "Sunny"], [2, "Partly cloudy"], [3, "Cloudy"], [48, "Foggy"], [57, "Drizzle"], [67, "Rain"], [77, "Snow"], [82, "Showers"], [99, "Thunderstorms"]];
@@ -39,10 +41,15 @@ const STATUS = { new: { label: "Sent, waiting for reply", cls: "bg-[#fff4d9] tex
 export default async function CustomerHome() {
   const v = (await getViewer())!;
   const supabase = await createClient();
-  const [enquiries, saved, counties, categories, reviews] = await Promise.all([
+  const [enquiries, saved, counties, categories, reviews, featuredRes] = await Promise.all([
     myEnquiries(v.id, 50), mySaved(v.id), getCountyStats(), getCategories(),
     supabase.from("reviews").select("id", { count: "exact", head: true }).eq("user_id", v.id),
+    // Gold, Platinum and Lifetime members (and businesses featured by staff); Platinum and Lifetime come first.
+    supabase.rpc("featured_members", { min_level: 2, lim: 8 }),
   ]);
+  type Featured = { id: string; slug: string; name: string; tagline: string | null; logo_url: string | null; cover_url: string | null; category: string | null; location: string | null; plan_level: number };
+  const featured = (featuredRes.data ?? []) as Featured[];
+  const featuredBadges = await getBadges(featured.map((f) => f.id));
 
   const ranked = [...counties].sort((a, b) => Number(b.featured) - Number(a.featured) || Number(!!b.image_url) - Number(!!a.image_url) || b.companies - a.companies);
   const places = ranked.slice(0, 8).map((c) => ({ ...c, image: c.image_url ?? countyImage(c.slug, 900) }));
@@ -204,6 +211,40 @@ export default async function CustomerHome() {
           )}
         </section>
       </div>
+
+      {/* Featured businesses (paid placement, clearly labelled) */}
+      {featured.length > 0 && (
+        <section>
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 text-xl font-extrabold"><Crown className="size-5 text-[#e0a100]" /> Featured businesses</h2>
+              <p className="text-sm text-[#7b887f]">Gold and Platinum members, picked for travellers planning a trip.</p>
+            </div>
+            <span className="shrink-0 rounded-full bg-[#fff4d9] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#8a5a00]">Sponsored</span>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {featured.slice(0, 8).map((f) => {
+              const b = featuredBadges.get(f.id);
+              return (
+                <Link key={f.id} href={`/companies/${f.slug}`} className="group overflow-hidden rounded-[22px] bg-white ring-1 ring-[#f1d58a] shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-20px_#e0a100]">
+                  <div className="relative h-32 bg-[linear-gradient(135deg,#0f3d26,#118743)]">
+                    {f.cover_url ? <Image src={f.cover_url} alt="" fill sizes="(max-width:640px) 100vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={f.name} size="sm" />}
+                    <span className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider shadow ${f.plan_level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]"}`}><Crown className="size-3" /> {f.plan_level >= 3 ? "Platinum" : "Gold"}</span>
+                  </div>
+                  <div className="-mt-7 px-4 pb-4">
+                    <span className="relative grid size-14 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-[#e6f4eb] text-lg font-extrabold text-[#118743] shadow">
+                      {f.logo_url ? <Image src={f.logo_url} alt="" fill sizes="56px" className="object-cover" /> : f.name.slice(0, 1)}
+                    </span>
+                    <strong className="mt-2 flex items-center gap-1 group-hover:text-[#118743]"><span className="line-clamp-1">{f.name}</span>{b?.verified && <VerifiedTick size={16} />}</strong>
+                    <p className="line-clamp-1 text-xs text-[#7b887f]">{f.tagline ?? [f.category, f.location].filter(Boolean).join(" · ")}</p>
+                    <p className="mt-2 flex items-center gap-1 text-xs text-[#7b887f]"><MapPin className="size-3.5 shrink-0 text-[#CF2028]" /><span className="truncate">{[f.category, f.location].filter(Boolean).join(" · ") || "Kenya"}</span></p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Saved */}
       <section>
