@@ -2,8 +2,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useTransition } from "react";
-import { CheckCircle2, Send } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, CheckCircle2, Loader2, Send } from "lucide-react";
 import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { enquirySchema, type EnquiryInput } from "@/lib/validation";
@@ -99,9 +98,20 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
         <Textarea id="enq-msg" rows={4} placeholder={messagePlaceholder ?? "Tell them about your trip: interests, budget, accommodation level…"} {...register("message")} />
       </div>
       {serverError && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#a51b21]" role="alert">{serverError}</p>}
-      <Button type="submit" className="w-full" disabled={pending}>
-        <Send /> {pending ? "Sending…" : `Send enquiry to ${companyName}`}
-      </Button>
+      <button
+        type="submit"
+        disabled={pending}
+        className="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#0d6b35,#118743_55%,#18a556)] px-4 py-3 text-left text-white shadow-[0_12px_28px_-14px_#118743] ring-1 ring-inset ring-white/10 transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-14px_#118743] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CF2028] focus-visible:ring-offset-2 active:translate-y-0 disabled:pointer-events-none disabled:opacity-70"
+      >
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15 transition group-hover:bg-[#CF2028]">
+          {pending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5 transition group-hover:-rotate-12 group-hover:translate-x-0.5" />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-extrabold leading-tight">{pending ? "Sending your enquiry…" : "Send enquiry"}</span>
+          <span className="block truncate text-xs font-medium text-white/80">to {companyName}</span>
+        </span>
+        <ArrowRight className="size-5 shrink-0 opacity-70 transition group-hover:translate-x-1 group-hover:opacity-100" />
+      </button>
       <p className="text-center text-[11px] text-muted">Your details go only to this company. No payment is taken.</p>
     </form>
   );

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, BadgeCheck, MapPin, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, MapPin, MessageCircle, Sparkles } from "lucide-react";
 import { CategoryIcon } from "./icons";
 import type { CompanyResult } from "@/lib/types";
 import { toPlain } from "@/lib/rich-text";
@@ -58,9 +58,16 @@ export function CompanyCard({ c, icon, badges }: { c: CompanyResult; icon?: stri
           </div>
         )}
         <div className="mt-auto pt-5">
-          <div className="flex items-center justify-between border-t border-[#eef1ec] pt-4">
-            <span className="text-[13px] font-bold text-brand">View profile</span>
-            <span className="flex items-center gap-1 text-xs font-semibold text-muted transition group-hover:text-accent">Enquire free <ArrowUpRight className="size-3.5" /></span>
+          <div className="grid grid-cols-2 gap-2.5 border-t border-[#eef1ec] pt-4">
+            <span className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[linear-gradient(135deg,#0d6b35,#118743)] px-3 text-[13px] font-bold text-white shadow-[0_8px_18px_-10px_#118743] transition group-hover:shadow-[0_10px_22px_-10px_#118743]">
+              View profile <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
+            </span>
+            <Link
+              href={`/companies/${c.slug}#enquire`}
+              className="relative z-10 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-[#CF2028]/30 bg-[#fdf0f0] px-3 text-[13px] font-bold text-[#CF2028] transition hover:border-[#CF2028] hover:bg-[#CF2028] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CF2028] focus-visible:ring-offset-2"
+            >
+              <MessageCircle className="size-3.5" /> Enquire free
+            </Link>
           </div>
         </div>
       </div>
