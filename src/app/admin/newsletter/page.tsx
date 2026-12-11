@@ -5,6 +5,7 @@ import { setNewsletterStatus } from "@/app/actions/admin";
 import { createClient } from "@/lib/supabase/server";
 import { requirePerm } from "@/lib/viewer";
 import { formatDate } from "@/lib/utils";
+import { Bulk, RowCheck, SelectAll } from "@/components/dashboard/bulk";
 
 const PER = 50;
 
@@ -23,12 +24,18 @@ export default async function Newsletter({ searchParams }: { searchParams: Promi
         <StatCard label="Subscribed" value={String(active.count ?? 0)} />
         <StatCard label="All sign-ups" value={String(count ?? 0)} tone="blue" />
       </div>
+      <Bulk table="newsletter_subscribers" ops={[
+        { op: "set:status:subscribed", label: "Resubscribe" },
+        { op: "set:status:unsubscribed", label: "Unsubscribe" },
+        { op: "delete", label: "Delete", tone: "danger", confirm: "Permanently delete {n} sign-ups?" },
+      ]}>
       <Panel>
         <table className="w-full text-sm">
-          <thead><tr className="text-left text-[11px] uppercase tracking-wider text-[#8592a3]"><th className="pb-3">Email</th><th className="pb-3">Source</th><th className="pb-3">Signed up</th><th className="pb-3">Status</th><th /></tr></thead>
+          <thead><tr className="text-left text-[11px] uppercase tracking-wider text-[#8592a3]"><th className="w-8 pb-3"><SelectAll /></th><th className="pb-3">Email</th><th className="pb-3">Source</th><th className="pb-3">Signed up</th><th className="pb-3">Status</th><th /></tr></thead>
           <tbody>
             {data?.map((s) => (
               <tr key={s.id} className="border-t border-[#eceef1]">
+                <td className="py-2.5"><RowCheck id={s.id} label={s.email} /></td>
                 <td className="py-2.5">{s.email}</td><td className="py-2.5 text-xs text-muted">{s.source ?? "—"}</td>
                 <td className="py-2.5 text-xs">{formatDate(s.created_at.slice(0, 10))}</td>
                 <td className="py-2.5"><Badge variant={s.status === "subscribed" ? "default" : "muted"}>{s.status}</Badge></td>
@@ -43,6 +50,7 @@ export default async function Newsletter({ searchParams }: { searchParams: Promi
         </table>
         {!data?.length && <p className="py-8 text-center text-sm text-muted">No sign-ups yet. The footer form adds people here.</p>}
       </Panel>
+      </Bulk>
       <Pagination total={count ?? 0} page={page} perPage={PER} basePath="/admin/newsletter" params={{}} />
     </>
   );

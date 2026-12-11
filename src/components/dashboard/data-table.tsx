@@ -6,7 +6,7 @@ import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import { Columns3, Loader2, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type BulkAction = { op: string; label: string; tone?: "default" | "danger"; confirm?: string };
+export type BulkAction = { op: string; label: string; tone?: "default" | "danger"; confirm?: string; options?: [string, string][] };
 
 /** Server-paginated table: the page passes one page of rows; selection, column visibility and bulk actions run here. */
 export function DataTable<T extends { id: string }>({
@@ -46,7 +46,30 @@ export function DataTable<T extends { id: string }>({
         {ids.length > 0 && onBulk ? (
           <div className="flex flex-wrap items-center gap-2 rounded-lg bg-brand-mint px-3 py-1.5 text-sm">
             <strong>{ids.length} selected</strong>
-            {bulk.map((b) => (
+            {bulk.map((b) => b.options ? (
+              <select
+                key={b.op}
+                disabled={pending}
+                value=""
+                aria-label={b.label}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (!v) return;
+                  const opt = b.options!.find(([x]) => x === v)?.[1] ?? v;
+                  if (b.confirm && !window.confirm(b.confirm.replace("{n}", String(ids.length)).replace("{v}", opt))) return;
+                  start(async () => {
+                    const r = await onBulk(ids, `${b.op}:${v}`);
+                    setMsg(r.message ?? null);
+                    setSelection({});
+                    router.refresh();
+                  });
+                }}
+                className="h-7 max-w-44 rounded-md bg-white px-2 text-xs font-bold text-brand"
+              >
+                <option value="">{b.label}…</option>
+                {b.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            ) : (
               <button
                 key={b.op}
                 disabled={pending}

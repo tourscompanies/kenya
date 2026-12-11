@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { createClient } from "./supabase/server";
+import { createClient, getAuthUser } from "./supabase/server";
 
 export type Viewer = {
   id: string;
@@ -15,18 +15,15 @@ export type Viewer = {
 
 /** The signed-in user, their account type, staff permissions and company (if they own one). Cached per request. */
 export const getViewer = cache(async (): Promise<Viewer | null> => {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([createClient(), getAuthUser()]);
   if (!user) return null;
-  const [{ data: profile }, { data: company }] = await Promise.all([
+  // All three in parallel: my_permissions returns nothing for non-staff, so it is safe to ask every time.
+  const [{ data: profile }, { data: company }, { data: perms }] = await Promise.all([
     supabase.from("profiles").select("full_name, role, admin_role").eq("id", user.id).single(),
     supabase.from("companies").select("id, name, slug, status").eq("owner_id", user.id).maybeSingle(),
+    supabase.rpc("my_permissions"),
   ]);
-  let permissions = new Set<string>();
-  if (profile?.role === "admin") {
-    const { data } = await supabase.rpc("my_permissions");
-    permissions = new Set(((data ?? []) as { permission: string }[]).map((r) => r.permission));
-  }
+  const permissions = new Set<string>(profile?.role === "admin" ? ((perms ?? []) as { permission: string }[]).map((r) => r.permission) : []);
   return {
     id: user.id,
     email: user.email ?? "",

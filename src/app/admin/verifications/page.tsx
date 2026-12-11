@@ -7,6 +7,8 @@ import { reviewVerification } from "@/app/actions/verification";
 import { createClient } from "@/lib/supabase/server";
 import { requirePerm } from "@/lib/viewer";
 import { formatDate, formatKes } from "@/lib/utils";
+import { RowCheck, SelectAll } from "@/components/dashboard/bulk";
+import { BulkReview } from "@/components/dashboard/bulk-review";
 
 type Row = {
   id: string; status: string; amount: number; documents: string[]; contact_name: string | null; registration_number: string | null; note: string | null;
@@ -32,13 +34,18 @@ export default async function AdminVerifications({ searchParams }: { searchParam
           <Link key={s} href={`/admin/verifications?status=${s}`} className={s === status ? "rounded-lg bg-brand px-3.5 py-1.5 text-sm font-bold capitalize text-white" : "rounded-lg bg-white px-3.5 py-1.5 text-sm font-bold capitalize text-muted"}>{s}</Link>
         ))}
       </div>
+      <BulkReview kind="verifications" ops={[
+        ...(status === "pending" ? [{ op: "approve", label: "Approve", confirm: "Approve {n} businesses? Each gets the blue tick for 12 months." }, { op: "reject", label: "Reject" }] : []),
+        { op: "delete", label: "Delete", tone: "danger" as const, confirm: "Permanently delete {n} requests?" },
+      ]}>
       <div className="space-y-4">
+        {rows.length > 0 && <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8592a3]"><SelectAll /> Select all</p>}
         {rows.length === 0 && <Panel><p className="text-sm text-muted">Nothing here.</p></Panel>}
         {rows.map((r) => (
           <Panel key={r.id}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="flex items-center gap-1.5 text-lg font-bold">{r.company?.name}{r.status === "approved" && <VerifiedTick size={18} />}</h2>
+                <h2 className="flex items-center gap-1.5 text-lg font-bold"><RowCheck id={r.id} label={r.company?.name} /> {r.company?.name}{r.status === "approved" && <VerifiedTick size={18} />}</h2>
                 <p className="text-sm text-muted">
                   {r.contact_name} · {r.company?.phone ?? "no phone"} · {r.company?.email ?? "no email"} · applied {formatDate(r.created_at.slice(0, 10))}
                 </p>
@@ -68,6 +75,7 @@ export default async function AdminVerifications({ searchParams }: { searchParam
           </Panel>
         ))}
       </div>
+      </BulkReview>
     </>
   );
 }

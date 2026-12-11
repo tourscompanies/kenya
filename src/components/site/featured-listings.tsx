@@ -11,12 +11,13 @@ import { getBadges } from "@/lib/badges";
 type Row = { id: string; slug: string; name: string; tagline: string | null; logo_url: string | null; cover_url: string | null; category: string | null; category_slug?: string | null; location: string | null; plan_level: number };
 
 /** Businesses on a paid plan. Homepage: Platinum and Lifetime. County pages: Gold and above in that county. */
-export async function FeaturedListings({ county, countyName }: { county?: string; countyName?: string }) {
+export async function FeaturedListings({ county, countyName, category, categoryName, hideEmpty }: { county?: string; countyName?: string; category?: string; categoryName?: string; hideEmpty?: boolean }) {
   const supabase = await createClient();
-  const { data } = await supabase.rpc("featured_members", { min_level: county ? 2 : 3, county_slug: county ?? null, lim: 8 });
+  const { data } = await supabase.rpc("featured_members", { min_level: county || category ? 2 : 3, county_slug: county ?? null, cat_slug: category ?? null, lim: category ? 4 : 8 });
   const rows = (data ?? []) as Row[];
   const badges = await getBadges(rows.map((r) => r.id));
-  const title = countyName ? `Featured in ${countyName}` : "Featured listings";
+  const title = countyName ? `Featured in ${countyName}` : categoryName ? `Featured ${categoryName.toLowerCase()}` : "Featured listings";
+  if (!rows.length && hideEmpty) return null;
   if (!rows.length)
     return (
       <Link href="/pricing" className="group flex flex-wrap items-center justify-between gap-4 rounded-[22px] border border-dashed border-brand/40 bg-[linear-gradient(120deg,#ffffff,#eef7f0)] px-6 py-5">
@@ -33,7 +34,7 @@ export async function FeaturedListings({ county, countyName }: { county?: string
         <h2 className="flex items-center gap-2.5 text-[clamp(24px,2.6vw,34px)] font-extrabold tracking-[-0.02em]"><Sparkles className="size-6 text-[#e0a100]" /> {title}</h2>
         <Link href="/pricing" className="whitespace-nowrap text-sm font-bold text-accent hover:underline">Get featured →</Link>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {rows.map((r) => (
           <Link key={r.id} href={`/companies/${r.slug}`} className="group overflow-hidden rounded-[20px] border border-[#f1d58a] bg-white shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-18px_#e0a100]">
             <div className="relative h-28 bg-[linear-gradient(135deg,#0f3d26,#118743)]">

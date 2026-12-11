@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  Award,
   BarChart3, BedDouble, Building2, CalendarDays, CarFront, ChevronDown, ChevronsLeft, Gauge, Handshake, Heart, History, Inbox, LayoutGrid,
   FileText, Mail, Map, MessageSquareQuote, Newspaper, Package, ShieldCheck, Star, Trophy, UserRound, Users, X, type LucideIcon,
 } from "lucide-react";
@@ -12,7 +13,7 @@ import { cn } from "@/lib/utils";
 const icons: Record<string, LucideIcon> = {
   gauge: Gauge, building: Building2, package: Package, inbox: Inbox, calendar: CalendarDays, user: UserRound, shield: ShieldCheck,
   grid: LayoutGrid, bed: BedDouble, car: CarFront, trophy: Trophy, users: Users, partners: Handshake, map: Map, reviews: MessageSquareQuote,
-  heart: Heart, chart: BarChart3, history: History, mail: Mail, star: Star, page: FileText, news: Newspaper,
+  heart: Heart, award: Award, chart: BarChart3, history: History, mail: Mail, star: Star, page: FileText, news: Newspaper,
 };
 
 export type NavItem = { href: string; label: string; icon: string; badge?: number; exact?: boolean };

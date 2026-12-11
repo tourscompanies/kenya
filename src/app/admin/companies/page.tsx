@@ -15,17 +15,31 @@ export default async function AdminCompanies({ searchParams }: { searchParams: P
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
   const supabase = await createClient();
-  const [{ data, count }, cats, counties] = await Promise.all([
+  const [{ data, count }, cats, counties, allBadges] = await Promise.all([
     companyQuery(supabase, sp).range((page - 1) * PER_PAGE, page * PER_PAGE - 1),
-    supabase.from("categories").select("slug, name").order("sort"),
+    supabase.from("categories").select("id, slug, name").order("sort"),
     supabase.from("counties").select("slug, name").order("name"),
+    supabase.from("badges").select("id, name").order("sort"),
   ]);
+  const ids = (data ?? []).map((c) => c.id);
+  const [levels, awarded] = ids.length
+    ? await Promise.all([
+        supabase.rpc("listing_badges", { ids }),
+        supabase.from("company_badges").select("company_id, badge:badges(name, color)").in("company_id", ids),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const plan = new Map(((levels.data ?? []) as { company_id: string; verified: boolean; plan_level: number }[]).map((r) => [r.company_id, r]));
+  const badgeMap = new Map<string, { name: string; color: string }[]>();
+  for (const r of (awarded.data ?? []) as unknown as { company_id: string; badge: { name: string; color: string } | null }[]) if (r.badge) badgeMap.set(r.company_id, [...(badgeMap.get(r.company_id) ?? []), r.badge]);
   const rows: CompanyRow[] = (data ?? []).map((c) => ({
     ...c,
     category: (c.category)?.name ?? null,
     location: (c.location)?.name ?? null,
     packages: (c.packages)[0]?.count ?? 0,
     owner: (c.owner)?.email ?? null,
+    plan: plan.get(c.id)?.plan_level ?? 0,
+    verified: plan.get(c.id)?.verified ?? false,
+    badges: badgeMap.get(c.id) ?? [],
   }));
   const tabs = [["", "All"], ["pending", "Waiting for review"], ["approved", "Live"], ["rejected", "Rejected"]];
   const keep = { status: sp.status, q: sp.q, category: sp.category, county: sp.county, flag: sp.flag, sort: sp.sort };
@@ -74,7 +88,11 @@ export default async function AdminCompanies({ searchParams }: { searchParams: P
         <button className="h-9 rounded-lg bg-brand px-4 text-sm font-bold text-white">Filter</button>
         {(sp.q || sp.category || sp.county || sp.flag || sp.sort) && <Link href={qs({ q: undefined, category: undefined, county: undefined, flag: undefined, sort: undefined })} className="text-sm font-semibold text-muted underline">Clear</Link>}
       </form>
-      <CompaniesTable rows={rows} perms={[...v.permissions]} />
+      <CompaniesTable rows={rows} perms={[...v.permissions]} lists={{
+        badges: (allBadges.data ?? []).map((b) => [b.id, b.name] as [string, string]),
+        categories: (cats.data ?? []).map((c) => [String(c.id), c.name] as [string, string]),
+        boards: [["overall", "Overall Top 100"], ...(cats.data ?? []).map((c) => [`category:${c.slug}`, `${c.name} board`] as [string, string]), ...(counties.data ?? []).map((c) => [`county:${c.slug}`, `${c.name} County board`] as [string, string])],
+      }} />
       <Pagination total={count ?? 0} page={page} perPage={PER_PAGE} basePath="/admin/companies" params={keep} />
     </>
   );

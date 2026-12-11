@@ -5,6 +5,8 @@ import { reviewClaim } from "@/app/actions/claims";
 import { createClient } from "@/lib/supabase/server";
 import { requirePerm } from "@/lib/viewer";
 import { cn, formatDate } from "@/lib/utils";
+import { RowCheck, SelectAll } from "@/components/dashboard/bulk";
+import { BulkReview } from "@/components/dashboard/bulk-review";
 
 type Row = { id: string; full_name: string; position: string | null; phone: string; email: string; evidence: string | null; status: string; review_note: string | null; created_at: string; company: { name: string; slug: string; phone: string | null; email: string | null; website: string | null } | null };
 
@@ -22,13 +24,18 @@ export default async function Claims({ searchParams }: { searchParams: Promise<{
       <div className="mb-4 flex gap-2">
         {["pending", "approved", "rejected"].map((s) => <Link key={s} href={`?status=${s}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold capitalize", status === s ? "bg-brand text-white" : "bg-white text-muted")}>{s === "pending" ? "Waiting for review" : s}</Link>)}
       </div>
+      <BulkReview kind="listing_claims" ops={[
+        ...(status === "pending" ? [{ op: "approve", label: "Approve" }, { op: "reject", label: "Reject" }] : []),
+        { op: "delete", label: "Delete", tone: "danger" as const, confirm: "Delete {n} claims?" },
+      ]}>
       {rows.length ? (
         <div className="space-y-4">
+          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8592a3]"><SelectAll /> Select all</p>
           {rows.map((r) => (
             <Panel key={r.id}>
               <div className="grid gap-5 lg:grid-cols-[1fr_1fr_320px]">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#8592a3]">Listing</p>
+                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8592a3]"><RowCheck id={r.id} label={r.full_name} /> Listing</p>
                   {r.company ? <Link href={`/companies/${r.company.slug}`} target="_blank" className="text-lg font-extrabold hover:text-brand">{r.company.name} ↗</Link> : "—"}
                   <p className="mt-1 text-xs text-muted">On file: {r.company?.phone ?? "no phone"} · {r.company?.email ?? "no email"}{r.company?.website ? ` · ${r.company.website.replace(/^https?:\/\//, "")}` : ""}</p>
                   <p className="mt-2 text-xs text-muted">Claimed {formatDate(r.created_at.slice(0, 10))}</p>
@@ -58,6 +65,7 @@ export default async function Claims({ searchParams }: { searchParams: Promise<{
       ) : (
         <Panel><p className="py-8 text-center text-sm text-muted">No {status === "pending" ? "claims waiting" : `${status} claims`}.</p></Panel>
       )}
+      </BulkReview>
     </>
   );
 }

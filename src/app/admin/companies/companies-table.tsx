@@ -7,12 +7,23 @@ import { Badge } from "@/components/ui/badge";
 import { DataTable, type BulkAction } from "@/components/dashboard/data-table";
 import { applyCompanyOp } from "@/app/actions/admin";
 import { formatDate } from "@/lib/utils";
+import { VerifiedTick } from "@/components/site/verified-tick";
+import { PLAN_LEVEL_NAMES } from "@/lib/plans";
+
+const PLAN_OPTIONS: [string, string][] = [
+  ["gold:1", "Gold · 1 month"], ["gold:12", "Gold · 12 months"],
+  ["platinum:1", "Platinum · 1 month"], ["platinum:6", "Platinum · 6 months"], ["platinum:12", "Platinum · 12 months"],
+  ["standard:12", "Standard · 12 months"], ["lifetime:0", "Lifetime"],
+];
 
 export type CompanyRow = {
   id: string; slug: string; name: string; email: string | null; phone: string | null; website: string | null;
   licence_number: string | null; licence_verified: boolean; featured: boolean; status: string; is_sample: boolean;
   created_at: string; category: string | null; location: string | null; packages: number; owner: string | null;
+  plan: number; verified: boolean; badges: { name: string; color: string }[];
 };
+
+type Lists = { badges: [string, string][]; categories: [string, string][]; boards: [string, string][] };
 
 function RowActions({ c, perms }: { c: CompanyRow; perms: string[] }) {
   const [pending, start] = useTransition();
@@ -31,14 +42,19 @@ function RowActions({ c, perms }: { c: CompanyRow; perms: string[] }) {
   );
 }
 
-export function CompaniesTable({ rows, perms }: { rows: CompanyRow[]; perms: string[] }) {
+export function CompaniesTable({ rows, perms, lists }: { rows: CompanyRow[]; perms: string[]; lists: Lists }) {
   const columns: ColumnDef<CompanyRow, unknown>[] = [
     {
       id: "company", header: "Company",
       cell: ({ row: { original: c } }) => (
         <div>
-          <strong>{c.name}</strong> {c.is_sample && <Badge variant="sample">Sample</Badge>} {c.featured && <Badge variant="solid"><Star className="size-3" /> Featured</Badge>}
+          <strong className="inline-flex items-center gap-1">{c.name}{c.verified && <VerifiedTick size={15} />}</strong> {c.is_sample && <Badge variant="sample">Sample</Badge>} {c.featured && <Badge variant="solid"><Star className="size-3" /> Featured</Badge>} {c.plan >= 1 && <Badge variant="warning">{PLAN_LEVEL_NAMES[Math.min(3, c.plan)]}</Badge>}
           <span className="block text-xs text-muted">{c.category ?? "—"} · {c.location ?? "—"}</span>
+          {c.badges.length > 0 && (
+            <span className="mt-1 flex flex-wrap gap-1">
+              {c.badges.map((b) => <span key={b.name} className="rounded-full px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: b.color }}>{b.name}</span>)}
+            </span>
+          )}
         </div>
       ),
     },
@@ -63,7 +79,22 @@ export function CompaniesTable({ rows, perms }: { rows: CompanyRow[]; perms: str
   const bulk: BulkAction[] = [
     ...(perms.includes("companies.manage") ? [{ op: "approve", label: "Approve" }, { op: "reject", label: "Reject" }, { op: "pending", label: "Back to review" }] : []),
     ...(perms.includes("companies.verify") ? [{ op: "verify", label: "Mark licence checked" }] : []),
-    ...(perms.includes("listings.feature") ? [{ op: "feature", label: "Feature" }, { op: "unfeature", label: "Unfeature" }] : []),
+    ...(perms.includes("companies.manage") ? [{ op: "category", label: "Change category", options: lists.categories, confirm: "Move {n} companies to {v}?" }] : []),
+    ...(perms.includes("listings.feature") ? [
+      { op: "feature", label: "Feature" }, { op: "unfeature", label: "Unfeature" },
+      { op: "plan", label: "Give plan", options: PLAN_OPTIONS, confirm: "Give {n} companies {v} free of charge? They get every benefit of that plan." },
+      { op: "unplan", label: "Remove free plan", confirm: "Remove complimentary plans from {n} companies? Paid plans are not touched." },
+      { op: "top100", label: "Add to Top 100", options: lists.boards, confirm: "Place {n} companies at the top of the {v}? This is complimentary and is not counted as revenue." },
+      { op: "untop", label: "Remove from Top 100", options: lists.boards, confirm: "Remove complimentary places on the {v} for {n} companies?" },
+    ] as BulkAction[] : []),
+    ...(perms.includes("badges.manage") && lists.badges.length ? [
+      { op: "badge", label: "Award badge", options: lists.badges, confirm: "Award “{v}” to {n} companies?" },
+      { op: "unbadge", label: "Remove badge", options: lists.badges },
+    ] as BulkAction[] : []),
+    ...(perms.includes("companies.verify") ? [
+      { op: "tick", label: "Give blue tick (12 months)", confirm: "Give the Verified blue tick to {n} companies for 12 months?" },
+      { op: "untick", label: "Remove blue tick" },
+    ] as BulkAction[] : []),
     ...(perms.includes("companies.manage") ? [{ op: "delete", label: "Delete", tone: "danger" as const, confirm: "Permanently delete {n} companies and all their packages, hotels, vehicles and enquiries? This cannot be undone." }] : []),
   ];
   return <DataTable rows={rows} columns={columns} bulk={bulk} onBulk={applyCompanyOp} empty="No companies match these filters." />;

@@ -34,6 +34,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       can("companies.manage") && { href: "/admin/claims", label: "Listing claims", icon: "shield", badge: claims ?? 0 },
       can("companies.manage") && { href: "/admin/categories", label: "Categories", icon: "grid" },
       can("companies.verify") && { href: "/admin/verifications", label: "Verified badges", icon: "shield", badge: verifs ?? 0 },
+      can("badges.manage") && { href: "/admin/badges", label: "Badges", icon: "award" },
     ]),
     g("Travel marketplace", [
       can("listings.moderate") && { href: "/admin/packages", label: "Packages", icon: "package" },

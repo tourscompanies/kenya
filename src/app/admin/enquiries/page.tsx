@@ -10,6 +10,7 @@ import { StatusSelect } from "@/components/dashboard/enquiry-status";
 import { deleteEnquiry } from "@/app/actions/enquiries-admin";
 import { requirePerm } from "@/lib/viewer";
 import { cn, formatDate } from "@/lib/utils";
+import { Bulk, RowCheck, SelectAll } from "@/components/dashboard/bulk";
 
 const PER = 30;
 type Row = { id: string; name: string; email: string; phone: string | null; kind: string; status: string; travellers: number | null; travel_date: string | null; message: string | null; created_at: string; company: { name: string; slug: string } | null; package: { title: string } | null; hotel: { name: string } | null; vehicle: { name: string } | null };
@@ -49,13 +50,18 @@ export default async function AdminEnquiries({ searchParams }: { searchParams: P
           <Button size="sm" variant="outline" className="h-9">Search</Button>
         </form>
       </div>
+      <Bulk table="enquiries" ops={canManage ? [
+        { op: "set:status", label: "Set status", options: [["new", "New"], ["replied", "Replied"], ["closed", "Closed"]] },
+        { op: "delete", label: "Delete", tone: "danger", confirm: "Delete {n} enquiries? Companies will no longer see them." },
+      ] : []}>
       <Panel>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-sm">
-            <thead><tr className="text-left text-[11px] uppercase tracking-wider text-[#8592a3]"><th className="pb-3">From</th><th className="pb-3">To company</th><th className="pb-3">About</th><th className="pb-3">Trip</th><th className="pb-3">Received</th><th className="pb-3">Status</th>{canManage && <th className="pb-3 text-right">Actions</th>}</tr></thead>
+            <thead><tr className="text-left text-[11px] uppercase tracking-wider text-[#8592a3]">{canManage && <th className="w-8 pb-3"><SelectAll /></th>}<th className="pb-3">From</th><th className="pb-3">To company</th><th className="pb-3">About</th><th className="pb-3">Trip</th><th className="pb-3">Received</th><th className="pb-3">Status</th>{canManage && <th className="pb-3 text-right">Actions</th>}</tr></thead>
             <tbody>
               {((data ?? []) as unknown as Row[]).map((e) => (
                 <tr key={e.id} className="border-t border-[#eceef1] align-top">
+                  {canManage && <td className="py-3.5"><RowCheck id={e.id} label={e.name} /></td>}
                   <td className="py-3">{canManage ? <Link href={`/admin/enquiries/${e.id}`} className="font-bold hover:text-brand">{e.name}</Link> : <strong>{e.name}</strong>}<span className="block text-xs text-muted">{e.email}{e.phone ? ` · ${e.phone}` : ""}</span></td>
                   <td className="py-3">{e.company ? <Link href={`/companies/${e.company.slug}`} target="_blank" className="hover:text-brand">{e.company.name}</Link> : "—"}</td>
                   <td className="max-w-xs py-3 text-xs">
@@ -84,6 +90,7 @@ export default async function AdminEnquiries({ searchParams }: { searchParams: P
           {!data?.length && <p className="py-8 text-center text-sm text-muted">{sp.q ? "No enquiries match that search." : "No enquiries yet."}</p>}
         </div>
       </Panel>
+      </Bulk>
       <Pagination total={count ?? 0} page={page} perPage={PER} basePath="/admin/enquiries" params={{ status: sp.status, kind: sp.kind, q: sp.q }} />
     </>
   );

@@ -28,6 +28,7 @@ import { CompanyCard } from "@/components/site/company-card";
 import { DirectionsButton, Fact, MobileActionBar, Section, directionsUrl } from "@/components/site/listing-ui";
 import { HOTEL_SELECT } from "@/lib/queries";
 import { getBadges } from "@/lib/badges";
+import { CustomBadge } from "@/components/site/custom-badge";
 
 export const revalidate = 120;
 
@@ -61,11 +62,13 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   if (!c) notFound();
 
   const supabase = await createClient();
-  const [{ data: pk }, { data: pt }, { data: lvl }] = await Promise.all([
+  const [{ data: pk }, { data: pt }, { data: lvl }, own] = await Promise.all([
     supabase.rpc("search_packages", { company: c.slug, lim: 50 }),
     supabase.rpc("company_coords", { cid: c.id }),
     supabase.rpc("plan_level", { cid: c.id }),
+    getBadges([c.id]),
   ]);
+  const customBadges = own.get(c.id)?.custom ?? [];
   const planLevel = Number(lvl ?? 0);
   const verified = !!c.verified_until && new Date(c.verified_until) > new Date();
   const packages = (pk ?? []) as PackageResult[];
@@ -128,6 +131,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               <div className="flex flex-wrap items-center gap-2">
                 {c.category && <span className="rounded-full bg-brand-mint px-3 py-1 text-xs font-bold text-brand">{c.category.name}</span>}
                 {planLevel >= 2 && <PlanBadge level={planLevel} />}
+                {customBadges.map((b) => <CustomBadge key={b.slug} b={b} size="md" />)}
                 {c.licence_verified && <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f3fd] px-3 py-1 text-xs font-bold text-[#1677c4]"><BadgeCheck className="size-3.5" /> Licence checked</span>}
                 {c.is_sample && <Badge variant="sample">Sample listing</Badge>}
               </div>

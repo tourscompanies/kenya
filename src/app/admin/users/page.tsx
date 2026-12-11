@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { Pagination } from "@/components/dashboard/pagination";
 import { Badge } from "@/components/ui/badge";
-import { setUserRole } from "@/app/actions/admin";
+import { bulkUserRole, setUserRole } from "@/app/actions/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
 import { cn, formatDate } from "@/lib/utils";
+import { Bulk, RowCheck, SelectAll } from "@/components/dashboard/bulk";
 
 const PER = 30;
 
@@ -38,13 +39,15 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
           <input name="q" defaultValue={sp.q} placeholder="Name, email or phone" className="h-9 rounded-lg border border-line bg-white px-3 text-sm" aria-label="Search users" />
         </form>
       </div>
+      <Bulk run={bulkUserRole} ops={canStaff ? [{ op: "role", label: "Set account type", options: [["customer", "Customer"], ["company", "Company owner"]], confirm: "Change {n} accounts? Staff accounts and your own are skipped." }] : []}>
       <Panel>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
-            <thead><tr className="text-left text-[11px] uppercase tracking-wider text-[#8592a3]"><th className="pb-3">Name</th><th className="pb-3">Contact</th><th className="pb-3">Account</th><th className="pb-3">Joined</th><th className="pb-3">Last seen</th>{canStaff && <th className="pb-3 text-right">Change role</th>}</tr></thead>
+            <thead><tr className="text-left text-[11px] uppercase tracking-wider text-[#8592a3]">{canStaff && <th className="w-8 pb-3"><SelectAll /></th>}<th className="pb-3">Name</th><th className="pb-3">Contact</th><th className="pb-3">Account</th><th className="pb-3">Joined</th><th className="pb-3">Last seen</th>{canStaff && <th className="pb-3 text-right">Change role</th>}</tr></thead>
             <tbody>
               {(data ?? []).map((u) => (
                 <tr key={u.id} className="border-t border-[#eceef1] align-top">
+                  {canStaff && <td className="py-3.5">{u.role !== "admin" && u.id !== v.id && <RowCheck id={u.id} label={u.email ?? u.full_name ?? "user"} />}</td>}
                   <td className="py-3 font-semibold">{u.full_name || "—"}{u.id === v.id && <span className="ml-1 text-xs text-muted">(you)</span>}</td>
                   <td className="py-3 text-xs">{u.email}<br />{u.phone}</td>
                   <td className="py-3">
@@ -77,6 +80,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
         </div>
         {canStaff && <p className="mt-3 text-xs text-muted">The staff role only applies when the account type is Staff.</p>}
       </Panel>
+      </Bulk>
       <Pagination total={count ?? 0} page={page} perPage={PER} basePath="/admin/users" params={{ role, q: sp.q }} />
     </>
   );

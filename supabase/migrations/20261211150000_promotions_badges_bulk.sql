@@ -1,0 +1,8 @@
+-- Applied via MCP on 2026-12-11. See the migration history in Supabase for the exact statements:
+--   promotions_badges_bulk   : badges.manage permission; complimentary flag on memberships/rank_claims (amount >= 0);
+--                              guards keep owners from setting complimentary; admin_promote(ids, kind, plan, months, scope, scope_slug, amount);
+--                              admin_overview revenue excludes complimentary; badges + company_badges tables with RLS and 6 starter badges;
+--                              staff DELETE policies on listing_claims, memberships, verifications, newsletter_subscribers.
+--   guards_security_invoker  : memberships_price_guard and rank_claims_guard run as the caller (so the guards apply).
+--   featured_everywhere      : featured_members(min_level, county_slug, lim, cat_slug) includes staff-featured companies;
+--                              search_packages returns `featured`.

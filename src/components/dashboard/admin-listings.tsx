@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Bulk, RowCheck, SelectAll } from "./bulk";
 import Image from "next/image";
 import { ExternalLink, ImageOff, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +8,7 @@ import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { Pagination } from "@/components/dashboard/pagination";
 import { setListingStatus } from "@/app/actions/admin";
 
-export type AdminListingRow = { id: string; slug: string; name: string; status: string; cover_url: string | null; sub: string; company: string | null; companyId: string | null; companyLive: boolean };
+export type AdminListingRow = { id: string; slug: string; name: string; status: string; cover_url: string | null; sub: string; company: string | null; companyId: string | null; companyLive: boolean; featured?: boolean };
 
 /** Shared Admin table for hotels, vehicles and packages: search, status tabs, publish toggle, edit. */
 export function AdminListings({ kind, title, text, rows, total, page, perPage, params, publicBase }: {
@@ -43,11 +44,20 @@ export function AdminListings({ kind, title, text, rows, total, page, perPage, p
         <button className="h-9 rounded-lg bg-brand px-4 text-sm font-bold text-white">Filter</button>
         {(params.q || params.photo || params.company) && <Link href={base} className="text-sm font-semibold text-muted underline">Clear</Link>}
       </form>
+      <Bulk table={kind} ops={[
+        { op: "set:status:published", label: "Publish" },
+        { op: "set:status:draft", label: "Unpublish" },
+        { op: "set:featured:true", label: "Feature" },
+        { op: "set:featured:false", label: "Unfeature" },
+        { op: "delete", label: "Delete", tone: "danger", confirm: `Permanently delete {n} ${title.toLowerCase()}? This cannot be undone.` },
+      ]}>
       <Panel>
         {rows.length ? (
           <ul className="divide-y divide-[#eceef1]">
+            <li className="flex items-center gap-3 pb-3 text-xs font-bold uppercase tracking-wider text-[#8592a3]"><SelectAll /> Select all on this page</li>
             {rows.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-3 py-3 sm:flex-nowrap">
+                <RowCheck id={r.id} label={r.name} />
                 <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#eef2ec] text-muted">
                   {r.cover_url ? <Image src={r.cover_url} alt="" fill sizes="56px" className="object-cover" /> : <ImageOff className="size-5" />}
                 </span>
@@ -57,6 +67,7 @@ export function AdminListings({ kind, title, text, rows, total, page, perPage, p
                     {r.sub}{r.company && <> · <Link href={`/admin/companies/${r.companyId}`} className="hover:underline">{r.company}</Link></>}{!r.companyLive && " (company not live)"}
                   </span>
                 </span>
+                {r.featured && <Badge variant="solid" className="bg-[#f4b400] text-[#3d2600]">★ Featured</Badge>}
                 <Badge variant={r.status === "published" ? "default" : "muted"}>{r.status === "published" ? "Published" : "Draft"}</Badge>
                 <form action={setListingStatus} className="flex gap-1.5">
                   <input type="hidden" name="table" value={kind} />
@@ -70,6 +81,7 @@ export function AdminListings({ kind, title, text, rows, total, page, perPage, p
           </ul>
         ) : <p className="text-sm text-muted">Nothing matches.</p>}
       </Panel>
+      </Bulk>
       <Pagination total={total} page={page} perPage={perPage} basePath={base} params={params} />
     </>
   );

@@ -25,8 +25,70 @@ export async function moderateCompany(fd: FormData) {
 
 const companyOpPerm: Record<string, string> = { approve: "companies.manage", reject: "companies.manage", pending: "companies.manage", delete: "companies.manage", verify: "companies.verify", unverify: "companies.verify", feature: "listings.feature", unfeature: "listings.feature" };
 
+/** Promotions, badges, blue tick and category changes for many companies at once. */
+async function companyExtraOp(ids: string[], op: string): Promise<{ ok: boolean; message: string } | null> {
+  const [kind, a, b] = op.split(":");
+  const n = `${ids.length} ${ids.length === 1 ? "company" : "companies"}`;
+  const finish = (message: string) => {
+    revalidateTag(PUBLIC_DATA);
+    revalidatePath("/admin", "layout");
+    revalidatePath("/", "layout");
+    return { ok: true, message };
+  };
+  if (kind === "plan" || kind === "unplan" || kind === "top100" || kind === "untop") {
+    const supabase = await requireAdmin("listings.feature");
+    const board = kind === "top100" || kind === "untop" ? (a === "overall" ? { scope: "overall", scope_slug: null } : { scope: a, scope_slug: b ?? null }) : { scope: "overall", scope_slug: null };
+    if (board.scope !== "overall" && !["category", "county"].includes(board.scope)) return { ok: false, message: "Choose a board." };
+    const months = kind === "plan" ? Number(b) || null : null;
+    const { data, error } = await supabase.rpc("admin_promote", {
+      ids, kind, plan: kind === "plan" ? a : null, months: kind === "plan" && a !== "lifetime" ? months : null,
+      scope: board.scope, scope_slug: board.scope_slug, amount: null,
+    });
+    if (error) return { ok: false, message: "We couldn’t apply that promotion." };
+    const done = Number(data ?? 0);
+    return finish(
+      kind === "plan" ? `${done} given the ${a} plan. Their badges and featured placement show straight away.` :
+      kind === "unplan" ? `Complimentary plans removed from ${n}.` :
+      kind === "top100" ? `${done} placed at the top of the board.` : `Complimentary Top 100 places removed for ${n}.`,
+    );
+  }
+  if (kind === "badge" || kind === "unbadge") {
+    const supabase = await requireAdmin("badges.manage");
+    if (!/^[0-9a-f-]{36}$/.test(a ?? "")) return { ok: false, message: "Choose a badge." };
+    const { data: { user } } = await supabase.auth.getUser();
+    const { error } = kind === "badge"
+      ? await supabase.from("company_badges").upsert(ids.map((id) => ({ company_id: id, badge_id: a, awarded_by: user?.id ?? null })), { onConflict: "company_id,badge_id", ignoreDuplicates: true })
+      : await supabase.from("company_badges").delete().in("company_id", ids).eq("badge_id", a);
+    if (error) return { ok: false, message: "We couldn’t update badges." };
+    await audit(`badge.${kind === "badge" ? "award" : "remove"}`, "company_badges", a, { ids });
+    return finish(kind === "badge" ? `Badge awarded to ${n}.` : `Badge removed from ${n}.`);
+  }
+  if (kind === "tick" || kind === "untick") {
+    const supabase = await requireAdmin("companies.verify");
+    const until = kind === "tick" ? new Date(Date.now() + 365 * 864e5).toISOString() : null;
+    const { error } = await supabase.from("companies").update({ verified_until: until }).in("id", ids);
+    if (error) return { ok: false, message: "We couldn’t update the blue tick." };
+    await audit(`company.${kind}`, "companies", null, { ids, until });
+    return finish(kind === "tick" ? `Blue tick given to ${n} for 12 months.` : `Blue tick removed from ${n}.`);
+  }
+  if (kind === "category") {
+    const supabase = await requireAdmin("companies.manage");
+    const cat = Number(a);
+    if (!Number.isInteger(cat)) return { ok: false, message: "Choose a category." };
+    const { error } = await supabase.from("companies").update({ category_id: cat }).in("id", ids);
+    if (error) return { ok: false, message: "We couldn’t change the category." };
+    await audit("company.category", "companies", null, { ids, category: cat });
+    return finish(`Category changed for ${n}.`);
+  }
+  return null;
+}
+
 /** Approve / reject / verify / feature one or many companies. */
 export async function applyCompanyOp(ids: string[], op: string) {
+  ids = ids.filter((x) => /^[0-9a-f-]{36}$/.test(x)).slice(0, 200);
+  if (!ids.length) return { ok: false, message: "Nothing to do." };
+  const extra = await companyExtraOp(ids, op);
+  if (extra) return extra;
   const perm = companyOpPerm[op];
   if (!perm || !ids.length || ids.length > 200) return { ok: false, message: "Nothing to do." };
   const supabase = await requireAdmin(perm);
@@ -280,4 +342,22 @@ export async function deleteCategory(fd: FormData) {
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/categories");
   revalidatePath("/", "layout");
+}
+
+/**
+ * Bulk account type change for customers and company owners. Never touches staff accounts or your own,
+ * and never grants staff access in bulk (that stays a one-by-one decision).
+ */
+export async function bulkUserRole(ids: string[], op: string) {
+  const supabase = await requireAdmin("staff.manage");
+  const role = op.split(":")[1];
+  if (!["customer", "company"].includes(role)) return { ok: false, message: "Choose Customer or Company." };
+  const { data: { user } } = await supabase.auth.getUser();
+  const list = ids.filter((x) => /^[0-9a-f-]{36}$/.test(x) && x !== user?.id).slice(0, 200);
+  const { count, error } = await supabase.from("profiles").update({ role, admin_role: null }, { count: "exact" }).in("id", list).neq("role", "admin");
+  if (error) return { ok: false, message: "We couldn’t change those accounts." };
+  await audit("user.role.bulk", "profiles", null, { ids: list, role });
+  revalidatePath("/admin/users");
+  const skipped = ids.length - (count ?? 0);
+  return { ok: true, message: `${count ?? 0} accounts set to ${role}.${skipped ? ` ${skipped} skipped (staff or your own account).` : ""}` };
 }

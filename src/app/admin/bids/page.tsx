@@ -5,6 +5,8 @@ import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { setBidStatus } from "@/app/actions/admin";
 import { createClient } from "@/lib/supabase/server";
 import { cn, formatDate, formatKes } from "@/lib/utils";
+import { RowCheck, SelectAll } from "@/components/dashboard/bulk";
+import { BulkReview } from "@/components/dashboard/bulk-review";
 
 export default async function AdminBids({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   await requirePerm("finance.view");
@@ -21,18 +23,24 @@ export default async function AdminBids({ searchParams }: { searchParams: Promis
           <Link key={v} href={`?status=${v}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", status === v ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>
         ))}
       </div>
+      <BulkReview kind="rank_claims" ops={[
+        { op: "approve", label: "Confirm paid", confirm: "Confirm payment for {n} bids? They go live on the board." },
+        { op: "reject", label: "Reject" },
+        { op: "delete", label: "Delete", tone: "danger", confirm: "Permanently delete {n} bids?" },
+      ]}>
       <Panel>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
-            <thead><tr className="text-left text-xs uppercase tracking-wider text-muted"><th className="pb-3">Company</th><th className="pb-3">Board</th><th className="pb-3">Amount</th><th className="pb-3">Placed</th><th className="pb-3">Status</th><th className="pb-3 text-right">Action</th></tr></thead>
+            <thead><tr className="text-left text-xs uppercase tracking-wider text-muted"><th className="w-8 pb-3"><SelectAll /></th><th className="pb-3">Company</th><th className="pb-3">Board</th><th className="pb-3">Amount</th><th className="pb-3">Placed</th><th className="pb-3">Status</th><th className="pb-3 text-right">Action</th></tr></thead>
             <tbody>
               {(data ?? []).map((b) => {
                 const c = b.company as { name: string; slug: string; email: string | null; phone: string | null } | null;
                 return (
                   <tr key={b.id} className="border-t border-[#eceef1] align-top">
+                    <td className="py-3.5"><RowCheck id={b.id} label={c?.name} /></td>
                     <td className="py-3"><strong>{c?.name}</strong><span className="block text-xs text-muted">{[c?.email, c?.phone].filter(Boolean).join(" · ")}</span></td>
                     <td className="py-3 capitalize">{b.scope}{b.scope_slug ? `: ${b.scope_slug}` : ""}</td>
-                    <td className="py-3 font-bold">{formatKes(b.amount)}</td>
+                    <td className="py-3 font-bold">{formatKes(b.amount)}{b.complimentary && <span className="block text-[11px] font-semibold text-[#7a4ad8]">Complimentary</span>}</td>
                     <td className="py-3">{formatDate(b.created_at.slice(0, 10))}</td>
                     <td className="py-3"><Badge variant={b.status === "active" ? "default" : b.status === "pending" ? "warning" : "sample"}>{b.status}</Badge>{b.payment_ref && <span className="block text-xs text-muted">Ref {b.payment_ref}</span>}</td>
                     <td className="py-3">
@@ -51,6 +59,7 @@ export default async function AdminBids({ searchParams }: { searchParams: Promis
           {!data?.length && <p className="py-6 text-center text-sm text-muted">No bids here.</p>}
         </div>
       </Panel>
+      </BulkReview>
     </>
   );
 }
