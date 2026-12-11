@@ -54,7 +54,7 @@ export default async function PartnersPage() {
             </div>
           </section>
         ))}
-        <div className="rounded-2xl border border-[#f1d0d2] bg-accent-soft p-8 md:flex md:items-center md:justify-between">
+        <div className="rounded-2xl border border-[#fbd1bd] bg-accent-soft p-8 md:flex md:items-center md:justify-between">
           <div>
             <h2 className="text-2xl font-extrabold">Become a partner</h2>
             <p className="mt-1 text-[#665e50]">Tourism associations, hotels, airlines and service providers: let’s work together.</p>

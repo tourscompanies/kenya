@@ -91,7 +91,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="rounded-full bg-brand-mint px-3 py-1 text-xs font-bold text-brand">{h.hotel_type}</span>
               <Stars n={h.star_rating} />
-              {h.is_sample && <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-[#a51b21]">Sample listing</span>}
+              {h.is_sample && <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-[#b83300]">Sample listing</span>}
             </div>
             <h1 className="mt-2 text-[clamp(30px,4vw,48px)] font-bold leading-[1.08] tracking-[-0.02em]">
               {name}{verified && <VerifiedTick size={28} className="ml-2 -mt-1" />}
@@ -158,7 +158,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
             {point?.lat != null && point.lng != null ? (
               <div className="overflow-hidden rounded-2xl ring-1 ring-line"><DirectoryMap height={340} points={[{ id: h.id, lat: point.lat, lng: point.lng, title: name, subtitle: where }]} /></div>
             ) : (
-              <a href={directions} target="_blank" rel="noopener" className="flex h-40 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#e8f3ec,#f5f8f3)] text-sm font-bold text-brand ring-1 ring-line">Open {name} in Google Maps →</a>
+              <a href={directions} target="_blank" rel="noopener" className="flex h-40 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#e3f4f1,#f5f8f3)] text-sm font-bold text-brand ring-1 ring-line">Open {name} in Google Maps →</a>
             )}
           </Section>
 

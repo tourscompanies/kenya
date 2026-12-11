@@ -7,7 +7,7 @@ export function PageHero({ crumb, title, text, image, children }: { crumb: { hre
     <section className="wrap pt-5">
       <div className="relative isolate overflow-hidden rounded-[28px] px-6 py-10 text-white shadow-[0_24px_50px_-30px_#0b2a1c99] md:px-12 md:py-14">
         <Image src={bg} alt="" fill priority sizes="(max-width:1400px) 100vw, 1400px" className="-z-20 object-cover" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#063b1df2_0%,#063b1dcc_38%,#063b1d40_75%,#063b1d1a)]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#075e53f2_0%,#075e53cc_38%,#075e5340_75%,#075e531a)]" />
         <nav className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-white/75" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-white">Home</Link>
           {crumb.map((c) => (

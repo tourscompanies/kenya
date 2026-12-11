@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { requestPasswordReset, signIn, signUp, type AuthState } from "@/app/actions/auth";
 
 function Notice({ state }: { state: AuthState }) {
-  if (state?.error) return <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#a51b21]" role="alert">{state.error}</p>;
+  if (state?.error) return <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#b83300]" role="alert">{state.error}</p>;
   if (state?.message) return <p className="rounded-lg bg-brand-mint p-3 text-sm text-brand-deep" role="status">{state.message}</p>;
   return null;
 }

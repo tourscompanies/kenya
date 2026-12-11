@@ -72,7 +72,7 @@ export function ReviewForm({ packageId }: { packageId: string }) {
         <Textarea id="rv-body" rows={4} {...register("body")} aria-invalid={!!errors.body} placeholder="What was the trip like? Guide, vehicle, accommodation, value…" />
         {errors.body && <p className="mt-1 text-xs text-accent">{errors.body.message}</p>}
       </div>
-      {err && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#a51b21]" role="alert">{err}</p>}
+      {err && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#b83300]" role="alert">{err}</p>}
       <Button type="submit" disabled={pending}>{pending ? "Posting…" : "Post review"}</Button>
       <p className="text-[11px] text-muted">Reviews are checked before they’re published.</p>
     </form>

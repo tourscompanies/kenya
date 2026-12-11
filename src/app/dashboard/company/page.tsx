@@ -26,9 +26,9 @@ export default async function DashboardHome() {
     return (
       <>
         <PageTitle title={`Welcome${first ? `, ${first}` : ""} 👋`} text="Let’s get your business in front of travellers." />
-        <section className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#0a4f28,#118743)] p-8 text-white md:p-10">
+        <section className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#075e53,#0d9482)] p-8 text-white md:p-10">
           <Rocket className="absolute -right-6 -top-6 size-48 rotate-12 text-white/10" aria-hidden />
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#bfe3cb]">Step 1 of 3</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b9ece3]">Step 1 of 3</p>
           <h2 className="mt-2 max-w-lg text-3xl font-extrabold leading-tight">Create your company profile</h2>
           <p className="mb-6 mt-2 max-w-xl text-white/80">Add your details, services and contact email. Once our team approves it, your profile, tours, stays and cars appear on the site and travellers can enquire for free.</p>
           <Button asChild variant="accent" className="h-12 rounded-xl px-6"><Link href="/dashboard/company/profile">Create company profile <ArrowRight /></Link></Button>
@@ -73,25 +73,25 @@ export default async function DashboardHome() {
   return (
     <>
       {/* Business banner */}
-      <section className="relative isolate mb-6 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#0a4f28_0%,#0d6b35_45%,#118743_100%)] p-6 text-white shadow-[0_24px_48px_-28px_#0a4f28] md:p-8">
-        <span className="absolute -right-16 -top-16 -z-10 size-64 rounded-full bg-[#CF2028]/25 blur-3xl" aria-hidden />
+      <section className="relative isolate mb-6 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#075e53_0%,#0b7b6c_45%,#0d9482_100%)] p-6 text-white shadow-[0_24px_48px_-28px_#075e53] md:p-8">
+        <span className="absolute -right-16 -top-16 -z-10 size-64 rounded-full bg-[#EF4300]/25 blur-3xl" aria-hidden />
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div className="flex min-w-0 items-center gap-4">
-            <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white text-xl font-extrabold text-[#118743] ring-4 ring-white/20">
+            <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white text-xl font-extrabold text-[#0d9482] ring-4 ring-white/20">
               {company.logo_url ? <Image src={company.logo_url} alt="" fill sizes="64px" className="object-cover" /> : company.name.slice(0, 2).toUpperCase()}
             </span>
             <div className="min-w-0">
               <p className="text-sm text-white/75">Welcome back{first ? `, ${first}` : ""} 👋</p>
               <h1 className="flex items-center gap-2 truncate text-[clamp(22px,2.6vw,30px)] font-extrabold leading-tight">{company.name}{verified && <VerifiedTick size={24} />}</h1>
               <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold">
-                <span className={`rounded-full px-2.5 py-1 ${company.status === "approved" ? "bg-white text-[#118743]" : "bg-[#fff4d9] text-[#8a5a00]"}`}>● {statusText[company.status as keyof typeof statusText]}</span>
+                <span className={`rounded-full px-2.5 py-1 ${company.status === "approved" ? "bg-white text-[#0d9482]" : "bg-[#fff4d9] text-[#8a5a00]"}`}>● {statusText[company.status as keyof typeof statusText]}</span>
                 <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1"><Crown className="size-3.5" /> {planName} plan</span>
               </div>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
             {company.status === "approved" && <Link href={`/companies/${company.slug}`} target="_blank" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/15 px-4 text-sm font-bold ring-1 ring-white/25 hover:bg-white/25">View public profile <ExternalLink className="size-4" /></Link>}
-            <Link href="/dashboard/company/packages/new" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#118743] hover:bg-[#eaf6ee]"><Plus className="size-4" /> Add a tour</Link>
+            <Link href="/dashboard/company/packages/new" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#0d9482] hover:bg-[#e3f4f1]"><Plus className="size-4" /> Add a tour</Link>
           </div>
         </div>
       </section>
@@ -124,7 +124,7 @@ export default async function DashboardHome() {
                         <strong className="block truncate text-sm">{e.name}</strong>
                         <span className="block truncate text-xs text-muted">{about}{e.travellers ? ` · ${e.travellers} pax` : ""}{e.travel_date ? ` · ${formatDate(e.travel_date)}` : ""}</span>
                       </span>
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${e.status === "new" ? "bg-[#fff4d9] text-[#b26b00]" : e.status === "replied" ? "bg-[#e6f4eb] text-[#118743]" : "bg-[#f1f3f0] text-[#7b887f]"}`}>{e.status === "new" ? "Reply" : e.status}</span>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${e.status === "new" ? "bg-[#fff4d9] text-[#b26b00]" : e.status === "replied" ? "bg-[#e3f4f1] text-[#0d9482]" : "bg-[#f1f3f0] text-[#7b887f]"}`}>{e.status === "new" ? "Reply" : e.status}</span>
                     </Link>
                   </li>
                 );
@@ -135,7 +135,7 @@ export default async function DashboardHome() {
 
         <Panel title="Profile strength" icon={Sparkles}>
           <div className="mb-4 flex items-center gap-4">
-            <div className="relative grid size-20 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(#118743 ${pct * 3.6}deg, #e9efe7 0deg)` }}>
+            <div className="relative grid size-20 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(#0d9482 ${pct * 3.6}deg, #e9efe7 0deg)` }}>
               <span className="grid size-[64px] place-items-center rounded-full bg-white text-lg font-extrabold">{pct}%</span>
             </div>
             <p className="text-sm text-[#56645b]">{pct === 100 ? "Your profile is complete. Great work!" : "Complete profiles get more enquiries. Finish these steps:"}</p>
@@ -143,8 +143,8 @@ export default async function DashboardHome() {
           <ul className="space-y-1.5">
             {steps.map((s) => (
               <li key={s.label}>
-                <Link href={s.href} className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${s.done ? "text-[#7b887f]" : "bg-[#f8faf7] font-semibold hover:bg-[#eef5ec]"}`}>
-                  <span className={`grid size-6 shrink-0 place-items-center rounded-full ${s.done ? "bg-[#118743] text-white" : "border-2 border-[#cfd9cc]"}`}>{s.done && <Check className="size-3.5" />}</span>
+                <Link href={s.href} className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${s.done ? "text-[#7b887f]" : "bg-[#f8faf7] font-semibold hover:bg-[#e3f4f1]"}`}>
+                  <span className={`grid size-6 shrink-0 place-items-center rounded-full ${s.done ? "bg-[#0d9482] text-white" : "border-2 border-[#cfd9cc]"}`}>{s.done && <Check className="size-3.5" />}</span>
                   <span className={s.done ? "line-through" : ""}>{s.label}</span>
                   {!s.done && <ArrowRight className="ml-auto size-4 text-[#9aa79e]" />}
                 </Link>
@@ -162,7 +162,7 @@ export default async function DashboardHome() {
           <p className="mt-1 text-sm text-[#5c3d00]">{latestPlan.data?.status === "pending" ? `${latestPlan.data.plan} requested, awaiting payment.` : latestPlan.data?.ends_at ? `Renews by ${formatDate(latestPlan.data.ends_at.slice(0, 10))}.` : level >= 2 ? "Your badge and featured placement are live." : "Gold and Platinum appear first with a plan badge."}</p>
           <span className="mt-3 inline-flex items-center gap-1 text-sm font-extrabold">See plans <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
         </Link>
-        <Link href="/dashboard/company/top-100" className="group relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#9b151b,#CF2028)] p-5 text-white shadow-[0_16px_32px_-20px_#CF2028]">
+        <Link href="/dashboard/company/top-100" className="group relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#b83300,#EF4300)] p-5 text-white shadow-[0_16px_32px_-20px_#EF4300]">
           <Trophy className="absolute -right-3 -top-3 size-24 text-white/15" aria-hidden />
           <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-white/80">Top 100</p>
           <p className="mt-1 text-xl font-extrabold">Claim a top rank</p>
@@ -172,7 +172,7 @@ export default async function DashboardHome() {
         <Panel title="Add a listing" icon={Plus}>
           <div className="grid grid-cols-3 gap-2.5">
             {([
-              ["/dashboard/company/packages/new", "Tour", Package, "bg-[#e6f4eb] text-[#118743]"],
+              ["/dashboard/company/packages/new", "Tour", Package, "bg-[#e3f4f1] text-[#0d9482]"],
               ["/dashboard/company/hotels/new", "Stay", BedDouble, "bg-[#e8f1fe] text-[#2f6fd6]"],
               ["/dashboard/company/vehicles/new", "Car", CarFront, "bg-[#fff4d9] text-[#b26b00]"],
             ] as const).map(([href, l, Icon, tone]) => (

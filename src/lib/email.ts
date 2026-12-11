@@ -32,13 +32,13 @@ export async function sendEnquiryEmail(m: EnquiryMail) {
     ["Phone", m.phone],
   ];
   const html = `<div style="font-family:Arial,sans-serif;color:#1a3027;max-width:560px">
-  <h2 style="color:#118743;margin:0 0 12px">New enquiry for ${esc(m.companyName)}</h2>
+  <h2 style="color:#0d9482;margin:0 0 12px">New enquiry for ${esc(m.companyName)}</h2>
   <table style="border-collapse:collapse;width:100%;font-size:14px">${rows
     .filter(([, v]) => v)
     .map(([k, v]) => `<tr><td style="padding:6px 0;color:#65716b;width:140px">${k}</td><td style="padding:6px 0"><strong>${esc(v!)}</strong></td></tr>`)
     .join("")}</table>
   ${m.message ? `<p style="white-space:pre-wrap;background:#f6f6ee;padding:12px;border-radius:8px;font-size:14px">${esc(m.message)}</p>` : ""}
-  <p style="font-size:14px">Reply directly to this email to answer ${esc(m.name)}, or <a href="${m.dashboardUrl}" style="color:#118743">open your dashboard</a>.</p>
+  <p style="font-size:14px">Reply directly to this email to answer ${esc(m.name)}, or <a href="${m.dashboardUrl}" style="color:#0d9482">open your dashboard</a>.</p>
   <p style="font-size:12px;color:#65716b">Sent by Tour Companies Kenya.</p></div>`;
   try {
     const resend = new Resend(key);

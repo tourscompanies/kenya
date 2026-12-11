@@ -121,7 +121,7 @@ export async function CategoryLanding({ cat }: { cat: CategoryPage }) {
           )}
           {total > SHOW && (
             <div className="mt-8 text-center">
-              <Link href={`/companies?cat=${cat.slug}`} className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white shadow-[0_10px_24px_-12px_#118743] hover:-translate-y-0.5">See all {total.toLocaleString()} {lower} <ArrowRight className="size-4" /></Link>
+              <Link href={`/companies?cat=${cat.slug}`} className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white shadow-[0_10px_24px_-12px_#0d9482] hover:-translate-y-0.5">See all {total.toLocaleString()} {lower} <ArrowRight className="size-4" /></Link>
             </div>
           )}
         </section>
@@ -159,7 +159,7 @@ export async function CategoryLanding({ cat }: { cat: CategoryPage }) {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {(allCats ?? []).filter((c) => c.slug !== cat.slug).map((c) => (
               <Link key={c.slug} href={categoryHref(c.slug)} className="flex items-center gap-3 rounded-xl border border-line bg-white p-3.5 transition hover:-translate-y-0.5 hover:border-brand">
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#eaf0e8] text-brand"><CategoryIcon name={c.icon} className="size-5" /></span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#e3f4f1] text-brand"><CategoryIcon name={c.icon} className="size-5" /></span>
                 <strong className="text-sm leading-tight">{c.name} in Kenya</strong>
               </Link>
             ))}

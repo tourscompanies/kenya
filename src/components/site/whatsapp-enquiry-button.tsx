@@ -18,7 +18,7 @@ export function WhatsAppEnquiryButton({ number, companyId, companyName, buildMes
         try { if (companyId) navigator.sendBeacon?.("/api/track", JSON.stringify({ event: "whatsapp_click", company: companyId })); } catch { /* analytics only */ }
       }}
       className={cn(
-        "group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border-[1.5px] border-[#25d366]/40 bg-[#effbf3] px-4 py-3 text-left text-[#0b5e2c] transition hover:-translate-y-0.5 hover:border-[#25d366] hover:bg-[#25d366] hover:text-white hover:shadow-[0_14px_30px_-14px_#25d366] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25d366] focus-visible:ring-offset-2 active:translate-y-0 disabled:pointer-events-none disabled:opacity-60",
+        "group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border-[1.5px] border-[#25d366]/40 bg-[#effbf3] px-4 py-3 text-left text-[#0b7b6c] transition hover:-translate-y-0.5 hover:border-[#25d366] hover:bg-[#25d366] hover:text-white hover:shadow-[0_14px_30px_-14px_#25d366] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25d366] focus-visible:ring-offset-2 active:translate-y-0 disabled:pointer-events-none disabled:opacity-60",
       )}
     >
       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#25d366] text-white transition group-hover:bg-white group-hover:text-[#25d366]">

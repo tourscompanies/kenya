@@ -55,7 +55,7 @@ export function SelectField({ name, label, hint, state, className, options, grou
 export function FormNotice({ state }: { state: FormState }) {
   if (!state?.message) return null;
   return (
-    <p className={`rounded-lg p-3 text-sm ${state.ok ? "bg-brand-mint text-brand-deep" : "bg-accent-soft text-[#a51b21]"}`} role={state.ok ? "status" : "alert"}>
+    <p className={`rounded-lg p-3 text-sm ${state.ok ? "bg-brand-mint text-brand-deep" : "bg-accent-soft text-[#b83300]"}`} role={state.ok ? "status" : "alert"}>
       {state.message}
     </p>
   );
@@ -166,7 +166,7 @@ export function MultiImageUpload({ name, label, userId, defaultValue = [], max =
 export function CheckField({ name, label, defaultChecked, hint }: { name: string; label: string; defaultChecked?: boolean; hint?: string }) {
   return (
     <label className="flex cursor-pointer items-start gap-2.5 text-sm">
-      <input type="checkbox" name={name} value="on" defaultChecked={defaultChecked} className="mt-0.5 size-4 accent-[#118743]" />
+      <input type="checkbox" name={name} value="on" defaultChecked={defaultChecked} className="mt-0.5 size-4 accent-[#0d9482]" />
       <span><span className="font-semibold">{label}</span>{hint && <span className="block text-xs text-muted">{hint}</span>}</span>
     </label>
   );

@@ -85,7 +85,7 @@ export function ClaimBar(p: Props) {
               {hits.length ? hits.map((h) => (
                 <li key={h.id}>
                   <button type="button" onClick={() => { setPicked(h); setQ(h.name); setOpen(false); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-brand-mint">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#eaf0e8] text-sm font-bold text-brand">{h.name.slice(0, 1)}</span>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#e3f4f1] text-sm font-bold text-brand">{h.name.slice(0, 1)}</span>
                     <span className="min-w-0 flex-1"><strong className="block truncate text-sm">{h.name}</strong><span className="text-xs text-muted">{[h.category, h.place].filter(Boolean).join(" · ")}</span></span>
                     {h.mine ? <span className="text-[11px] font-bold text-brand">Yours</span> : !h.claimed ? <span className="text-[11px] font-bold text-accent">Unclaimed</span> : null}
                   </button>
@@ -108,15 +108,15 @@ export function ClaimBar(p: Props) {
         </label>
 
         {p.signedIn ? (
-          <button disabled={!ready || pending} className="h-14 rounded-2xl bg-accent px-7 text-[15px] font-bold text-white shadow-[0_10px_24px_-12px_#cf2028] transition hover:bg-[#b51c23] disabled:bg-[#efb0b3] disabled:shadow-none">{pending ? "Sending…" : "Claim rank"}</button>
+          <button disabled={!ready || pending} className="h-14 rounded-2xl bg-accent px-7 text-[15px] font-bold text-white shadow-[0_10px_24px_-12px_#ef4300] transition hover:bg-[#d23b00] disabled:bg-[#fbd1bd] disabled:shadow-none">{pending ? "Sending…" : "Claim rank"}</button>
         ) : (
-          <Link href="/login?next=/top-companies%23claim" className="flex h-14 items-center justify-center rounded-2xl bg-accent px-7 text-[15px] font-bold text-white hover:bg-[#b51c23]">Claim rank</Link>
+          <Link href="/login?next=/top-companies%23claim" className="flex h-14 items-center justify-center rounded-2xl bg-accent px-7 text-[15px] font-bold text-white hover:bg-[#d23b00]">Claim rank</Link>
         )}
       </div>
 
       <div className="mt-3 min-h-5 text-center text-sm">
         {state?.message ? (
-          <p className={cn("inline-block rounded-xl px-4 py-2", state.ok ? "bg-brand-mint text-brand-deep" : "bg-accent-soft text-[#a51b21]")} role="status">{state.message}</p>
+          <p className={cn("inline-block rounded-xl px-4 py-2", state.ok ? "bg-brand-mint text-brand-deep" : "bg-accent-soft text-[#b83300]")} role="status">{state.message}</p>
         ) : !p.signedIn ? (
           <p className="text-muted">Sign in with your business account to claim a rank. Not listed yet? <Link href="/get-listed" className="font-bold text-brand underline">List your business free</Link>.</p>
         ) : picked && !picked.mine ? (

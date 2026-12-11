@@ -203,7 +203,7 @@ export default async function HomePage() {
             <div className="mt-5 flex flex-wrap gap-3">
               <Link
                 href="/counties"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white shadow-[0_10px_24px_-10px_#118743] transition hover:bg-[#0c7037]"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white shadow-[0_10px_24px_-10px_#0d9482] transition hover:bg-[#0b7b6c]"
               >
                 Explore destinations <ArrowRight className="size-4" />
               </Link>
@@ -262,13 +262,13 @@ export default async function HomePage() {
               ShieldCheck,
               "Licence information",
               "Check before you book",
-              "bg-[#e6f3ea] text-brand",
+              "bg-[#e3f4f1] text-brand",
             ],
             [
               MessageSquare,
               "Direct enquiries",
               "Talk to the operator",
-              "bg-[#fdeaea] text-accent",
+              "bg-[#fdeee6] text-accent",
             ],
             [
               BadgeCheck,
@@ -325,7 +325,7 @@ export default async function HomePage() {
                 href={categoryHref(c.slug)}
                 className="flex min-h-[130px] flex-col items-start rounded-xl border border-line bg-white px-4 py-5 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-soft md:min-h-[150px]"
               >
-                <span className="mb-3.5 grid size-[43px] place-items-center rounded-[11px] bg-[#eaf0e8] text-brand">
+                <span className="mb-3.5 grid size-[43px] place-items-center rounded-[11px] bg-[#e3f4f1] text-brand">
                   <CategoryIcon name={c.icon} className="size-6" />
                 </span>
                 <strong className="text-sm">{c.name}</strong>
@@ -364,7 +364,7 @@ export default async function HomePage() {
         <div className="wrap grid gap-4 lg:grid-cols-[1.15fr_2fr]">
           <Link
             href="/packages"
-            className="group relative isolate flex min-h-[250px] flex-col overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#0b5a2e,#118743_55%,#1aa057)] p-7 text-white"
+            className="group relative isolate flex min-h-[250px] flex-col overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#0b7b6c,#0d9482_55%,#14b8a0)] p-7 text-white"
           >
             <Plane className="absolute right-8 top-8 -z-10 size-24 -rotate-12 text-white/20 transition duration-500 group-hover:translate-x-2" />
             <svg
@@ -382,7 +382,7 @@ export default async function HomePage() {
                 fill="none"
               />
             </svg>
-            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#bfe3cb]">
+            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#b9ece3]">
               Handpicked by our team
             </span>
             <h2 className="mt-2 text-[clamp(30px,3vw,40px)] font-extrabold leading-tight">
@@ -542,7 +542,7 @@ export default async function HomePage() {
               <h2 className="my-3 text-[clamp(30px,3.3vw,46px)] font-extrabold">
                 Not sure which company to choose?
               </h2>
-              <p className="mb-6 max-w-[540px] text-[#d4e2d6]">
+              <p className="mb-6 max-w-[540px] text-[#cfe7e2]">
                 Browse packages from different companies side by side, then send
                 an enquiry straight to the operators that fit your trip.
               </p>
@@ -685,7 +685,7 @@ export default async function HomePage() {
 
       <section className="pb-4" id="business">
         <div className="wrap grid gap-5 lg:grid-cols-2">
-          <div className="flex flex-col items-start justify-between gap-5 rounded-[22px] border border-[#f1d0d2] bg-accent-soft p-7 md:p-9">
+          <div className="flex flex-col items-start justify-between gap-5 rounded-[22px] border border-[#fbd1bd] bg-accent-soft p-7 md:p-9">
             <div>
               <span className="eyebrow">For tourism businesses</span>
               <h2 className="mb-2 mt-1.5 text-[clamp(24px,2.4vw,30px)] font-extrabold leading-tight">
@@ -703,7 +703,7 @@ export default async function HomePage() {
               </Link>
             </Button>
           </div>
-          <div className="relative isolate flex flex-col justify-between gap-5 overflow-hidden rounded-[22px] bg-[linear-gradient(120deg,#8f1218,#cf2028_55%,#e2474e)] p-7 text-white md:p-9">
+          <div className="relative isolate flex flex-col justify-between gap-5 overflow-hidden rounded-[22px] bg-[linear-gradient(120deg,#b83300,#ef4300_55%,#ff6a2b)] p-7 text-white md:p-9">
             <Palmtree className="absolute -bottom-4 right-4 -z-10 size-40 text-white/15" />
             <div>
               <span className="eyebrow text-white/80">Newsletter</span>

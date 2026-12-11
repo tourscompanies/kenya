@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 const GRADIENTS = [
   "linear-gradient(135deg,#0f3b5f 0%,#2a8a9a 100%)", // deep blue to teal
   "linear-gradient(135deg,#ff7a45 0%,#ffb27a 100%)", // orange
-  "linear-gradient(135deg,#0b5e33 0%,#22a35a 100%)", // brand green
+  "linear-gradient(135deg,#0b7b6c 0%,#22a35a 100%)", // brand green
   "linear-gradient(135deg,#8f1a20 0%,#e0484f 100%)", // brand red
   "linear-gradient(135deg,#3b2a78 0%,#7b61d1 100%)", // purple
   "linear-gradient(135deg,#9a6400 0%,#f0b429 100%)", // gold

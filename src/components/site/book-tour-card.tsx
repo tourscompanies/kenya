@@ -30,9 +30,9 @@ function Counter({ label, hint, price, value, onChange, min = 0, max }: { label:
         <p className="text-xs text-muted">{price}</p>
       </div>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} className="grid size-8 place-items-center rounded-full border border-line bg-[#f0f7f1] text-brand transition hover:border-brand disabled:opacity-30" aria-label={`Fewer ${label.toLowerCase()}`}><Minus className="size-3.5" /></button>
+        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} className="grid size-8 place-items-center rounded-full border border-line bg-[#e9f6f3] text-brand transition hover:border-brand disabled:opacity-30" aria-label={`Fewer ${label.toLowerCase()}`}><Minus className="size-3.5" /></button>
         <span className="w-5 text-center font-bold" aria-live="polite">{value}</span>
-        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} className="grid size-8 place-items-center rounded-full border border-line bg-[#f0f7f1] text-brand transition hover:border-brand disabled:opacity-30" aria-label={`More ${label.toLowerCase()}`}><Plus className="size-3.5" /></button>
+        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} className="grid size-8 place-items-center rounded-full border border-line bg-[#e9f6f3] text-brand transition hover:border-brand disabled:opacity-30" aria-label={`More ${label.toLowerCase()}`}><Plus className="size-3.5" /></button>
       </div>
     </div>
   );
@@ -128,7 +128,7 @@ export function BookTourCard(p: Props) {
               <div className="space-y-2">
                 {p.extras.map((e) => (
                   <label key={e.name} className="flex cursor-pointer items-start gap-2.5 text-sm">
-                    <input type="checkbox" className="mt-0.5 size-4 accent-[#118743]" checked={chosen.includes(e.name)} onChange={(ev) => setChosen((c) => (ev.target.checked ? [...c, e.name] : c.filter((x) => x !== e.name)))} />
+                    <input type="checkbox" className="mt-0.5 size-4 accent-[#0d9482]" checked={chosen.includes(e.name)} onChange={(ev) => setChosen((c) => (ev.target.checked ? [...c, e.name] : c.filter((x) => x !== e.name)))} />
                     <span className="flex-1">{e.name}</span>
                     <span className="whitespace-nowrap text-xs font-bold text-muted">{formatKes(e.price, p.currency)} / {e.per}</span>
                   </label>
@@ -170,11 +170,11 @@ export function BookTourCard(p: Props) {
           )}
         >
           <button type="button" onClick={() => setStep("tickets")} className="text-sm font-bold text-brand hover:underline">← Change tickets</button>
-          <div className="rounded-xl bg-[#f0f7f1] p-3 text-sm">
+          <div className="rounded-xl bg-[#e9f6f3] p-3 text-sm">
             <p className="font-bold">{dateText}</p>
             <p className="text-muted">{people} traveller{people === 1 ? "" : "s"}{chosen.length ? ` · ${chosen.length} extra${chosen.length === 1 ? "" : "s"}` : ""} · {formatKes(total, p.currency)}</p>
           </div>
-          {p.isSample && <p className="rounded-lg bg-accent-soft p-3 text-xs text-[#a51b21]">This is a sample offer, so nothing will be sent.</p>}
+          {p.isSample && <p className="rounded-lg bg-accent-soft p-3 text-xs text-[#b83300]">This is a sample offer, so nothing will be sent.</p>}
           <div className="hidden" aria-hidden><input tabIndex={-1} autoComplete="off" {...register("website")} /></div>
           <div>
             <Label htmlFor="bk-name">Full name</Label>
@@ -195,7 +195,7 @@ export function BookTourCard(p: Props) {
             <Label htmlFor="bk-msg">Notes (optional)</Label>
             <Textarea id="bk-msg" rows={3} placeholder="Pick-up point, dietary needs, room arrangement…" {...register("message")} />
           </div>
-          {serverError && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#a51b21]" role="alert">{serverError}</p>}
+          {serverError && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#b83300]" role="alert">{serverError}</p>}
           <Button type="submit" variant="accent" className="h-12 w-full rounded-xl" disabled={pending}>{pending ? "Sending…" : "Send booking request"}</Button>
           {waNum && (
             <WhatsAppEnquiryButton
@@ -211,7 +211,7 @@ export function BookTourCard(p: Props) {
         </form>
       )}
       {p.operator && (
-        <div className="flex items-center gap-3 border-t border-line bg-[#f0f7f1] px-6 py-4">
+        <div className="flex items-center gap-3 border-t border-line bg-[#e9f6f3] px-6 py-4">
           <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-brand text-lg font-bold text-white">
             {p.operator.logo ? <Image src={p.operator.logo} alt="" fill sizes="48px" className="object-cover" /> : p.operator.name.slice(0, 1)}
           </span>

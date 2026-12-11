@@ -145,7 +145,7 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
                       <p className="line-clamp-2 text-sm text-muted">{r.tagline}</p>
                       <p className="mt-3 text-2xl font-extrabold text-brand">{formatKes(r.amount)}</p>
                       <p className="text-xs text-muted">{r.category ?? ""}{r.location ? ` · ${r.location}` : ""}</p>
-                      {r.is_sample && <span className="mt-2 inline-block rounded bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-[#a51b21]">Sample</span>}
+                      {r.is_sample && <span className="mt-2 inline-block rounded bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-[#b83300]">Sample</span>}
                       <Link href={boardHref(boardParam, `&claim=${r.place}#claim`)} className="mt-4 flex min-h-10 items-center justify-center rounded-[9px] border border-brand px-2 text-center text-xs font-bold text-brand hover:bg-brand-mint">
                         Claim #{r.place} for {formatKes(Math.max(100, r.amount + 1))}
                       </Link>
@@ -161,7 +161,7 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
                     <div className="min-w-0 flex-1">
                       <Link href={`/companies/${r.slug}`} className="font-extrabold hover:underline">{r.name}</Link>
                       {badges.get(r.company_id)?.verified && <VerifiedTick size={16} className="ml-1 -mt-0.5" />}
-                      {r.is_sample && <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold text-[#a51b21]">Sample</span>}
+                      {r.is_sample && <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold text-[#b83300]">Sample</span>}
                       <p className="truncate text-xs text-muted">{r.tagline}</p>
                       <p className="flex items-center gap-1 text-[11px] text-muted"><MapPin className="size-3" /> {r.location ?? "Kenya"} · {r.category} · {ago(r.last_claim)}</p>
                     </div>

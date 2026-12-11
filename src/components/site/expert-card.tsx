@@ -7,7 +7,7 @@ import { waLink } from "@/lib/utils";
 export function ExpertCard({ e }: { e: Expert }) {
   const wa = e.whatsapp ? waLink(e.whatsapp, `Hello ${e.name.split(" ")[0]}, I found you on Tour Companies in Kenya and would like help planning a trip.`) : null;
   return (
-    <article className="flex flex-col rounded-2xl border border-line bg-white p-5 text-center shadow-[0_4px_18px_#095a2d09]">
+    <article className="flex flex-col rounded-2xl border border-line bg-white p-5 text-center shadow-[0_4px_18px_#075e5309]">
       <div className="relative mx-auto size-24 overflow-hidden rounded-full bg-brand-mint ring-4 ring-white shadow">
         {e.photo_url ? <Image src={e.photo_url} alt={e.name} fill sizes="96px" className="object-cover" /> : <UserRound className="absolute inset-0 m-auto size-12 text-brand/60" />}
       </div>
@@ -22,7 +22,7 @@ export function ExpertCard({ e }: { e: Expert }) {
       {e.languages.length > 0 && <p className="mt-2 text-[11px] text-muted">Speaks {e.languages.join(", ")}</p>}
       <div className="mt-auto space-y-2 pt-4 text-sm">
         {e.is_sample && !e.whatsapp && !e.phone ? (
-          <p className="rounded-lg bg-accent-soft px-3 py-2 text-xs text-[#a51b21]">Sample profile: no contact details</p>
+          <p className="rounded-lg bg-accent-soft px-3 py-2 text-xs text-[#b83300]">Sample profile: no contact details</p>
         ) : null}
         {wa && (
           <a href={wa} target="_blank" rel="noopener" className="flex h-10 items-center justify-center gap-2 rounded-[9px] bg-[#25d366] font-bold text-white hover:bg-[#1ebe5b]">

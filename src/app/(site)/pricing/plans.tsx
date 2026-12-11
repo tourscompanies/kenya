@@ -23,7 +23,7 @@ export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: bool
         </div>
       </div>
       {state?.message && (
-        <p className={cn("mx-auto mb-6 max-w-2xl rounded-xl p-4 text-center text-sm font-semibold", state.ok ? "bg-brand-mint text-brand-deep" : "bg-accent-soft text-[#a51b21]")} role="status">
+        <p className={cn("mx-auto mb-6 max-w-2xl rounded-xl p-4 text-center text-sm font-semibold", state.ok ? "bg-brand-mint text-brand-deep" : "bg-accent-soft text-[#b83300]")} role="status">
           {state.message} {state.needAuth && <Link href="/login?next=/pricing" className="underline">Sign in</Link>}
         </p>
       )}
@@ -34,7 +34,7 @@ export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: bool
           const monthly = p.id === "free" || lifetime ? null : Math.round(total / per.months);
           const isCurrent = current === p.name;
           return (
-            <article key={p.id} className={cn("relative flex flex-col rounded-[22px] border bg-white p-6", p.highlight ? "border-accent shadow-[0_20px_44px_-26px_#cf2028]" : lifetime ? "border-[#f4b400]" : "border-line")}>
+            <article key={p.id} className={cn("relative flex flex-col rounded-[22px] border bg-white p-6", p.highlight ? "border-accent shadow-[0_20px_44px_-26px_#ef4300]" : lifetime ? "border-[#f4b400]" : "border-line")}>
               {p.badge && <span className={cn("absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider", p.highlight ? "bg-accent text-white" : lifetime ? "bg-[#f4b400] text-[#3d2600]" : "bg-[#14231a] text-white")}>{p.badge}</span>}
               <h2 className="flex items-center gap-1.5 text-xl font-extrabold">{lifetime && <Crown className="size-5 text-[#e0a100]" />}{p.name}</h2>
               <p className="mt-0.5 min-h-10 text-sm text-muted">{p.tagline}</p>
@@ -46,11 +46,11 @@ export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: bool
                 {p.id === "free" ? (
                   <Link href={hasCompany ? "/dashboard/company" : "/get-listed"} className="flex h-11 items-center justify-center rounded-xl border border-line text-sm font-bold hover:border-brand">{isCurrent || hasCompany ? "Your current plan" : "Get listed free"}</Link>
                 ) : !signedIn ? (
-                  <Link href="/login?next=/pricing" className={cn("flex h-11 items-center justify-center rounded-xl text-sm font-bold text-white", p.highlight ? "bg-accent hover:bg-[#b51c23]" : "bg-[#14231a] hover:bg-black")}>{lifetime ? "Buy lifetime" : `Upgrade to ${p.name}`}</Link>
+                  <Link href="/login?next=/pricing" className={cn("flex h-11 items-center justify-center rounded-xl text-sm font-bold text-white", p.highlight ? "bg-accent hover:bg-[#d23b00]" : "bg-[#14231a] hover:bg-black")}>{lifetime ? "Buy lifetime" : `Upgrade to ${p.name}`}</Link>
                 ) : !hasCompany ? (
                   <Link href="/get-listed" className="flex h-11 items-center justify-center rounded-xl border border-line text-sm font-bold hover:border-brand">List your business first</Link>
                 ) : (
-                  <button disabled={pending || isCurrent} className={cn("flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold text-white disabled:opacity-60", p.highlight ? "bg-accent hover:bg-[#b51c23]" : lifetime ? "bg-[linear-gradient(135deg,#f4b400,#e08a00)] text-[#3d2600]" : "bg-[#14231a] hover:bg-black")}>
+                  <button disabled={pending || isCurrent} className={cn("flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold text-white disabled:opacity-60", p.highlight ? "bg-accent hover:bg-[#d23b00]" : lifetime ? "bg-[linear-gradient(135deg,#f4b400,#e08a00)] text-[#3d2600]" : "bg-[#14231a] hover:bg-black")}>
                     {pending && chosen === p.id ? <Loader2 className="size-4 animate-spin" /> : null}
                     {isCurrent ? "Current plan" : lifetime ? "Buy lifetime" : `Upgrade to ${p.name}`}
                   </button>

@@ -36,7 +36,7 @@ function greeting() {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
-const STATUS = { new: { label: "Sent, waiting for reply", cls: "bg-[#fff4d9] text-[#8a5a00]", step: 1 }, replied: { label: "Company replied", cls: "bg-[#e6f4eb] text-[#118743]", step: 2 }, closed: { label: "Closed", cls: "bg-[#f1f3f0] text-[#7b887f]", step: 3 } } as const;
+const STATUS = { new: { label: "Sent, waiting for reply", cls: "bg-[#fff4d9] text-[#8a5a00]", step: 1 }, replied: { label: "Company replied", cls: "bg-[#e3f4f1] text-[#0d9482]", step: 2 }, closed: { label: "Closed", cls: "bg-[#f1f3f0] text-[#7b887f]", step: 3 } } as const;
 
 export default async function CustomerHome() {
   const v = (await getViewer())!;
@@ -82,22 +82,22 @@ export default async function CustomerHome() {
   return (
     <div className="min-w-0 space-y-6">
       {/* Hero */}
-      <section className="relative isolate overflow-hidden rounded-[32px] bg-[#0a3b20] text-white shadow-[0_30px_60px_-36px_#0a3b20]">
+      <section className="relative isolate overflow-hidden rounded-[32px] bg-[#064b43] text-white shadow-[0_30px_60px_-36px_#064b43]">
         {hero && <Image src={hero.image} alt={`${hero.name} County`} fill priority sizes="(max-width:1024px) 100vw, 1150px" className="-z-20 object-cover" />}
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,#062a15f2_0%,#0a3b20cc_40%,#0a3b2040_75%,#0a3b2010_100%)]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,#04302af2_0%,#064b43cc_40%,#064b4340_75%,#064b4310_100%)]" />
         <div className="grid grid-cols-1 gap-6 p-5 sm:p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0 max-w-xl">
-            <p className="text-sm font-semibold text-[#bfe3cb]">{greeting()}, {first} 👋</p>
+            <p className="text-sm font-semibold text-[#b9ece3]">{greeting()}, {first} 👋</p>
             <h1 className="mt-1 text-[clamp(30px,4vw,48px)] font-extrabold leading-[1.05] tracking-[-0.03em]">Where to next?</h1>
             <p className="mt-2 text-white/80">Compare tours, stays and car hire from Kenyan businesses, and enquire for free.</p>
             <form action="/companies" className="mt-6 flex w-full max-w-lg items-center gap-2 rounded-2xl bg-white p-1.5 shadow-[0_16px_32px_-16px_#000]">
               <Search className="ml-2.5 size-5 shrink-0 text-[#8a978e]" />
               <input name="q" placeholder="Maasai Mara, Diani, a company…" aria-label="Search" className="min-w-0 flex-1 bg-transparent px-1 text-sm text-[#14231a] outline-none placeholder:text-[#9aa79e]" />
-              <button className="h-11 shrink-0 rounded-xl bg-[#CF2028] px-4 text-sm font-bold text-white transition hover:bg-[#b51c23] sm:px-5">Search</button>
+              <button className="h-11 shrink-0 rounded-xl bg-[#EF4300] px-4 text-sm font-bold text-white transition hover:bg-[#d23b00] sm:px-5">Search</button>
             </form>
             <div className="mt-4 flex flex-wrap gap-2">
               {([["/packages", "Tours", Compass], ["/hotels", "Hotels", BedDouble], ["/car-hire", "Car hire", CarFront], [categoryHref("air-charter"), "Flights", Plane]] as const).map(([h, l, Icon]) => (
-                <Link key={h} href={h} className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold ring-1 ring-white/25 backdrop-blur transition hover:bg-white hover:text-[#118743]">
+                <Link key={h} href={h} className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold ring-1 ring-white/25 backdrop-blur transition hover:bg-white hover:text-[#0d9482]">
                   <Icon className="size-4" /> {l}
                 </Link>
               ))}
@@ -111,8 +111,8 @@ export default async function CustomerHome() {
               </div>
             )}
             {hero && (
-              <Link href={`/counties/${hero.slug}`} className="group rounded-2xl bg-[#062a15]/55 p-3 pr-4 ring-1 ring-white/20 backdrop-blur-md transition hover:bg-[#062a15]/70">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#bfe3cb]">Featured destination</p>
+              <Link href={`/counties/${hero.slug}`} className="group rounded-2xl bg-[#04302a]/55 p-3 pr-4 ring-1 ring-white/20 backdrop-blur-md transition hover:bg-[#04302a]/70">
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#b9ece3]">Featured destination</p>
                 <p className="flex items-center gap-1 text-lg font-extrabold">{hero.name} County <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></p>
                 <p className="text-xs text-white/75">{hero.companies} companies · {hero.hotels} stays · {hero.tours} tours</p>
               </Link>
@@ -124,9 +124,9 @@ export default async function CustomerHome() {
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {([
-          ["/dashboard/customer/enquiries", "Trips & enquiries", enquiries.length, Inbox, "bg-[#e6f4eb] text-[#118743]"],
+          ["/dashboard/customer/enquiries", "Trips & enquiries", enquiries.length, Inbox, "bg-[#e3f4f1] text-[#0d9482]"],
           ["/dashboard/customer/enquiries", "Replies received", replied, MessageCircle, "bg-[#e8f1fe] text-[#2f6fd6]"],
-          ["/dashboard/customer/saved", "Saved places", saved.length, Heart, "bg-[#fdecec] text-[#CF2028]"],
+          ["/dashboard/customer/saved", "Saved places", saved.length, Heart, "bg-[#fdeee6] text-[#EF4300]"],
           ["/dashboard/customer/reviews", "Reviews written", reviews.count ?? 0, Star, "bg-[#fff4d9] text-[#b26b00]"],
         ] as const).map(([h, l, val, Icon, tone]) => (
           <Link key={l} href={h} className="group flex items-center gap-3 rounded-2xl bg-white p-3.5 ring-1 sm:p-4 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40] transition hover:-translate-y-0.5">
@@ -141,28 +141,28 @@ export default async function CustomerHome() {
         <section className="overflow-hidden rounded-[28px] bg-white ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]">
           <div className="flex items-center justify-between px-6 pt-5">
             <h2 className="text-lg font-extrabold">{upcoming.length ? "Your next trip" : "Latest request"}</h2>
-            <Link href="/dashboard/customer/enquiries" className="inline-flex items-center gap-1 rounded-full bg-[#f1f5f0] px-3 py-1 text-xs font-bold text-[#118743] hover:bg-[#118743] hover:text-white">All trips <ArrowUpRight className="size-3.5" /></Link>
+            <Link href="/dashboard/customer/enquiries" className="inline-flex items-center gap-1 rounded-full bg-[#f1f5f0] px-3 py-1 text-xs font-bold text-[#0d9482] hover:bg-[#0d9482] hover:text-white">All trips <ArrowUpRight className="size-3.5" /></Link>
           </div>
           {next ? (
             <div className="grid gap-5 p-6 md:grid-cols-[220px_1fr]">
-              <Link href={href(next)} className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-[#e6f4eb] md:aspect-auto md:min-h-[200px]">
+              <Link href={href(next)} className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-[#e3f4f1] md:aspect-auto md:min-h-[200px]">
                 {nextImage ? <Image src={nextImage} alt="" fill sizes="220px" className="object-cover" /> : <InitialsCover name={title(next)} size="sm" />}
-                {daysTo != null && <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-[#CF2028] shadow">{daysTo === 0 ? "Today!" : `In ${daysTo} day${daysTo === 1 ? "" : "s"}`}</span>}
+                {daysTo != null && <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-[#EF4300] shadow">{daysTo === 0 ? "Today!" : `In ${daysTo} day${daysTo === 1 ? "" : "s"}`}</span>}
               </Link>
               <div className="flex min-w-0 flex-col">
                 <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#9aa79e]">{next.kind === "booking" ? "Booking request" : "Enquiry"} · {next.company?.name}</span>
-                <Link href={href(next)} className="mt-1 text-xl font-extrabold leading-snug hover:text-[#118743]">{title(next)}</Link>
+                <Link href={href(next)} className="mt-1 text-xl font-extrabold leading-snug hover:text-[#0d9482]">{title(next)}</Link>
                 <div className="mt-3 flex flex-wrap gap-2 text-sm text-[#56645b]">
-                  {next.travel_date && <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f4f6f1] px-2.5 py-1"><CalendarDays className="size-4 text-[#118743]" /> {formatDate(next.travel_date)}</span>}
-                  {next.travellers && <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f4f6f1] px-2.5 py-1"><Users className="size-4 text-[#118743]" /> {next.travellers} travellers</span>}
+                  {next.travel_date && <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f4f6f1] px-2.5 py-1"><CalendarDays className="size-4 text-[#0d9482]" /> {formatDate(next.travel_date)}</span>}
+                  {next.travellers && <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f4f6f1] px-2.5 py-1"><Users className="size-4 text-[#0d9482]" /> {next.travellers} travellers</span>}
                 </div>
                 {/* Progress: sent → replied → closed */}
                 <ol className="mt-5 grid grid-cols-3 gap-2 text-[11px] font-bold">
                   {["Request sent", "Company replied", "Trip settled"].map((s, i) => {
                     const step = STATUS[next.status as keyof typeof STATUS]?.step ?? 1;
                     return (
-                      <li key={s} className={i < step ? "text-[#118743]" : "text-[#a3afa6]"}>
-                        <span className={`mb-1.5 block h-1.5 rounded-full ${i < step ? "bg-[#118743]" : "bg-[#e7ece5]"}`} />
+                      <li key={s} className={i < step ? "text-[#0d9482]" : "text-[#a3afa6]"}>
+                        <span className={`mb-1.5 block h-1.5 rounded-full ${i < step ? "bg-[#0d9482]" : "bg-[#e7ece5]"}`} />
                         {s}
                       </li>
                     );
@@ -172,16 +172,16 @@ export default async function CustomerHome() {
                   {wa && (
                     <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${next.company?.name}, about my request: ${title(next)}`)}`} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#25d366] px-4 text-sm font-bold text-white hover:bg-[#1ebe5b]"><MessageCircle className="size-4" /> Chat on WhatsApp</a>
                   )}
-                  <Link href={href(next)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#f1f5f0] px-4 text-sm font-bold text-[#118743] hover:bg-[#e3efe1]">View listing <ArrowRight className="size-4" /></Link>
+                  <Link href={href(next)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#f1f5f0] px-4 text-sm font-bold text-[#0d9482] hover:bg-[#d5eee9]">View listing <ArrowRight className="size-4" /></Link>
                 </div>
               </div>
             </div>
           ) : (
             <div className="m-6 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[#dbe3d8] bg-[#fafbf9] px-6 py-10 text-center">
-              <span className="grid size-14 place-items-center rounded-full bg-[#e6f4eb] text-[#118743]"><Send className="size-6" /></span>
+              <span className="grid size-14 place-items-center rounded-full bg-[#e3f4f1] text-[#0d9482]"><Send className="size-6" /></span>
               <p className="text-lg font-extrabold">Plan your first trip</p>
               <p className="max-w-sm text-sm text-[#7b887f]">Send an enquiry from any tour, hotel or car while signed in and it will show up here with its status.</p>
-              <Link href="/packages" className="mt-1 inline-flex h-11 items-center gap-2 rounded-xl bg-[#118743] px-5 text-sm font-bold text-white hover:bg-[#0d6b35]">Browse tours <ArrowRight className="size-4" /></Link>
+              <Link href="/packages" className="mt-1 inline-flex h-11 items-center gap-2 rounded-xl bg-[#0d9482] px-5 text-sm font-bold text-white hover:bg-[#0b7b6c]">Browse tours <ArrowRight className="size-4" /></Link>
             </div>
           )}
         </section>
@@ -195,7 +195,7 @@ export default async function CustomerHome() {
                 return (
                   <li key={e.id}>
                     <Link href="/dashboard/customer/enquiries" className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition hover:bg-[#f5f8f4]">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f4f6f1] text-[#118743]">{e.hotel ? <BedDouble className="size-5" /> : e.vehicle ? <CarFront className="size-5" /> : <Compass className="size-5" />}</span>
+                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f4f6f1] text-[#0d9482]">{e.hotel ? <BedDouble className="size-5" /> : e.vehicle ? <CarFront className="size-5" /> : <Compass className="size-5" />}</span>
                       <span className="min-w-0 flex-1">
                         <strong className="block truncate text-sm">{title(e)}</strong>
                         <span className="block truncate text-xs text-[#7b887f]">{e.company?.name} · {formatDate(e.created_at.slice(0, 10))}</span>
@@ -227,17 +227,17 @@ export default async function CustomerHome() {
               const b = featuredBadges.get(f.id);
               return (
                 <Link key={f.id} href={`/companies/${f.slug}`} className="group overflow-hidden rounded-[22px] bg-white ring-1 ring-[#f1d58a] shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-20px_#e0a100]">
-                  <div className="relative h-32 bg-[linear-gradient(135deg,#0f3d26,#118743)]">
+                  <div className="relative h-32 bg-[linear-gradient(135deg,#064b43,#0d9482)]">
                     {f.cover_url ? <Image src={f.cover_url} alt="" fill sizes="(max-width:640px) 100vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={f.name} size="sm" />}
                     <span className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider shadow ${f.plan_level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]"}`}><Crown className="size-3" /> {f.plan_level >= 3 ? "Platinum" : "Gold"}</span>
                   </div>
                   <div className="-mt-7 px-4 pb-4">
-                    <span className="relative grid size-14 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-[#e6f4eb] text-lg font-extrabold text-[#118743] shadow">
+                    <span className="relative grid size-14 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-[#e3f4f1] text-lg font-extrabold text-[#0d9482] shadow">
                       {f.logo_url ? <Image src={f.logo_url} alt="" fill sizes="56px" className="object-cover" /> : f.name.slice(0, 1)}
                     </span>
-                    <strong className="mt-2 flex items-center gap-1 group-hover:text-[#118743]"><span className="line-clamp-1">{f.name}</span>{b?.verified && <VerifiedTick size={16} />}</strong>
+                    <strong className="mt-2 flex items-center gap-1 group-hover:text-[#0d9482]"><span className="line-clamp-1">{f.name}</span>{b?.verified && <VerifiedTick size={16} />}</strong>
                     <p className="line-clamp-1 text-xs text-[#7b887f]">{f.tagline ?? [f.category, f.location].filter(Boolean).join(" · ")}</p>
-                    <p className="mt-2 flex items-center gap-1 text-xs text-[#7b887f]"><MapPin className="size-3.5 shrink-0 text-[#CF2028]" /><span className="truncate">{[f.category, f.location].filter(Boolean).join(" · ") || "Kenya"}</span></p>
+                    <p className="mt-2 flex items-center gap-1 text-xs text-[#7b887f]"><MapPin className="size-3.5 shrink-0 text-[#EF4300]" /><span className="truncate">{[f.category, f.location].filter(Boolean).join(" · ") || "Kenya"}</span></p>
                   </div>
                 </Link>
               );
@@ -250,15 +250,15 @@ export default async function CustomerHome() {
       <section>
         <div className="mb-3 flex items-end justify-between">
           <div><h2 className="text-xl font-extrabold">Saved for later</h2><p className="text-sm text-[#7b887f]">Places you tapped the heart on.</p></div>
-          {saved.length > 0 && <Link href="/dashboard/customer/saved" className="text-sm font-bold text-[#118743] hover:underline">View all {saved.length} →</Link>}
+          {saved.length > 0 && <Link href="/dashboard/customer/saved" className="text-sm font-bold text-[#0d9482] hover:underline">View all {saved.length} →</Link>}
         </div>
         {savedCards.length ? (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
             {savedCards.map((s) => (
               <Link key={s.key} href={s.href} className="group overflow-hidden rounded-2xl bg-white ring-1 ring-[#e7ece5] transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-20px_#0b2a1c59]">
-                <div className="relative aspect-[4/3] bg-[#e6f4eb]">
+                <div className="relative aspect-[4/3] bg-[#e3f4f1]">
                   {s.image ? <Image src={s.image} alt="" fill sizes="(max-width:768px) 50vw, 16vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={s.title} size="sm" />}
-                  <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white text-[#CF2028] shadow"><Heart className="size-3.5 fill-current" /></span>
+                  <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white text-[#EF4300] shadow"><Heart className="size-3.5 fill-current" /></span>
                 </div>
                 <div className="p-3"><span className="text-[10px] font-extrabold uppercase tracking-wider text-[#9aa79e]">{s.type}</span><strong className="line-clamp-2 block text-sm leading-snug">{s.title}</strong></div>
               </Link>
@@ -266,8 +266,8 @@ export default async function CustomerHome() {
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 ring-1 ring-[#e7ece5]">
-            <p className="flex items-center gap-3 text-sm text-[#56645b]"><span className="grid size-10 place-items-center rounded-full bg-[#fdecec] text-[#CF2028]"><Heart className="size-5" /></span> Tap the heart on any tour, hotel or company to keep it here.</p>
-            <Link href="/companies" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#CF2028] px-4 text-sm font-bold text-white hover:bg-[#b51c23]">Start exploring <ArrowRight className="size-4" /></Link>
+            <p className="flex items-center gap-3 text-sm text-[#56645b]"><span className="grid size-10 place-items-center rounded-full bg-[#fdeee6] text-[#EF4300]"><Heart className="size-5" /></span> Tap the heart on any tour, hotel or company to keep it here.</p>
+            <Link href="/companies" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#EF4300] px-4 text-sm font-bold text-white hover:bg-[#d23b00]">Start exploring <ArrowRight className="size-4" /></Link>
           </div>
         )}
       </section>
@@ -276,14 +276,14 @@ export default async function CustomerHome() {
       <section>
         <div className="mb-3 flex items-end justify-between">
           <div><h2 className="text-xl font-extrabold">Popular destinations</h2><p className="text-sm text-[#7b887f]">Counties travellers are planning trips to.</p></div>
-          <Link href="/counties" className="text-sm font-bold text-[#118743] hover:underline">All 47 counties →</Link>
+          <Link href="/counties" className="text-sm font-bold text-[#0d9482] hover:underline">All 47 counties →</Link>
         </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {places.slice(1, 8).map((c, i) => (
             <Link key={c.slug} href={`/counties/${c.slug}`} className={`group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[24px] p-4 text-white ${i === 0 ? "md:col-span-2 md:aspect-auto" : ""}`}>
               <Image src={c.image} alt={`${c.name} County`} fill sizes="(max-width:768px) 50vw, 25vw" className="-z-20 object-cover transition duration-700 group-hover:scale-105" />
               <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_35%,#061d0fdd_100%)]" />
-              <span className="mb-auto inline-flex w-fit items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[#14231a]"><MapPin className="size-3 text-[#CF2028]" /> {c.capital ?? c.name}</span>
+              <span className="mb-auto inline-flex w-fit items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[#14231a]"><MapPin className="size-3 text-[#EF4300]" /> {c.capital ?? c.name}</span>
               <strong className="text-lg font-extrabold leading-tight">{c.name}</strong>
               <span className="text-xs text-white/80">{c.companies} companies · {c.hotels} stays</span>
             </Link>
@@ -297,8 +297,8 @@ export default async function CustomerHome() {
         <p className="mb-4 text-sm text-[#7b887f]">Browse businesses by what you need.</p>
         <div className="flex flex-wrap gap-2.5">
           {categories.map((c) => (
-            <Link key={c.slug} href={categoryHref(c.slug)} className="group inline-flex items-center gap-2 rounded-2xl bg-[#f6f8f4] px-3.5 py-2.5 text-sm font-semibold ring-1 ring-[#eef2ec] transition hover:bg-[#118743] hover:text-white">
-              <span className="grid size-8 place-items-center rounded-lg bg-white text-[#118743] group-hover:bg-white/20 group-hover:text-white"><CategoryIcon name={c.icon} className="size-4" /></span>
+            <Link key={c.slug} href={categoryHref(c.slug)} className="group inline-flex items-center gap-2 rounded-2xl bg-[#f6f8f4] px-3.5 py-2.5 text-sm font-semibold ring-1 ring-[#eef2ec] transition hover:bg-[#0d9482] hover:text-white">
+              <span className="grid size-8 place-items-center rounded-lg bg-white text-[#0d9482] group-hover:bg-white/20 group-hover:text-white"><CategoryIcon name={c.icon} className="size-4" /></span>
               {c.name}
             </Link>
           ))}
@@ -306,11 +306,11 @@ export default async function CustomerHome() {
       </section>
 
       {/* Help banner */}
-      <section className="relative isolate overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#9b151b,#CF2028_60%,#e2474e)] p-6 text-white md:p-8">
+      <section className="relative isolate overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#b83300,#ef4300_60%,#ff6a2b)] p-6 text-white md:p-8">
         <Users className="absolute -bottom-6 right-6 -z-10 size-40 text-white/10" aria-hidden />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-xl"><h2 className="text-2xl font-extrabold">Not sure where to start?</h2><p className="mt-1 text-white/85">Local travel experts know their counties inside out. Message one directly for ideas and advice.</p></div>
-          <Link href="/experts" className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[#CF2028] hover:bg-[#fff1f1]">Talk to a travel expert <ArrowRight className="size-4" /></Link>
+          <Link href="/experts" className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[#EF4300] hover:bg-[#fdeee6]">Talk to a travel expert <ArrowRight className="size-4" /></Link>
         </div>
       </section>
     </div>

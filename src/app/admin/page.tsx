@@ -69,12 +69,12 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
   return (
     <>
       {/* Welcome banner */}
-      <section className="relative isolate mb-6 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#0a4f28_0%,#0d6b35_45%,#118743_100%)] p-6 text-white shadow-[0_24px_48px_-28px_#0a4f28] md:p-8">
+      <section className="relative isolate mb-6 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#075e53_0%,#0b7b6c_45%,#0d9482_100%)] p-6 text-white shadow-[0_24px_48px_-28px_#075e53] md:p-8">
         <svg aria-hidden viewBox="0 0 600 200" className="absolute -right-10 bottom-0 -z-10 h-full w-[70%] text-white/[0.07]"><path fill="currentColor" d="M0 200 L90 110 L140 150 L230 40 L320 130 L380 90 L470 160 L540 100 L600 140 L600 200Z" /></svg>
-        <span className="absolute -right-16 -top-16 -z-10 size-64 rounded-full bg-[#CF2028]/25 blur-3xl" aria-hidden />
+        <span className="absolute -right-16 -top-16 -z-10 size-64 rounded-full bg-[#EF4300]/25 blur-3xl" aria-hidden />
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="max-w-xl">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#bfe3cb]">{new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Nairobi" })}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b9ece3]">{new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Nairobi" })}</p>
             <h1 className="mt-1.5 text-[clamp(24px,3vw,34px)] font-extrabold leading-tight tracking-[-0.02em]">{greeting()}{first ? `, ${first}` : ""} 👋</h1>
             <p className="mt-1.5 text-sm text-white/80">
               {todo.length ? `You have ${todo.reduce((s, t) => s + (t.n ?? 0), 0)} things waiting for a decision.` : "Everything is up to date. Nothing is waiting for you."}
@@ -88,7 +88,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
           <div className="mt-6 flex flex-wrap gap-2.5">
             {todo.map((t) => (
               <Link key={t.href} href={t.href} className="group flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 text-[#14231a] shadow-[0_8px_20px_-12px_#000] transition hover:-translate-y-0.5">
-                <span className="grid size-8 place-items-center rounded-xl bg-[#fdecec] text-[#CF2028]"><t.icon className="size-4" /></span>
+                <span className="grid size-8 place-items-center rounded-xl bg-[#fdeee6] text-[#EF4300]"><t.icon className="size-4" /></span>
                 <span className="text-lg font-extrabold leading-none">{n(t.n)}</span>
                 <span className="text-sm font-semibold text-[#56645b]">{t.label}</span>
               </Link>
@@ -97,7 +97,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
         )}
       </section>
 
-      {sp.denied && <p className="mb-4 flex items-center gap-2 rounded-xl bg-accent-soft p-3 text-sm text-[#a51b21]"><CircleAlert className="size-4" /> Your staff role doesn’t include that page.</p>}
+      {sp.denied && <p className="mb-4 flex items-center gap-2 rounded-xl bg-accent-soft p-3 text-sm text-[#b83300]"><CircleAlert className="size-4" /> Your staff role doesn’t include that page.</p>}
 
       {/* KPIs */}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
@@ -145,7 +145,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
                       <strong className="block truncate text-sm">{e.name}</strong>
                       <span className="block truncate text-xs text-muted">to {(e.company as { name: string } | null)?.name ?? "—"}</span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${e.kind === "booking" ? "bg-[#e6f4eb] text-[#118743]" : e.status === "new" ? "bg-[#fff4d9] text-[#b26b00]" : "bg-[#f1f3f0] text-[#7b887f]"}`}>{e.kind === "booking" ? "Booking" : e.status}</span>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${e.kind === "booking" ? "bg-[#e3f4f1] text-[#0d9482]" : e.status === "new" ? "bg-[#fff4d9] text-[#b26b00]" : "bg-[#f1f3f0] text-[#7b887f]"}`}>{e.kind === "booking" ? "Booking" : e.status}</span>
                   </Link>
                 </li>
               ))}
@@ -177,7 +177,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
                 const actor = a.actor as { full_name: string | null; email: string | null } | null;
                 return (
                   <li key={a.id} className="relative text-sm">
-                    <span className="absolute -left-[27px] top-1 size-3 rounded-full border-2 border-white bg-[#118743] ring-2 ring-[#e6f4eb]" />
+                    <span className="absolute -left-[27px] top-1 size-3 rounded-full border-2 border-white bg-[#0d9482] ring-2 ring-[#e3f4f1]" />
                     <strong>{actor?.full_name || actor?.email || "Staff"}</strong> <span className="text-[#56645b]">{label(a.action)}</span> <span className="text-muted">· {a.entity}</span>
                     <span className="block text-[11px] text-[#9aa79e]">{new Date(a.created_at).toLocaleString("en-KE", { timeZone: "Africa/Nairobi", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
                   </li>
@@ -190,12 +190,12 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
           <Panel title="Shortcuts" icon={Sparkles}>
             <div className="grid grid-cols-2 gap-2.5">
               {([
-                ["/admin/companies/new", "Add company", Building2, "bg-[#e6f4eb] text-[#118743]"],
+                ["/admin/companies/new", "Add company", Building2, "bg-[#e3f4f1] text-[#0d9482]"],
                 ["/admin/listings?t=companies", "Feature", Crown, "bg-[#fff4d9] text-[#b26b00]"],
-                ["/admin/bids", "Top 100", Trophy, "bg-[#fdecec] text-[#CF2028]"],
+                ["/admin/bids", "Top 100", Trophy, "bg-[#fdeee6] text-[#EF4300]"],
                 ["/admin/badges", "Badges", Award, "bg-[#f0ebfe] text-[#6d4ad8]"],
                 ["/admin/experts/new", "Add expert", UserPlus, "bg-[#e8f1fe] text-[#2f6fd6]"],
-                ["/admin/posts/new", "New blog post", CalendarDays, "bg-[#e6f4eb] text-[#118743]"],
+                ["/admin/posts/new", "New blog post", CalendarDays, "bg-[#e3f4f1] text-[#0d9482]"],
               ] as const).map(([href, l, Icon, tone]) => (
                 <Link key={href} href={href} className="group flex flex-col items-start gap-2 rounded-2xl bg-[#f8faf7] p-3.5 ring-1 ring-[#eef2ec] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_24px_-16px_#0b2a1c59]">
                   <span className={`grid size-9 place-items-center rounded-xl ${tone}`}><Icon className="size-[18px]" /></span>

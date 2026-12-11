@@ -29,9 +29,9 @@ export function DataTable<T extends { id: string }>({
         id: "select",
         enableHiding: false,
         header: ({ table }) => (
-          <input type="checkbox" aria-label="Select all on this page" className="size-4 accent-[#118743]" checked={table.getIsAllRowsSelected()} ref={(el) => { if (el) el.indeterminate = table.getIsSomeRowsSelected(); }} onChange={table.getToggleAllRowsSelectedHandler()} />
+          <input type="checkbox" aria-label="Select all on this page" className="size-4 accent-[#0d9482]" checked={table.getIsAllRowsSelected()} ref={(el) => { if (el) el.indeterminate = table.getIsSomeRowsSelected(); }} onChange={table.getToggleAllRowsSelectedHandler()} />
         ),
-        cell: ({ row }) => <input type="checkbox" aria-label="Select row" className="size-4 accent-[#118743]" checked={row.getIsSelected()} onChange={row.getToggleSelectedHandler()} />,
+        cell: ({ row }) => <input type="checkbox" aria-label="Select row" className="size-4 accent-[#0d9482]" checked={row.getIsSelected()} onChange={row.getToggleSelectedHandler()} />,
       },
       ...columns,
     ],

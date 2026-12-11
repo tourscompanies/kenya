@@ -63,7 +63,7 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
       )}
       className="space-y-3.5"
     >
-      {isSample && <p className="rounded-lg bg-accent-soft p-3 text-xs text-[#a51b21]">This is a sample listing. The form shows how enquiries work, but nothing will be sent.</p>}
+      {isSample && <p className="rounded-lg bg-accent-soft p-3 text-xs text-[#b83300]">This is a sample listing. The form shows how enquiries work, but nothing will be sent.</p>}
       {departureLabel && (
         <p className="rounded-lg bg-cream px-3 py-2 text-sm">
           Departure: <strong>{departureLabel}</strong>
@@ -106,13 +106,13 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
         <Label htmlFor="enq-msg">Message</Label>
         <Textarea id="enq-msg" rows={4} placeholder={messagePlaceholder ?? "Tell them about your trip: interests, budget, accommodation level…"} {...register("message")} />
       </div>
-      {serverError && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#a51b21]" role="alert">{serverError}</p>}
+      {serverError && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#b83300]" role="alert">{serverError}</p>}
       <button
         type="submit"
         disabled={pending}
-        className="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#0d6b35,#118743_55%,#18a556)] px-4 py-3 text-left text-white shadow-[0_12px_28px_-14px_#118743] ring-1 ring-inset ring-white/10 transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-14px_#118743] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CF2028] focus-visible:ring-offset-2 active:translate-y-0 disabled:pointer-events-none disabled:opacity-70"
+        className="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#0b7b6c,#0d9482_55%,#14b8a0)] px-4 py-3 text-left text-white shadow-[0_12px_28px_-14px_#0d9482] ring-1 ring-inset ring-white/10 transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-14px_#0d9482] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4300] focus-visible:ring-offset-2 active:translate-y-0 disabled:pointer-events-none disabled:opacity-70"
       >
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15 transition group-hover:bg-[#CF2028]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15 transition group-hover:bg-[#EF4300]">
           {pending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5 transition group-hover:-rotate-12 group-hover:translate-x-0.5" />}
         </span>
         <span className="min-w-0 flex-1">

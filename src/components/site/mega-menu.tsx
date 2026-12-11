@@ -49,7 +49,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
             <div className="grid grid-cols-2 gap-1 xl:grid-cols-3">
               {categories.map((c) => (
                 <Link key={c.slug} href={categoryHref(c.slug)} className="flex gap-3 rounded-xl p-2.5 hover:bg-brand-mint">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf0e8] text-brand"><CategoryIcon name={c.icon ?? "compass"} className="size-5" /></span>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e3f4f1] text-brand"><CategoryIcon name={c.icon ?? "compass"} className="size-5" /></span>
                   <span><strong className="block text-sm">{c.name} in Kenya</strong>{c.description && <span className="line-clamp-1 text-xs text-muted">{c.description}</span>}</span>
                 </Link>
               ))}
@@ -147,7 +147,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
             const Icon = I as typeof Users;
             return (
               <Link key={href as string} href={href as string} className="flex gap-3 rounded-xl p-3 hover:bg-brand-mint">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf0e8] text-brand"><Icon className="size-5" /></span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e3f4f1] text-brand"><Icon className="size-5" /></span>
                 <span><strong className="block text-sm">{t as string}</strong><span className="text-xs text-muted">{d as string}</span></span>
               </Link>
             );
@@ -202,7 +202,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
 
 function Promo({ title, text, href, cta }: { title: string; text: string; href: string; cta: string }) {
   return (
-    <Link href={href} className="group relative isolate flex min-h-[180px] flex-col overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#0b5a2e,#118743)] p-5 text-white">
+    <Link href={href} className="group relative isolate flex min-h-[180px] flex-col overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#0b7b6c,#0d9482)] p-5 text-white">
       <Compass className="absolute -right-6 -top-6 -z-10 size-32 text-white/10 transition duration-500 group-hover:rotate-45" />
       <strong className="text-lg leading-snug">{title}</strong>
       <span className="mt-1 text-xs text-white/85">{text}</span>

@@ -50,7 +50,7 @@ export default async function ExpertsPage({ searchParams }: { searchParams: SP }
         <div className="mt-12 rounded-2xl bg-brand-deep p-8 text-white md:flex md:items-center md:justify-between">
           <div>
             <h2 className="text-2xl font-extrabold">Are you a travel expert?</h2>
-            <p className="mt-1 text-[#d4e2d6]">Guides, safari planners and travel consultants can ask to be listed.</p>
+            <p className="mt-1 text-[#cfe7e2]">Guides, safari planners and travel consultants can ask to be listed.</p>
           </div>
           <a href={contactHref("Expert listing")} className="mt-4 inline-flex h-11 items-center rounded-[9px] bg-accent px-5 text-sm font-bold text-white md:mt-0">Ask to be listed</a>
         </div>

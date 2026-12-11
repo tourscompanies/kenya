@@ -7,13 +7,13 @@ import { InitialsCover } from "@/components/site/initials-cover";
 
 export function PackageCard({ p }: { p: PackageResult }) {
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-[15px] border border-line bg-white shadow-[0_4px_18px_#095a2d09]">
+    <article className="group relative flex flex-col overflow-hidden rounded-[15px] border border-line bg-white shadow-[0_4px_18px_#075e5309]">
       <div className="relative h-[210px] bg-[#54735f]">
         {!p.cover_url ? <InitialsCover name={p.title} /> : (
           <Image src={p.cover_url} alt={p.title} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
         )}
         {p.featured && <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#f4b400] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#3d2600] shadow">★ Featured</span>}
-        {p.is_sample && <span className="absolute left-3 top-3 rounded-[5px] bg-white px-2 py-0.5 text-[10px] font-bold text-[#a51b21]">Sample offer</span>}
+        {p.is_sample && <span className="absolute left-3 top-3 rounded-[5px] bg-white px-2 py-0.5 text-[10px] font-bold text-[#b83300]">Sample offer</span>}
         <span className="absolute bottom-3 right-3 rounded-[7px] bg-white px-2.5 py-1 text-xs font-bold">{durationLabel(p.duration_days, p.duration_nights)}</span>
       </div>
       <div className="flex flex-1 flex-col p-5">

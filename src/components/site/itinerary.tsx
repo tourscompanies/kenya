@@ -16,7 +16,7 @@ export function Itinerary({ days }: { days: ItineraryDay[] }) {
           <li key={d.day} className="relative">
             <details open={i === 0} className="group rounded-2xl border border-line bg-white transition open:shadow-[0_6px_20px_-14px_#0b2a1c66]">
               <summary className="flex cursor-pointer list-none items-center gap-4 p-4">
-                <span className="relative z-[1] grid size-11 shrink-0 place-items-center rounded-full bg-[#eaf4ec] text-[17px] font-extrabold text-brand transition group-open:bg-brand group-open:text-white">{String(d.day).padStart(2, "0")}</span>
+                <span className="relative z-[1] grid size-11 shrink-0 place-items-center rounded-full bg-[#e3f4f1] text-[17px] font-extrabold text-brand transition group-open:bg-brand group-open:text-white">{String(d.day).padStart(2, "0")}</span>
                 <span className="flex-1"><span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-muted">Day {d.day}</span><span className="font-extrabold">{d.title}</span></span>
                 <span className="text-2xl font-light leading-none text-brand transition group-open:rotate-45">+</span>
               </summary>

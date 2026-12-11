@@ -26,7 +26,7 @@ export function BidForm({ categories, counties }: { categories: { slug: string; 
         <Input id="amount" name="amount" type="number" min={100} step={100} defaultValue={1000} required />
       </div>
       <Button type="submit" variant="accent" disabled={pending}>{pending ? "Sending…" : "Place bid"}</Button>
-      {state?.message && <p className={`md:col-span-3 rounded-lg p-3 text-sm ${state.ok ? "bg-brand-mint text-brand-deep" : "bg-accent-soft text-[#a51b21]"}`}>{state.message}</p>}
+      {state?.message && <p className={`md:col-span-3 rounded-lg p-3 text-sm ${state.ok ? "bg-brand-mint text-brand-deep" : "bg-accent-soft text-[#b83300]"}`}>{state.message}</p>}
     </form>
   );
 }

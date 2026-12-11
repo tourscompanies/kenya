@@ -49,7 +49,7 @@ export default async function Pricing() {
             <a href="#plans" className="mt-4 flex h-11 items-center justify-center rounded-xl border border-line text-sm font-bold hover:border-brand hover:text-brand">See plans</a>
           </div>
           <div className="rounded-[22px] bg-white p-6 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3]">
-            <span className="grid size-12 place-items-center rounded-2xl bg-[#fde8e9] text-xl">🏆</span>
+            <span className="grid size-12 place-items-center rounded-2xl bg-[#fdeee6] text-xl">🏆</span>
             <h3 className="mt-4 text-lg font-bold">Top 100 rank</h3>
             <p className="mt-1 text-sm text-muted">Bid for a numbered spot on the Top 100 boards for Kenya, your county or your category. Shown as Sponsored.</p>
             <p className="mt-4 text-sm font-semibold text-accent">From KSh 100</p>

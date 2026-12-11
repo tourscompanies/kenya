@@ -45,7 +45,7 @@ export function ClaimWidget(p: Props) {
         <button type="button" onClick={() => setAmount((a) => a + step)} className="grid size-11 place-items-center rounded-xl border border-line hover:bg-brand-mint" aria-label="Raise amount"><Plus className="size-4" /></button>
       </div>
       {p.myTotal > 0 && <p className="mt-2 text-xs text-muted">You already have {formatKes(p.myTotal)} on this board. Your new total would be {formatKes(p.myTotal + amount)}.</p>}
-      {state?.message && <p className={`mt-3 rounded-lg p-3 text-sm ${state.ok ? "bg-brand-mint text-brand-deep" : "bg-accent-soft text-[#a51b21]"}`} role="status">{state.message}</p>}
+      {state?.message && <p className={`mt-3 rounded-lg p-3 text-sm ${state.ok ? "bg-brand-mint text-brand-deep" : "bg-accent-soft text-[#b83300]"}`} role="status">{state.message}</p>}
       {p.canBid ? (
         <Button type="submit" variant="accent" size="lg" className="mt-4 w-full" disabled={pending || amount < 100}>{pending ? "Sending…" : "Claim rank"}</Button>
       ) : p.signedIn ? (

@@ -44,7 +44,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
       <form className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 shadow-[0_2px_6px_#22303e0d]">
         <input type="hidden" name="t" value={table} />
         <input name="q" defaultValue={sp.q} placeholder="Search by name" aria-label="Search" className="h-9 w-60 rounded-lg border border-line px-2.5 text-sm" />
-        <label className="flex items-center gap-1.5 text-sm font-semibold"><input type="checkbox" name="only" value="1" defaultChecked={sp.only === "1"} className="accent-[#118743]" /> Featured only</label>
+        <label className="flex items-center gap-1.5 text-sm font-semibold"><input type="checkbox" name="only" value="1" defaultChecked={sp.only === "1"} className="accent-[#0d9482]" /> Featured only</label>
         <button className="h-9 rounded-lg bg-brand px-4 text-sm font-bold text-white">Filter</button>
         {isCo && <span className="ml-auto text-xs text-muted">For Gold/Platinum plans, Top 100 places and badges, use <Link href="/admin/companies" className="font-bold text-brand">All companies</Link>.</span>}
       </form>
@@ -80,7 +80,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
                           <form action={toggleFeatured} className="flex justify-end gap-1.5">
                             <input type="hidden" name="table" value={table} />
                             <input type="hidden" name="id" value={r.id as string} />
-                            <button name="op" value="feature" className={cn("rounded-md px-2.5 py-1 text-xs font-bold", r.featured ? "bg-[#1f3a2c] text-white" : "border border-line")}>{r.featured ? "Unfeature" : "Feature"}</button>
+                            <button name="op" value="feature" className={cn("rounded-md px-2.5 py-1 text-xs font-bold", r.featured ? "bg-[#0f4f46] text-white" : "border border-line")}>{r.featured ? "Unfeature" : "Feature"}</button>
                             <button name="op" value={r.status === "published" ? "unpublish" : "publish"} className="rounded-md border border-line px-2.5 py-1 text-xs font-bold">{r.status === "published" ? "Unpublish" : "Publish"}</button>
                             {live && <Link href={`${publicPath}/${r.slug}`} target="_blank" className="rounded-md border border-line px-2.5 py-1 text-xs font-bold">View ↗</Link>}
                           </form>

@@ -25,7 +25,7 @@ export function ListingFilters({ action, groups, q, hidden = {}, clearHref }: { 
               <div className="space-y-1.5 text-sm">
                 {g.options.map(([v, l]) => (
                   <label key={v} className="flex cursor-pointer items-center gap-2">
-                    <input type="radio" name={g.name} value={v} defaultChecked={(g.value ?? "") === v} className="size-4 accent-[#118743]" /> {l}
+                    <input type="radio" name={g.name} value={v} defaultChecked={(g.value ?? "") === v} className="size-4 accent-[#0d9482]" /> {l}
                   </label>
                 ))}
               </div>

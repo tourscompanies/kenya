@@ -31,22 +31,22 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
               aria-current={active(n) ? "page" : undefined}
               className={cn(
                 "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold transition",
-                active(n) ? "bg-[linear-gradient(135deg,#0d6b35,#118743)] text-white shadow-[0_10px_20px_-12px_#118743]" : "text-[#4f5f55] hover:bg-[#f1f6f0] hover:text-[#118743]",
+                active(n) ? "bg-[linear-gradient(135deg,#0b7b6c,#0d9482)] text-white shadow-[0_10px_20px_-12px_#0d9482]" : "text-[#4f5f55] hover:bg-[#f1f6f0] hover:text-[#0d9482]",
               )}
             >
-              <n.icon className={cn("size-[18px]", active(n) ? "text-white" : "text-[#8a978e] group-hover:text-[#118743]")} />
+              <n.icon className={cn("size-[18px]", active(n) ? "text-white" : "text-[#8a978e] group-hover:text-[#0d9482]")} />
               {n.label}
             </Link>
           ))}
-          <Link href="/companies" className="group mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#4f5f55] transition hover:bg-[#f1f6f0] hover:text-[#118743]">
-            <Compass className="size-[18px] text-[#8a978e] group-hover:text-[#118743]" /> Explore Kenya
+          <Link href="/companies" className="group mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#4f5f55] transition hover:bg-[#f1f6f0] hover:text-[#0d9482]">
+            <Compass className="size-[18px] text-[#8a978e] group-hover:text-[#0d9482]" /> Explore Kenya
           </Link>
         </nav>
-        <Link href="/packages" className="relative overflow-hidden rounded-2xl bg-[linear-gradient(140deg,#0a4f28,#118743)] p-4 text-white">
-          <span className="absolute -right-6 -top-6 size-24 rounded-full bg-[#CF2028]/40 blur-2xl" aria-hidden />
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#bfe3cb]">Next adventure</p>
+        <Link href="/packages" className="relative overflow-hidden rounded-2xl bg-[linear-gradient(140deg,#075e53,#0d9482)] p-4 text-white">
+          <span className="absolute -right-6 -top-6 size-24 rounded-full bg-[#EF4300]/40 blur-2xl" aria-hidden />
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#b9ece3]">Next adventure</p>
           <p className="mt-1 font-extrabold leading-snug">Compare tours from Kenyan operators</p>
-          <span className="mt-3 inline-flex rounded-lg bg-white px-3 py-1.5 text-xs font-extrabold text-[#118743]">Browse tours</span>
+          <span className="mt-3 inline-flex rounded-lg bg-white px-3 py-1.5 text-xs font-extrabold text-[#0d9482]">Browse tours</span>
         </Link>
       </aside>
 
@@ -63,7 +63,7 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
                 router.push(q ? `/companies?q=${encodeURIComponent(q)}` : "/companies");
               }}
             >
-              <label className="flex h-11 w-full max-w-md items-center gap-2.5 rounded-xl bg-[#f3f5f1] px-3.5 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-[#118743]/40">
+              <label className="flex h-11 w-full max-w-md items-center gap-2.5 rounded-xl bg-[#f3f5f1] px-3.5 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-[#0d9482]/40">
                 <Search className="size-[18px] text-[#8a978e]" />
                 <input name="q" placeholder="Search tours, hotels, companies…" aria-label="Search" className="w-full bg-transparent text-sm outline-none placeholder:text-[#9aa79e]" />
               </label>
@@ -78,7 +78,7 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
 
       <nav className="fixed inset-x-3 bottom-3 z-30 flex justify-around rounded-[22px] bg-white/95 p-1.5 shadow-[0_12px_32px_-12px_#0b2a1c66] ring-1 ring-[#e7ece5] backdrop-blur lg:hidden" aria-label="Traveller menu">
         {NAV.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} className={cn("flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-[10px] font-bold transition", active(n) ? "bg-[#118743] text-white" : "text-[#56645b]")}>
+          <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} className={cn("flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-[10px] font-bold transition", active(n) ? "bg-[#0d9482] text-white" : "text-[#56645b]")}>
             <n.icon className="size-5" />
             {n.short ?? n.label}
           </Link>

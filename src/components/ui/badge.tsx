@@ -5,7 +5,7 @@ const badgeVariants = cva("inline-flex items-center gap-1 rounded-md px-2 py-0.5
   variants: {
     variant: {
       default: "bg-brand-mint text-brand",
-      sample: "bg-accent-soft text-[#a51b21]",
+      sample: "bg-accent-soft text-[#b83300]",
       muted: "bg-[#f0f4ee] text-[#4f6554]",
       warning: "bg-[#fff4e0] text-[#8a5300]",
       solid: "bg-brand text-white",

@@ -149,7 +149,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
             <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
               {meta.map(([Icon, label, value]) => (
                 <div key={label} className="flex items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#eaf4ec] text-brand"><Icon className="size-5" /></span>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e3f4f1] text-brand"><Icon className="size-5" /></span>
                   <div className="min-w-0"><dt className="text-xs text-muted">{label}</dt><dd className="truncate text-sm font-bold">{value ?? "—"}</dd></div>
                 </div>
               ))}
@@ -170,7 +170,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
                 <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {p.highlights.map((h: string, i: number) => {
                     const I = highlightIcons[i % highlightIcons.length];
-                    return <li key={h} className="flex flex-col gap-2.5 rounded-2xl bg-[#f0f7f1] p-4 text-sm font-bold"><I className="size-5 text-brand" />{h}</li>;
+                    return <li key={h} className="flex flex-col gap-2.5 rounded-2xl bg-[#e9f6f3] p-4 text-sm font-bold"><I className="size-5 text-brand" />{h}</li>;
                   })}
                 </ul>
               </>
@@ -186,7 +186,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
               {p.exclusions.length > 0 && (
                 <div>
                   <h3 className="mb-3 text-sm font-extrabold">Not included</h3>
-                  <ul className="space-y-2.5">{p.exclusions.map((x: string) => <li key={x} className="flex gap-3 text-sm"><span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#f9e7e6] text-accent"><X className="size-3.5" /></span>{x}</li>)}</ul>
+                  <ul className="space-y-2.5">{p.exclusions.map((x: string) => <li key={x} className="flex gap-3 text-sm"><span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#fdeee6] text-accent"><X className="size-3.5" /></span>{x}</li>)}</ul>
                 </div>
               )}
             </div>
@@ -212,13 +212,13 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
                 <p className="mb-4 text-sm text-muted">Pick a departure to estimate your trip cost. The company confirms availability before you pay.</p>
                 <div className="overflow-x-auto rounded-2xl border border-line">
                   <table className="w-full whitespace-nowrap text-sm">
-                    <thead className="bg-[#f0f7f1] text-left text-[11px] uppercase tracking-wider text-muted"><tr><th className="px-4 py-3">Departure</th><th className="px-4 py-3">Availability</th><th className="px-4 py-3">Price</th><th className="px-4 py-3"><span className="sr-only">Select</span></th></tr></thead>
+                    <thead className="bg-[#e9f6f3] text-left text-[11px] uppercase tracking-wider text-muted"><tr><th className="px-4 py-3">Departure</th><th className="px-4 py-3">Availability</th><th className="px-4 py-3">Price</th><th className="px-4 py-3"><span className="sr-only">Select</span></th></tr></thead>
                     <tbody>
                       {upcoming.slice(0, 12).map((d) => {
                         const sold = d.seats_left <= 0;
                         const few = !sold && d.seats_left <= 3;
                         return (
-                          <tr key={d.id} className={cn("border-t border-line", dep === d.id && "bg-[#f0f7f1]")}>
+                          <tr key={d.id} className={cn("border-t border-line", dep === d.id && "bg-[#e9f6f3]")}>
                             <td className={cn("px-4 py-3.5 font-bold", sold && "text-[#9aa39d]")}>{formatRange(d.start_date, d.end_date)}</td>
                             <td className="px-4 py-3.5"><span className={cn("rounded-full px-2.5 py-1 text-[11px] font-bold", sold ? "bg-[#f1eeee] text-[#777]" : few ? "bg-[#fff0d8] text-[#8a5a15]" : "bg-[#e4f2e9] text-[#166e3d]")}>{seatsLabel(d.seats_left)}</span></td>
                             <td className={cn("px-4 py-3.5 font-extrabold", sold && "text-[#9aa39d]")}>{formatKes(d.price ?? p.price_from, p.currency)}</td>
@@ -233,7 +233,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
                 </div>
               </>
             ) : (
-              <p className="rounded-2xl bg-[#f0f7f1] p-5 text-sm text-[#3f5146]">This tour runs on request. Choose your preferred date in the booking box and the company will confirm.</p>
+              <p className="rounded-2xl bg-[#e9f6f3] p-5 text-sm text-[#3f5146]">This tour runs on request. Choose your preferred date in the booking box and the company will confirm.</p>
             )}
           </Panel>
 
@@ -248,7 +248,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
           {(faqs.length > 0 || p.good_to_know.length > 0) && (
             <Panel id="faq" num={num()} kicker="Before you go" title="Good to know & FAQ">
               {p.good_to_know.length > 0 && (
-                <ul className="mb-4 space-y-2.5 rounded-2xl bg-[#f0f7f1] p-5">
+                <ul className="mb-4 space-y-2.5 rounded-2xl bg-[#e9f6f3] p-5">
                   {p.good_to_know.map((g: string) => <li key={g} className="flex gap-3 text-sm"><span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-white text-brand"><Check className="size-3.5" /></span>{g}</li>)}
                 </ul>
               )}
@@ -265,7 +265,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
           )}
 
           <Panel id="reviews" num={num()} kicker="Traveller reviews" title="Reviews">
-            <div className="mb-5 flex flex-wrap items-center gap-6 rounded-2xl bg-[#f0f7f1] p-5">
+            <div className="mb-5 flex flex-wrap items-center gap-6 rounded-2xl bg-[#e9f6f3] p-5">
               <p className="text-5xl font-extrabold tracking-[-0.04em] text-brand">{avg ? avg.toFixed(1) : "—"}<span className="text-base font-semibold text-muted"> / 5</span></p>
               <div>
                 <div className="flex gap-0.5">{[1, 2, 3, 4, 5].map((k) => <Star key={k} className={cn("size-5", avg && avg >= k - 0.25 ? "fill-[#f4b400] text-[#f4b400]" : "text-[#cfd6cf]")} />)}</div>
@@ -322,7 +322,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
 
 function Panel({ id, num, kicker, title, children }: { id: string; num: string; kicker: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-40 rounded-[22px] border border-line bg-white p-6 shadow-[0_4px_16px_#173b2706] md:p-8">
+    <section id={id} className="scroll-mt-40 rounded-[22px] border border-line bg-white p-6 shadow-[0_4px_16px_#064b4306] md:p-8">
       <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">{num} / {kicker}</p>
       <h2 className="mb-5 mt-1.5 text-[clamp(24px,2.4vw,30px)] font-extrabold tracking-[-0.03em]">{title}</h2>
       {children}

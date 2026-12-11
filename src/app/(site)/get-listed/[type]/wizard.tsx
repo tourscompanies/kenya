@@ -200,7 +200,7 @@ export function ListingWizard({ type, counties, locations, hotelTypes, signedIn,
                   return (
                     <div key={day} className="flex flex-wrap items-center gap-3 py-2.5">
                       <span className="w-12 text-sm font-bold">{DAY_NAMES[day]}</span>
-                      <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-[#118743]" checked={!h} onChange={(e) => set("hours", { ...d.hours, [day]: e.target.checked ? null : { open: "08:00", close: "17:00" } })} /> Closed</label>
+                      <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-[#0d9482]" checked={!h} onChange={(e) => set("hours", { ...d.hours, [day]: e.target.checked ? null : { open: "08:00", close: "17:00" } })} /> Closed</label>
                       {h && (
                         <span className="flex items-center gap-2 text-sm">
                           <input type="time" className={cn(input, "h-9 w-[120px]")} value={h.open} onChange={(e) => set("hours", { ...d.hours, [day]: { ...h, open: e.target.value } })} aria-label={`${DAY_NAMES[day]} opening time`} />
@@ -215,12 +215,12 @@ export function ListingWizard({ type, counties, locations, hotelTypes, signedIn,
               <button type="button" className="mt-3 text-sm font-bold text-brand hover:underline" onClick={() => set("hours", Object.fromEntries(DAYS.map((day) => [day, { open: "00:00", close: "23:59" }])))}>Open 24 hours, every day</button>
             </Card>
 
-            {error && <p id="form-error" className="rounded-xl bg-accent-soft p-4 text-sm font-semibold text-[#a51b21]" role="alert">{error}</p>}
+            {error && <p id="form-error" className="rounded-xl bg-accent-soft p-4 text-sm font-semibold text-[#b83300]" role="alert">{error}</p>}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4">
               <Link href="/get-listed" className="text-sm font-bold text-muted hover:text-ink">Cancel</Link>
               <div className="flex gap-2">
                 <button type="button" onClick={() => { try { localStorage.setItem(key, JSON.stringify(d)); setSavedAt(new Date().toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })); } catch {} }} className="h-11 rounded-xl border border-line px-5 text-sm font-bold hover:border-brand">Save draft</button>
-                <button type="button" onClick={preview} className="flex h-11 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white hover:bg-[#0c7037]"><Eye className="size-4" /> Preview listing</button>
+                <button type="button" onClick={preview} className="flex h-11 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white hover:bg-[#0b7b6c]"><Eye className="size-4" /> Preview listing</button>
               </div>
             </div>
           </div>
@@ -229,7 +229,7 @@ export function ListingWizard({ type, counties, locations, hotelTypes, signedIn,
         {step === 2 && (
           <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_360px]">
             <div className="overflow-hidden rounded-[22px] border border-line bg-white">
-              <div className="relative h-36 bg-[linear-gradient(135deg,#0f3d26,#118743)]">
+              <div className="relative h-36 bg-[linear-gradient(135deg,#064b43,#0d9482)]">
                 <span className="absolute right-4 top-4 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white backdrop-blur">Preview</span>
               </div>
               <div className="-mt-10 px-6 pb-6">
@@ -271,16 +271,16 @@ export function ListingWizard({ type, counties, locations, hotelTypes, signedIn,
               <div className="rounded-[22px] border border-line border-t-[5px] border-t-brand bg-white p-5">
                 <h2 className="text-lg font-extrabold">Ready to submit?</h2>
                 <p className="mt-1 text-sm text-muted">Our team reviews every listing, usually within 1–2 business days. You’ll be notified when it’s live.</p>
-                <label className="mt-4 flex items-start gap-2.5 text-sm"><input type="checkbox" className="mt-0.5 size-4 accent-[#118743]" checked={d.confirm} onChange={(e) => set("confirm", e.target.checked)} /> I confirm I’m authorised to represent this business and the details are correct.</label>
-                {error && <p className="mt-3 rounded-xl bg-accent-soft p-3 text-sm text-[#a51b21]" role="alert">{error}</p>}
+                <label className="mt-4 flex items-start gap-2.5 text-sm"><input type="checkbox" className="mt-0.5 size-4 accent-[#0d9482]" checked={d.confirm} onChange={(e) => set("confirm", e.target.checked)} /> I confirm I’m authorised to represent this business and the details are correct.</label>
+                {error && <p className="mt-3 rounded-xl bg-accent-soft p-3 text-sm text-[#b83300]" role="alert">{error}</p>}
                 {needAuth || !signedIn ? (
                   <div className="mt-4 space-y-2">
                     {!needAuth && <p className="rounded-xl bg-[#f3f6f3] p-3 text-xs text-[#46564d]">You’ll need a free account to submit, so you can manage your listing. Your draft is saved on this device.</p>}
-                    <Link href={`/signup?type=company&next=${next}`} className="flex h-11 items-center justify-center rounded-xl bg-brand text-sm font-bold text-white hover:bg-[#0c7037]">Create free account</Link>
+                    <Link href={`/signup?type=company&next=${next}`} className="flex h-11 items-center justify-center rounded-xl bg-brand text-sm font-bold text-white hover:bg-[#0b7b6c]">Create free account</Link>
                     <Link href={`/login?next=${next}`} className="flex h-11 items-center justify-center rounded-xl border border-line text-sm font-bold hover:border-brand">I have an account, sign in</Link>
                   </div>
                 ) : (
-                  <button type="button" disabled={pending || !!ownsCompany} onClick={submit} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-bold text-white hover:bg-[#b51c23] disabled:opacity-60">{pending ? "Submitting…" : <>Submit for review <ArrowRight className="size-4" /></>}</button>
+                  <button type="button" disabled={pending || !!ownsCompany} onClick={submit} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-bold text-white hover:bg-[#d23b00] disabled:opacity-60">{pending ? "Submitting…" : <>Submit for review <ArrowRight className="size-4" /></>}</button>
                 )}
                 <button type="button" onClick={() => setStep(1)} className="mt-3 flex items-center gap-1.5 text-sm font-bold text-brand hover:underline"><ArrowLeft className="size-4" /> Edit details</button>
               </div>
@@ -308,7 +308,7 @@ export function ListingWizard({ type, counties, locations, hotelTypes, signedIn,
 
 function Card({ title, text, children }: { title: string; text?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-[22px] border border-line bg-white p-5 shadow-[0_4px_16px_#173b2706] md:p-7">
+    <section className="rounded-[22px] border border-line bg-white p-5 shadow-[0_4px_16px_#064b4306] md:p-7">
       <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-brand">{title}</h2>
       {text && <p className="mt-1 text-sm text-muted">{text}</p>}
       <div className="mt-4">{children}</div>

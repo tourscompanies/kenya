@@ -25,16 +25,16 @@ export default async function GetListed() {
   ];
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#08361f,#0f5b33_55%,#118743)] pb-28 pt-10 text-white md:pt-14">
+      <section className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#064b43,#0f5b33_55%,#0d9482)] pb-28 pt-10 text-white md:pt-14">
         <svg aria-hidden viewBox="0 0 400 400" className="absolute -right-24 -top-24 -z-10 w-[520px] text-white/5"><circle cx="200" cy="200" r="200" fill="currentColor" /></svg>
-        <svg aria-hidden viewBox="0 0 400 400" className="absolute -bottom-40 -left-24 -z-10 w-[420px] text-[#cf2028]/20"><circle cx="200" cy="200" r="200" fill="currentColor" /></svg>
+        <svg aria-hidden viewBox="0 0 400 400" className="absolute -bottom-40 -left-24 -z-10 w-[420px] text-[#ef4300]/20"><circle cx="200" cy="200" r="200" fill="currentColor" /></svg>
         <div className="wrap text-center">
           <div className="mb-6 flex flex-wrap items-center justify-center gap-2 text-[13px] font-semibold">
             <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 backdrop-blur"><Home className="size-3.5" /><Link href="/" className="hover:underline">Home</Link><ChevronRight className="size-3.5 opacity-60" />Get Listed</span>
             <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20"><PartyPopper className="size-3.5 text-[#f4b400]" /> Free to list · approval in 1–2 business days</span>
           </div>
           <h1 className="mx-auto max-w-[900px] text-[clamp(34px,5vw,60px)] font-extrabold leading-[1.06] tracking-[-0.035em]">
-            Get your travel business found by people <span className="text-[#ffb3b6]">planning a trip in Kenya</span>
+            Get your travel business found by people <span className="text-[#fbd1bd]">planning a trip in Kenya</span>
           </h1>
           <p className="mx-auto mt-5 max-w-[640px] text-[16px] text-white/85 md:text-lg">A Kenya-wide tourism directory. Choose the option that matches your business. The rest takes about four minutes.</p>
           <div className="mx-auto mt-8 grid max-w-[760px] grid-cols-3 gap-3">
@@ -58,7 +58,7 @@ export default async function GetListed() {
                 <span className={`mb-4 grid size-12 place-items-center rounded-2xl ${t.popular ? "bg-accent-soft text-accent" : "bg-brand-mint text-brand"}`}><I className="size-6" /></span>
                 <h2 className="text-lg font-extrabold leading-snug">{t.title}</h2>
                 <p className="mt-1.5 flex-1 text-sm text-muted">{t.text}</p>
-                <span className={`mt-5 flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition ${t.popular ? "bg-accent text-white group-hover:bg-[#b51c23]" : "bg-brand text-white group-hover:bg-[#0c7037]"}`}>{t.cta} <ArrowRight className="size-4" /></span>
+                <span className={`mt-5 flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition ${t.popular ? "bg-accent text-white group-hover:bg-[#d23b00]" : "bg-brand text-white group-hover:bg-[#0b7b6c]"}`}>{t.cta} <ArrowRight className="size-4" /></span>
               </Link>
             );
           })}
@@ -102,7 +102,7 @@ export default async function GetListed() {
               })}
             </ul>
           </div>
-          <div className="rounded-[28px] bg-[linear-gradient(160deg,#0f3d26,#118743)] p-8 text-white">
+          <div className="rounded-[28px] bg-[linear-gradient(160deg,#064b43,#0d9482)] p-8 text-white">
             <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#ffd166]">Why businesses trust us</p>
             {[
               [ShieldCheck, "Independent directory", "Free listings are shown fairly. Paid Top 100 placements are always labelled."],

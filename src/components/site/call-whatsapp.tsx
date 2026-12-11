@@ -10,7 +10,7 @@ export function CallWhatsApp({ phone, whatsapp, message, className }: { phone?: 
   return (
     <div className={cn("flex flex-wrap gap-2.5", className)}>
       {phone && (
-        <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-white transition hover:bg-[#0c7037] sm:flex-none">
+        <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-white transition hover:bg-[#0b7b6c] sm:flex-none">
           <Phone className="size-4" /> Call {phone}
         </a>
       )}

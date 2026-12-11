@@ -56,7 +56,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
       <div className="wrap grid gap-8 py-8 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-10">
           <header>
-            {v.is_sample && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-bold text-[#a51b21]">Sample listing</span>}
+            {v.is_sample && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-bold text-[#b83300]">Sample listing</span>}
             <div className="mt-2 flex items-start gap-3"><h1 className="text-[clamp(30px,4vw,48px)] font-extrabold">{v.name}</h1><FavouriteButton kind="vehicle" id={v.id} className="mt-2 shrink-0 border border-line" /></div>
             <p className="mt-1 flex items-center gap-1.5 text-muted"><MapPin className="size-4" /> Based in {v.location?.name ?? "Kenya"} · by <Link href={`/companies/${v.company.slug}`} className="font-bold text-ink underline">{v.company.name}</Link></p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">

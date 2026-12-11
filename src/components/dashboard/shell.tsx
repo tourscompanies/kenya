@@ -22,8 +22,8 @@ export function PageTitle({ title, text, children }: { title: string; text?: str
 }
 
 const TONES = {
-  brand: { tile: "bg-[#e6f4eb] text-[#118743]", bar: "from-[#118743] to-[#36b36a]" },
-  accent: { tile: "bg-[#fdecec] text-[#CF2028]", bar: "from-[#CF2028] to-[#ef5a5f]" },
+  brand: { tile: "bg-[#e3f4f1] text-[#0d9482]", bar: "from-[#0d9482] to-[#14b8a0]" },
+  accent: { tile: "bg-[#fdeee6] text-[#EF4300]", bar: "from-[#EF4300] to-[#ff6a2b]" },
   amber: { tile: "bg-[#fff4d9] text-[#b26b00]", bar: "from-[#e0a100] to-[#f6c445]" },
   blue: { tile: "bg-[#e8f1fe] text-[#2f6fd6]", bar: "from-[#2f6fd6] to-[#62a0ff]" },
   violet: { tile: "bg-[#f0ebfe] text-[#6d4ad8]", bar: "from-[#6d4ad8] to-[#9b7bff]" },
@@ -41,7 +41,7 @@ export function StatCard({ label, value, hint, tone = "brand", href, icon: Icon 
         {Icon ? (
           <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${t.tile}`}><Icon className="size-5" /></span>
         ) : href ? (
-          <ArrowUpRight className="size-4 text-[#a3afa6] transition group-hover:text-[#118743]" />
+          <ArrowUpRight className="size-4 text-[#a3afa6] transition group-hover:text-[#0d9482]" />
         ) : null}
       </div>
       <p className="mt-1.5 text-[28px] font-extrabold leading-none tracking-[-0.03em] text-[#14231a]">{value}</p>
@@ -62,7 +62,7 @@ export function Panel({ title, action, children, className = "", icon: Icon }: {
       {title && (
         <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
           <h2 className="flex items-center gap-2 text-[15px] font-extrabold text-[#14231a]">
-            {Icon && <span className="grid size-7 place-items-center rounded-lg bg-[#e6f4eb] text-[#118743]"><Icon className="size-4" /></span>}
+            {Icon && <span className="grid size-7 place-items-center rounded-lg bg-[#e3f4f1] text-[#0d9482]"><Icon className="size-4" /></span>}
             {title}
           </h2>
           {action}
@@ -76,7 +76,7 @@ export function Panel({ title, action, children, className = "", icon: Icon }: {
 /** Small "View all" style link for panel headers. */
 export function PanelLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1 rounded-full bg-[#f1f5f0] px-3 py-1 text-xs font-bold text-[#118743] transition hover:bg-[#118743] hover:text-white">
+    <Link href={href} className="inline-flex items-center gap-1 rounded-full bg-[#f1f5f0] px-3 py-1 text-xs font-bold text-[#0d9482] transition hover:bg-[#0d9482] hover:text-white">
       {children} <ArrowUpRight className="size-3.5" />
     </Link>
   );
@@ -95,7 +95,7 @@ export function EmptyState({ icon: Icon, text, action }: { icon?: LucideIcon; te
 
 /** Coloured initials, used for people and businesses in lists. */
 export function Initials({ name, className = "" }: { name: string; className?: string }) {
-  const palette = ["bg-[#e6f4eb] text-[#118743]", "bg-[#fdecec] text-[#CF2028]", "bg-[#e8f1fe] text-[#2f6fd6]", "bg-[#fff4d9] text-[#b26b00]", "bg-[#f0ebfe] text-[#6d4ad8]"];
+  const palette = ["bg-[#e3f4f1] text-[#0d9482]", "bg-[#fdeee6] text-[#EF4300]", "bg-[#e8f1fe] text-[#2f6fd6]", "bg-[#fff4d9] text-[#b26b00]", "bg-[#f0ebfe] text-[#6d4ad8]"];
   const code = [...name].reduce((s, c) => s + c.charCodeAt(0), 0);
   const letters = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
   return <span className={`grid size-9 shrink-0 place-items-center rounded-xl text-xs font-extrabold ${palette[code % palette.length]} ${className}`}>{letters}</span>;

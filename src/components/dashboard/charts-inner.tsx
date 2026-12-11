@@ -1,7 +1,7 @@
 "use client";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-export const SERIES_COLORS = ["#118743", "#cf2028", "#2f6fd6", "#f4b400", "#7a5af8", "#0ea5a4", "#ea580c", "#64748b"];
+export const SERIES_COLORS = ["#0d9482", "#ef4300", "#2f6fd6", "#f4b400", "#7a5af8", "#0ea5a4", "#ea580c", "#64748b"];
 const short = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("en-KE", { day: "numeric", month: "short", timeZone: "UTC" });
 
 export function TrendChart({ data, series, height = 260 }: { data: Record<string, string | number>[]; series: { key: string; label: string }[]; height?: number }) {
@@ -37,7 +37,7 @@ export function BarList({ data, height = 260 }: { data: { name: string; n: numbe
         <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#8592a3" }} axisLine={false} tickLine={false} />
         <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 12, fill: "#566a7f" }} axisLine={false} tickLine={false} />
         <Tooltip contentStyle={{ borderRadius: 10, border: "1px solid #e5e7eb", fontSize: 12 }} />
-        <Bar dataKey="n" name="Companies" fill="#118743" radius={[0, 6, 6, 0]} barSize={16} />
+        <Bar dataKey="n" name="Companies" fill="#0d9482" radius={[0, 6, 6, 0]} barSize={16} />
       </BarChart>
     </ResponsiveContainer>
   );

@@ -9,7 +9,7 @@ export function VerificationForm({ userId, defaultName }: { userId: string; defa
   if (state?.ok) return <p className="rounded-lg bg-brand-mint p-4 text-sm text-brand-deep" role="status">{state.message}</p>;
   return (
     <form action={action} className="space-y-4">
-      {state?.message && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#a51b21]" role="alert">{state.message}</p>}
+      {state?.message && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#b83300]" role="alert">{state.message}</p>}
       <div className="grid gap-4 md:grid-cols-2">
         <TextField name="contactName" label="Contact person" required defaultValue={defaultName} />
         <TextField name="registration" label="Business registration number" placeholder="e.g. PVT-ABC123" />

@@ -189,7 +189,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             {point?.lat != null && point.lng != null ? (
               <div className="overflow-hidden rounded-2xl ring-1 ring-line"><DirectoryMap height={320} points={[{ id: c.id, lat: point.lat, lng: point.lng, title: name, subtitle: c.address ?? c.location?.name }]} /></div>
             ) : (
-              <a href={directions} target="_blank" rel="noopener" className="flex h-36 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#e8f3ec,#f5f8f3)] text-sm font-bold text-brand ring-1 ring-line">Search {name} on Google Maps →</a>
+              <a href={directions} target="_blank" rel="noopener" className="flex h-36 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#e3f4f1,#f5f8f3)] text-sm font-bold text-brand ring-1 ring-line">Search {name} on Google Maps →</a>
             )}
           </Section>
 

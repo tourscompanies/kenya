@@ -13,8 +13,8 @@ const buttonVariants = cva(
         outline: "border border-[#cbd4ca] bg-transparent text-brand hover:bg-brand-mint",
         white: "bg-white text-brand hover:bg-brand-mint",
         ghost: "text-ink hover:bg-brand-mint",
-        dark: "bg-[#1f3a2c] text-white hover:bg-brand-deep",
-        destructive: "bg-accent-soft text-accent-dark hover:bg-[#f6d9db]",
+        dark: "bg-[#0f4f46] text-white hover:bg-brand-deep",
+        destructive: "bg-accent-soft text-accent-dark hover:bg-[#fbd1bd]",
         link: "text-brand underline-offset-4 hover:underline px-0",
       },
       size: {

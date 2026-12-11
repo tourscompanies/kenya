@@ -17,10 +17,10 @@ export const DialogDescription = ({ className, ...p }: React.ComponentProps<type
 export function DialogContent({ className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#095a2db0] backdrop-blur-[3px]" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#075e53b0] backdrop-blur-[3px]" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 max-h-[88vh] w-[min(620px,calc(100%-28px))] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-2xl bg-white p-7 shadow-[0_25px_90px_#095a2d50]",
+          "fixed left-1/2 top-1/2 z-50 max-h-[88vh] w-[min(620px,calc(100%-28px))] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-2xl bg-white p-7 shadow-[0_25px_90px_#075e5350]",
           className,
         )}
         {...props}

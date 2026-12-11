@@ -12,7 +12,7 @@ export function ClaimForm({ companyId, slug, defaultName, defaultEmail }: { comp
     <form action={action} className="space-y-4">
       <input type="hidden" name="companyId" value={companyId} />
       <input type="hidden" name="slug" value={slug} />
-      {state?.error && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#a51b21]" role="alert">{state.error}</p>}
+      {state?.error && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#b83300]" role="alert">{state.error}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <div><Label htmlFor="fullName">Your full name</Label><Input id="fullName" name="fullName" defaultValue={defaultName} required /></div>
         <div><Label htmlFor="position">Your role</Label><Input id="position" name="position" placeholder="Owner, manager…" /></div>
@@ -23,7 +23,7 @@ export function ClaimForm({ companyId, slug, defaultName, defaultEmail }: { comp
         <Label htmlFor="evidence">How can we confirm you run this business?</Label>
         <textarea id="evidence" name="evidence" rows={4} maxLength={2000} placeholder="For example: your TRA licence number, business registration, or an email from the company website domain." className="w-full rounded-lg border border-input bg-white p-3 text-sm outline-none focus:border-brand" />
       </div>
-      <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="confirm" required className="mt-1 accent-[#118743]" /> I confirm I’m authorised to manage this business’s listing.</label>
+      <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="confirm" required className="mt-1 accent-[#0d9482]" /> I confirm I’m authorised to manage this business’s listing.</label>
       <Button type="submit" disabled={pending} className="w-full">{pending ? "Sending…" : "Submit claim"}</Button>
     </form>
   );

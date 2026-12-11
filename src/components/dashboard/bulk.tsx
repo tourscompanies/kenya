@@ -55,7 +55,7 @@ export function Bulk({ table, ops, run, children }: { table?: string; ops: BulkO
                 {o.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             ) : (
-              <button key={o.op} type="button" disabled={pending} onClick={() => exec(o)} className={cn("h-8 rounded-md px-3 text-xs font-bold", o.tone === "danger" ? "bg-accent text-white hover:bg-[#b51c23]" : "bg-white text-ink hover:bg-brand-mint")}>
+              <button key={o.op} type="button" disabled={pending} onClick={() => exec(o)} className={cn("h-8 rounded-md px-3 text-xs font-bold", o.tone === "danger" ? "bg-accent text-white hover:bg-[#d23b00]" : "bg-white text-ink hover:bg-brand-mint")}>
                 {o.label}
               </button>
             ),
@@ -76,12 +76,12 @@ export function SelectAll() {
   if (!c) return null;
   const on = c.all.length > 0 && c.all.every((i) => c.selected.has(i));
   const some = !on && c.all.some((i) => c.selected.has(i));
-  return <input type="checkbox" aria-label="Select all on this page" className="size-4 accent-[#118743]" checked={on} ref={(el) => { if (el) el.indeterminate = some; }} onChange={(e) => c.setMany(c.all, e.target.checked)} />;
+  return <input type="checkbox" aria-label="Select all on this page" className="size-4 accent-[#0d9482]" checked={on} ref={(el) => { if (el) el.indeterminate = some; }} onChange={(e) => c.setMany(c.all, e.target.checked)} />;
 }
 
 export function RowCheck({ id, label }: { id: string; label?: string }) {
   const c = useContext(BulkCtx);
   useEffect(() => c?.register(id), [c?.register, id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!c) return null;
-  return <input type="checkbox" aria-label={label ? `Select ${label}` : "Select row"} className="size-4 accent-[#118743]" checked={c.selected.has(id)} onChange={(e) => c.toggle(id, e.target.checked)} />;
+  return <input type="checkbox" aria-label={label ? `Select ${label}` : "Select row"} className="size-4 accent-[#0d9482]" checked={c.selected.has(id)} onChange={(e) => c.toggle(id, e.target.checked)} />;
 }

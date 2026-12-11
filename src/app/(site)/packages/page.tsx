@@ -164,7 +164,7 @@ function Filter({ label, children }: { label: string; children: React.ReactNode 
 function Radio({ name, value, label, checked }: { name: string; value: string; label: string; checked: boolean }) {
   return (
     <label className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 transition hover:bg-[#f2f5f0] has-[:checked]:bg-brand-mint has-[:checked]:font-semibold has-[:checked]:text-brand">
-      <input type="radio" name={name} value={value} defaultChecked={checked} className="size-4 accent-[#118743]" />
+      <input type="radio" name={name} value={value} defaultChecked={checked} className="size-4 accent-[#0d9482]" />
       {label}
     </label>
   );

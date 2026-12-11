@@ -4,7 +4,7 @@ import type { CountyStat } from "@/lib/types";
 import { cn, plural } from "@/lib/utils";
 import { countyImage } from "@/lib/fallback-images";
 
-const fallbacks = ["from-[#118743] to-[#095a2d]", "from-[#cf2028] to-[#7d1217]", "from-[#1f3a2c] to-[#118743]", "from-[#0c7037] to-[#cf2028]"];
+const fallbacks = ["from-[#0d9482] to-[#075e53]", "from-[#ef4300] to-[#b83300]", "from-[#0f4f46] to-[#0d9482]", "from-[#0b7b6c] to-[#ef4300]"];
 
 export function CountyCard({ c, i = 0, large = false }: { c: CountyStat; i?: number; large?: boolean }) {
   return (

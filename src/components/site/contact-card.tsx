@@ -49,7 +49,7 @@ export function ContactCard(p: {
               </a>
             )}
             {p.email && (
-              <a href={`mailto:${p.email}`} className="group flex h-12 items-center justify-center gap-2 rounded-2xl border-[1.5px] border-[#CF2028]/25 bg-white px-4 font-bold text-[#CF2028] transition hover:border-[#CF2028] hover:bg-[#CF2028] hover:text-white">
+              <a href={`mailto:${p.email}`} className="group flex h-12 items-center justify-center gap-2 rounded-2xl border-[1.5px] border-[#EF4300]/25 bg-white px-4 font-bold text-[#EF4300] transition hover:border-[#EF4300] hover:bg-[#EF4300] hover:text-white">
                 <Mail className="size-4" /> Email
               </a>
             )}

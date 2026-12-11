@@ -27,10 +27,10 @@ export default async function AdminBadges({ searchParams }: { searchParams: Prom
       <input name="name" required minLength={2} maxLength={40} defaultValue={b?.name} placeholder="Badge name, e.g. Eco Friendly" className={input} aria-label="Name" />
       <input name="description" maxLength={200} defaultValue={b?.description ?? ""} placeholder="What it means (shown on hover)" className={input} aria-label="Description" />
       <select name="icon" defaultValue={b?.icon ?? "award"} className={input} aria-label="Icon">{Object.keys(BADGE_ICONS).map((i) => <option key={i} value={i}>{i}</option>)}</select>
-      <input name="color" type="color" defaultValue={b?.color ?? "#118743"} className="h-9 w-14 cursor-pointer rounded-lg border border-line bg-white p-1" aria-label="Colour" />
+      <input name="color" type="color" defaultValue={b?.color ?? "#0d9482"} className="h-9 w-14 cursor-pointer rounded-lg border border-line bg-white p-1" aria-label="Colour" />
       <input name="sort" type="number" min={0} defaultValue={b?.sort ?? 100} className={input} aria-label="Order" />
       <span className="flex items-center gap-2">
-        {b && <label className="flex items-center gap-1 text-xs font-semibold"><input type="checkbox" name="active" defaultChecked={b.active} className="accent-[#118743]" /> Shown</label>}
+        {b && <label className="flex items-center gap-1 text-xs font-semibold"><input type="checkbox" name="active" defaultChecked={b.active} className="accent-[#0d9482]" /> Shown</label>}
         <button className="h-9 rounded-lg bg-brand px-3 text-xs font-bold text-white">{b ? "Save" : "Add badge"}</button>
       </span>
     </form>

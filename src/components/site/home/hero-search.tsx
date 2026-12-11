@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 
 type County = { slug: string; name: string };
 const TABS = [
-  { id: "companies", label: "Tour companies", icon: Building2, path: "/companies", tone: "bg-[#e6f3ea] text-brand" },
-  { id: "packages", label: "Packages", icon: Compass, path: "/packages", tone: "bg-[#fdeaea] text-accent" },
+  { id: "companies", label: "Tour companies", icon: Building2, path: "/companies", tone: "bg-[#e3f4f1] text-brand" },
+  { id: "packages", label: "Packages", icon: Compass, path: "/packages", tone: "bg-[#fdeee6] text-accent" },
   { id: "hotels", label: "Hotels", icon: BedDouble, path: "/hotels", tone: "bg-[#fff3dc] text-[#b26b00]" },
   { id: "cars", label: "Car hire", icon: CarFront, path: "/car-hire", tone: "bg-[#ece9fb] text-[#5b45c9]" },
 ] as const;
@@ -84,7 +84,7 @@ export function HeroSearch({ counties, categories }: { counties: County[]; categ
             </span>
           </label>
         )}
-        <button className="flex h-[52px] items-center justify-center gap-2 rounded-xl bg-brand px-7 text-sm font-bold text-white transition hover:bg-[#0c7037] sm:col-span-2 lg:col-span-1">
+        <button className="flex h-[52px] items-center justify-center gap-2 rounded-xl bg-brand px-7 text-sm font-bold text-white transition hover:bg-[#0b7b6c] sm:col-span-2 lg:col-span-1">
           <Search className="size-4" /> Search now
         </button>
       </div>
