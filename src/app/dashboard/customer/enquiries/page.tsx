@@ -23,7 +23,7 @@ export default async function MyEnquiries() {
                   <div>
                     <div className="mb-1 flex flex-wrap gap-1.5">
                       <Badge variant={e.kind === "booking" ? "solid" : "muted"}>{e.kind === "booking" ? "Booking request" : "Enquiry"}</Badge>
-                      <Badge variant={e.status === "new" ? "warning" : e.status === "contacted" ? "default" : "muted"}>{e.status === "new" ? "Waiting for reply" : e.status === "contacted" ? "Company replied" : "Closed"}</Badge>
+                      <Badge variant={e.status === "new" ? "warning" : e.status === "replied" ? "default" : "muted"}>{e.status === "new" ? "Waiting for reply" : e.status === "replied" ? "Company replied" : "Closed"}</Badge>
                     </div>
                     <Link href={href} className="text-lg font-extrabold hover:text-brand">{e.package?.title ?? e.hotel?.name ?? e.vehicle?.name ?? "General enquiry"}</Link>
                     <p className="text-sm text-muted">
