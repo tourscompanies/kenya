@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowUpRight, type LucideIcon } from "lucide-react";
 import { ShellClient } from "./shell-client";
 import type { NavGroup } from "./sidebar";
 
@@ -10,38 +12,91 @@ export function DashboardShell(p: {
 export function PageTitle({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-extrabold">{title}</h1>
-        {text && <p className="mt-1 text-sm text-muted">{text}</p>}
+      <div className="min-w-0">
+        <h1 className="text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-[#14231a]">{title}</h1>
+        {text && <p className="mt-1 max-w-3xl text-sm text-[#66756b]">{text}</p>}
       </div>
-      {children}
+      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
 }
 
-export function StatCard({ label, value, hint, tone = "brand", href }: { label: string; value: string | number; hint?: string; tone?: "brand" | "accent" | "amber" | "blue"; href?: string }) {
-  const tones = { brand: "bg-brand-mint text-brand", accent: "bg-accent-soft text-accent", amber: "bg-[#fff2d6] text-[#b26b00]", blue: "bg-[#e7f1ff] text-[#2f6fd6]" };
+const TONES = {
+  brand: { tile: "bg-[#e6f4eb] text-[#118743]", bar: "from-[#118743] to-[#36b36a]" },
+  accent: { tile: "bg-[#fdecec] text-[#CF2028]", bar: "from-[#CF2028] to-[#ef5a5f]" },
+  amber: { tile: "bg-[#fff4d9] text-[#b26b00]", bar: "from-[#e0a100] to-[#f6c445]" },
+  blue: { tile: "bg-[#e8f1fe] text-[#2f6fd6]", bar: "from-[#2f6fd6] to-[#62a0ff]" },
+  violet: { tile: "bg-[#f0ebfe] text-[#6d4ad8]", bar: "from-[#6d4ad8] to-[#9b7bff]" },
+} as const;
+export type Tone = keyof typeof TONES;
+
+/** KPI tile: tinted icon, big number, one line of context. Links lift on hover. */
+export function StatCard({ label, value, hint, tone = "brand", href, icon: Icon }: { label: string; value: string | number; hint?: string; tone?: Tone; href?: string; icon?: LucideIcon }) {
+  const t = TONES[tone];
   const body = (
     <>
-      <span className={`inline-block rounded-md px-2 py-0.5 text-xs font-bold ${tones[tone]}`}>{label}</span>
-      <p className="mt-3 text-3xl font-extrabold tracking-tight">{value}</p>
-      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+      <span className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${t.bar} opacity-0 transition group-hover:opacity-100`} />
+      <div className="flex items-start justify-between gap-3">
+        <span className="text-[13px] font-semibold text-[#66756b]">{label}</span>
+        {Icon ? (
+          <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${t.tile}`}><Icon className="size-5" /></span>
+        ) : href ? (
+          <ArrowUpRight className="size-4 text-[#a3afa6] transition group-hover:text-[#118743]" />
+        ) : null}
+      </div>
+      <p className="mt-1.5 text-[28px] font-extrabold leading-none tracking-[-0.03em] text-[#14231a]">{value}</p>
+      {hint && <p className="mt-2 text-xs leading-snug text-[#7b887f]">{hint}</p>}
     </>
   );
-  const cls = "block rounded-xl bg-white p-5 shadow-[0_2px_6px_#22303e0d]";
-  return href ? <a href={href} className={`${cls} transition hover:-translate-y-0.5 hover:shadow-md`}>{body}</a> : <div className={cls}>{body}</div>;
+  const cls = "group relative block overflow-hidden rounded-2xl bg-white p-5 ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]";
+  return href ? (
+    <Link href={href} className={`${cls} transition hover:-translate-y-0.5 hover:shadow-[0_1px_2px_#0b2a1c0a,0_16px_32px_-18px_#0b2a1c59]`}>{body}</Link>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
 }
 
-export function Panel({ title, action, children, className = "" }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function Panel({ title, action, children, className = "", icon: Icon }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string; icon?: LucideIcon }) {
   return (
-    <section className={`rounded-xl bg-white shadow-[0_2px_6px_#22303e0d] ${className}`}>
+    <section className={`rounded-2xl bg-white ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40] ${className}`}>
       {title && (
-        <div className="flex items-center justify-between gap-3 border-b border-[#eceef1] px-5 py-4">
-          <h2 className="font-extrabold">{title}</h2>
+        <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
+          <h2 className="flex items-center gap-2 text-[15px] font-extrabold text-[#14231a]">
+            {Icon && <span className="grid size-7 place-items-center rounded-lg bg-[#e6f4eb] text-[#118743]"><Icon className="size-4" /></span>}
+            {title}
+          </h2>
           {action}
         </div>
       )}
       <div className="p-5">{children}</div>
     </section>
   );
+}
+
+/** Small "View all" style link for panel headers. */
+export function PanelLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="inline-flex items-center gap-1 rounded-full bg-[#f1f5f0] px-3 py-1 text-xs font-bold text-[#118743] transition hover:bg-[#118743] hover:text-white">
+      {children} <ArrowUpRight className="size-3.5" />
+    </Link>
+  );
+}
+
+/** Friendly empty state used inside panels. */
+export function EmptyState({ icon: Icon, text, action }: { icon?: LucideIcon; text: string; action?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[#dbe3d8] bg-[#fafbf9] px-4 py-8 text-center">
+      {Icon && <span className="grid size-10 place-items-center rounded-full bg-white text-[#9aa79e] ring-1 ring-[#e7ece5]"><Icon className="size-5" /></span>}
+      <p className="text-sm text-[#7b887f]">{text}</p>
+      {action}
+    </div>
+  );
+}
+
+/** Coloured initials, used for people and businesses in lists. */
+export function Initials({ name, className = "" }: { name: string; className?: string }) {
+  const palette = ["bg-[#e6f4eb] text-[#118743]", "bg-[#fdecec] text-[#CF2028]", "bg-[#e8f1fe] text-[#2f6fd6]", "bg-[#fff4d9] text-[#b26b00]", "bg-[#f0ebfe] text-[#6d4ad8]"];
+  const code = [...name].reduce((s, c) => s + c.charCodeAt(0), 0);
+  const letters = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
+  return <span className={`grid size-9 shrink-0 place-items-center rounded-xl text-xs font-extrabold ${palette[code % palette.length]} ${className}`}>{letters}</span>;
 }

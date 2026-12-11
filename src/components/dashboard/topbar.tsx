@@ -90,8 +90,8 @@ export function Topbar({ name, email, roleLabel, dashboards, searchAction, onMen
 }) {
   const router = useRouter();
   return (
-    <header className="sticky top-0 z-20 px-4 pt-3 md:px-6">
-      <div className="flex h-[62px] items-center gap-3 rounded-xl bg-white/95 px-3 shadow-[0_0_10px_#22303e0f] backdrop-blur md:px-5">
+    <header className="sticky top-0 z-20 border-b border-[#e7ece5] bg-white/80 backdrop-blur-md">
+      <div className="mx-auto flex h-[72px] max-w-[1500px] items-center gap-3 px-4 md:px-7">
         <button className="grid size-10 place-items-center rounded-lg hover:bg-[#f2f4f2] lg:hidden" onClick={onMenu} aria-label="Open menu"><Menu className="size-5" /></button>
         {searchAction ? (
           <form
@@ -103,8 +103,11 @@ export function Topbar({ name, email, roleLabel, dashboards, searchAction, onMen
               router.push(`${searchAction}?q=${encodeURIComponent(String(q ?? ""))}`);
             }}
           >
-            <Search className="size-5 text-[#a1acb8]" />
-            <input name="q" placeholder="Search…" aria-label="Search" className="w-full max-w-md bg-transparent text-sm outline-none placeholder:text-[#a1acb8]" />
+            <label className="flex h-11 w-full max-w-md items-center gap-2.5 rounded-xl bg-[#f3f5f1] px-3.5 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-[#118743]/40">
+              <Search className="size-[18px] text-[#8a978e]" />
+              <input name="q" placeholder="Search companies, listings, people…" aria-label="Search" className="w-full bg-transparent text-sm outline-none placeholder:text-[#9aa79e]" />
+              <kbd className="hidden rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#9aa79e] ring-1 ring-[#e7ece5] md:block">Enter</kbd>
+            </label>
           </form>
         ) : (
           <span className="flex-1" />

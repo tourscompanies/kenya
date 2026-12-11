@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Award,
+  Award, Globe,
   BarChart3, BedDouble, Building2, CalendarDays, CarFront, ChevronDown, ChevronsLeft, Gauge, Handshake, Heart, History, Inbox, LayoutGrid,
   FileText, Mail, Map, MessageSquareQuote, Newspaper, Package, ShieldCheck, Star, Trophy, UserRound, Users, X, type LucideIcon,
 } from "lucide-react";
@@ -41,13 +41,13 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
     <>
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-[264px] -translate-x-full flex-col bg-white shadow-[0_0_25px_#22303e14] transition-[transform,width] lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-[264px] -translate-x-full flex-col border-r border-[#e7ece5] bg-white transition-[transform,width] lg:translate-x-0",
           open && "translate-x-0",
           mini && "lg:w-[84px]",
         )}
         aria-label="Dashboard navigation"
       >
-        <div className="flex h-[70px] shrink-0 items-center justify-between px-5">
+        <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-[#eef2ec] px-5">
           {mini ? <span className="hidden lg:block" /> : <Logo size="sm" />}
           <button
             className="hidden size-8 place-items-center rounded-full text-muted hover:bg-[#f2f4f2] lg:grid"
@@ -72,7 +72,7 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
                 {!mini && (
                   <button
                     onClick={() => setClosed((c) => ({ ...c, [g.label]: !c[g.label] }))}
-                    className="flex w-full items-center justify-between px-3 pb-1.5 pt-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#a1acb8] hover:text-accent"
+                    className="flex w-full items-center justify-between px-3 pb-1.5 pt-2 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#9aa79e] hover:text-[#118743]"
                     aria-expanded={!isClosed}
                   >
                     {g.label}
@@ -91,22 +91,22 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
                         title={mini ? it.label : undefined}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "group relative my-0.5 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14.5px] font-medium text-[#566a7f] transition hover:bg-accent-soft hover:text-accent",
-                          active && "bg-brand-mint font-bold text-brand shadow-[inset_3px_0_0_#118743] hover:bg-brand-mint hover:text-brand",
+                          "group relative my-0.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#4f5f55] transition hover:bg-[#f1f6f0] hover:text-[#118743]",
+                          active && "bg-[linear-gradient(135deg,#0d6b35,#118743)] text-white shadow-[0_10px_20px_-12px_#118743] hover:text-white",
                           mini && "lg:justify-center",
                         )}
                       >
-                        <Icon className="size-5 shrink-0" />
+                        <Icon className={cn("size-[18px] shrink-0", active ? "text-white" : "text-[#8a978e] group-hover:text-[#118743]")} />
                         <span className={cn("flex-1 truncate", mini && "lg:hidden")}>{it.label}</span>
-                        {!!it.badge && <span className={cn("rounded-full bg-accent px-2 text-[11px] font-bold text-white", mini && "lg:absolute lg:right-2 lg:top-1 lg:px-1.5")}>{it.badge}</span>}
+                        {!!it.badge && <span className={cn("rounded-full px-2 text-[11px] font-bold", active ? "bg-white text-[#118743]" : "bg-[#CF2028] text-white", mini && "lg:absolute lg:right-2 lg:top-1 lg:px-1.5")}>{it.badge}</span>}
                       </Link>
                     );
                   })}
               </div>
             );
           })}
-          <Link href="/" className={cn("mt-6 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-[#8592a3] hover:bg-[#f2f4f2]", mini && "lg:justify-center")}>
-            <span>←</span><span className={cn(mini && "lg:hidden")}>View website</span>
+          <Link href="/" className={cn("mt-6 flex items-center gap-3 rounded-2xl bg-[linear-gradient(135deg,#fdf0f0,#fff7f0)] px-3 py-3 text-sm font-bold text-[#CF2028] ring-1 ring-[#f6d9d9] transition hover:ring-[#CF2028]", mini && "lg:justify-center")}>
+            <Globe className="size-[18px] shrink-0" /><span className={cn(mini && "lg:hidden")}>View website</span>
           </Link>
         </nav>
       </aside>

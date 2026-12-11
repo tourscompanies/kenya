@@ -1,8 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, CircleAlert } from "lucide-react";
+import Image from "next/image";
+import {
+  ArrowRight, BadgeCheck, BedDouble, CalendarDays, CarFront, Check, CircleAlert, Crown, Eye, ExternalLink, Image as ImageIcon, Inbox, MousePointerClick,
+  Package, Plus, Rocket, Sparkles, Trophy,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { PageTitle, Panel, StatCard } from "@/components/dashboard/shell";
+import { EmptyState, Initials, PageTitle, Panel, PanelLink, StatCard } from "@/components/dashboard/shell";
+import { VerifiedTick } from "@/components/site/verified-tick";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
 import { PLAN_LEVEL_NAMES } from "@/lib/plans";
@@ -11,80 +15,177 @@ const statusText = { pending: "Waiting for review", approved: "Live on the site"
 
 export default async function DashboardHome() {
   const { supabase, user, profile } = await getSessionProfile();
-  const { data: company } = await supabase.from("companies").select("id, name, slug, status").eq("owner_id", user!.id).maybeSingle();
+  const { data: company } = await supabase
+    .from("companies")
+    .select("id, name, slug, status, logo_url, cover_url, description, phone, email, whatsapp, website, verified_until, location_id, category_id")
+    .eq("owner_id", user!.id)
+    .maybeSingle();
   const first = profile?.full_name?.split(" ")[0];
 
   if (!company)
     return (
       <>
-        <PageTitle title={`Welcome${first ? `, ${first}` : ""}`} text="Let’s get your company listed." />
-        <div className="rounded-xl bg-white p-8 shadow-[0_2px_6px_#22303e0d]">
-          <h2 className="text-xl font-extrabold">Step 1: create your company profile</h2>
-          <p className="mb-5 mt-1 max-w-xl text-sm text-muted">Add your company details, services and contact email. Once our team approves it, your profile and packages appear on the site.</p>
-          <Button asChild><Link href="/dashboard/company/profile">Create company profile <ArrowRight /></Link></Button>
-        </div>
+        <PageTitle title={`Welcome${first ? `, ${first}` : ""} 👋`} text="Let’s get your business in front of travellers." />
+        <section className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#0a4f28,#118743)] p-8 text-white md:p-10">
+          <Rocket className="absolute -right-6 -top-6 size-48 rotate-12 text-white/10" aria-hidden />
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#bfe3cb]">Step 1 of 3</p>
+          <h2 className="mt-2 max-w-lg text-3xl font-extrabold leading-tight">Create your company profile</h2>
+          <p className="mb-6 mt-2 max-w-xl text-white/80">Add your details, services and contact email. Once our team approves it, your profile, tours, stays and cars appear on the site and travellers can enquire for free.</p>
+          <Button asChild variant="accent" className="h-12 rounded-xl px-6"><Link href="/dashboard/company/profile">Create company profile <ArrowRight /></Link></Button>
+        </section>
       </>
     );
 
   const today = new Date().toISOString().slice(0, 10);
   const monthAgo = new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10);
-  const [pk, enq, newEnq, deps, stats, planLevel, latestPlan] = await Promise.all([
+  const [pk, enq, newEnq, deps, stats, planLevel, latestPlan, ho, ve] = await Promise.all([
     supabase.from("packages").select("id, status").eq("company_id", company.id),
-    supabase.from("enquiries").select("id, name, email, status, created_at, travellers, package:packages(title)").eq("company_id", company.id).order("created_at", { ascending: false }).limit(6),
+    supabase.from("enquiries").select("id, name, email, status, kind, created_at, travellers, travel_date, package:packages(title), hotel:hotels(name), vehicle:vehicles(name)").eq("company_id", company.id).order("created_at", { ascending: false }).limit(6),
     supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("company_id", company.id).eq("status", "new"),
     supabase.from("departures").select("id, packages!inner(company_id)", { count: "exact", head: true }).eq("packages.company_id", company.id).gte("start_date", today),
     supabase.rpc("company_stats", { cid: company.id, from_day: monthAgo, to_day: today }),
     supabase.rpc("plan_level", { cid: company.id }),
     supabase.from("memberships").select("plan, status, ends_at").eq("company_id", company.id).in("status", ["pending", "active"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("hotels").select("id", { count: "exact", head: true }).eq("company_id", company.id),
+    supabase.from("vehicles").select("id", { count: "exact", head: true }).eq("company_id", company.id),
   ]);
-  const planName = PLAN_LEVEL_NAMES[Number(planLevel.data ?? 0)] ?? "Free";
+  const level = Number(planLevel.data ?? 0);
+  const planName = PLAN_LEVEL_NAMES[level] ?? "Free";
   const ev = (stats.data ?? []) as { event: string; n: number }[];
   const views30 = ev.filter((x) => x.event.endsWith("_view")).reduce((s, x) => s + Number(x.n), 0);
   const clicks30 = ev.filter((x) => x.event.endsWith("_click")).reduce((s, x) => s + Number(x.n), 0);
   const published = (pk.data ?? []).filter((p) => p.status === "published").length;
-  const label = statusText[company.status as keyof typeof statusText];
+  const listings = published + (ho.count ?? 0) + (ve.count ?? 0);
+  const verified = !!company.verified_until && new Date(company.verified_until) > new Date();
+
+  // Profile strength: each item makes the listing more likely to get enquiries.
+  const steps = [
+    { done: !!company.description && company.description.length > 80, label: "Write a description", href: "/dashboard/company/profile" },
+    { done: !!company.logo_url, label: "Upload your logo", href: "/dashboard/company/profile" },
+    { done: !!company.cover_url, label: "Add a cover photo", href: "/dashboard/company/profile" },
+    { done: !!(company.phone || company.whatsapp), label: "Add a phone or WhatsApp number", href: "/dashboard/company/profile" },
+    { done: listings > 0, label: "Add a tour, stay or car", href: "/dashboard/company/packages/new" },
+    { done: verified, label: "Get the Verified blue tick", href: "/dashboard/company/verification" },
+  ];
+  const done = steps.filter((s) => s.done).length;
+  const pct = Math.round((done / steps.length) * 100);
 
   return (
     <>
-      <PageTitle title={`Welcome back${first ? `, ${first}` : ""}`} text={company.name}>
-        {company.status === "approved" && <Button asChild variant="outline" size="sm"><Link href={`/companies/${company.slug}`} target="_blank">View public profile ↗</Link></Button>}
-      </PageTitle>
+      {/* Business banner */}
+      <section className="relative isolate mb-6 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#0a4f28_0%,#0d6b35_45%,#118743_100%)] p-6 text-white shadow-[0_24px_48px_-28px_#0a4f28] md:p-8">
+        <span className="absolute -right-16 -top-16 -z-10 size-64 rounded-full bg-[#CF2028]/25 blur-3xl" aria-hidden />
+        <div className="flex flex-wrap items-center justify-between gap-5">
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white text-xl font-extrabold text-[#118743] ring-4 ring-white/20">
+              {company.logo_url ? <Image src={company.logo_url} alt="" fill sizes="64px" className="object-cover" /> : company.name.slice(0, 2).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm text-white/75">Welcome back{first ? `, ${first}` : ""} 👋</p>
+              <h1 className="flex items-center gap-2 truncate text-[clamp(22px,2.6vw,30px)] font-extrabold leading-tight">{company.name}{verified && <VerifiedTick size={24} />}</h1>
+              <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold">
+                <span className={`rounded-full px-2.5 py-1 ${company.status === "approved" ? "bg-white text-[#118743]" : "bg-[#fff4d9] text-[#8a5a00]"}`}>● {statusText[company.status as keyof typeof statusText]}</span>
+                <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1"><Crown className="size-3.5" /> {planName} plan</span>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {company.status === "approved" && <Link href={`/companies/${company.slug}`} target="_blank" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/15 px-4 text-sm font-bold ring-1 ring-white/25 hover:bg-white/25">View public profile <ExternalLink className="size-4" /></Link>}
+            <Link href="/dashboard/company/packages/new" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#118743] hover:bg-[#eaf6ee]"><Plus className="size-4" /> Add a tour</Link>
+          </div>
+        </div>
+      </section>
+
       {company.status !== "approved" && (
-        <div className="mb-6 flex gap-3 rounded-xl border border-[#f3dcaa] bg-[#fff8ea] p-4 text-sm">
+        <div className="mb-6 flex gap-3 rounded-2xl border border-[#f3dcaa] bg-[#fff8ea] p-4 text-sm">
           <CircleAlert className="size-5 shrink-0 text-[#b26b00]" />
           <p>{company.status === "pending" ? "Your profile is waiting for review. You can add packages and dates now; they’ll go live when your company is approved." : "Your profile needs changes before it can go live. Update it and save to send it for review again."}</p>
         </div>
       )}
+
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Listing" value={label} tone={company.status === "approved" ? "brand" : "amber"} />
-        <StatCard label="Packages" value={published} hint={`${(pk.data ?? []).length - published} drafts`} tone="blue" />
-        <StatCard label="New enquiries" value={newEnq.count ?? 0} tone="accent" />
-        <StatCard label="Upcoming departures" value={deps.count ?? 0} tone="brand" />
-        <StatCard label="Your plan" value={planName} tone="amber" href="/pricing" hint={latestPlan.data?.status === "pending" ? `${latestPlan.data.plan} requested · awaiting payment` : latestPlan.data?.ends_at ? `Renews by ${formatDate(latestPlan.data.ends_at.slice(0, 10))}` : planName === "Free" ? "Upgrade to get featured" : "Lifetime"} />
-        <StatCard label="Views, last 30 days" value={views30} tone="blue" href="/dashboard/company/analytics" hint="Profile and listing pages" />
-        <StatCard label="Contact clicks, last 30 days" value={clicks30} tone="accent" href="/dashboard/company/analytics" hint="WhatsApp, phone, website, email" />
+        <StatCard icon={Inbox} tone="accent" label="New enquiries" value={newEnq.count ?? 0} hint="Waiting for your reply" href="/dashboard/company/enquiries" />
+        <StatCard icon={Eye} tone="blue" label="Views, last 30 days" value={views30} hint="Profile and listing pages" href="/dashboard/company/analytics" />
+        <StatCard icon={MousePointerClick} tone="violet" label="Contact clicks, 30 days" value={clicks30} hint="WhatsApp, phone, website, email" href="/dashboard/company/analytics" />
+        <StatCard icon={CalendarDays} tone="brand" label="Upcoming departures" value={deps.count ?? 0} hint={`${published} published tours · ${(pk.data ?? []).length - published} drafts`} href="/dashboard/company/packages" />
       </div>
-      <Panel title="Latest enquiries" action={<Link href="/dashboard/company/enquiries" className="text-sm font-bold text-brand hover:underline">View all</Link>}>
-        {enq.data?.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs uppercase tracking-wider text-muted"><th className="pb-3">Traveller</th><th className="pb-3">Package</th><th className="pb-3">Received</th><th className="pb-3">Status</th></tr></thead>
-              <tbody>
-                {enq.data.map((e) => (
-                  <tr key={e.id} className="border-t border-[#eceef1]">
-                    <td className="py-3"><strong>{e.name}</strong><br /><span className="text-xs text-muted">{e.email}</span></td>
-                    <td className="py-3">{(e.package as unknown as { title: string } | null)?.title ?? "General enquiry"}</td>
-                    <td className="py-3">{formatDate(e.created_at.slice(0, 10))}</td>
-                    <td className="py-3"><Badge variant={e.status === "new" ? "sample" : e.status === "replied" ? "default" : "muted"}>{e.status}</Badge></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+
+      <div className="mb-6 grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+        <Panel title="Latest enquiries" icon={Inbox} action={<PanelLink href="/dashboard/company/enquiries">View all</PanelLink>}>
+          {enq.data?.length ? (
+            <ul className="-mx-2 space-y-1">
+              {enq.data.map((e) => {
+                const about = (e.package as unknown as { title: string } | null)?.title ?? (e.hotel as unknown as { name: string } | null)?.name ?? (e.vehicle as unknown as { name: string } | null)?.name ?? "General enquiry";
+                return (
+                  <li key={e.id}>
+                    <Link href="/dashboard/company/enquiries" className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition hover:bg-[#f5f8f4]">
+                      <Initials name={e.name} />
+                      <span className="min-w-0 flex-1">
+                        <strong className="block truncate text-sm">{e.name}</strong>
+                        <span className="block truncate text-xs text-muted">{about}{e.travellers ? ` · ${e.travellers} pax` : ""}{e.travel_date ? ` · ${formatDate(e.travel_date)}` : ""}</span>
+                      </span>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${e.status === "new" ? "bg-[#fff4d9] text-[#b26b00]" : e.status === "replied" ? "bg-[#e6f4eb] text-[#118743]" : "bg-[#f1f3f0] text-[#7b887f]"}`}>{e.status === "new" ? "Reply" : e.status}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : <EmptyState icon={Inbox} text="No enquiries yet. They appear here, and in your email, when travellers contact you." />}
+        </Panel>
+
+        <Panel title="Profile strength" icon={Sparkles}>
+          <div className="mb-4 flex items-center gap-4">
+            <div className="relative grid size-20 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(#118743 ${pct * 3.6}deg, #e9efe7 0deg)` }}>
+              <span className="grid size-[64px] place-items-center rounded-full bg-white text-lg font-extrabold">{pct}%</span>
+            </div>
+            <p className="text-sm text-[#56645b]">{pct === 100 ? "Your profile is complete. Great work!" : "Complete profiles get more enquiries. Finish these steps:"}</p>
           </div>
-        ) : (
-          <p className="text-sm text-muted">No enquiries yet. They’ll appear here, and in your inbox, when travellers contact you.</p>
-        )}
-      </Panel>
+          <ul className="space-y-1.5">
+            {steps.map((s) => (
+              <li key={s.label}>
+                <Link href={s.href} className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${s.done ? "text-[#7b887f]" : "bg-[#f8faf7] font-semibold hover:bg-[#eef5ec]"}`}>
+                  <span className={`grid size-6 shrink-0 place-items-center rounded-full ${s.done ? "bg-[#118743] text-white" : "border-2 border-[#cfd9cc]"}`}>{s.done && <Check className="size-3.5" />}</span>
+                  <span className={s.done ? "line-through" : ""}>{s.label}</span>
+                  {!s.done && <ArrowRight className="ml-auto size-4 text-[#9aa79e]" />}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Link href="/pricing" className="group relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#ffd76a,#f4b400_55%,#e08a00)] p-5 text-[#3d2600] shadow-[0_16px_32px_-20px_#e08a00]">
+          <Crown className="absolute -right-3 -top-3 size-24 text-white/25" aria-hidden />
+          <p className="text-xs font-extrabold uppercase tracking-[0.14em]">Your plan · {planName}</p>
+          <p className="mt-1 text-xl font-extrabold">{level >= 2 ? "You’re featured" : "Get featured"}</p>
+          <p className="mt-1 text-sm text-[#5c3d00]">{latestPlan.data?.status === "pending" ? `${latestPlan.data.plan} requested, awaiting payment.` : latestPlan.data?.ends_at ? `Renews by ${formatDate(latestPlan.data.ends_at.slice(0, 10))}.` : level >= 2 ? "Your badge and featured placement are live." : "Gold and Platinum appear first with a plan badge."}</p>
+          <span className="mt-3 inline-flex items-center gap-1 text-sm font-extrabold">See plans <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
+        </Link>
+        <Link href="/dashboard/company/top-100" className="group relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#9b151b,#CF2028)] p-5 text-white shadow-[0_16px_32px_-20px_#CF2028]">
+          <Trophy className="absolute -right-3 -top-3 size-24 text-white/15" aria-hidden />
+          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-white/80">Top 100</p>
+          <p className="mt-1 text-xl font-extrabold">Claim a top rank</p>
+          <p className="mt-1 text-sm text-white/80">Bid for a place on the overall, category or county board.</p>
+          <span className="mt-3 inline-flex items-center gap-1 text-sm font-extrabold">Place a bid <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
+        </Link>
+        <Panel title="Add a listing" icon={Plus}>
+          <div className="grid grid-cols-3 gap-2.5">
+            {([
+              ["/dashboard/company/packages/new", "Tour", Package, "bg-[#e6f4eb] text-[#118743]"],
+              ["/dashboard/company/hotels/new", "Stay", BedDouble, "bg-[#e8f1fe] text-[#2f6fd6]"],
+              ["/dashboard/company/vehicles/new", "Car", CarFront, "bg-[#fff4d9] text-[#b26b00]"],
+            ] as const).map(([href, l, Icon, tone]) => (
+              <Link key={href} href={href} className="flex flex-col items-center gap-2 rounded-2xl bg-[#f8faf7] p-3 text-center ring-1 ring-[#eef2ec] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_24px_-16px_#0b2a1c59]">
+                <span className={`grid size-10 place-items-center rounded-xl ${tone}`}><Icon className="size-5" /></span>
+                <span className="text-[13px] font-bold">{l}</span>
+              </Link>
+            ))}
+          </div>
+          {!verified && <Link href="/dashboard/company/verification" className="mt-3 flex items-center gap-2 rounded-xl bg-[#e8f1fe] px-3 py-2.5 text-sm font-bold text-[#1d5fbf]"><BadgeCheck className="size-4" /> Get the Verified blue tick <ArrowRight className="ml-auto size-4" /></Link>}
+          {!company.cover_url && <Link href="/dashboard/company/profile" className="mt-2 flex items-center gap-2 rounded-xl bg-[#f8faf7] px-3 py-2.5 text-sm font-bold text-[#56645b]"><ImageIcon className="size-4" /> Add a cover photo <ArrowRight className="ml-auto size-4" /></Link>}
+        </Panel>
+      </div>
     </>
   );
 }

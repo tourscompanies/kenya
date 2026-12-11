@@ -1,72 +1,86 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Compass, Heart, Home, Inbox, Star, UserRound } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Compass, Heart, Home, Inbox, Search, Star, UserRound } from "lucide-react";
+import { Logo } from "@/components/site/logo";
 import { AccountMenu, NotificationsBell } from "./topbar";
 import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/dashboard/customer", label: "Home", icon: Home, exact: true },
-  { href: "/packages", label: "Explore", icon: Compass, external: true },
-  { href: "/dashboard/customer/enquiries", label: "Trips", icon: Inbox },
+  { href: "/dashboard/customer/enquiries", label: "My trips", short: "Trips", icon: Inbox },
   { href: "/dashboard/customer/saved", label: "Saved", icon: Heart },
-  { href: "/dashboard/customer/reviews", label: "Reviews", icon: Star },
+  { href: "/dashboard/customer/reviews", label: "My reviews", short: "Reviews", icon: Star },
   { href: "/dashboard/customer/account", label: "Profile", icon: UserRound },
 ];
 
-/** Wander-style traveller area: soft cream canvas, floating icon rail, bottom bar on phones. */
+/** Traveller area: light sidebar on desktop, bottom bar on phones, search and account in the top bar. */
 export function TravellerShell({ name, email, dashboards, children }: { name: string; email: string; dashboards: { href: string; label: string }[]; children: React.ReactNode }) {
   const path = usePathname();
+  const router = useRouter();
   const active = (n: (typeof NAV)[number]) => (n.exact ? path === n.href : path.startsWith(n.href));
-  // The home page is the full Wander canvas with its own menu; keep only the account menu floating on top.
-  if (path === "/dashboard/customer")
-    return (
-      <div className="relative">
-        <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-white/80 p-1 shadow backdrop-blur max-[520px]:hidden">
-          <NotificationsBell />
-          <AccountMenu name={name} email={email} roleLabel="Traveller" dashboards={dashboards} />
-        </div>
-        {children}
-      </div>
-    );
   return (
-    <div className="min-h-dvh bg-[#f3efe8] text-[#14233a]">
-      <aside className="fixed inset-y-4 left-4 z-30 hidden w-[92px] flex-col items-center rounded-[30px] bg-[#f7f4ee] py-5 shadow-[8px_8px_20px_#ddd6c9,-8px_-8px_20px_#ffffff] md:flex">
-        <Link href="/" className="mb-6 flex flex-col items-center text-[11px] font-extrabold text-brand" aria-label="Tour Companies in Kenya home">
-          <svg viewBox="0 0 40 24" className="h-6 w-10" aria-hidden><path d="M2 14c6-6 12-6 18 0s12 6 18 0" fill="none" stroke="#118743" strokeWidth="3.2" strokeLinecap="round" /><path d="M2 20c6-6 12-6 18 0s12 6 18 0" fill="none" stroke="#cf2028" strokeWidth="3.2" strokeLinecap="round" /></svg>
-          TCK
-        </Link>
-        <nav className="flex flex-1 flex-col gap-3" aria-label="Traveller menu">
+    <div className="min-h-dvh bg-[#f4f6f1] bg-[radial-gradient(900px_380px_at_85%_-8%,#e2f1e6_0%,transparent_60%)] text-[#14231a]">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#e7ece5] bg-white px-4 py-5 lg:flex" aria-label="Traveller menu">
+        <div className="px-2"><Logo size="sm" /></div>
+        <nav className="mt-8 flex flex-1 flex-col gap-1">
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
               aria-current={active(n) ? "page" : undefined}
               className={cn(
-                "flex size-[66px] flex-col items-center justify-center gap-1 rounded-[20px] text-[11px] font-semibold transition",
-                active(n) ? "bg-brand text-white shadow-[0_10px_20px_-8px_#118743]" : "text-[#3d4b5c] shadow-[4px_4px_10px_#e2dbcf,-4px_-4px_10px_#ffffff] hover:text-brand",
+                "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold transition",
+                active(n) ? "bg-[linear-gradient(135deg,#0d6b35,#118743)] text-white shadow-[0_10px_20px_-12px_#118743]" : "text-[#4f5f55] hover:bg-[#f1f6f0] hover:text-[#118743]",
               )}
             >
-              <n.icon className="size-5" />
+              <n.icon className={cn("size-[18px]", active(n) ? "text-white" : "text-[#8a978e] group-hover:text-[#118743]")} />
               {n.label}
             </Link>
           ))}
+          <Link href="/companies" className="group mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#4f5f55] transition hover:bg-[#f1f6f0] hover:text-[#118743]">
+            <Compass className="size-[18px] text-[#8a978e] group-hover:text-[#118743]" /> Explore Kenya
+          </Link>
         </nav>
+        <Link href="/packages" className="relative overflow-hidden rounded-2xl bg-[linear-gradient(140deg,#0a4f28,#118743)] p-4 text-white">
+          <span className="absolute -right-6 -top-6 size-24 rounded-full bg-[#CF2028]/40 blur-2xl" aria-hidden />
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#bfe3cb]">Next adventure</p>
+          <p className="mt-1 font-extrabold leading-snug">Compare tours from Kenyan operators</p>
+          <span className="mt-3 inline-flex rounded-lg bg-white px-3 py-1.5 text-xs font-extrabold text-[#118743]">Browse tours</span>
+        </Link>
       </aside>
 
-      <div className="md:pl-[124px]">
-        <header className="flex items-center justify-end gap-2 px-4 pt-4 md:px-8">
-          <NotificationsBell />
-          <AccountMenu name={name} email={email} roleLabel="Traveller" dashboards={dashboards} />
+      <div className="lg:pl-[248px]">
+        <header className="sticky top-0 z-20 border-b border-[#e7ece5] bg-white/80 backdrop-blur-md">
+          <div className="mx-auto flex h-[68px] max-w-[1400px] items-center gap-3 px-4 md:px-7">
+            <Logo size="sm" className="lg:hidden" />
+            <form
+              role="search"
+              className="hidden flex-1 md:block"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+                router.push(q ? `/companies?q=${encodeURIComponent(q)}` : "/companies");
+              }}
+            >
+              <label className="flex h-11 w-full max-w-md items-center gap-2.5 rounded-xl bg-[#f3f5f1] px-3.5 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-[#118743]/40">
+                <Search className="size-[18px] text-[#8a978e]" />
+                <input name="q" placeholder="Search tours, hotels, companies…" aria-label="Search" className="w-full bg-transparent text-sm outline-none placeholder:text-[#9aa79e]" />
+              </label>
+            </form>
+            <span className="flex-1 md:hidden" />
+            <NotificationsBell />
+            <AccountMenu name={name} email={email} roleLabel="Traveller" dashboards={dashboards} />
+          </div>
         </header>
-        <main className="px-4 pb-28 pt-2 md:px-8 md:pb-10">{children}</main>
+        <main className="mx-auto max-w-[1400px] px-4 pb-28 pt-6 md:px-7 lg:pb-12">{children}</main>
       </div>
 
-      <nav className="fixed inset-x-3 bottom-3 z-30 flex justify-around rounded-[24px] bg-[#f7f4ee] p-2 shadow-[0_10px_30px_-10px_#0003] md:hidden" aria-label="Traveller menu">
-        {NAV.filter((n) => n.label !== "Reviews").map((n) => (
-          <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} className={cn("flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-[10px] font-semibold", active(n) ? "bg-brand text-white" : "text-[#3d4b5c]")}>
+      <nav className="fixed inset-x-3 bottom-3 z-30 flex justify-around rounded-[22px] bg-white/95 p-1.5 shadow-[0_12px_32px_-12px_#0b2a1c66] ring-1 ring-[#e7ece5] backdrop-blur lg:hidden" aria-label="Traveller menu">
+        {NAV.map((n) => (
+          <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} className={cn("flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-[10px] font-bold transition", active(n) ? "bg-[#118743] text-white" : "text-[#56645b]")}>
             <n.icon className="size-5" />
-            {n.label}
+            {n.short ?? n.label}
           </Link>
         ))}
       </nav>
@@ -74,7 +88,7 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
   );
 }
 
-/** Soft "neumorphic" card used across the traveller pages. */
+/** Card used across the traveller pages. */
 export function SoftCard({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("rounded-[28px] bg-[#f7f4ee] p-5 shadow-[8px_8px_22px_#ddd6c9,-8px_-8px_22px_#ffffff]", className)}>{children}</div>;
+  return <div className={cn("rounded-2xl bg-white p-5 ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]", className)}>{children}</div>;
 }

@@ -1,68 +1,277 @@
+import Image from "next/image";
+import Link from "next/link";
+import {
+  ArrowRight, ArrowUpRight, BedDouble, CalendarDays, CarFront, Compass, Heart, Inbox, MapPin, MessageCircle, Plane, Search, Send, Star, Sun, Users,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { getCountyStats } from "@/lib/queries";
+import { getCategories, getCountyStats } from "@/lib/queries";
 import { getViewer } from "@/lib/viewer";
 import { countyImage } from "@/lib/fallback-images";
-import { formatDate } from "@/lib/utils";
+import { categoryHref, formatDate, whatsappFor } from "@/lib/utils";
+import { CategoryIcon } from "@/components/site/icons";
+import { InitialsCover } from "@/components/site/initials-cover";
 import { myEnquiries, mySaved } from "./data";
-import { WanderHome, type WanderPlace, type WanderWeather } from "./wander-home";
-
-const SKY = "https://images.unsplash.com/photo-1519659528534-7fd733a832a0?auto=format&fit=crop&w=500&q=70";
-const INSPIRATION = "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1000&q=70";
 
 const WEATHER_CODES: [number, string][] = [[0, "Sunny"], [2, "Partly cloudy"], [3, "Cloudy"], [48, "Foggy"], [57, "Drizzle"], [67, "Rain"], [77, "Snow"], [82, "Showers"], [99, "Thunderstorms"]];
 
-/** Current weather for a Kenyan town from Open-Meteo (free, no key). Cached for 30 minutes; the card hides the number if it fails. */
-async function weatherFor(town: string): Promise<WanderWeather> {
+/** Current weather for a Kenyan town from Open-Meteo (free, no key). Cached for 30 minutes; hidden if it fails. */
+async function weatherFor(town: string) {
   try {
-    const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(town)}&count=1&countryCode=KE`, { next: { revalidate: 86400 } }).then((r) => r.json());
+    const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(town)}&count=1&countryCode=KE`, { next: { revalidate: 86400 }, signal: AbortSignal.timeout(2500) }).then((r) => r.json());
     const g = geo?.results?.[0];
     if (!g) return null;
-    const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,weather_code`, { next: { revalidate: 1800 } }).then((r) => r.json());
+    const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,weather_code`, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(2500) }).then((r) => r.json());
     const code = Number(w?.current?.weather_code);
     if (!Number.isFinite(w?.current?.temperature_2m)) return null;
-    return { temp: w.current.temperature_2m, label: WEATHER_CODES.find(([max]) => code <= max)?.[1] ?? "Clear", place: `${town}, Kenya` };
+    return { temp: Math.round(w.current.temperature_2m), label: WEATHER_CODES.find(([max]) => code <= max)?.[1] ?? "Clear", place: town };
   } catch {
     return null;
   }
 }
 
+function greeting() {
+  const h = Number(new Date().toLocaleString("en-KE", { hour: "numeric", hour12: false, timeZone: "Africa/Nairobi" }));
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
+
+const STATUS = { new: { label: "Sent, waiting for reply", cls: "bg-[#fff4d9] text-[#8a5a00]", step: 1 }, replied: { label: "Company replied", cls: "bg-[#e6f4eb] text-[#118743]", step: 2 }, closed: { label: "Closed", cls: "bg-[#f1f3f0] text-[#7b887f]", step: 3 } } as const;
+
 export default async function CustomerHome() {
   const v = (await getViewer())!;
   const supabase = await createClient();
-  const [enquiries, saved, counties] = await Promise.all([myEnquiries(v.id, 50), mySaved(v.id), getCountyStats()]);
+  const [enquiries, saved, counties, categories, reviews] = await Promise.all([
+    myEnquiries(v.id, 50), mySaved(v.id), getCountyStats(), getCategories(),
+    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("user_id", v.id),
+  ]);
 
   const ranked = [...counties].sort((a, b) => Number(b.featured) - Number(a.featured) || Number(!!b.image_url) - Number(!!a.image_url) || b.companies - a.companies);
-  const places: WanderPlace[] = ranked.slice(0, 12).map((c) => ({
-    slug: c.slug, name: c.name, capital: c.capital, description: c.description, image: c.image_url ?? countyImage(c.slug, 900),
-    companies: c.companies, hotels: c.hotels, tours: c.tours,
-  }));
+  const places = ranked.slice(0, 8).map((c) => ({ ...c, image: c.image_url ?? countyImage(c.slug, 900) }));
+  const hero = places[0];
 
   const today = new Date().toISOString().slice(0, 10);
-  const next = enquiries.filter((e) => e.travel_date && e.travel_date >= today).sort((a, b) => a.travel_date!.localeCompare(b.travel_date!))[0] ?? enquiries[0];
-  let trip = null;
+  const upcoming = enquiries.filter((e) => e.travel_date && e.travel_date >= today).sort((a, b) => a.travel_date!.localeCompare(b.travel_date!));
+  const next = upcoming[0] ?? enquiries[0];
+  const title = (e: (typeof enquiries)[number]) => e.package?.title ?? e.hotel?.name ?? e.vehicle?.name ?? e.company?.name ?? "Your enquiry";
+  const href = (e: (typeof enquiries)[number]) => (e.package ? `/packages/${e.package.slug}` : e.hotel ? `/hotels/${e.hotel.slug}` : e.vehicle ? `/car-hire/${e.vehicle.slug}` : e.company ? `/companies/${e.company.slug}` : "/dashboard/customer/enquiries");
+  let nextImage: string | null = null;
   if (next) {
-    const listing = next.package ? { t: next.package.title, h: `/packages/${next.package.slug}`, table: "packages" as const, slug: next.package.slug }
-      : next.hotel ? { t: next.hotel.name, h: `/hotels/${next.hotel.slug}`, table: "hotels" as const, slug: next.hotel.slug }
-      : next.vehicle ? { t: next.vehicle.name, h: `/car-hire/${next.vehicle.slug}`, table: "vehicles" as const, slug: next.vehicle.slug }
-      : { t: next.company?.name ?? "Your enquiry", h: next.company ? `/companies/${next.company.slug}` : "/dashboard/customer/enquiries", table: "companies" as const, slug: next.company?.slug ?? "" };
-    const { data: img } = listing.slug ? await supabase.from(listing.table).select("cover_url").eq("slug", listing.slug).maybeSingle() : { data: null };
-    trip = {
-      title: listing.t, href: listing.h, image: (img as { cover_url: string | null } | null)?.cover_url ?? null,
-      date: next.travel_date ? formatDate(next.travel_date) : null, people: next.travellers, status: next.status.replace(/_/g, " "),
-    };
+    const t = next.package ? ["packages", next.package.slug] : next.hotel ? ["hotels", next.hotel.slug] : next.vehicle ? ["vehicles", next.vehicle.slug] : next.company ? ["companies", next.company.slug] : null;
+    if (t) nextImage = ((await supabase.from(t[0]).select("cover_url").eq("slug", t[1]).maybeSingle()).data as { cover_url: string | null } | null)?.cover_url ?? null;
   }
+  const wa = next ? whatsappFor(next.company?.whatsapp, next.company?.phone) : null;
+  const daysTo = next?.travel_date ? Math.max(0, Math.round((new Date(next.travel_date).getTime() - new Date(today).getTime()) / 86_400_000)) : null;
+  const replied = enquiries.filter((e) => e.status === "replied").length;
+  const weather = await weatherFor(hero?.capital ?? "Nairobi");
+  const first = v.fullName.split(" ")[0] || "traveller";
 
-  const s = saved[0];
-  const savedCard = s
-    ? {
-        title: s.package?.title ?? s.hotel?.name ?? s.vehicle?.name ?? s.company?.name ?? "Saved item",
-        href: s.package ? `/packages/${s.package.slug}` : s.hotel ? `/hotels/${s.hotel.slug}` : s.vehicle ? `/car-hire/${s.vehicle.slug}` : s.company ? `/companies/${s.company.slug}` : "/dashboard/customer/saved",
-        image: s.package?.cover_url ?? s.hotel?.cover_url ?? s.vehicle?.cover_url ?? s.company?.logo_url ?? null,
-        count: saved.length,
-      }
-    : null;
+  const savedCards = saved.slice(0, 6).map((s) => ({
+    key: s.id,
+    title: s.package?.title ?? s.hotel?.name ?? s.vehicle?.name ?? s.company?.name ?? "Saved item",
+    type: s.package ? "Tour" : s.hotel ? "Stay" : s.vehicle ? "Car hire" : "Company",
+    href: s.package ? `/packages/${s.package.slug}` : s.hotel ? `/hotels/${s.hotel.slug}` : s.vehicle ? `/car-hire/${s.vehicle.slug}` : s.company ? `/companies/${s.company.slug}` : "/dashboard/customer/saved",
+    image: s.package?.cover_url ?? s.hotel?.cover_url ?? s.vehicle?.cover_url ?? s.company?.logo_url ?? null,
+  }));
 
-  const weather = await weatherFor(places[0]?.capital ?? "Nairobi");
-  const first = v.fullName.split(" ")[0] || "Explorer";
-  return <WanderHome first={first} avatar={null} places={places} trip={trip} saved={savedCard} weather={weather} inspiration={INSPIRATION} sky={SKY} />;
+  return (
+    <div className="min-w-0 space-y-6">
+      {/* Hero */}
+      <section className="relative isolate overflow-hidden rounded-[32px] bg-[#0a3b20] text-white shadow-[0_30px_60px_-36px_#0a3b20]">
+        {hero && <Image src={hero.image} alt={`${hero.name} County`} fill priority sizes="(max-width:1024px) 100vw, 1150px" className="-z-20 object-cover" />}
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,#062a15f2_0%,#0a3b20cc_40%,#0a3b2040_75%,#0a3b2010_100%)]" />
+        <div className="grid grid-cols-1 gap-6 p-5 sm:p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0 max-w-xl">
+            <p className="text-sm font-semibold text-[#bfe3cb]">{greeting()}, {first} 👋</p>
+            <h1 className="mt-1 text-[clamp(30px,4vw,48px)] font-extrabold leading-[1.05] tracking-[-0.03em]">Where to next?</h1>
+            <p className="mt-2 text-white/80">Compare tours, stays and car hire from Kenyan businesses, and enquire for free.</p>
+            <form action="/companies" className="mt-6 flex w-full max-w-lg items-center gap-2 rounded-2xl bg-white p-1.5 shadow-[0_16px_32px_-16px_#000]">
+              <Search className="ml-2.5 size-5 shrink-0 text-[#8a978e]" />
+              <input name="q" placeholder="Maasai Mara, Diani, a company…" aria-label="Search" className="min-w-0 flex-1 bg-transparent px-1 text-sm text-[#14231a] outline-none placeholder:text-[#9aa79e]" />
+              <button className="h-11 shrink-0 rounded-xl bg-[#CF2028] px-4 text-sm font-bold text-white transition hover:bg-[#b51c23] sm:px-5">Search</button>
+            </form>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {([["/packages", "Tours", Compass], ["/hotels", "Hotels", BedDouble], ["/car-hire", "Car hire", CarFront], [categoryHref("air-charter"), "Flights", Plane]] as const).map(([h, l, Icon]) => (
+                <Link key={h} href={h} className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold ring-1 ring-white/25 backdrop-blur transition hover:bg-white hover:text-[#118743]">
+                  <Icon className="size-4" /> {l}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="flex min-w-0 flex-col items-start justify-between gap-4 lg:items-end">
+            {weather && (
+              <div className="flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 ring-1 ring-white/25 backdrop-blur">
+                <Sun className="size-8 text-[#ffd76a]" />
+                <div><p className="text-2xl font-extrabold leading-none">{weather.temp}°C</p><p className="text-xs text-white/80">{weather.label} in {weather.place}</p></div>
+              </div>
+            )}
+            {hero && (
+              <Link href={`/counties/${hero.slug}`} className="group rounded-2xl bg-[#062a15]/55 p-3 pr-4 ring-1 ring-white/20 backdrop-blur-md transition hover:bg-[#062a15]/70">
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#bfe3cb]">Featured destination</p>
+                <p className="flex items-center gap-1 text-lg font-extrabold">{hero.name} County <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></p>
+                <p className="text-xs text-white/75">{hero.companies} companies · {hero.hotels} stays · {hero.tours} tours</p>
+              </Link>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {([
+          ["/dashboard/customer/enquiries", "Trips & enquiries", enquiries.length, Inbox, "bg-[#e6f4eb] text-[#118743]"],
+          ["/dashboard/customer/enquiries", "Replies received", replied, MessageCircle, "bg-[#e8f1fe] text-[#2f6fd6]"],
+          ["/dashboard/customer/saved", "Saved places", saved.length, Heart, "bg-[#fdecec] text-[#CF2028]"],
+          ["/dashboard/customer/reviews", "Reviews written", reviews.count ?? 0, Star, "bg-[#fff4d9] text-[#b26b00]"],
+        ] as const).map(([h, l, val, Icon, tone]) => (
+          <Link key={l} href={h} className="group flex items-center gap-3 rounded-2xl bg-white p-3.5 ring-1 sm:p-4 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40] transition hover:-translate-y-0.5">
+            <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}><Icon className="size-5" /></span>
+            <span className="min-w-0"><span className="block text-2xl font-extrabold leading-none">{val}</span><span className="block text-xs font-semibold leading-tight text-[#7b887f]">{l}</span></span>
+          </Link>
+        ))}
+      </div>
+
+      {/* Next trip + recent */}
+      <div className="grid gap-6 xl:grid-cols-[1.25fr_1fr]">
+        <section className="overflow-hidden rounded-[28px] bg-white ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]">
+          <div className="flex items-center justify-between px-6 pt-5">
+            <h2 className="text-lg font-extrabold">{upcoming.length ? "Your next trip" : "Latest request"}</h2>
+            <Link href="/dashboard/customer/enquiries" className="inline-flex items-center gap-1 rounded-full bg-[#f1f5f0] px-3 py-1 text-xs font-bold text-[#118743] hover:bg-[#118743] hover:text-white">All trips <ArrowUpRight className="size-3.5" /></Link>
+          </div>
+          {next ? (
+            <div className="grid gap-5 p-6 md:grid-cols-[220px_1fr]">
+              <Link href={href(next)} className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-[#e6f4eb] md:aspect-auto md:min-h-[200px]">
+                {nextImage ? <Image src={nextImage} alt="" fill sizes="220px" className="object-cover" /> : <InitialsCover name={title(next)} size="sm" />}
+                {daysTo != null && <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-[#CF2028] shadow">{daysTo === 0 ? "Today!" : `In ${daysTo} day${daysTo === 1 ? "" : "s"}`}</span>}
+              </Link>
+              <div className="flex min-w-0 flex-col">
+                <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#9aa79e]">{next.kind === "booking" ? "Booking request" : "Enquiry"} · {next.company?.name}</span>
+                <Link href={href(next)} className="mt-1 text-xl font-extrabold leading-snug hover:text-[#118743]">{title(next)}</Link>
+                <div className="mt-3 flex flex-wrap gap-2 text-sm text-[#56645b]">
+                  {next.travel_date && <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f4f6f1] px-2.5 py-1"><CalendarDays className="size-4 text-[#118743]" /> {formatDate(next.travel_date)}</span>}
+                  {next.travellers && <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f4f6f1] px-2.5 py-1"><Users className="size-4 text-[#118743]" /> {next.travellers} travellers</span>}
+                </div>
+                {/* Progress: sent → replied → closed */}
+                <ol className="mt-5 grid grid-cols-3 gap-2 text-[11px] font-bold">
+                  {["Request sent", "Company replied", "Trip settled"].map((s, i) => {
+                    const step = STATUS[next.status as keyof typeof STATUS]?.step ?? 1;
+                    return (
+                      <li key={s} className={i < step ? "text-[#118743]" : "text-[#a3afa6]"}>
+                        <span className={`mb-1.5 block h-1.5 rounded-full ${i < step ? "bg-[#118743]" : "bg-[#e7ece5]"}`} />
+                        {s}
+                      </li>
+                    );
+                  })}
+                </ol>
+                <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                  {wa && (
+                    <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${next.company?.name}, about my request: ${title(next)}`)}`} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#25d366] px-4 text-sm font-bold text-white hover:bg-[#1ebe5b]"><MessageCircle className="size-4" /> Chat on WhatsApp</a>
+                  )}
+                  <Link href={href(next)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#f1f5f0] px-4 text-sm font-bold text-[#118743] hover:bg-[#e3efe1]">View listing <ArrowRight className="size-4" /></Link>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="m-6 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[#dbe3d8] bg-[#fafbf9] px-6 py-10 text-center">
+              <span className="grid size-14 place-items-center rounded-full bg-[#e6f4eb] text-[#118743]"><Send className="size-6" /></span>
+              <p className="text-lg font-extrabold">Plan your first trip</p>
+              <p className="max-w-sm text-sm text-[#7b887f]">Send an enquiry from any tour, hotel or car while signed in and it will show up here with its status.</p>
+              <Link href="/packages" className="mt-1 inline-flex h-11 items-center gap-2 rounded-xl bg-[#118743] px-5 text-sm font-bold text-white hover:bg-[#0d6b35]">Browse tours <ArrowRight className="size-4" /></Link>
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-[28px] bg-white p-6 ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]">
+          <h2 className="mb-3 text-lg font-extrabold">Recent requests</h2>
+          {enquiries.length ? (
+            <ul className="-mx-2 space-y-1">
+              {enquiries.slice(0, 5).map((e) => {
+                const st = STATUS[e.status as keyof typeof STATUS] ?? STATUS.new;
+                return (
+                  <li key={e.id}>
+                    <Link href="/dashboard/customer/enquiries" className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition hover:bg-[#f5f8f4]">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f4f6f1] text-[#118743]">{e.hotel ? <BedDouble className="size-5" /> : e.vehicle ? <CarFront className="size-5" /> : <Compass className="size-5" />}</span>
+                      <span className="min-w-0 flex-1">
+                        <strong className="block truncate text-sm">{title(e)}</strong>
+                        <span className="block truncate text-xs text-[#7b887f]">{e.company?.name} · {formatDate(e.created_at.slice(0, 10))}</span>
+                      </span>
+                      <span className={`hidden shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold sm:block ${st.cls}`}>{st.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="rounded-2xl bg-[#fafbf9] p-6 text-center text-sm text-[#7b887f]">Nothing yet. Your enquiries and booking requests will appear here.</p>
+          )}
+        </section>
+      </div>
+
+      {/* Saved */}
+      <section>
+        <div className="mb-3 flex items-end justify-between">
+          <div><h2 className="text-xl font-extrabold">Saved for later</h2><p className="text-sm text-[#7b887f]">Places you tapped the heart on.</p></div>
+          {saved.length > 0 && <Link href="/dashboard/customer/saved" className="text-sm font-bold text-[#118743] hover:underline">View all {saved.length} →</Link>}
+        </div>
+        {savedCards.length ? (
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+            {savedCards.map((s) => (
+              <Link key={s.key} href={s.href} className="group overflow-hidden rounded-2xl bg-white ring-1 ring-[#e7ece5] transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-20px_#0b2a1c59]">
+                <div className="relative aspect-[4/3] bg-[#e6f4eb]">
+                  {s.image ? <Image src={s.image} alt="" fill sizes="(max-width:768px) 50vw, 16vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={s.title} size="sm" />}
+                  <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white text-[#CF2028] shadow"><Heart className="size-3.5 fill-current" /></span>
+                </div>
+                <div className="p-3"><span className="text-[10px] font-extrabold uppercase tracking-wider text-[#9aa79e]">{s.type}</span><strong className="line-clamp-2 block text-sm leading-snug">{s.title}</strong></div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 ring-1 ring-[#e7ece5]">
+            <p className="flex items-center gap-3 text-sm text-[#56645b]"><span className="grid size-10 place-items-center rounded-full bg-[#fdecec] text-[#CF2028]"><Heart className="size-5" /></span> Tap the heart on any tour, hotel or company to keep it here.</p>
+            <Link href="/companies" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#CF2028] px-4 text-sm font-bold text-white hover:bg-[#b51c23]">Start exploring <ArrowRight className="size-4" /></Link>
+          </div>
+        )}
+      </section>
+
+      {/* Destinations */}
+      <section>
+        <div className="mb-3 flex items-end justify-between">
+          <div><h2 className="text-xl font-extrabold">Popular destinations</h2><p className="text-sm text-[#7b887f]">Counties travellers are planning trips to.</p></div>
+          <Link href="/counties" className="text-sm font-bold text-[#118743] hover:underline">All 47 counties →</Link>
+        </div>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {places.slice(1, 8).map((c, i) => (
+            <Link key={c.slug} href={`/counties/${c.slug}`} className={`group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[24px] p-4 text-white ${i === 0 ? "md:col-span-2 md:aspect-auto" : ""}`}>
+              <Image src={c.image} alt={`${c.name} County`} fill sizes="(max-width:768px) 50vw, 25vw" className="-z-20 object-cover transition duration-700 group-hover:scale-105" />
+              <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_35%,#061d0fdd_100%)]" />
+              <span className="mb-auto inline-flex w-fit items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[#14231a]"><MapPin className="size-3 text-[#CF2028]" /> {c.capital ?? c.name}</span>
+              <strong className="text-lg font-extrabold leading-tight">{c.name}</strong>
+              <span className="text-xs text-white/80">{c.companies} companies · {c.hotels} stays</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Categories */}
+      <section className="rounded-[28px] bg-white p-6 ring-1 ring-[#e7ece5]">
+        <h2 className="text-xl font-extrabold">Find the right specialist</h2>
+        <p className="mb-4 text-sm text-[#7b887f]">Browse businesses by what you need.</p>
+        <div className="flex flex-wrap gap-2.5">
+          {categories.map((c) => (
+            <Link key={c.slug} href={categoryHref(c.slug)} className="group inline-flex items-center gap-2 rounded-2xl bg-[#f6f8f4] px-3.5 py-2.5 text-sm font-semibold ring-1 ring-[#eef2ec] transition hover:bg-[#118743] hover:text-white">
+              <span className="grid size-8 place-items-center rounded-lg bg-white text-[#118743] group-hover:bg-white/20 group-hover:text-white"><CategoryIcon name={c.icon} className="size-4" /></span>
+              {c.name}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Help banner */}
+      <section className="relative isolate overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#9b151b,#CF2028_60%,#e2474e)] p-6 text-white md:p-8">
+        <Users className="absolute -bottom-6 right-6 -z-10 size-40 text-white/10" aria-hidden />
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="max-w-xl"><h2 className="text-2xl font-extrabold">Not sure where to start?</h2><p className="mt-1 text-white/85">Local travel experts know their counties inside out. Message one directly for ideas and advice.</p></div>
+          <Link href="/experts" className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 text-sm font-extrabold text-[#CF2028] hover:bg-[#fff1f1]">Talk to a travel expert <ArrowRight className="size-4" /></Link>
+        </div>
+      </section>
+    </div>
+  );
 }
