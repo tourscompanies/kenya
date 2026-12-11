@@ -5,12 +5,15 @@ import { createPublicClient as createClient } from "@/lib/supabase/public";
 
 export async function Footer() {
   const supabase = await createClient();
-  const { data: pages } = await supabase.from("pages").select("slug, title").eq("status", "published").eq("show_in_footer", true).order("sort").order("title").limit(8);
+  const [{ data: pages }, { data: posts }] = await Promise.all([
+    supabase.from("pages").select("slug, title").eq("status", "published").eq("show_in_footer", true).order("sort").order("title").limit(8),
+    supabase.from("posts").select("slug, title").eq("status", "published").order("published_at", { ascending: false }).limit(4),
+  ]);
   const col = "mb-2.5 block text-[13px] hover:text-white hover:underline";
   return (
     <footer className="mt-16 bg-brand-deep pt-12 text-[#d0e0d2]">
       <div className="wrap">
-        <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.55fr_1fr_1fr_1fr]">
+        <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.1fr]">
           <div className="sm:col-span-2 lg:col-span-1">
             <Logo light size="lg" />
             <p className="mt-4 max-w-[290px] text-[13px] text-[#b2c5b4]">
@@ -35,7 +38,6 @@ export async function Footer() {
             <Link className={col} href="/packages">Compare packages</Link>
             <Link className={col} href="/experts">Travel experts</Link>
             <Link className={col} href="/top-companies">Top 100 companies</Link>
-            <Link className={col} href="/blog">Travel blog</Link>
             <a className={col} href="https://www.tra.go.ke/" target="_blank" rel="noopener">Licence information ↗</a>
           </div>
           <div>
@@ -47,6 +49,13 @@ export async function Footer() {
             <Link className={col} href="/partners">Our partners</Link>
             <Link className={col} href="/login">Sign in</Link>
             <Link className={col} href="/signup?type=customer">Traveller account</Link>
+          </div>
+          <div>
+            <h3 className="mb-3.5 mt-1 text-sm font-bold text-white"><Link href="/blog" className="hover:underline">Blog</Link></h3>
+            {(posts ?? []).map((p) => (
+              <Link key={p.slug} className={`${col} line-clamp-2`} href={`/blog/${p.slug}`}>{p.title}</Link>
+            ))}
+            <Link className={`${col} font-bold text-white`} href="/blog">All travel guides →</Link>
           </div>
         </div>
         {!!pages?.length && (

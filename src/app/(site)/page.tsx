@@ -3,10 +3,6 @@ import Image from "next/image";
 import {
   ArrowRight,
   BadgeCheck,
-  BedDouble,
-  Building2,
-  CarFront,
-  Compass,
   Globe,
   MapPin,
   MessageSquare,
@@ -15,8 +11,6 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
-  Trophy,
-  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FeaturedListings } from "@/components/site/featured-listings";
@@ -78,6 +72,7 @@ export default async function HomePage() {
     hotelsRes,
     vehiclesRes,
     dealsRes,
+    postsRes,
   ] = await Promise.all([
     getCategories(),
     getLocations(),
@@ -101,7 +96,14 @@ export default async function HomePage() {
       .order("created_at", { ascending: false })
       .limit(6),
     supabase.rpc("search_packages", { only_featured: true, lim: 3 }),
+    supabase
+      .from("posts")
+      .select("slug, title, excerpt, cover_url, category")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(3),
   ]);
+  const posts = (postsRes.data ?? []) as { slug: string; title: string; excerpt: string | null; cover_url: string | null; category: string | null }[];
   const deals = ((dealsRes.data ?? []) as PackageResult[]).length
     ? (dealsRes.data as PackageResult[])
     : ((packagesRes.data ?? []) as PackageResult[]).slice(0, 3);
@@ -237,27 +239,112 @@ export default async function HomePage() {
         />
       </div>
 
-      <section className="pb-10 pt-12 md:pt-14" id="destinations">
+      <section className="pb-4 pt-10 md:pt-12" aria-label="Why use this directory">
+        <div className="wrap grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+          {[
+            [
+              ShieldCheck,
+              "Licence information",
+              "Check before you book",
+              "bg-[#e6f3ea] text-brand",
+            ],
+            [
+              MessageSquare,
+              "Direct enquiries",
+              "Talk to the operator",
+              "bg-[#fdeaea] text-accent",
+            ],
+            [
+              BadgeCheck,
+              "No booking fees",
+              "Free for travellers",
+              "bg-[#fff3dc] text-[#b26b00]",
+            ],
+            [
+              Globe,
+              "All 47 counties",
+              "Coast to the lakes",
+              "bg-[#e7f0fb] text-[#2f6fd6]",
+            ],
+            [
+              Star,
+              "Handpicked listings",
+              "Featured by our team",
+              "bg-[#ece9fb] text-[#5b45c9]",
+            ],
+          ].map(([Icon, t, d, tone]) => {
+            const I = Icon as typeof ShieldCheck;
+            return (
+              <div
+                key={t as string}
+                className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-[#e9ece6]"
+              >
+                <span
+                  className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone as string}`}
+                >
+                  <I className="size-5" />
+                </span>
+                <span>
+                  <strong className="block text-sm">{t as string}</strong>
+                  <small className="text-xs text-muted">{d as string}</small>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="py-12 md:py-16" id="categories">
         <div className="wrap">
-          <div className="mb-10"><FeaturedListings /></div>
-          <div className="mb-10"><SponsoredTop scope="overall" where="tour companies in Kenya" /></div>
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <h2 className="flex items-center gap-3 text-[clamp(26px,2.8vw,36px)] font-extrabold">
-              Popular destinations{" "}
-              <Plane className="size-6 -rotate-12 text-brand/60" />
-            </h2>
-            <Link
-              href="/counties"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-bold text-brand hover:underline"
-            >
-              View all 47 counties <ArrowRight className="size-4" />
-            </Link>
+          <SectionHeading
+            eyebrow="Start here"
+            title="What are you looking for?"
+            text="Whatever your journey looks like, start with the right travel specialist."
+            link={{ href: "/companies", label: "Browse all companies" }}
+          />
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+            {categories.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/companies?cat=${c.slug}`}
+                className="flex min-h-[130px] flex-col items-start rounded-xl border border-line bg-white px-4 py-5 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-soft md:min-h-[150px]"
+              >
+                <span className="mb-3.5 grid size-[43px] place-items-center rounded-[11px] bg-[#eaf0e8] text-brand">
+                  <CategoryIcon name={c.icon} className="size-6" />
+                </span>
+                <strong className="text-sm">{c.name}</strong>
+                <small className="mt-1 text-[11px] text-muted">
+                  {c.description}
+                </small>
+                <span className="mt-auto self-end text-lg text-[#7d917f]">
+                  →
+                </span>
+              </Link>
+            ))}
           </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-12 md:py-16" id="featured">
+        <div className="wrap space-y-10">
+          <FeaturedListings />
+          <SponsoredTop scope="overall" where="tour companies in Kenya" />
+        </div>
+      </section>
+
+      <section className="py-12 md:py-16" id="destinations">
+        <div className="wrap">
+          <SectionHeading
+            eyebrow="Where to go"
+            title="Popular destinations"
+            text="Counties travellers ask about most, with the companies, stays and tours in each."
+            link={{ href: "/counties", label: "View all 47 counties" }}
+          />
           <DestinationCarousel counties={popular} />
         </div>
       </section>
 
-      <section className="pb-10" id="deals">
+      <section className="pb-12 md:pb-16" id="deals">
         <div className="wrap grid gap-4 lg:grid-cols-[1.15fr_2fr]">
           <Link
             href="/packages"
@@ -348,113 +435,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="pb-10">
-        <div className="wrap grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-          {[
-            [
-              ShieldCheck,
-              "Licence information",
-              "Check before you book",
-              "bg-[#e6f3ea] text-brand",
-            ],
-            [
-              MessageSquare,
-              "Direct enquiries",
-              "Talk to the operator",
-              "bg-[#fdeaea] text-accent",
-            ],
-            [
-              BadgeCheck,
-              "No booking fees",
-              "Free for travellers",
-              "bg-[#fff3dc] text-[#b26b00]",
-            ],
-            [
-              Globe,
-              "All 47 counties",
-              "Coast to the lakes",
-              "bg-[#e7f0fb] text-[#2f6fd6]",
-            ],
-            [
-              Star,
-              "Handpicked listings",
-              "Featured by our team",
-              "bg-[#ece9fb] text-[#5b45c9]",
-            ],
-          ].map(([Icon, t, d, tone]) => {
-            const I = Icon as typeof ShieldCheck;
-            return (
-              <div
-                key={t as string}
-                className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-[#e9ece6]"
-              >
-                <span
-                  className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone as string}`}
-                >
-                  <I className="size-5" />
-                </span>
-                <span>
-                  <strong className="block text-sm">{t as string}</strong>
-                  <small className="text-xs text-muted">{d as string}</small>
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="pb-6">
-        <div className="wrap">
-          <div className="relative isolate grid items-center gap-6 overflow-hidden rounded-[24px] bg-[linear-gradient(120deg,#8f1218,#cf2028_55%,#e2474e)] p-7 text-white md:grid-cols-[1.2fr_1fr] md:p-10">
-            <Palmtree className="absolute -bottom-4 right-4 -z-10 size-40 text-white/15" />
-            <div>
-              <h2 className="text-[clamp(26px,2.8vw,36px)] font-extrabold leading-tight">
-                Get travel ideas &amp; offers from Kenyan operators
-              </h2>
-              <p className="mt-2 text-sm text-white/85">
-                Occasional emails with new tours, seasonal trips and
-                destinations. Unsubscribe any time.
-              </p>
-            </div>
-            <div className="rounded-2xl bg-white/10 p-4 backdrop-blur">
-              <NewsletterForm source="home" onRed />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-12 md:py-14" id="categories">
-        <div className="wrap">
-          <SectionHeading
-            eyebrow="Find your travel style"
-            title="Explore by category"
-            text="Whatever your journey looks like, start with the right travel specialist."
-            link={{ href: "/companies", label: "Browse all companies" }}
-          />
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
-            {categories.map((c) => (
-              <Link
-                key={c.slug}
-                href={`/companies?cat=${c.slug}`}
-                className="flex min-h-[130px] flex-col items-start rounded-xl border border-line bg-white px-4 py-5 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-soft md:min-h-[150px]"
-              >
-                <span className="mb-3.5 grid size-[43px] place-items-center rounded-[11px] bg-[#eaf0e8] text-brand">
-                  <CategoryIcon name={c.icon} className="size-6" />
-                </span>
-                <strong className="text-sm">{c.name}</strong>
-                <small className="mt-1 text-[11px] text-muted">
-                  {c.description}
-                </small>
-                <span className="mt-auto self-end text-lg text-[#7d917f]">
-                  →
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-white py-12 md:py-[70px]" id="experiences">
+      <section className="bg-white py-12 md:py-16" id="experiences">
         <div className="wrap">
           <SectionHeading
             eyebrow="Handpicked across Kenya"
@@ -535,100 +516,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="py-12 md:py-14" id="plan">
-        <div className="wrap grid gap-5 lg:grid-cols-[1.2fr_1fr]">
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {[
-              [
-                "/packages",
-                "Tour packages",
-                "Safaris, beach and city trips",
-                Compass,
-              ],
-              [
-                "/hotels",
-                "Hotels & lodges",
-                "Camps, lodges and resorts",
-                BedDouble,
-              ],
-              ["/car-hire", "Car hire", "4x4s, vans and self-drive", CarFront],
-              [
-                "/companies",
-                "Tour companies",
-                "Operators and agencies",
-                Building2,
-              ],
-              ["/experts", "Travel experts", "Local guides by county", Users],
-              ["/top-companies", "Top 100", "Ranked company boards", Trophy],
-            ].map(([href, t, d, I]) => {
-              const Icon = I as typeof Compass;
-              return (
-                <Link
-                  key={href as string}
-                  href={href as string}
-                  className="group rounded-[22px] border border-[#e6e9e2] bg-white p-5 shadow-[0_6px_20px_-12px_#1b3a2a40] transition hover:-translate-y-0.5 hover:border-brand"
-                >
-                  <span className="mb-3 grid size-12 place-items-center rounded-2xl bg-brand-mint text-brand transition group-hover:bg-brand group-hover:text-white">
-                    <Icon className="size-6" />
-                  </span>
-                  <strong className="block text-[15px]">{t as string}</strong>
-                  <span className="text-xs text-muted">{d as string}</span>
-                </Link>
-              );
-            })}
-          </div>
-          <Link
-            href="/counties"
-            className="group relative isolate flex min-h-[260px] overflow-hidden rounded-[28px] bg-brand-deep p-7 text-white"
-          >
-            <svg
-              viewBox="0 0 200 200"
-              aria-hidden
-              className="absolute -right-10 -top-6 -z-10 h-[120%] text-white/10 transition duration-500 group-hover:scale-105"
-            >
-              <path
-                fill="currentColor"
-                d="M62 18l38 4 26 18 30 2 10 22-6 26 14 26-4 24-22 14-12 26-30 4-14-14-24-6-10-22-22-10 2-26 12-22-6-24 8-22z"
-              />
-            </svg>
-            <div className="mt-auto">
-              <span className="eyebrow text-[#bfe3cb]">Explore by county</span>
-              <h2 className="mt-2 text-3xl font-extrabold">All 47 counties</h2>
-              <p className="mt-1 max-w-sm text-sm text-white/80">
-                Flags, county headquarters and everything listed in each county,
-                from Mombasa to Turkana.
-              </p>
-              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand">
-                Browse counties <ArrowRight className="size-4" />
-              </span>
-            </div>
-          </Link>
-        </div>
-      </section>
-
-      <section className="pb-12 md:pb-14">
-        <div className="wrap">
-          <SectionHeading
-            eyebrow="Find local expertise"
-            title="Browse companies by location"
-          />
-          <div className="flex flex-wrap gap-2.5">
-            {locations
-              .filter((l) => l.kind === "town" && (l.sort ?? 99) < 50)
-              .map((l) => (
-                <Link
-                  key={l.slug}
-                  href={`/companies?loc=${l.slug}`}
-                  className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-[13px] font-semibold text-[#3d5748] hover:bg-brand-mint"
-                >
-                  <MapPin className="size-4" /> {l.name} →
-                </Link>
-              ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="pb-12 md:pb-14" id="quote">
+      <section className="py-12 md:py-16" id="quote">
         <div className="wrap">
           <div className="relative grid items-center gap-8 overflow-hidden rounded-[20px] bg-brand p-7 text-white md:p-11 lg:grid-cols-[1.2fr_.8fr]">
             <div>
@@ -684,7 +572,65 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="pb-12 md:pb-14" id="guide">
+      <section className="pb-12 md:pb-16" id="towns">
+        <div className="wrap">
+          <SectionHeading
+            eyebrow="Find local expertise"
+            title="Browse companies by location"
+          />
+          <div className="flex flex-wrap gap-2.5">
+            {locations
+              .filter((l) => l.kind === "town" && (l.sort ?? 99) < 50)
+              .map((l) => (
+                <Link
+                  key={l.slug}
+                  href={`/companies?loc=${l.slug}`}
+                  className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-[13px] font-semibold text-[#3d5748] hover:bg-brand-mint"
+                >
+                  <MapPin className="size-4" /> {l.name} →
+                </Link>
+              ))}
+          </div>
+        </div>
+      </section>
+
+      {posts.length > 0 && (
+        <section className="bg-white py-12 md:py-16" id="blog">
+          <div className="wrap">
+            <SectionHeading
+              eyebrow="From the blog"
+              title="Travel guides and tips"
+              text="Safari advice, destination guides and news from across Kenya."
+              link={{ href: "/blog", label: "Read the blog" }}
+            />
+            <div className="grid gap-5 md:grid-cols-3">
+              {posts.map((p) => (
+                <Link
+                  key={p.slug}
+                  href={`/blog/${p.slug}`}
+                  className="group overflow-hidden rounded-[20px] bg-paper ring-1 ring-[#e6ebe3] transition hover:-translate-y-0.5 hover:shadow-soft"
+                >
+                  <div className="relative aspect-[16/9] bg-brand-mint">
+                    {p.cover_url ? (
+                      <Image src={p.cover_url} alt="" fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                    ) : (
+                      <InitialsCover name={p.title} size="sm" />
+                    )}
+                  </div>
+                  <div className="p-5">
+                    {p.category && <span className="text-[11px] font-bold uppercase tracking-wider text-accent">{p.category}</span>}
+                    <strong className="mt-1 line-clamp-2 block text-lg leading-snug group-hover:text-brand">{p.title}</strong>
+                    {p.excerpt && <p className="mt-2 line-clamp-2 text-sm text-muted">{p.excerpt}</p>}
+                    <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-brand">Read more <ArrowRight className="size-4" /></span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="py-12 md:py-16" id="guide">
         <div className="wrap grid gap-4 lg:grid-cols-[.8fr_1.2fr] lg:gap-12">
           <div>
             <span className="eyebrow">Before you book</span>
@@ -722,23 +668,41 @@ export default async function HomePage() {
       </section>
 
       <section className="pb-4" id="business">
-        <div className="wrap flex flex-col items-start justify-between gap-6 rounded-[14px] border border-[#f1d0d2] bg-accent-soft p-6 md:flex-row md:items-center md:p-9">
-          <div>
-            <span className="eyebrow">For tourism businesses</span>
-            <h2 className="mb-2 mt-1.5 text-[29px] font-extrabold">
-              Put your travel business on the map.
-            </h2>
-            <p className="max-w-[700px] text-[#665e50]">
-              Showcase your services, packages and departure dates to travellers
-              searching for their next Kenyan adventure, and receive their
-              enquiries by email.
-            </p>
+        <div className="wrap grid gap-5 lg:grid-cols-2">
+          <div className="flex flex-col items-start justify-between gap-5 rounded-[22px] border border-[#f1d0d2] bg-accent-soft p-7 md:p-9">
+            <div>
+              <span className="eyebrow">For tourism businesses</span>
+              <h2 className="mb-2 mt-1.5 text-[clamp(24px,2.4vw,30px)] font-extrabold leading-tight">
+                Put your travel business on the map.
+              </h2>
+              <p className="text-[#665e50]">
+                Showcase your services, packages and departure dates to travellers
+                searching for their next Kenyan adventure, and receive their
+                enquiries by email.
+              </p>
+            </div>
+            <Button asChild>
+              <Link href="/get-listed">
+                Add your business <ArrowRight />
+              </Link>
+            </Button>
           </div>
-          <Button asChild>
-            <Link href="/get-listed">
-              Add your business <ArrowRight />
-            </Link>
-          </Button>
+          <div className="relative isolate flex flex-col justify-between gap-5 overflow-hidden rounded-[22px] bg-[linear-gradient(120deg,#8f1218,#cf2028_55%,#e2474e)] p-7 text-white md:p-9">
+            <Palmtree className="absolute -bottom-4 right-4 -z-10 size-40 text-white/15" />
+            <div>
+              <span className="eyebrow text-white/80">Newsletter</span>
+              <h2 className="mb-2 mt-1.5 text-[clamp(24px,2.4vw,30px)] font-extrabold leading-tight">
+                Get travel ideas &amp; offers from Kenyan operators
+              </h2>
+              <p className="text-sm text-white/85">
+                Occasional emails with new tours, seasonal trips and
+                destinations. Unsubscribe any time.
+              </p>
+            </div>
+            <div className="rounded-2xl bg-white/10 p-4 backdrop-blur">
+              <NewsletterForm source="home" onRed />
+            </div>
+          </div>
         </div>
       </section>
     </>
