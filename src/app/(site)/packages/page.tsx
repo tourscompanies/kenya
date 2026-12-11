@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { listHref } from "@/lib/county-slugs";
+import { CleanGetForm } from "@/components/site/clean-get-form";
 import Link from "next/link";
 import { SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -86,8 +87,9 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
       <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
           <FilterPanel active={[sp.q, sp.loc, sp.style, sp.max_days, sp.max_price].filter(Boolean).length}>
-          <form action="/packages" className="space-y-5 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3] lg:sticky lg:top-24">
+          <CleanGetForm base="/packages" className="space-y-5 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3] lg:sticky lg:top-24">
             {sp.sort && <input type="hidden" name="sort" value={sp.sort} />}
+            {sp.county && <input type="hidden" name="county" value={sp.county} />}
             <Input name="q" defaultValue={sp.q} placeholder="Search packages" aria-label="Search packages" />
             <Filter label="Destination">
               <select name="loc" defaultValue={sp.loc ?? ""} className="h-10 w-full rounded-lg border border-input bg-white px-2 text-sm" aria-label="Destination">
@@ -115,7 +117,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
             {(sp.q || sp.loc || sp.style || sp.max_days || sp.max_price) && (
               <Link href="/packages" className="block text-center text-xs font-bold text-brand hover:underline">Clear all filters</Link>
             )}
-          </form>
+          </CleanGetForm>
           </FilterPanel>
         </aside>
 
@@ -124,11 +126,11 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
             <p className="text-sm text-muted">
               <strong className="text-ink">{total}</strong> {total === 1 ? "package" : "packages"} found
             </p>
-            <form action="/packages" className="flex items-center gap-2 text-sm">
+            <CleanGetForm base="/packages" className="flex items-center gap-2 text-sm">
               {Object.entries(sp).filter(([k, v]) => k !== "sort" && k !== "page" && v).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
               <label htmlFor="sort" className="text-muted">Sort by</label>
               <AutoSubmitSelect id="sort" name="sort" defaultValue={sp.sort ?? "recommended"} options={[["recommended", "Recommended"], ["price_asc", "Price: low to high"], ["price_desc", "Price: high to low"], ["duration", "Shortest first"]]} />
-            </form>
+            </CleanGetForm>
           </div>
           {packages.length === 0 ? (
             <div className="rounded-2xl border border-line bg-white p-10 text-center">
