@@ -1,5 +1,5 @@
 /**
- * Unsplash photos used when a listing has no photo of its own (Unsplash licence: free to use, credit appreciated).
+ * Unsplash photos for counties without a photo of their own. Listings without photos use <InitialsCover> instead (Unsplash licence: free to use, credit appreciated).
  * Only used for display: structured data and Open Graph keep the listing's own photos. Owner dashboards still show "no photo" so owners upload their own.
  */
 const u = (id: string, w = 1200) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=70`;
@@ -46,27 +46,3 @@ const COUNTY_SET: Record<string, SetName> = {
 };
 
 export const countyImage = (slug: string, w?: number) => pick(COUNTY_SET[slug] ?? "savanna", slug, w);
-
-export function hotelImage(type: string | null | undefined, key: string, w?: number) {
-  const t = (type ?? "").toLowerCase();
-  return pick(t.includes("camp") || t.includes("lodge") ? "lodge" : t.includes("resort") || t.includes("villa") ? "resort" : "room", key, w);
-}
-
-const CATEGORY_SET: Record<string, SetName> = {
-  "safari-operators": "safariVehicle", "adventure-tours": "mountain", "tour-guides": "savanna", "holiday-specialists": "beach",
-  "car-hire-transfers": "car", "travel-agencies": "plane", "air-charter": "plane", "corporate-travel": "lobby", "conference-events": "lobby", "hotels-lodges": "lodge",
-};
-export const companyImage = (categorySlug: string | null | undefined, key: string, w?: number) => pick(CATEGORY_SET[categorySlug ?? ""] ?? "savanna", key, w);
-
-export const vehicleImage = (key: string, w?: number) => pick("car", key, w);
-
-export function packageImage(style: string | null | undefined, destination: string | null | undefined, key: string, w?: number) {
-  const s = `${style ?? ""} ${destination ?? ""}`.toLowerCase();
-  if (/beach|diani|watamu|malindi|lamu|mombasa|coast/.test(s)) return pick("beach", key, w);
-  if (/mount|climb|hike|hiking/.test(s)) return pick("mountain", key, w);
-  if (/lake|naivasha|nakuru|flamingo/.test(s)) return pick("lake", key, w);
-  if (/amboseli|kilimanjaro/.test(s)) return pick("kilimanjaro", key, w);
-  if (/city|nairobi/.test(s)) return pick("city", key, w);
-  return pick("savanna", key, w);
-}
-

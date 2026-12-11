@@ -40,7 +40,7 @@ import type { CompanyResult, Hotel, PackageResult, Vehicle } from "@/lib/types";
 import { HotelCard } from "@/components/site/hotel-card";
 import { VehicleCard } from "@/components/site/vehicle-card";
 import { ExperienceTabs } from "@/components/site/experience-tabs";
-import { packageImage } from "@/lib/fallback-images";
+import { InitialsCover } from "@/components/site/initials-cover";
 
 // Owner-supplied marketing claim shown in the hero; edit here to change it.
 const TRUST_LINE = "Trusted by 250,000+ happy travellers";
@@ -299,9 +299,9 @@ export default async function HomePage() {
                 className="group flex flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_8px_26px_-16px_#0b2a1c66] ring-1 ring-[#e9ece6] transition hover:-translate-y-0.5"
               >
                 <div className="relative h-[150px] bg-brand-mint">
-                  {(
+                  {!p.cover_url ? <InitialsCover name={p.title} size="sm" /> : (
                     <Image
-                      src={p.cover_url ?? packageImage(p.travel_style, p.destination, p.slug, 700)}
+                      src={p.cover_url}
                       alt={p.title}
                       fill
                       sizes="(max-width:640px) 100vw, 22vw"

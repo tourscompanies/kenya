@@ -2,9 +2,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, BadgeCheck, MapPin, Sparkles } from "lucide-react";
 import { CategoryIcon } from "./icons";
-import { companyImage } from "@/lib/fallback-images";
 import type { CompanyResult } from "@/lib/types";
 import { toPlain } from "@/lib/rich-text";
+import { InitialsCover } from "@/components/site/initials-cover";
 
 export function CompanyCard({ c, icon }: { c: CompanyResult; icon?: string }) {
   const tags = [...c.destinations, ...c.services].slice(0, 3);
@@ -12,8 +12,12 @@ export function CompanyCard({ c, icon }: { c: CompanyResult; icon?: string }) {
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_10px_30px_-18px_#0b2a1c59] ring-1 ring-[#e6ebe3] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_-20px_#0b2a1c73]">
       <div className="relative h-[150px] overflow-hidden bg-brand-deep">
-        <Image src={c.cover_url ?? companyImage(c.category_slug, c.slug, 700)} alt="" fill sizes="(max-width:768px) 100vw, (max-width:1280px) 50vw, 30vw" className="object-cover transition duration-700 group-hover:scale-[1.06]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,#0b2a1c00_40%,#0b2a1c8c)]" />
+        {c.cover_url ? (
+          <>
+            <Image src={c.cover_url} alt="" fill sizes="(max-width:768px) 100vw, (max-width:1280px) 50vw, 30vw" className="object-cover transition duration-700 group-hover:scale-[1.06]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,#0b2a1c00_40%,#0b2a1c8c)]" />
+          </>
+        ) : <InitialsCover name={c.name} className="transition duration-700 group-hover:scale-[1.04]" />}
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {c.category && <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-brand shadow-sm">{c.category}</span>}
           {c.featured && <span className="flex items-center gap-1 rounded-full bg-[#f4b400] px-2.5 py-1 text-[11px] font-bold text-[#3d2600]"><Sparkles className="size-3" /> Featured</span>}

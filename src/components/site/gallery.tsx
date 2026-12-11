@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Images, Play, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { InitialsCover } from "@/components/site/initials-cover";
 
 /** Five-photo mosaic with a full-screen viewer, in the style of the reference tour page. */
 export function Gallery({ images, title, videoUrl }: { images: string[]; title: string; videoUrl?: string | null }) {
@@ -28,6 +29,12 @@ export function Gallery({ images, title, videoUrl }: { images: string[]; title: 
 
   if (!pics.length) return null;
   const shown = pics.slice(0, 5);
+  if (!pics.length)
+    return (
+      <div className="relative h-[240px] overflow-hidden rounded-2xl md:h-[340px]">
+        <InitialsCover name={title} size="xl" />
+      </div>
+    );
   return (
     <>
       <div className={cn("relative grid gap-2 overflow-hidden rounded-2xl", shown.length >= 3 ? "h-[300px] grid-cols-4 grid-rows-2 md:h-[440px]" : "h-[300px] grid-cols-1 md:h-[440px]")}>

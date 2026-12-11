@@ -12,7 +12,6 @@ import { createClient } from "@/lib/supabase/server";
 import { HOTEL_SELECT } from "@/lib/queries";
 import type { Hotel } from "@/lib/types";
 import { formatKes, siteUrl } from "@/lib/utils";
-import { hotelImage } from "@/lib/fallback-images";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 
@@ -53,7 +52,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
           <Link href="/hotels" className="hover:underline">Hotels & lodges</Link>
           {h.location?.county && <> / <Link href={`/hotels?county=${h.location.county.slug}`} className="hover:underline">{h.location.county.name}</Link></>}
         </nav>
-        <Gallery images={h.cover_url || h.gallery.length ? [h.cover_url ?? "", ...h.gallery] : [hotelImage(h.hotel_type, h.slug, 1600)]} title={h.name} />
+        <Gallery images={[h.cover_url ?? "", ...h.gallery]} title={h.name} />
       </div>
       <div className="wrap grid gap-8 py-8 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-10">

@@ -4,7 +4,7 @@ import { ArrowRight, Crown, MapPin, Sparkles } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { PLAN_LEVEL_NAMES } from "@/lib/plans";
 import { cn } from "@/lib/utils";
-import { companyImage } from "@/lib/fallback-images";
+import { InitialsCover } from "@/components/site/initials-cover";
 
 type Row = { id: string; slug: string; name: string; tagline: string | null; logo_url: string | null; cover_url: string | null; category: string | null; category_slug?: string | null; location: string | null; plan_level: number };
 
@@ -34,7 +34,7 @@ export async function FeaturedListings({ county, countyName }: { county?: string
         {rows.map((r) => (
           <Link key={r.id} href={`/companies/${r.slug}`} className="group overflow-hidden rounded-[20px] border border-[#f1d58a] bg-white shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-18px_#e0a100]">
             <div className="relative h-28 bg-[linear-gradient(135deg,#0f3d26,#118743)]">
-              <Image src={r.cover_url ?? companyImage(r.category_slug, r.slug, 700)} alt="" fill sizes="(max-width:640px) 100vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />
+              {r.cover_url ? <Image src={r.cover_url} alt="" fill sizes="(max-width:640px) 100vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={r.name} size="sm" />}
               <span className={cn("absolute right-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider", r.plan_level >= 3 ? "bg-[#f4b400] text-[#3d2600]" : "bg-white text-[#8a5a15]")}><Crown className="size-3" /> Featured</span>
             </div>
             <div className="-mt-7 px-4 pb-4">

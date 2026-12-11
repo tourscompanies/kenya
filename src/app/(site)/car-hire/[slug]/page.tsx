@@ -11,7 +11,6 @@ import { createClient } from "@/lib/supabase/server";
 import { VEHICLE_SELECT } from "@/lib/queries";
 import type { Vehicle } from "@/lib/types";
 import { siteUrl } from "@/lib/utils";
-import { vehicleImage } from "@/lib/fallback-images";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 
@@ -50,7 +49,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
         <nav className="mb-4 text-xs text-muted" aria-label="Breadcrumb">
           <Link href="/car-hire" className="hover:underline">Car hire</Link> / <span>{v.vehicle_type}</span>
         </nav>
-        <Gallery images={v.cover_url || v.gallery.length ? [v.cover_url ?? "", ...v.gallery] : [vehicleImage(v.slug, 1600)]} title={v.name} />
+        <Gallery images={[v.cover_url ?? "", ...v.gallery]} title={v.name} />
       </div>
       <div className="wrap grid gap-8 py-8 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-10">

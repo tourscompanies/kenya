@@ -14,7 +14,6 @@ import { getCategories, getLocations } from "@/lib/queries";
 import type { CompanyResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PageLinks } from "@/components/site/page-links";
-import { companyImage } from "@/lib/fallback-images";
 import { PageHero } from "@/components/site/page-hero";
 
 type SP = Promise<Record<string, string | undefined>>;
@@ -68,7 +67,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
 
   return (
     <>
-      <PageHero crumb={[{ label: "Tour companies" }]} title={`${catName ?? "Tour companies"} in ${locName ?? "Kenya"}`} text="Discover travel specialists by location, service and the type of trip you want to take." image={sp.cat ? companyImage(sp.cat, sp.cat, 1800) : undefined} />
+      <PageHero crumb={[{ label: "Tour companies" }]} title={`${catName ?? "Tour companies"} in ${locName ?? "Kenya"}`} text="Discover travel specialists by location, service and the type of trip you want to take." />
 
       <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Images, Play, X } from "lucide-react";
+import { InitialsCover } from "@/components/site/initials-cover";
 
 /** Full-width photo banner with the title over it, a fact strip with two thumbnails, and a photo viewer. */
 export function PackageHero({ images, title, videoUrl, overlay, actions, facts }: {
@@ -22,7 +23,7 @@ export function PackageHero({ images, title, videoUrl, overlay, actions, facts }
   return (
     <>
       <div className="relative isolate flex min-h-[380px] items-end overflow-hidden rounded-[28px] bg-[#183a28] p-6 text-white md:min-h-[460px] md:p-9">
-        {pics[0] && <Image src={pics[0]} alt={title} fill priority sizes="(max-width:1320px) 100vw, 1320px" className="-z-10 object-cover" />}
+        {pics[0] ? <Image src={pics[0]} alt={title} fill priority sizes="(max-width:1320px) 100vw, 1320px" className="-z-10 object-cover" /> : <InitialsCover name={title} size="xl" className="-z-10 place-items-end justify-items-end p-10 max-md:hidden" />}
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0d1c14eb_0%,#0d1c1494_48%,#0d1c1414_100%),linear-gradient(0deg,#0d1c14b3,transparent_62%)] max-md:bg-[linear-gradient(0deg,#0d1c14f0,#0d1c1440)]" />
         <div className="flex w-full flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[740px]">{overlay}</div>
