@@ -8,6 +8,7 @@ import { getSessionProfile } from "@/lib/supabase/server";
 import { getCategories, getCounties } from "@/lib/queries";
 import type { BoardRow } from "@/lib/types";
 import { cn, formatKes } from "@/lib/utils";
+import { ScrollRow } from "@/components/site/scroll-row";
 
 type SP = Promise<{ board?: string; claim?: string; page?: string; period?: string }>;
 const PER_PAGE = 50;
@@ -77,14 +78,16 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
   return (
     <div className="bg-[#f6f6ee]">
       <div className="sticky top-[68px] z-30 border-b border-line bg-[#f6f6ee]/95 backdrop-blur lg:top-[76px]">
-        <nav className="wrap flex items-center gap-1 overflow-x-auto py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Boards">
-          <Link href={boardHref()} className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition", b.scope === "overall" ? "bg-accent text-white" : "text-[#3d4a40] hover:bg-white")}><Trophy className="size-4" /> All</Link>
+        <nav className="wrap flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 md:flex-nowrap" aria-label="Boards">
+          <ScrollRow className="w-full md:w-auto md:flex-1">
+          <Link href={boardHref()} aria-current={b.scope === "overall" ? "page" : undefined} className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition", b.scope === "overall" ? "bg-accent text-white" : "text-[#3d4a40] hover:bg-white")}><Trophy className="size-4" /> All</Link>
           {categories.map((c) => (
-            <Link key={c.slug} href={boardHref(`category:${c.slug}`)} className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition", b.scope === "category" && b.slug === c.slug ? "bg-accent text-white" : "text-[#3d4a40] hover:bg-white")}>
+            <Link key={c.slug} href={boardHref(`category:${c.slug}`)} aria-current={b.scope === "category" && b.slug === c.slug ? "page" : undefined} className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition", b.scope === "category" && b.slug === c.slug ? "bg-accent text-white" : "text-[#3d4a40] hover:bg-white")}>
               <CategoryIcon name={c.icon} className="size-4" /> {c.name}
             </Link>
           ))}
-          <form action="/top-companies" className="ml-auto flex shrink-0 items-center gap-1.5 pl-2">
+          </ScrollRow>
+          <form action="/top-companies" className="flex shrink-0 items-center gap-1.5 md:pl-1">
             {today && <input type="hidden" name="period" value="today" />}
             <MapPin className="size-4 text-accent" />
             <select name="board" defaultValue={b.scope === "county" ? boardParam : ""} className={cn("h-9 rounded-xl border px-2 text-sm font-bold", b.scope === "county" ? "border-accent bg-accent text-white" : "border-line bg-white")} aria-label="County board">
