@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listHref } from "@/lib/county-slugs";
 import Link from "next/link";
 import { SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { PackageCard } from "@/components/site/package-card";
 import { AutoSubmitSelect } from "@/components/site/auto-submit-select";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
-import { getLocations } from "@/lib/queries";
+import { getCounties, getLocations } from "@/lib/queries";
 import type { PackageResult } from "@/lib/types";
 import { PageLinks } from "@/components/site/page-links";
 import { PageHero } from "@/components/site/page-hero";
@@ -19,11 +20,15 @@ const PER_PAGE = 12;
 
 export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
   const sp = await searchParams;
-  const loc = (await getLocations()).find((l) => l.slug === sp.loc)?.name;
+  const [locations, counties] = await Promise.all([getLocations(), getCounties()]);
+  const loc = locations.find((l) => l.slug === sp.loc)?.name;
+  const county = counties.find((c) => c.slug === sp.county)?.name;
+  const where = loc ? `${loc}${county ? `, ${county} County` : ""}` : county ? `${county} County, Kenya` : "Kenya";
+  const page = Number(sp.page) > 1 ? ` (Page ${Number(sp.page)})` : "";
   return {
-    title: `${sp.style ?? "Travel"} Packages${loc ? ` in ${loc}` : " in Kenya"}`,
-    description: `Compare ${loc ? `${loc} ` : ""}safari, beach and adventure packages from Kenyan tour companies. Check prices, inclusions and departure dates, then enquire directly.`,
-    alternates: { canonical: `/packages${sp.loc ? `?loc=${sp.loc}` : ""}` },
+    title: { absolute: `${sp.style ? `${sp.style} Tours &` : "Safari, Tour & Holiday"} Packages in ${where}${page} | Tour Companies Kenya` },
+    description: `Compare ${sp.style ? sp.style.toLowerCase() + " " : "safari, beach and adventure "}packages${county || loc ? ` in ${loc ?? county}` : " across Kenya"} from Kenyan tour companies. Check prices, inclusions and departure dates, then enquire directly.`,
+    alternates: { canonical: listHref("/packages", { county: sp.county, loc: sp.loc, style: sp.style, page: Number(sp.page) > 1 ? sp.page : undefined }) },
     robots: sp.q || sp.page || sp.sort || sp.max_price || sp.max_days ? { index: false, follow: true } : undefined,
   };
 }
@@ -47,8 +52,9 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
   const supabase = await createClient();
-  const [locations, styles, res] = await Promise.all([
+  const [locations, counties, styles, res] = await Promise.all([
     getLocations(),
+    getCounties(),
     supabase.rpc("package_styles"),
     supabase.rpc("search_packages", {
       q: sp.q || null,
@@ -65,16 +71,17 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
   const packages = (res.data ?? []) as PackageResult[];
   const total = packages[0]?.total ?? 0;
   const pages = Math.ceil(total / PER_PAGE);
-  const locName = locations.find((l) => l.slug === sp.loc)?.name;
+  const countyName = counties.find((c) => c.slug === sp.county)?.name;
+  const locName = locations.find((l) => l.slug === sp.loc)?.name ?? (countyName ? `${countyName} County` : undefined);
   const href = (over: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
     for (const [k, v] of Object.entries({ ...sp, ...over })) if (v) p.set(k, v);
-    return `/packages${p.size ? `?${p}` : ""}`;
+    return listHref("/packages", Object.fromEntries(p));
   };
 
   return (
     <>
-      <PageHero crumb={[{ label: "Travel packages" }]} title={`Travel packages ${locName ? `in ${locName}` : "in Kenya"}`} text="Browse itineraries from different tour companies and travel agencies. Compare destinations, prices and inclusions before making an enquiry."  />
+      <PageHero crumb={countyName ? [{ href: "/packages", label: "Travel packages" }, { label: `${countyName} County` }] : [{ label: "Travel packages" }]} title={`Travel packages ${locName ? `in ${locName}` : "in Kenya"}`} text="Browse itineraries from different tour companies and travel agencies. Compare destinations, prices and inclusions before making an enquiry."  />
 
       <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>

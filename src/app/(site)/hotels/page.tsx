@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listHref } from "@/lib/county-slugs";
 import { Pagination } from "@/components/dashboard/pagination";
 import { PageHero } from "@/components/site/page-hero";
 import { HotelCard } from "@/components/site/hotel-card";
@@ -15,10 +16,13 @@ type SP = Promise<Record<string, string | undefined>>;
 export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
   const sp = await searchParams;
   const county = (await getCounties()).find((c) => c.slug === sp.county)?.name;
+  const page = Number(sp.page) > 1 ? ` (Page ${Number(sp.page)})` : "";
+  const kind = sp.type ? `${sp.type}s` : "Hotels, Lodges & Camps";
+  const stars = sp.stars ? ` (${sp.stars}+ stars)` : "";
   return {
-    title: `Hotels, Lodges & Camps in ${county ? `${county} County` : "Kenya"}`,
-    description: `Compare hotels, safari lodges, tented camps and beach resorts${county ? ` in ${county}` : " across Kenya"}. See nightly rates and contact the property directly.`,
-    alternates: { canonical: `/hotels${sp.county ? `?county=${sp.county}` : ""}` },
+    title: { absolute: `${kind}${stars} in ${county ? `${county} County, Kenya` : "Kenya"}${page} | Tour Companies Kenya` },
+    description: `Compare ${sp.type ? sp.type.toLowerCase() + "s" : "hotels, safari lodges, tented camps and beach resorts"}${county ? ` in ${county} County` : " across Kenya"}. See nightly rates and contact the property directly, with no booking fees.`,
+    alternates: { canonical: listHref("/hotels", { county: sp.county, page: Number(sp.page) > 1 ? sp.page : undefined }) },
     robots: sp.q || sp.type || sp.stars || sp.sort ? { index: false, follow: true } : undefined,
   };
 }
@@ -41,7 +45,7 @@ export default async function HotelsPage({ searchParams }: { searchParams: SP })
   const countyName = counties.find((c) => c.slug === sp.county)?.name;
   return (
     <>
-      <PageHero crumb={[{ label: "Hotels & lodges" }]} title={`Hotels & lodges${countyName ? ` in ${countyName}` : " in Kenya"}`} text="Safari lodges, tented camps, beach resorts and city hotels, listed by the businesses that run them." image="https://images.unsplash.com/photo-1691161510065-298039a5b51b?auto=format&fit=crop&w=1600&q=70" />
+      <PageHero crumb={countyName ? [{ href: "/hotels", label: "Hotels & lodges" }, { label: `${countyName} County` }] : [{ label: "Hotels & lodges" }]} title={`Hotels & lodges${countyName ? ` in ${countyName} County` : " in Kenya"}`} text="Safari lodges, tented camps, beach resorts and city hotels, listed by the businesses that run them." image="https://images.unsplash.com/photo-1691161510065-298039a5b51b?auto=format&fit=crop&w=1600&q=70" />
       <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
           <ListingFilters
@@ -63,7 +67,7 @@ export default async function HotelsPage({ searchParams }: { searchParams: SP })
           ) : (
             <p className="rounded-2xl border border-line bg-white p-10 text-center text-sm text-muted">No properties match these filters yet.</p>
           )}
-          <Pagination total={total} page={page} perPage={PER} basePath="/hotels" params={{ county: sp.county, type: sp.type, stars: sp.stars, q: sp.q, sort: sp.sort }} />
+          <Pagination total={total} page={page} perPage={PER} basePath={listHref("/hotels", { county: sp.county })} params={{ type: sp.type, stars: sp.stars, q: sp.q, sort: sp.sort }} />
         </div>
       </div>
     </>

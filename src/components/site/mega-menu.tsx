@@ -74,7 +74,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
           </div>
           <div>
             <p className={head}>Tours by county</p>
-            {popular.slice(0, 6).map((c) => <Link key={c.slug} href={`/packages?county=${c.slug}`} className={linkCls}>{flag(c)}{c.name}</Link>)}
+            {popular.slice(0, 6).map((c) => <Link key={c.slug} href={`/packages/${c.slug}`} className={linkCls}>{flag(c)}{c.name}</Link>)}
           </div>
           <Promo title="Top tours this week" text="Featured packages picked by our team. Prices are set by each company." href="/packages" cta="See tours" />
         </div>
@@ -110,7 +110,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
           </div>
           <div>
             <p className={head}>Hotels by county</p>
-            <div className="grid grid-cols-2 gap-1">{byHotels.map((c) => <Link key={c.slug} href={`/hotels?county=${c.slug}`} className={linkCls}>{flag(c)}{c.name}</Link>)}</div>
+            <div className="grid grid-cols-2 gap-1">{byHotels.map((c) => <Link key={c.slug} href={`/hotels/${c.slug}`} className={linkCls}>{flag(c)}{c.name}</Link>)}</div>
           </div>
           <Promo title="Lodges, camps & resorts" text="Places to stay listed by the businesses that run them." href="/hotels" cta="Browse stays" />
         </div>
@@ -127,7 +127,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
           </div>
           <div>
             <p className={head}>Car hire by county</p>
-            <div className="grid grid-cols-2 gap-1">{byCars.map((c) => <Link key={c.slug} href={`/car-hire?county=${c.slug}`} className={linkCls}>{flag(c)}{c.name}</Link>)}</div>
+            <div className="grid grid-cols-2 gap-1">{byCars.map((c) => <Link key={c.slug} href={`/car-hire/${c.slug}`} className={linkCls}>{flag(c)}{c.name}</Link>)}</div>
           </div>
           <Promo title="Self-drive or with a driver" text="4x4s, safari vans and city cars from local companies." href="/car-hire" cta="Find a vehicle" />
         </div>

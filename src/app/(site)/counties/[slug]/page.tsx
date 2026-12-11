@@ -80,7 +80,7 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
         )}
         {packages.length > 0 && (
           <section>
-            <SectionTitle eyebrow="Tours" title={`Tours in ${c.name}`} link={{ href: `/packages?county=${slug}`, label: "All tours" }} />
+            <SectionTitle eyebrow="Tours" title={`Tours in ${c.name}`} link={{ href: `/packages/${slug}`, label: "All tours" }} />
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{packages.map((p) => <PackageCard key={p.id} p={p} />)}</div>
           </section>
         )}
@@ -92,13 +92,13 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
         )}
         {hotels.length > 0 && (
           <section>
-            <SectionTitle eyebrow="Stay" title={`Hotels & lodges in ${c.name}`} link={{ href: `/hotels?county=${slug}`, label: "All hotels" }} />
+            <SectionTitle eyebrow="Stay" title={`Hotels & lodges in ${c.name}`} link={{ href: `/hotels/${slug}`, label: "All hotels" }} />
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{hotels.map((h) => <HotelCard key={h.id} h={h} />)}</div>
           </section>
         )}
         {vehicles.length > 0 && (
           <section>
-            <SectionTitle eyebrow="Get around" title={`Car hire in ${c.name}`} link={{ href: `/car-hire?county=${slug}`, label: "All car hire" }} />
+            <SectionTitle eyebrow="Get around" title={`Car hire in ${c.name}`} link={{ href: `/car-hire/${slug}`, label: "All car hire" }} />
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{vehicles.map((v) => <VehicleCard key={v.id} v={v} />)}</div>
           </section>
         )}

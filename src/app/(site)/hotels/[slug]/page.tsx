@@ -83,7 +83,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
         <nav className="mb-4 flex flex-wrap items-center gap-1 text-xs text-muted" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-ink">Home</Link><ChevronRight className="size-3" />
           <Link href="/hotels" className="hover:text-ink">Hotels & lodges</Link>
-          {county && <><ChevronRight className="size-3" /><Link href={`/hotels?county=${county.slug}`} className="hover:text-ink">{county.name}</Link></>}
+          {county && <><ChevronRight className="size-3" /><Link href={`/hotels/${county.slug}`} className="hover:text-ink">{county.name}</Link></>}
         </nav>
 
         <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
@@ -175,7 +175,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
             <section>
               <div className="mb-4 flex items-end justify-between gap-3">
                 <h2 className="text-[22px] font-bold md:text-[26px]">More stays in {county?.name}</h2>
-                <Link href={`/hotels?county=${county?.slug}`} className="text-sm font-bold text-brand hover:underline">View all →</Link>
+                <Link href={county ? `/hotels/${county.slug}` : "/hotels"} className="text-sm font-bold text-brand hover:underline">View all →</Link>
               </div>
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{nearby.map((x) => <HotelCard key={x.id} h={x} />)}</div>
             </section>
