@@ -1,0 +1,3 @@
+-- Applied via MCP on 2026-12-11: companies.socials (jsonb), companies.cover_source, hotels.cover_source,
+-- ops_backup_contacts_import, import_contacts_stage, private.apply_contact_rows(jsonb) (fill-only import, backs up changed rows)
+-- and public.apply_contact_updates(jsonb) which checks private.has_perm('companies.manage') before calling it.

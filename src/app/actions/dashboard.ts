@@ -41,8 +41,8 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
   if (admin && !(await hasPerm(supabase, "companies.manage"))) throw new Error("You don’t have permission to do that.");
   const adminId = String(fd.get("adminCompanyId") || "");
   const { data: existing } = admin
-    ? adminId ? await supabase.from("companies").select("id, slug, name").eq("id", adminId).maybeSingle() : { data: null }
-    : await supabase.from("companies").select("id, slug, name").eq("owner_id", user.id).maybeSingle();
+    ? adminId ? await supabase.from("companies").select("id, slug, name, cover_url").eq("id", adminId).maybeSingle() : { data: null }
+    : await supabase.from("companies").select("id, slug, name, cover_url").eq("owner_id", user.id).maybeSingle();
   const row = {
     name: d.name,
     tagline: empty(d.tagline),
@@ -62,7 +62,9 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
     geom: d.lat !== "" && d.lng !== "" && d.lat != null && d.lng != null ? `SRID=4326;POINT(${d.lng} ${d.lat})` : null,
   };
   if (existing) {
-    const { error } = await supabase.from("companies").update(row).eq("id", existing.id);
+    // A new photo from the owner or staff replaces an imported one, so its credit no longer applies.
+    const coverChanged = (existing.cover_url ?? null) !== row.cover_url;
+    const { error } = await supabase.from("companies").update(coverChanged ? { ...row, cover_source: null } : row).eq("id", existing.id);
     if (error) return { message: "We couldn’t save your profile. Please try again." };
     revalidatePath(`/companies/${existing.slug}`);
   } else {

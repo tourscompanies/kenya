@@ -81,6 +81,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       <section className="relative h-[220px] bg-brand-deep md:h-[280px]">
         {c.cover_url ? <Image src={c.cover_url} alt="" fill priority sizes="100vw" className="object-cover opacity-80" /> : <InitialsCover name={c.name} size="xl" />}
         <div className="absolute inset-0 bg-[linear-gradient(0deg,#095a2dcc,transparent_70%)]" />
+        {c.cover_url && c.cover_source && <span className="absolute bottom-2 right-3 rounded bg-black/40 px-2 py-0.5 text-[10px] text-white/85">Photo: {c.cover_source}</span>}
       </section>
       <div className="wrap relative -mt-16 grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0">
@@ -164,15 +165,16 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
 
         <aside className="lg:pt-[88px]">
           <div className="space-y-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] [scrollbar-width:thin] lg:overflow-y-auto lg:overscroll-contain lg:px-1 lg:pb-2 lg:-mx-1">
-            {!c.is_sample && (c.phone || c.email || c.website || c.whatsapp) && (
+            {!c.is_sample && (c.phone || c.email || c.website || c.whatsapp || Object.keys(c.socials ?? {}).length > 0) && (
               <Card className="p-5">
                 <h2 className="mb-3 font-extrabold">Contact</h2>
                 <ul className="space-y-2.5 text-sm">
                   {c.phone && <li><a className="flex items-center gap-2 hover:text-brand" href={`tel:${c.phone.replace(/\s/g, "")}`}><Phone className="size-4 text-brand" /> {c.phone}</a></li>}
                   {c.whatsapp && <li><a className="flex items-center gap-2 hover:text-brand" href={`https://wa.me/${c.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener"><MessageCircle className="size-4 text-brand" /> WhatsApp</a></li>}
                   {c.email && <li><a className="flex items-center gap-2 break-all hover:text-brand" href={`mailto:${c.email}`}><Mail className="size-4 shrink-0 text-brand" /> {c.email}</a></li>}
-                  {c.website && <li><a className="flex items-center gap-2 break-all hover:text-brand" href={c.website} data-track="website" target="_blank" rel="noopener nofollow"><Globe className="size-4 shrink-0 text-brand" /> {c.website.replace(/^https?:\/\//, "")}</a></li>}
+                  {c.website && <li><a className="flex items-center gap-2 break-all hover:text-brand" href={c.website} data-track="website" target="_blank" rel="noopener nofollow"><Globe className="size-4 shrink-0 text-brand" /> {c.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a></li>}
                 </ul>
+                <SocialLinks socials={c.socials as Record<string, string> | null} />
               </Card>
             )}
             {c.opening_hours && (
@@ -196,5 +198,19 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         </aside>
       </div>
     </>
+  );
+}
+
+const SOCIAL_LABELS: Record<string, string> = { facebook: "Facebook", instagram: "Instagram", linkedin: "LinkedIn", youtube: "YouTube", x: "X" };
+
+function SocialLinks({ socials }: { socials: Record<string, string> | null }) {
+  const items = Object.entries(socials ?? {}).filter(([k, v]) => SOCIAL_LABELS[k] && /^https?:\/\//.test(v));
+  if (!items.length) return null;
+  return (
+    <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+      {items.map(([k, v]) => (
+        <a key={k} href={v} target="_blank" rel="noopener nofollow" className="rounded-full bg-[#f2f5f0] px-3 py-1.5 text-xs font-bold text-[#3d4a42] hover:bg-brand hover:text-white">{SOCIAL_LABELS[k]}</a>
+      ))}
+    </div>
   );
 }

@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
+      // Imported cover photos (Google Maps listings, Wikimedia Commons and a few business websites)
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
+      { protocol: "https", hostname: "upload.wikimedia.org" },
+      { protocol: "https", hostname: "www.cialaresort.com" },
+      { protocol: "https", hostname: "demo.enkoroksafaricamp.com" },
+      { protocol: "https", hostname: "digital.ihg.com" },
       { protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" },
     ],
   },
