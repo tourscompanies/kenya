@@ -8,6 +8,8 @@ import { TRAVEL_STYLES } from "@/lib/constants";
 import type { Extra, Faq, ItineraryDay, Location, Suit } from "@/lib/types";
 import { RichEditor } from "@/components/editor/rich-editor";
 
+export type AdminTarget = { companies: { id: string; name: string }[]; companyId?: string | null };
+
 export type PackageValues = {
   id: string; title: string; summary: string | null; description: string | null; destination: string | null; location_id: number | null;
   travel_style: string | null; duration_days: number; duration_nights: number; price_from: number | null; group_size_max: number | null;
@@ -17,11 +19,18 @@ export type PackageValues = {
 };
 
 
-export function PackageForm({ p, locations, userId, companyApproved }: { p: PackageValues | null; locations: Location[]; userId: string; companyApproved: boolean }) {
+export function PackageForm({ p, locations, userId, companyApproved, admin }: { p: PackageValues | null; locations: Location[]; userId: string; companyApproved: boolean; admin?: AdminTarget }) {
   const [state, action, pending] = useActionState(savePackage, undefined);
   return (
     <form action={action} className="grid gap-6 xl:grid-cols-[1fr_340px]">
       {p && <input type="hidden" name="id" value={p.id} />}
+      {admin && (
+        <div className="xl:col-span-2 flex flex-wrap items-end gap-3 rounded-xl border border-dashed border-brand/40 bg-brand-mint/40 p-4">
+          <input type="hidden" name="adminMode" value="1" />
+          <SelectField name="adminCompanyId" label="Belongs to company" defaultValue={admin.companyId ?? ""} options={[["", "Choose a company…"], ...admin.companies.map((c) => [c.id, c.name] as [string, string])]} className="min-w-[260px] flex-1" />
+          <p className="pb-2 text-xs text-muted">Editing as staff. Changes are saved in the audit log.</p>
+        </div>
+      )}
       <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">
         <FormNotice state={state} />
         <TextField name="title" label="Package title" required defaultValue={p?.title} placeholder="3-Day Maasai Mara Safari" state={state} />

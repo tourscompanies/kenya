@@ -8,11 +8,20 @@ import { HOTEL_TYPES } from "@/lib/constants";
 import type { Hotel, Location } from "@/lib/types";
 import { RichEditor } from "@/components/editor/rich-editor";
 
-export function HotelForm({ h, locations, userId }: { h: Hotel | null; locations: Location[]; userId: string }) {
+export type AdminTarget = { companies: { id: string; name: string }[]; companyId?: string | null };
+
+export function HotelForm({ h, locations, userId, admin }: { h: Hotel | null; locations: Location[]; userId: string; admin?: AdminTarget }) {
   const [state, action, pending] = useActionState(saveHotel, undefined);
   return (
     <form action={action} className="grid gap-6 xl:grid-cols-[1fr_340px]">
       {h && <input type="hidden" name="id" value={h.id} />}
+      {admin && (
+        <div className="xl:col-span-2 flex flex-wrap items-end gap-3 rounded-xl border border-dashed border-brand/40 bg-brand-mint/40 p-4">
+          <input type="hidden" name="adminMode" value="1" />
+          <SelectField name="adminCompanyId" label="Belongs to company" defaultValue={admin.companyId ?? ""} options={[["", "Choose a company…"], ...admin.companies.map((c) => [c.id, c.name] as [string, string])]} className="min-w-[260px] flex-1" />
+          <p className="pb-2 text-xs text-muted">Editing as staff. Changes are saved in the audit log.</p>
+        </div>
+      )}
       <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">
         <FormNotice state={state} />
         <div className="grid gap-4 md:grid-cols-3">

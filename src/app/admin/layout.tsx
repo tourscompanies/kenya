@@ -31,9 +31,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       can("companies.view") && { href: "/admin/companies", label: "All companies", icon: "building", exact: true },
       can("companies.view") && { href: "/admin/companies?status=pending", label: "Pending registrations", icon: "inbox", badge: pending ?? 0 },
       can("companies.manage") && { href: "/admin/claims", label: "Listing claims", icon: "shield", badge: claims ?? 0 },
+      can("companies.manage") && { href: "/admin/categories", label: "Categories", icon: "grid" },
     ]),
     g("Travel marketplace", [
       can("listings.moderate") && { href: "/admin/packages", label: "Packages", icon: "package" },
+      can("listings.moderate") && { href: "/admin/hotels", label: "Hotels & lodges", icon: "bed" },
+      can("listings.moderate") && { href: "/admin/vehicles", label: "Car hire", icon: "car" },
       can("listings.feature") && { href: "/admin/listings", label: "Featured listings", icon: "star" },
       can("finance.view") && { href: "/admin/bids", label: "Top 100 bids", icon: "trophy", badge: bids ?? 0 },
       can("finance.view") && { href: "/admin/memberships", label: "Memberships", icon: "star", badge: plans ?? 0 },

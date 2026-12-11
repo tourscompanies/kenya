@@ -79,6 +79,19 @@ export type AdminFormState = { ok?: boolean; message?: string; errors?: Record<s
 const obj = (fd: FormData) => Object.fromEntries(Array.from(fd.keys()).map((k) => [k, fd.get(k)]));
 const empty = <T,>(v: T | "" | undefined) => (v === "" || v === undefined ? null : v);
 
+/** Publish or unpublish a hotel, vehicle or package from Admin. */
+export async function setListingStatus(fd: FormData) {
+  const supabase = await requireAdmin("listings.moderate");
+  const table = String(fd.get("table"));
+  if (table !== "hotels" && table !== "vehicles" && table !== "packages") return;
+  const status = fd.get("status") === "published" ? "published" : "draft";
+  const id = String(fd.get("id"));
+  await audit(`${table}.status`, table, id, { status });
+  await supabase.from(table).update({ status }).eq("id", id);
+  revalidatePath(`/admin/${table}`);
+  revalidatePath(table === "vehicles" ? "/car-hire" : `/${table}`);
+}
+
 export async function setBidStatus(fd: FormData) {
   const supabase = await requireAdmin("finance.manage");
   await audit("bid." + String(fd.get("status")), "rank_claims", String(fd.get("id")), { paymentRef: String(fd.get("paymentRef") ?? "") });
@@ -212,4 +225,41 @@ export async function setNewsletterStatus(fd: FormData) {
   const status = String(fd.get("status")) === "unsubscribed" ? "unsubscribed" : "subscribed";
   await supabase.from("newsletter_subscribers").update({ status }).eq("id", Number(fd.get("id")));
   revalidatePath("/admin/newsletter");
+}
+
+const catSchema = z.object({
+  name: z.string().trim().min(2).max(60),
+  description: z.string().trim().max(200).optional(),
+  icon: z.string().trim().regex(/^[a-z-]{2,20}$/),
+  sort: z.coerce.number().int().min(0).max(9999),
+});
+
+/** Add or edit a directory category. The web address (slug) is fixed once created so links don't break. */
+export async function saveCategory(fd: FormData) {
+  const supabase = await requireAdmin("companies.manage");
+  const parsed = catSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return;
+  const d = parsed.data;
+  const id = Number(fd.get("id")) || null;
+  const row = { name: d.name, description: d.description || null, icon: d.icon, sort: d.sort };
+  if (id) await supabase.from("categories").update(row).eq("id", id);
+  else {
+    const slug = d.name.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    await supabase.from("categories").insert({ ...row, slug });
+  }
+  await audit("category.save", "categories", id ? String(id) : null, { name: d.name });
+  revalidatePath("/admin/categories");
+  revalidatePath("/", "layout");
+}
+
+/** Only empty categories can be deleted, so no company loses its category. */
+export async function deleteCategory(fd: FormData) {
+  const supabase = await requireAdmin("companies.manage");
+  const id = Number(fd.get("id"));
+  const { count } = await supabase.from("companies").select("id", { count: "exact", head: true }).eq("category_id", id);
+  if (count) return;
+  await audit("category.delete", "categories", String(id));
+  await supabase.from("categories").delete().eq("id", id);
+  revalidatePath("/admin/categories");
+  revalidatePath("/", "layout");
 }

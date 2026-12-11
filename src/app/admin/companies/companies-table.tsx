@@ -25,6 +25,7 @@ function RowActions({ c, perms }: { c: CompanyRow; perms: string[] }) {
       {can("companies.manage") && c.status !== "rejected" && <button disabled={pending} onClick={() => run("reject")} className={btn}>Reject</button>}
       {can("companies.verify") && c.licence_number && <button disabled={pending} onClick={() => run(c.licence_verified ? "unverify" : "verify")} className={btn}>{c.licence_verified ? "Unmark licence" : "Licence checked"}</button>}
       {can("listings.feature") && c.status === "approved" && <button disabled={pending} onClick={() => run(c.featured ? "unfeature" : "feature")} className={btn}>{c.featured ? "Unfeature" : "Feature"}</button>}
+      {can("companies.manage") && <Link href={`/admin/companies/${c.id}`} className={btn}>Edit</Link>}
       {c.status === "approved" && <Link href={`/companies/${c.slug}`} target="_blank" className={btn + " inline-flex items-center gap-1"}>View <ExternalLink className="size-3" /></Link>}
     </div>
   );

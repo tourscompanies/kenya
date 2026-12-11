@@ -36,7 +36,13 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, message: "Check the highlighted fields." };
   const { supabase, user } = await requireUser();
   const d = parsed.data;
-  const { data: existing } = await supabase.from("companies").select("id, slug, name").eq("owner_id", user.id).maybeSingle();
+  const admin = fd.get("adminMode") === "1";
+  if (!admin && !d.email) return { errors: { email: ["Enter the email where enquiries should go."] }, message: "Check the highlighted fields." };
+  if (admin && !(await hasPerm(supabase, "companies.manage"))) throw new Error("You don’t have permission to do that.");
+  const adminId = String(fd.get("adminCompanyId") || "");
+  const { data: existing } = admin
+    ? adminId ? await supabase.from("companies").select("id, slug, name").eq("id", adminId).maybeSingle() : { data: null }
+    : await supabase.from("companies").select("id, slug, name").eq("owner_id", user.id).maybeSingle();
   const row = {
     name: d.name,
     tagline: empty(d.tagline),
@@ -46,7 +52,7 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
     address: empty(d.address),
     phone: empty(d.phone),
     whatsapp: empty(d.whatsapp),
-    email: d.email,
+    email: empty(d.email),
     website: empty(d.website),
     licence_number: empty(d.licenceNumber),
     services: d.services,
@@ -61,8 +67,20 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
     revalidatePath(`/companies/${existing.slug}`);
   } else {
     const slug = await uniqueSlug(supabase, "companies", d.name);
+    if (admin) {
+      // Added by staff: no owner yet (the business can claim it), live straight away.
+      const { data: created, error } = await supabase.from("companies").insert({ ...row, slug, owner_id: null, status: "approved" }).select("id").single();
+      if (error || !created) return { message: "We couldn’t create this company." };
+      revalidatePath("/admin/companies");
+      redirect(`/admin/companies/${created.id}?created=1`);
+    }
     const { error } = await supabase.from("companies").insert({ ...row, slug, owner_id: user.id });
     if (error) return { message: "We couldn’t create your profile. Please try again." };
+  }
+  if (admin) {
+    revalidatePath("/admin/companies");
+    revalidatePath("/companies");
+    return { ok: true, message: "Company saved." };
   }
   revalidatePath("/dashboard", "layout");
   return { ok: true, message: existing ? "Profile saved." : "Profile created. It will appear on the site once our team approves it." };
@@ -71,9 +89,9 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
 export async function savePackage(_: FormState, fd: FormData): Promise<FormState> {
   const parsed = packageSchema.safeParse(obj(fd));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, message: "Check the highlighted fields." };
-  const { supabase, user } = await requireUser();
-  const { data: company } = await supabase.from("companies").select("id").eq("owner_id", user.id).maybeSingle();
-  if (!company) return { message: "Create your company profile first." };
+  const { supabase, company, admin } = await targetCompany(fd);
+  if (!company) return { message: admin ? "Choose the company this listing belongs to." : "Create your company profile first." };
+  const base = admin ? "/admin/packages" : "/dashboard/company/packages";
   const d = parsed.data;
   const id = String(fd.get("id") || "");
   const row = {
@@ -105,24 +123,28 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
     status: d.status,
   };
   if (id) {
-    const { data, error } = await supabase.from("packages").update(row).eq("id", id).eq("company_id", company.id).select("slug").single();
+    const q = admin ? supabase.from("packages").update({ ...row, company_id: company.id }).eq("id", id) : supabase.from("packages").update(row).eq("id", id).eq("company_id", company.id);
+    const { data, error } = await q.select("slug").single();
     if (error || !data) return { message: "We couldn’t save this package." };
     revalidatePath(`/packages/${data.slug}`);
-    revalidatePath("/dashboard/company/packages");
+    revalidatePath(base);
     return { ok: true, message: d.status === "published" ? "Saved and published." : "Saved as a draft." };
   }
   const slug = await uniqueSlug(supabase, "packages", d.title);
   const { data, error } = await supabase.from("packages").insert({ ...row, slug, company_id: company.id }).select("id").single();
   if (error || !data) return { message: "We couldn’t create this package." };
-  revalidatePath("/dashboard/company/packages");
-  redirect(`/dashboard/company/packages/${data.id}?created=1`);
+  revalidatePath(base);
+  redirect(`${base}/${data.id}?created=1`);
 }
 
 export async function deletePackage(fd: FormData) {
   const { supabase } = await requireUser();
+  const admin = fd.get("adminMode") === "1";
+  if (admin && !(await hasPerm(supabase, "listings.moderate"))) throw new Error("You don’t have permission to do that.");
   await supabase.from("packages").delete().eq("id", String(fd.get("id")));
-  revalidatePath("/dashboard/company/packages");
-  redirect("/dashboard/company/packages");
+  const base = admin ? "/admin/packages" : "/dashboard/company/packages";
+  revalidatePath(base);
+  redirect(base);
 }
 
 export async function addDeparture(_: FormState, fd: FormData): Promise<FormState> {
@@ -174,17 +196,34 @@ export async function updateProfile(_: FormState, fd: FormData): Promise<FormSta
   return error ? { message: "We couldn’t save your details." } : { ok: true, message: "Details saved." };
 }
 
-async function myCompany() {
-  const { supabase, user } = await requireUser();
-  const { data: company } = await supabase.from("companies").select("id").eq("owner_id", user.id).maybeSingle();
-  return { supabase, company };
+
+async function hasPerm(supabase: Awaited<ReturnType<typeof createClient>>, perm: string) {
+  const { data } = await supabase.rpc("my_permissions");
+  return ((data ?? []) as { permission: string }[]).some((r) => r.permission === perm);
 }
+
+/**
+ * The company a listing belongs to: the owner's own company, or (in Admin) the company picked in the form.
+ * Staff need the permission on the server, and RLS checks again in the database.
+ */
+async function targetCompany(fd: FormData) {
+  const { supabase, user } = await requireUser();
+  const adminCo = String(fd.get("adminCompanyId") || "");
+  if (fd.get("adminMode") === "1") {
+    if (!(await hasPerm(supabase, "listings.moderate"))) throw new Error("You don’t have permission to do that.");
+    return { supabase, company: adminCo ? { id: adminCo } : null, admin: true };
+  }
+  const { data: company } = await supabase.from("companies").select("id").eq("owner_id", user.id).maybeSingle();
+  return { supabase, company, admin: false };
+}
+
 
 export async function saveHotel(_: FormState, fd: FormData): Promise<FormState> {
   const parsed = hotelSchema.safeParse(obj(fd));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, message: "Check the highlighted fields." };
-  const { supabase, company } = await myCompany();
-  if (!company) return { message: "Create your company profile first." };
+  const { supabase, company, admin } = await targetCompany(fd);
+  if (!company) return { message: admin ? "Choose the company this listing belongs to." : "Create your company profile first." };
+  const base = admin ? "/admin/hotels" : "/dashboard/company/hotels";
   const d = parsed.data;
   const id = String(fd.get("id") || "");
   const row = {
@@ -194,24 +233,26 @@ export async function saveHotel(_: FormState, fd: FormData): Promise<FormState> 
     cover_url: empty(d.coverUrl), gallery: d.gallery, status: d.status,
   };
   if (id) {
-    const { data, error } = await supabase.from("hotels").update(row).eq("id", id).eq("company_id", company.id).select("slug").single();
+    const q = admin ? supabase.from("hotels").update({ ...row, company_id: company.id }).eq("id", id) : supabase.from("hotels").update(row).eq("id", id).eq("company_id", company.id);
+    const { data, error } = await q.select("slug").single();
     if (error || !data) return { message: "We couldn’t save this property." };
     revalidatePath(`/hotels/${data.slug}`);
-    revalidatePath("/dashboard/company/hotels");
+    revalidatePath(base);
     return { ok: true, message: d.status === "published" ? "Saved and published." : "Saved as a draft." };
   }
   const slug = await uniqueSlug(supabase, "hotels", d.name);
   const { data, error } = await supabase.from("hotels").insert({ ...row, slug, company_id: company.id }).select("id").single();
   if (error || !data) return { message: "We couldn’t create this property." };
-  revalidatePath("/dashboard/company/hotels");
-  redirect(`/dashboard/company/hotels/${data.id}?created=1`);
+  revalidatePath(base);
+  redirect(`${base}/${data.id}?created=1`);
 }
 
 export async function saveVehicle(_: FormState, fd: FormData): Promise<FormState> {
   const parsed = vehicleSchema.safeParse(obj(fd));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, message: "Check the highlighted fields." };
-  const { supabase, company } = await myCompany();
-  if (!company) return { message: "Create your company profile first." };
+  const { supabase, company, admin } = await targetCompany(fd);
+  if (!company) return { message: admin ? "Choose the company this listing belongs to." : "Create your company profile first." };
+  const base = admin ? "/admin/vehicles" : "/dashboard/company/vehicles";
   const d = parsed.data;
   const id = String(fd.get("id") || "");
   const row = {
@@ -220,24 +261,29 @@ export async function saveVehicle(_: FormState, fd: FormData): Promise<FormState
     location_id: d.locationId, cover_url: empty(d.coverUrl), gallery: d.gallery, status: d.status,
   };
   if (id) {
-    const { data, error } = await supabase.from("vehicles").update(row).eq("id", id).eq("company_id", company.id).select("slug").single();
+    const q = admin ? supabase.from("vehicles").update({ ...row, company_id: company.id }).eq("id", id) : supabase.from("vehicles").update(row).eq("id", id).eq("company_id", company.id);
+    const { data, error } = await q.select("slug").single();
     if (error || !data) return { message: "We couldn’t save this vehicle." };
     revalidatePath(`/car-hire/${data.slug}`);
-    revalidatePath("/dashboard/company/vehicles");
+    revalidatePath(base);
     return { ok: true, message: d.status === "published" ? "Saved and published." : "Saved as a draft." };
   }
   const slug = await uniqueSlug(supabase, "vehicles", d.name);
   const { data, error } = await supabase.from("vehicles").insert({ ...row, slug, company_id: company.id }).select("id").single();
   if (error || !data) return { message: "We couldn’t add this vehicle." };
-  revalidatePath("/dashboard/company/vehicles");
-  redirect(`/dashboard/company/vehicles/${data.id}?created=1`);
+  revalidatePath(base);
+  redirect(`${base}/${data.id}?created=1`);
 }
 
 export async function deleteListing(fd: FormData) {
   const { supabase } = await requireUser();
   const table = String(fd.get("table"));
   if (table !== "hotels" && table !== "vehicles") return;
+  const admin = fd.get("adminMode") === "1";
+  if (admin && !(await hasPerm(supabase, "listings.moderate"))) throw new Error("You don’t have permission to do that.");
   await supabase.from(table).delete().eq("id", String(fd.get("id")));
-  revalidatePath(`/dashboard/${table}`);
-  redirect(`/dashboard/${table}`);
+  const base = admin ? `/admin/${table}` : `/dashboard/company/${table}`;
+  revalidatePath(base);
+  revalidatePath(table === "hotels" ? "/hotels" : "/car-hire");
+  redirect(base);
 }

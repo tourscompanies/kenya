@@ -14,10 +14,12 @@ export type CompanyValues = {
   lat?: number | null; lng?: number | null;
 };
 
-export function CompanyForm({ c, categories, locations, userId, defaultEmail }: { c: CompanyValues | null; categories: Category[]; locations: Location[]; userId: string; defaultEmail: string }) {
+export function CompanyForm({ c, categories, locations, userId, defaultEmail, admin }: { c: CompanyValues | null; categories: Category[]; locations: Location[]; userId: string; defaultEmail: string; admin?: { companyId?: string } }) {
   const [state, action, pending] = useActionState(saveCompany, undefined);
   return (
     <form action={action} className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      {admin && <input type="hidden" name="adminMode" value="1" />}
+      {admin?.companyId && <input type="hidden" name="adminCompanyId" value={admin.companyId} />}
       <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">
         <FormNotice state={state} />
         <div className="grid gap-4 md:grid-cols-2">
@@ -33,7 +35,7 @@ export function CompanyForm({ c, categories, locations, userId, defaultEmail }: 
         </div>
         <h2 className="border-t border-line pt-5 font-extrabold">Contact details</h2>
         <div className="grid gap-4 md:grid-cols-2">
-          <TextField name="email" type="email" label="Enquiries email" required defaultValue={c?.email ?? defaultEmail} state={state} hint="Traveller enquiries are sent here." />
+          <TextField name="email" type="email" label="Enquiries email" required={!admin} defaultValue={c?.email ?? defaultEmail} state={state} hint="Traveller enquiries are sent here." />
           <TextField name="phone" type="tel" label="Phone" defaultValue={c?.phone ?? ""} placeholder="+254 7…" state={state} />
           <TextField name="whatsapp" type="tel" label="WhatsApp" defaultValue={c?.whatsapp ?? ""} placeholder="+254 7…" state={state} />
           <TextField name="website" type="url" label="Website" defaultValue={c?.website ?? ""} placeholder="https://" state={state} />

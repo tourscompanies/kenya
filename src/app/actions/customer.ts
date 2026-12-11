@@ -44,3 +44,13 @@ export async function subscribeNewsletter(_: NewsletterState, fd: FormData): Pro
   if (error && error.code !== "23505") return { error: "We couldn’t sign you up. Please try again." };
   return { ok: true };
 }
+
+/** Travellers can remove their own review (RLS only allows deleting rows they wrote). */
+export async function deleteMyReview(fd: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+  await supabase.from("reviews").delete().eq("id", String(fd.get("id"))).eq("user_id", user.id);
+  revalidatePath("/dashboard/customer/reviews");
+  revalidatePath("/packages", "layout");
+}

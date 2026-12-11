@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { PageTitle } from "@/components/dashboard/shell";
 import { Pagination } from "@/components/dashboard/pagination";
 import { createClient } from "@/lib/supabase/server";
@@ -38,6 +38,7 @@ export default async function AdminCompanies({ searchParams }: { searchParams: P
   return (
     <>
       <PageTitle title="Companies" text="Approve new profiles, check licences with the Tourism Regulatory Authority, and feature trusted operators.">
+        {v.permissions.has("companies.manage") && <Link href="/admin/companies/new" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-bold text-white"><Plus className="size-4" /> Add company</Link>}
         <a href={`/admin/companies/export${qs({})}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-sm font-bold hover:border-brand"><Download className="size-4" /> Export CSV</a>
       </PageTitle>
       <div className="mb-3 flex flex-wrap gap-2">

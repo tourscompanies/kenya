@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { Star, Trash2 } from "lucide-react";
+import { deleteMyReview } from "@/app/actions/customer";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { Badge } from "@/components/ui/badge";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +23,10 @@ export default async function MyReviews() {
                 <span className="flex">{Array.from({ length: 5 }, (_, i) => <Star key={i} className={`size-4 ${i < r.rating ? "fill-[#f4b400] text-[#f4b400]" : "text-line"}`} />)}</span>
                 <Badge variant={r.status === "approved" ? "default" : r.status === "pending" ? "warning" : "muted"}>{r.status === "approved" ? "Published" : r.status === "pending" ? "Being checked" : "Not published"}</Badge>
                 <span className="text-xs text-muted">{formatDate(r.created_at.slice(0, 10))}</span>
+                <form action={deleteMyReview} className="ml-auto">
+                  <input type="hidden" name="id" value={r.id} />
+                  <button className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-accent hover:bg-accent-soft"><Trash2 className="size-3.5" /> Delete</button>
+                </form>
               </div>
               {r.package && <Link href={`/packages/${r.package.slug}`} className="text-sm font-bold text-brand">{r.package.title}</Link>}
               {r.title && <h3 className="mt-1 font-extrabold">{r.title}</h3>}

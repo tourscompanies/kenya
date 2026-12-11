@@ -46,7 +46,7 @@ export const companySchema = z.object({
   address: z.string().trim().max(240).optional().or(z.literal("")),
   phone,
   whatsapp: phone,
-  email: z.email("Enter a valid email address"),
+  email: z.email("Enter a valid email address").optional().or(z.literal("")),
   website: url,
   licenceNumber: z.string().trim().max(80).optional().or(z.literal("")),
   services: list,
