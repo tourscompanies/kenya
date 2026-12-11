@@ -41,6 +41,7 @@ import { HotelCard } from "@/components/site/hotel-card";
 import { VehicleCard } from "@/components/site/vehicle-card";
 import { ExperienceTabs } from "@/components/site/experience-tabs";
 import { InitialsCover } from "@/components/site/initials-cover";
+import { getBadges } from "@/lib/badges";
 
 // Owner-supplied marketing claim shown in the hero; edit here to change it.
 const TRUST_LINE = "Trusted by 250,000+ happy travellers";
@@ -113,6 +114,7 @@ export default async function HomePage() {
   const hotels = (hotelsRes.data ?? []) as unknown as Hotel[];
   const vehicles = (vehiclesRes.data ?? []) as unknown as Vehicle[];
   const companies = (companiesRes.data ?? []) as CompanyResult[];
+  const badges = await getBadges(companies.map((c) => c.id));
   const packages = (packagesRes.data ?? []) as PackageResult[];
   const iconFor = (slug: string | null) =>
     categories.find((c) => c.slug === slug)?.icon;
@@ -470,6 +472,7 @@ export default async function HomePage() {
                       <CompanyCard
                         key={c.id}
                         c={c}
+                        badges={badges.get(c.id)}
                         icon={iconFor(c.category_slug)}
                       />
                     ))}

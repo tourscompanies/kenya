@@ -9,6 +9,8 @@ import { getCategories, getCounties } from "@/lib/queries";
 import type { BoardRow } from "@/lib/types";
 import { cn, formatKes } from "@/lib/utils";
 import { ScrollRow } from "@/components/site/scroll-row";
+import { VerifiedTick } from "@/components/site/verified-tick";
+import { getBadges } from "@/lib/badges";
 
 type SP = Promise<{ board?: string; claim?: string; page?: string; period?: string }>;
 const PER_PAGE = 50;
@@ -53,6 +55,7 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
     supabase.rpc("rank_activity", { lim: 10 }),
   ]);
   const rows = (boardRes.data ?? []) as BoardRow[];
+  const badges = await getBadges(rows.map((r) => r.company_id));
   const total = rows[0]?.total ?? 0;
   const activity = (activityRes.data ?? []) as { company_name: string; company_slug: string; scope: string; scope_slug: string | null; amount: number; confirmed_at: string }[];
   const boardLabel =
@@ -136,7 +139,7 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
                     <article key={r.company_id} className={cn("relative rounded-2xl border bg-white p-5", r.place === 1 ? "border-[#f4b400] shadow-[0_12px_40px_#f4b40033] md:-translate-y-2" : "border-line")}>
                       <span className={cn("absolute -top-3 left-5 grid size-9 place-items-center rounded-full text-sm font-extrabold text-white", r.place === 1 ? "bg-[#f4b400]" : r.place === 2 ? "bg-[#9aa5ad]" : "bg-[#c47a3d]")}>#{r.place}</span>
                       <Logo r={r} big />
-                      <h3 className="mt-3 text-lg font-extrabold"><Link href={`/companies/${r.slug}`} className="hover:underline">{r.name}</Link></h3>
+                      <h3 className="mt-3 text-lg font-extrabold"><Link href={`/companies/${r.slug}`} className="hover:underline">{r.name}</Link>{badges.get(r.company_id)?.verified && <VerifiedTick size={18} className="ml-1 -mt-0.5" />}</h3>
                       <p className="line-clamp-2 text-sm text-muted">{r.tagline}</p>
                       <p className="mt-3 text-2xl font-extrabold text-brand">{formatKes(r.amount)}</p>
                       <p className="text-xs text-muted">{r.category ?? ""}{r.location ? ` · ${r.location}` : ""}</p>
@@ -155,6 +158,7 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
                     <Logo r={r} />
                     <div className="min-w-0 flex-1">
                       <Link href={`/companies/${r.slug}`} className="font-extrabold hover:underline">{r.name}</Link>
+                      {badges.get(r.company_id)?.verified && <VerifiedTick size={16} className="ml-1 -mt-0.5" />}
                       {r.is_sample && <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold text-[#a51b21]">Sample</span>}
                       <p className="truncate text-xs text-muted">{r.tagline}</p>
                       <p className="flex items-center gap-1 text-[11px] text-muted"><MapPin className="size-3" /> {r.location ?? "Kenya"} · {r.category} · {ago(r.last_claim)}</p>

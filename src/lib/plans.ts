@@ -44,3 +44,12 @@ export function priceFor(plan: PlanId, period: Period | "lifetime"): number {
 }
 
 export const PLAN_LEVEL_NAMES = ["Free", "Standard", "Gold", "Platinum"];
+
+/** Yearly fee for the blue "Verified business" tick (documents checked by staff). Confirm the amount before launch. */
+export const VERIFICATION_PRICE = 3500;
+export const VERIFICATION_DOCS = [
+  "Certificate of incorporation or business registration",
+  "Tourism Regulatory Authority (TRA) licence, if your business needs one",
+  "KRA PIN certificate of the business",
+  "A photo of your office, vehicle or property with your signage",
+];

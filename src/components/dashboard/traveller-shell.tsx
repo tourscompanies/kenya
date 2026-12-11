@@ -18,6 +18,17 @@ const NAV = [
 export function TravellerShell({ name, email, dashboards, children }: { name: string; email: string; dashboards: { href: string; label: string }[]; children: React.ReactNode }) {
   const path = usePathname();
   const active = (n: (typeof NAV)[number]) => (n.exact ? path === n.href : path.startsWith(n.href));
+  // The home page is the full Wander canvas with its own menu; keep only the account menu floating on top.
+  if (path === "/dashboard/customer")
+    return (
+      <div className="relative">
+        <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-white/80 p-1 shadow backdrop-blur max-[520px]:hidden">
+          <NotificationsBell />
+          <AccountMenu name={name} email={email} roleLabel="Traveller" dashboards={dashboards} />
+        </div>
+        {children}
+      </div>
+    );
   return (
     <div className="min-h-dvh bg-[#f3efe8] text-[#14233a]">
       <aside className="fixed inset-y-4 left-4 z-30 hidden w-[92px] flex-col items-center rounded-[30px] bg-[#f7f4ee] py-5 shadow-[8px_8px_20px_#ddd6c9,-8px_-8px_20px_#ffffff] md:flex">

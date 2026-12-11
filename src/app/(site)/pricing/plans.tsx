@@ -12,7 +12,7 @@ export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: bool
   const [chosen, setChosen] = useState<string | null>(null);
   const per = PERIODS.find((p) => p.id === period)!;
   return (
-    <section className="wrap">
+    <section id="plans" className="wrap scroll-mt-24">
       <div className="mb-8 flex justify-center">
         <div className="inline-flex rounded-full border border-line bg-white p-1">
           {PERIODS.map((p) => (

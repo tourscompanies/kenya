@@ -5,8 +5,9 @@ import { CategoryIcon } from "./icons";
 import type { CompanyResult } from "@/lib/types";
 import { toPlain } from "@/lib/rich-text";
 import { InitialsCover } from "@/components/site/initials-cover";
+import { PlanBadge, VerifiedTick } from "@/components/site/verified-tick";
 
-export function CompanyCard({ c, icon }: { c: CompanyResult; icon?: string }) {
+export function CompanyCard({ c, icon, badges }: { c: CompanyResult; icon?: string; badges?: { verified: boolean; plan: number } }) {
   const tags = [...c.destinations, ...c.services].slice(0, 3);
   const about = c.tagline ?? toPlain(c.description, 200);
   return (
@@ -33,9 +34,11 @@ export function CompanyCard({ c, icon }: { c: CompanyResult; icon?: string }) {
           </div>
           {c.licence_verified && <span className="mb-1 flex items-center gap-1 rounded-full bg-brand-mint px-2 py-0.5 text-[11px] font-bold text-brand"><BadgeCheck className="size-3.5" /> Licence checked</span>}
         </div>
-        <h3 className="line-clamp-2 text-[17px] font-bold leading-snug text-ink group-hover:text-brand">
+        <h3 className="text-[17px] font-bold leading-snug text-ink group-hover:text-brand">
           <Link href={`/companies/${c.slug}`} className="after:absolute after:inset-0">{titleCase(c.name)}</Link>
+          {badges?.verified && <VerifiedTick size={17} className="relative z-10 ml-1 -mt-0.5" />}
         </h3>
+        {badges && badges.plan >= 2 && <PlanBadge level={badges.plan} className="mt-1.5 w-fit" />}
         <p className="mt-1 flex items-center gap-1 text-[13px] text-muted">
           <MapPin className="size-3.5 shrink-0 text-accent" /> <span className="truncate">{c.location ?? "Kenya"}, Kenya</span>
           {c.distance_km != null && <span className="shrink-0">· {Math.round(c.distance_km)} km</span>}

@@ -18,10 +18,11 @@ import { CallWhatsApp } from "@/components/site/call-whatsapp";
 import { ClaimCard } from "@/components/site/claim-card";
 import { createClient } from "@/lib/supabase/server";
 import type { PackageResult } from "@/lib/types";
-import { siteUrl } from "@/lib/utils";
+import { formatDate, siteUrl } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 import { InitialsCover } from "@/components/site/initials-cover";
+import { VerifiedTick } from "@/components/site/verified-tick";
 
 const getCompany = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -59,6 +60,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
     supabase.rpc("plan_level", { cid: c.id }),
   ]);
   const planLevel = Number(lvl ?? 0);
+  const verified = !!c.verified_until && new Date(c.verified_until) > new Date();
   const packages = (pk ?? []) as PackageResult[];
   const point = (pt?.[0] ?? undefined) as { lat: number | null; lng: number | null } | undefined;
 
@@ -95,7 +97,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 {c.logo_url ? <Image src={c.logo_url} alt={`${c.name} logo`} fill sizes="80px" className="object-cover" /> : <CategoryIcon name={c.category?.icon ?? "compass"} className="size-10" />}
               </div>
               <div>
-                <div className="flex items-start gap-3"><h1 className="text-[clamp(28px,3.4vw,42px)] font-extrabold">{c.name}</h1><FavouriteButton kind="company" id={c.id} className="mt-1.5 shrink-0 border border-line" /></div>
+                <div className="flex items-start gap-3"><h1 className="text-[clamp(28px,3.4vw,42px)] font-extrabold">{c.name}{verified && <VerifiedTick size={26} className="ml-2 -mt-1" until={formatDate(c.verified_until.slice(0, 10))} />}</h1><FavouriteButton kind="company" id={c.id} className="mt-1.5 shrink-0 border border-line" /></div>
                 {c.tagline && <p className="mt-1 text-muted">{c.tagline}</p>}
                 <div className="mt-2.5 flex flex-wrap items-center gap-2 text-sm">
                   <span className="flex items-center gap-1 text-muted"><MapPin className="size-4" /> {c.location?.name ?? "Kenya"}{c.location?.county && c.location.county !== c.location.name ? `, ${c.location.county} County` : ""}</span>

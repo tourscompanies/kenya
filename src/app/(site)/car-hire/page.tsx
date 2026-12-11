@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCounties, VEHICLE_SELECT, VEHICLE_SELECT_COUNTY } from "@/lib/queries";
 import type { CompanyResult, Vehicle } from "@/lib/types";
 import { VEHICLE_TYPES } from "@/lib/constants";
+import { getBadges } from "@/lib/badges";
 
 type SP = Promise<Record<string, string | undefined>>;
 
@@ -38,6 +39,7 @@ export default async function CarHirePage({ searchParams }: { searchParams: SP }
     supabase.rpc("search_companies", { cat: "car-hire-transfers", county: sp.county || null, q: sp.q || null, lim: 24 }),
   ]);
   const firms = (firmsRes.data ?? []) as CompanyResult[];
+  const badges = await getBadges(firms.map((c) => c.id));
   const firmTotal = firms[0]?.total ?? 0;
   const vehicles = (data ?? []) as unknown as Vehicle[];
   const countyName = counties.find((c) => c.slug === sp.county)?.name;
@@ -70,7 +72,7 @@ export default async function CarHirePage({ searchParams }: { searchParams: SP }
                 <h2 className="text-2xl font-extrabold">Car hire &amp; transfer companies{countyName ? ` in ${countyName}` : ""}</h2>
                 <Link href={`/companies?cat=car-hire-transfers${sp.county ? `&county=${sp.county}` : ""}`} className="whitespace-nowrap text-sm font-bold text-brand hover:underline">All {firmTotal} →</Link>
               </div>
-              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{firms.map((c) => <CompanyCard key={c.id} c={c} icon="car" />)}</div>
+              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{firms.map((c) => <CompanyCard key={c.id} c={c} badges={badges.get(c.id)} icon="car" />)}</div>
             </section>
           )}
         </div>

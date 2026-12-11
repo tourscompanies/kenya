@@ -1,0 +1,4 @@
+-- Applied via MCP on 2026-12-11 as "verified_badge": companies.verified_until, verifications table (RLS: owner insert/read own,
+-- companies.verify / finance.view staff read), one open request per company, review_verification(vid, approve, ref, note)
+-- gated by companies.verify (sets tick for 12 months, notifies owner, audit log), staff notification trigger on new requests,
+-- and listing_badges(ids uuid[]) returning verified + plan level for approved companies.

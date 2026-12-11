@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { PLAN_LEVEL_NAMES } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { InitialsCover } from "@/components/site/initials-cover";
+import { VerifiedTick } from "@/components/site/verified-tick";
+import { getBadges } from "@/lib/badges";
 
 type Row = { id: string; slug: string; name: string; tagline: string | null; logo_url: string | null; cover_url: string | null; category: string | null; category_slug?: string | null; location: string | null; plan_level: number };
 
@@ -13,6 +15,7 @@ export async function FeaturedListings({ county, countyName }: { county?: string
   const supabase = await createClient();
   const { data } = await supabase.rpc("featured_members", { min_level: county ? 2 : 3, county_slug: county ?? null, lim: 8 });
   const rows = (data ?? []) as Row[];
+  const badges = await getBadges(rows.map((r) => r.id));
   const title = countyName ? `Featured in ${countyName}` : "Featured listings";
   if (!rows.length)
     return (
@@ -41,7 +44,7 @@ export async function FeaturedListings({ county, countyName }: { county?: string
               <span className="relative grid size-14 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-brand-mint text-lg font-extrabold text-brand shadow">
                 {r.logo_url ? <Image src={r.logo_url} alt="" fill sizes="56px" className="object-cover" /> : r.name.slice(0, 1)}
               </span>
-              <strong className="mt-2 line-clamp-1 block group-hover:text-brand">{r.name}</strong>
+              <strong className="mt-2 flex items-center gap-1 group-hover:text-brand"><span className="line-clamp-1">{r.name}</span>{badges.get(r.id)?.verified && <VerifiedTick size={16} />}</strong>
               {r.tagline && <p className="line-clamp-1 text-xs text-muted">{r.tagline}</p>}
               <p className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
                 <span className="flex min-w-0 items-center gap-1"><MapPin className="size-3.5 shrink-0" /><span className="truncate">{[r.category, r.location].filter(Boolean).join(" · ")}</span></span>

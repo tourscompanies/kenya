@@ -27,7 +27,7 @@ export default async function CompanyLayout({ children }: { children: React.Reac
       { href: "/dashboard/company/vehicles", label: "Car hire", icon: "car" },
     ] },
     { label: "Leads", items: [{ href: "/dashboard/company/enquiries", label: "Enquiries & bookings", icon: "inbox", badge: count ?? 0 }] },
-    { label: "Promotions", items: [{ href: "/dashboard/company/top-100", label: "Top 100 bids", icon: "trophy" }, { href: "/pricing", label: "Plans & featured", icon: "star" }] },
+    { label: "Promotions", items: [{ href: "/dashboard/company/top-100", label: "Top 100 bids", icon: "trophy" }, { href: "/dashboard/company/verification", label: "Verified badge", icon: "shield" }, { href: "/pricing", label: "Plans & featured", icon: "star" }] },
     { label: "Account", items: [{ href: "/dashboard/company/account", label: "Account settings", icon: "user" }] },
   ];
   return (

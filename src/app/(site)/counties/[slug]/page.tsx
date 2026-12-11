@@ -16,6 +16,7 @@ import { getCategories, getCountyStats, HOTEL_SELECT_COUNTY, VEHICLE_SELECT_COUN
 import type { CompanyResult, Expert, Hotel, PackageResult, Vehicle } from "@/lib/types";
 import { plural } from "@/lib/utils";
 import { countyImage } from "@/lib/fallback-images";
+import { getBadges } from "@/lib/badges";
 
 const getCounty = cache(async (slug: string) => (await getCountyStats()).find((c) => c.slug === slug));
 
@@ -44,6 +45,7 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
   ]);
   const packages = (pk.data ?? []) as PackageResult[];
   const companies = (co.data ?? []) as CompanyResult[];
+  const badges = await getBadges(companies.map((c) => c.id));
   const hotels = (ho.data ?? []) as unknown as Hotel[];
   const vehicles = (ve.data ?? []) as unknown as Vehicle[];
   const experts = (ex.data ?? []) as Expert[];
@@ -83,7 +85,7 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
         {companies.length > 0 && (
           <section>
             <SectionTitle eyebrow="Companies" title={`Tour companies in ${c.name}`} link={{ href: `/companies?county=${slug}`, label: "All companies" }} />
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{companies.map((x) => <CompanyCard key={x.id} c={x} icon={categories.find((k) => k.slug === x.category_slug)?.icon} />)}</div>
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{companies.map((x) => <CompanyCard key={x.id} c={x} badges={badges.get(x.id)} icon={categories.find((k) => k.slug === x.category_slug)?.icon} />)}</div>
           </section>
         )}
         {hotels.length > 0 && (

@@ -15,6 +15,7 @@ import type { CompanyResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PageLinks } from "@/components/site/page-links";
 import { PageHero } from "@/components/site/page-hero";
+import { getBadges } from "@/lib/badges";
 
 type SP = Promise<Record<string, string | undefined>>;
 const PER_PAGE = 12;
@@ -54,6 +55,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
     }),
   ]);
   const companies = (res.data ?? []) as CompanyResult[];
+  const badges = await getBadges(companies.map((c) => c.id));
   const total = companies[0]?.total ?? 0;
   const pages = Math.ceil(total / PER_PAGE);
   const catName = categories.find((c) => c.slug === sp.cat)?.name;
@@ -145,7 +147,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
             <>
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {companies.map((c) => (
-                  <CompanyCard key={c.id} c={c} icon={categories.find((x) => x.slug === c.category_slug)?.icon} />
+                  <CompanyCard key={c.id} c={c} badges={badges.get(c.id)} icon={categories.find((x) => x.slug === c.category_slug)?.icon} />
                 ))}
               </div>
               <PageLinks page={page} pages={pages} href={href} />
