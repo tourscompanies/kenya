@@ -36,14 +36,14 @@ const list = z
   .optional()
   .transform((v) => (v ?? "").split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 40));
 
-const url = z.url("Enter a full web address starting with https://").optional().or(z.literal(""));
+const url = z.url("Enter a full web address starting with https://").optional().or(z.literal(""));\n// Self-hosted company images use root-relative paths so they stay on our domain.\nconst companyImageUrl = z.union([\n  url,\n  z.string().regex(/^\\/company-assets\\/[a-z0-9-]+\\.(?:webp|png|jpe?g|avif)$/i, "Choose a valid company image"),\n]);
 
 export const companySchema = z.object({
   name: z.string().trim().min(2, "Enter the company name").max(120),
   tagline: z.string().trim().max(160).optional().or(z.literal("")),
   description: z.string().trim().max(20000).optional().or(z.literal("")),
   categoryId: z.coerce.number().int().positive("Choose a category"),
-  locationId: z.coerce.number().int().positive("Choose a town"),
+  locationId: z.coerce.number().int().positive("Choose a town").optional().or(z.literal("")),
   address: z.string().trim().max(240).optional().or(z.literal("")),
   phone,
   whatsapp: phone,
