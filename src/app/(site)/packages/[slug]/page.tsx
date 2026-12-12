@@ -20,6 +20,7 @@ import { cn, durationLabel, formatDate, formatKes, formatRange, seatsLabel, site
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 import { linkedHtml } from "@/lib/linking";
+import { schemaImage } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
 export const revalidate = 120;
@@ -91,14 +92,14 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
+    "@id": `${url}#trip`,
     name: p.title,
     description: p.summary ?? toPlain(p.description, 500),
     url,
-    image: [p.cover_url, ...(p.gallery ?? [])].filter(Boolean),
+    image: [...new Set([p.cover_url, ...(p.gallery ?? [])].map(schemaImage).filter(Boolean))],
     touristType: p.travel_style ?? undefined,
     itinerary: itinerary.length ? { "@type": "ItemList", itemListElement: itinerary.map((d, i) => ({ "@type": "ListItem", position: i + 1, name: d.title, description: d.text })) } : undefined,
-    offers: p.price_from != null ? { "@type": "Offer", price: p.price_from, priceCurrency: p.currency, availability: upcoming.some((d) => d.seats_left > 0) ? "https://schema.org/InStock" : "https://schema.org/PreOrder", url } : undefined,
-    aggregateRating: avg && reviewCount ? { "@type": "AggregateRating", ratingValue: avg, reviewCount } : undefined,
+    offers: p.price_from != null ? { "@type": "Offer", price: p.price_from, priceCurrency: p.currency, availability: upcoming.some((d) => d.seats_left > 0) ? "https://schema.org/InStock" : undefined, url } : undefined,
     provider: { "@type": "TravelAgency", name: p.company.name, url: `${siteUrl()}/companies/${p.company.slug}` },
   };
 
