@@ -31,6 +31,7 @@ export async function requestVerification(_: VerifyState, fd: FormData): Promise
   if (error) return { message: error.code === "23505" ? "You already have a request being checked." : "We couldn’t send your request. Please try again." };
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard/company/verification");
+  if (!charge || charge.amount !== VERIFICATION_PRICE) return { message: "The recorded amount differs from the current fee. No checkout was opened; contact our team." };
   if (charge && process.env.PAYSTACK_SECRET_KEY) {
     await checkout("verification", charge.id, charge.amount, user.email);
     return { ok: true, message: "Request saved. Checkout could not open. Contact us before submitting another request." };
