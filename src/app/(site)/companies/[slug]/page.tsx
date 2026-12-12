@@ -29,6 +29,7 @@ import { DirectionsButton, Fact, MobileActionBar, Section, directionsUrl } from 
 import { HOTEL_SELECT } from "@/lib/queries";
 import { getBadges } from "@/lib/badges";
 import { CustomBadge } from "@/components/site/custom-badge";
+import { schemaImage, websiteId } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { linkedHtml } from "@/lib/linking";
 import { SocialIcon, SOCIAL_NETWORKS } from "@/components/site/social-icon";
@@ -39,7 +40,7 @@ const getCompany = cache(async (slug: string) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("companies")
-    .select("*, category:categories(name, slug, icon), location:locations(name, slug, county)")
+    .select("*, category:categories(name, slug, icon), location:locations(name, slug, county:counties(name, slug))")
     .eq("slug", slug)
     .eq("status", "approved")
     .maybeSingle();
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const where = c.location?.name ? ` in ${c.location.name}` : "";
   return {
     title: `${niceName(c.name)} — ${c.category?.name ?? "Tour company"}${where}`,
-    description: c.tagline || toPlain(c.description, 155),
+    description: c.tagline || toPlain(c.description, 155) || `${niceName(c.name)} — ${c.category?.name ?? "Tourism business"}${where}. View the business profile and contact details.`,
     alternates: canonicalAlt(`/companies/${c.slug}`),
     openGraph: { images: c.cover_url ? [c.cover_url] : undefined },
     robots: c.is_sample ? { index: false } : undefined,
@@ -85,16 +86,23 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const packages = (pk ?? []) as PackageResult[];
   const point = (pt?.[0] ?? undefined) as { lat: number | null; lng: number | null } | undefined;
 
+  const types: Record<string, string> = { "safari-operators": "TravelAgency", "travel-agencies": "TravelAgency", "holiday-specialists": "TravelAgency", "car-hire-transfers": "LocalBusiness", "hotels-lodges": "LodgingBusiness" };
+  const businessType = types[c.category?.slug ?? ""] ?? "Organization";
+  const images = [...new Set([schemaImage(c.cover_url), schemaImage(c.logo_url)].filter(Boolean))];
+  const hasAddress = !!(c.address || c.location?.name);
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "TravelAgency",
-    name: c.name,
+    "@type": businessType !== "Organization" && !hasAddress ? "Organization" : businessType,
+    "@id": `${siteUrl()}/companies/${c.slug}#business`,
+    name: niceName(c.name),
     description: toPlain(c.description, 500) || undefined,
     url: `${siteUrl()}/companies/${c.slug}`,
-    image: c.cover_url ?? c.logo_url ?? undefined,
+    image: images.length ? images : undefined,
+    logo: schemaImage(c.logo_url),
+    mainEntityOfPage: { "@type": "WebPage", "@id": `${siteUrl()}/companies/${c.slug}`, isPartOf: { "@id": websiteId() } },
     telephone: c.is_sample ? undefined : c.phone ?? undefined,
-    address: { "@type": "PostalAddress", addressLocality: c.location?.name, addressRegion: c.location?.county, addressCountry: "KE", streetAddress: c.address ?? undefined },
-    geo: point?.lat ? { "@type": "GeoCoordinates", latitude: point.lat, longitude: point.lng } : undefined,
+    address: hasAddress ? { "@type": "PostalAddress", addressLocality: c.location?.name, addressRegion: c.location?.county?.name, addressCountry: "KE", streetAddress: c.address || undefined } : undefined,
+    geo: point?.lat != null && point?.lng != null ? { "@type": "GeoCoordinates", latitude: point.lat, longitude: point.lng } : undefined,
   };
 
   const name = niceName(c.name);
