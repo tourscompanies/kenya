@@ -51,7 +51,7 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
     tagline: empty(d.tagline),
     description: cleanRich(d.description),
     category_id: d.categoryId,
-    location_id: d.locationId,
+    location_id: empty(d.locationId),
     address: empty(d.address),
     phone: empty(d.phone),
     whatsapp: empty(d.whatsapp),
