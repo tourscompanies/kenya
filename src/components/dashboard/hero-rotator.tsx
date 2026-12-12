@@ -52,13 +52,13 @@ export function HeroRotator({ label, icon, items, empty, interval = 5000, accent
             className={cn("group absolute inset-0 flex flex-col px-3 pb-3 transition-all duration-500", n === i ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0")}
           >
             <div className="relative h-[72px] overflow-hidden rounded-xl bg-white/10">
-              {it.image ? <Image src={it.image} alt="" fill sizes="220px" className="object-cover transition duration-700 group-hover:scale-105" /> : <div className={cn("absolute inset-0", gold ? "bg-[linear-gradient(135deg,#7a4a00,#f4b400)]" : "bg-[linear-gradient(135deg,#0b7b6c,#14b8a0)]")} />}
+              {it.image ? <Image src={it.image} unoptimized alt="" fill sizes="220px" className="object-cover transition duration-700 group-hover:scale-105" /> : <div className={cn("absolute inset-0", gold ? "bg-[linear-gradient(135deg,#7a4a00,#f4b400)]" : "bg-[linear-gradient(135deg,#0b7b6c,#14b8a0)]")} />}
               <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/45 px-1.5 py-0.5 text-[10px] font-bold text-white backdrop-blur">Sponsored</span>
               {it.tag && <span className={cn("absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold", gold ? "bg-[#f4b400] text-[#3d2600]" : "bg-white text-brand-deep")}>{it.tag}</span>}
             </div>
             <div className="mt-2 flex min-w-0 items-center gap-2">
               <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-white text-sm font-extrabold text-brand-deep">
-                {it.logo ? <Image src={it.logo} alt="" fill sizes="36px" className="object-cover" /> : it.title.slice(0, 1)}
+                {it.logo ? <Image src={it.logo} unoptimized alt="" fill sizes="36px" className="object-cover" /> : it.title.slice(0, 1)}
               </span>
               <span className="min-w-0">
                 <span className="flex items-center gap-1 text-sm font-extrabold leading-tight"><span className="truncate">{it.title}</span><ArrowUpRight className="size-3.5 shrink-0 opacity-70 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></span>

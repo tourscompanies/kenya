@@ -18,7 +18,7 @@ export function CompanyCard({ c, icon, badges }: { c: CompanyResult; icon?: stri
       <div className="relative h-[150px] overflow-hidden bg-brand-deep compact:h-[96px]">
         {c.cover_url ? (
           <>
-            <Image src={c.cover_url} alt={`${c.name}${c.location ? `, ${c.location}` : ""}`} fill sizes="(max-width:768px) 100vw, (max-width:1280px) 50vw, 30vw" className="object-cover transition duration-700 group-hover:scale-[1.06]" />
+            <Image src={c.cover_url} unoptimized alt={`${c.name}${c.location ? `, ${c.location}` : ""}`} fill sizes="(max-width:768px) 100vw, (max-width:1280px) 50vw, 30vw" className="object-cover transition duration-700 group-hover:scale-[1.06]" />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,#0b2a1c00_40%,#0b2a1c8c)]" />
           </>
         ) : <InitialsCover name={c.name} className="transition duration-700 group-hover:scale-[1.04]" />}
@@ -33,7 +33,7 @@ export function CompanyCard({ c, icon, badges }: { c: CompanyResult; icon?: stri
       <div className="relative flex flex-1 flex-col px-5 pb-5 compact:px-3 compact:pb-3">
         <div className="-mt-8 mb-3 flex items-end gap-3 compact:-mt-6 compact:mb-2">
           <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl border-4 border-white compact:size-12 compact:rounded-xl compact:border-[3px] bg-brand-mint text-brand shadow-md">
-            {c.logo_url ? <Image src={c.logo_url} alt={`${c.name} logo`} fill sizes="64px" className="object-cover" /> : <CategoryIcon name={icon ?? "compass"} className="size-7" />}
+            {c.logo_url ? <Image src={c.logo_url} unoptimized alt={`${c.name} logo`} fill sizes="64px" className="object-cover" /> : <CategoryIcon name={icon ?? "compass"} className="size-7" />}
           </div>
           {c.licence_verified && <span className="compact:hidden mb-1 flex items-center gap-1 rounded-full bg-brand-mint px-2 py-0.5 text-[11px] font-bold text-brand"><BadgeCheck className="size-3.5" /> Licence checked</span>}
         </div>

@@ -252,7 +252,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
 function Logo({ r, big = false }: { r: BoardRow; big?: boolean }) {
   return (
     <span className={cn("relative grid shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-mint font-extrabold text-brand", big ? "size-14 text-xl" : "size-11")}>
-      {r.logo_url ? <Image src={r.logo_url} alt={`${r.name} logo`} fill sizes="56px" className="object-cover" /> : r.name.slice(0, 1)}
+      {r.logo_url ? <Image src={r.logo_url} unoptimized alt={`${r.name} logo`} fill sizes="56px" className="object-cover" /> : r.name.slice(0, 1)}
     </span>
   );
 }

@@ -112,7 +112,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
 
       <section className="wrap pt-5">
         <div className="relative h-[260px] overflow-hidden rounded-[28px] bg-brand-deep md:h-[380px]">
-          {c.cover_url ? <Image src={c.cover_url} alt={`${name}`} fill priority sizes="(max-width:1400px) 100vw, 1400px" className="object-cover" /> : <InitialsCover name={c.name} size="xl" />}
+          {c.cover_url ? <Image src={c.cover_url} unoptimized alt={`${name}`} fill priority sizes="(max-width:1400px) 100vw, 1400px" className="object-cover" /> : <InitialsCover name={c.name} size="xl" />}
           <div className="absolute inset-0 bg-[linear-gradient(180deg,#0b2a1c00_45%,#0b2a1ccc)]" />
           <Breadcrumbs tone="dark" className="absolute left-4 right-16 top-4 [&_ol]:bg-black/30" items={[{ href: "/companies", label: "Tour companies" }, ...(c.category ? [{ href: categoryHref(c.category.slug), label: c.category.name }] : []), { label: niceName(c.name) }]} />
           <div className="absolute right-5 top-5 flex items-center gap-2">
@@ -124,7 +124,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <div className="relative z-10 mx-3 -mt-20 rounded-[24px] bg-white p-5 shadow-[0_24px_60px_-30px_#0b2a1c80] ring-1 ring-[#e8ece5] md:mx-8 md:-mt-24 md:p-8">
           <div className="flex flex-col gap-5 md:flex-row md:items-center">
             <div className="relative -mt-14 grid size-24 shrink-0 place-items-center overflow-hidden rounded-[22px] border-4 border-white bg-brand-mint text-brand shadow-lg md:-mt-0 md:size-28">
-              {c.logo_url ? <Image src={c.logo_url} alt={`${name} logo`} fill sizes="112px" className="object-cover" /> : <CategoryIcon name={c.category?.icon ?? "compass"} className="size-11" />}
+              {c.logo_url ? <Image src={c.logo_url} unoptimized alt={`${name} logo`} fill sizes="112px" className="object-cover" /> : <CategoryIcon name={c.category?.icon ?? "compass"} className="size-11" />}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
