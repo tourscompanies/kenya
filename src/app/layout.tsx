@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
-  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
+  verification: { google: "iBapj6TSqxQ8fzHqFwuPlVrLG1TeZ3vHsNupQ7o91C4" },
   other: { "p:domain_verify": "2ce937acb8bd3b8703fd322845824d8a" },
 };
 
