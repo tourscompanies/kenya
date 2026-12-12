@@ -54,13 +54,7 @@ async function loadSitemapGroups(): Promise<Record<SitemapGroup, MetadataRoute.S
   const groups: Record<SitemapGroup, MetadataRoute.Sitemap> = {
     static: [
     { url: `${base}/`, changeFrequency: "daily", priority: 1 },
-    { url: `${base}/companies`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/packages`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/hotels`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/car-hire`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/counties`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/experts`, changeFrequency: "weekly", priority: 0.6 },
-    { url: `${base}/blog`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/contact-us`, changeFrequency: "yearly", priority: 0.4 },
     ...["/for-businesses", "/get-listed", "/pricing", "/partners", "/plan-safari"].map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" as const, priority: 0.5 })),
     ],
@@ -68,17 +62,21 @@ async function loadSitemapGroups(): Promise<Record<SitemapGroup, MetadataRoute.S
     ...(categories.data ?? []).map((c) => ({ url: `${base}/${c.slug}-in-kenya`, changeFrequency: "weekly" as const, priority: 0.85 })),
     ],
     counties: [
+    { url: `${base}/counties`, changeFrequency: "weekly", priority: 0.8 },
     ...cs.map((c) => ({ url: `${base}/counties/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.75, ...img(c.image_url) })),
     ],
     hotels: [
+    { url: `${base}/hotels`, changeFrequency: "daily", priority: 0.9 },
     ...cs.filter((c) => c.hotels > 0).map((c) => ({ url: `${base}/hotels/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.75 })),
     ...rows(hotels).map((h) => ({ url: `${base}/hotels/${h.slug}`, lastModified: h.updated_at ?? undefined, changeFrequency: "weekly" as const, priority: 0.75, ...img(h.cover_url) })),
     ],
     "car-hire": [
+    { url: `${base}/car-hire`, changeFrequency: "daily", priority: 0.9 },
     ...cs.filter((c) => c.vehicles > 0).map((c) => ({ url: `${base}/car-hire/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...rows(vehicles).map((v) => ({ url: `${base}/car-hire/${v.slug}`, lastModified: v.updated_at ?? undefined, changeFrequency: "weekly" as const, priority: 0.65, ...img(v.cover_url) })),
     ],
     packages: [
+    { url: `${base}/packages`, changeFrequency: "daily", priority: 0.9 },
     ...cs.filter((c) => c.tours > 0).map((c) => ({ url: `${base}/packages/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.75 })),
     ...rows(packages).map((p) => ({ url: `${base}/packages/${p.slug}`, lastModified: p.updated_at ?? undefined, changeFrequency: "weekly" as const, priority: 0.8, ...img(p.cover_url) })),
     ],
@@ -91,9 +89,11 @@ async function loadSitemapGroups(): Promise<Record<SitemapGroup, MetadataRoute.S
     ...(pages.data ?? []).filter((p) => p.slug !== "contact-us").map((p) => ({ url: `${base}/${p.slug}`, lastModified: p.updated_at, changeFrequency: "monthly" as const, priority: 0.5, ...img(p.cover_url) })),
     ],
     blog: [
+    { url: `${base}/blog`, changeFrequency: "weekly", priority: 0.7 },
     ...(posts.data ?? []).map((p) => ({ url: `${base}/blog/${p.slug}`, lastModified: p.updated_at ?? p.published_at, changeFrequency: "monthly" as const, priority: 0.65, ...img(p.cover_url) })),
     ],
     companies: [
+    { url: `${base}/companies`, changeFrequency: "daily", priority: 0.9 },
     ...(companies.data ?? []).map((c) => ({ url: `${base}/companies/${c.slug}`, lastModified: c.updated_at, changeFrequency: "weekly" as const, priority: 0.8, ...img(c.cover_url, c.logo_url) })),
     ],
   };
