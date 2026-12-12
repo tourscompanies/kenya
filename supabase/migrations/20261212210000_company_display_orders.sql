@@ -46,3 +46,18 @@ language sql stable security invoker set search_path = '' as $$
 $$;
 revoke all on function public.company_order_candidates(text,text) from public, anon;
 grant execute on function public.company_order_candidates(text,text) to authenticated;
+
+create function public.editorial_top100(p_board text)
+returns table(id uuid, name text, slug text, logo_url text, place bigint)
+language sql stable security invoker set search_path = '' as $$
+  select c.id,c.name,c.slug,c.logo_url,row_number() over(order by x.ord)
+  from public.company_display_orders o
+  cross join lateral unnest(o.company_ids) with ordinality x(id,ord)
+  join public.companies c on c.id=x.id and c.status='approved'
+  left join public.locations l on l.id=c.location_id
+  left join public.counties co on co.id=l.county_id
+  where o.kind='top100' and o.board=p_board
+    and (p_board='overall' or (p_board like 'category:%' and exists(select 1 from public.categories ca where ca.slug=split_part(p_board,':',2) and ca.id=any(c.category_ids))) or (p_board like 'county:%' and co.slug=split_part(p_board,':',2)))
+  order by x.ord;
+$$;
+grant execute on function public.editorial_top100(text) to anon, authenticated;
