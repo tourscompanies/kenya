@@ -162,7 +162,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               <Fact icon={Compass} label="Tours listed" value={packages.length ? `${packages.length} ${packages.length === 1 ? "tour" : "tours"}` : null} />
               <Fact icon={BedDouble} label="Properties" value={hotels.length ? `${hotels.length} listed` : null} />
               <Fact icon={ShieldCheck} label="Status" value={verified ? "Verified business" : c.licence_verified ? "Licence checked" : null} />
-              <Fact icon={Globe} label="Website" value={c.website ? <a href={c.website} target="_blank" rel="noopener nofollow" data-track="website" className="hover:text-brand">{c.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "")}</a> : null} />
+              <Fact icon={Globe} label="Website" value={c.website ? <a href={c.website} target="_blank" rel="noopener nofollow" data-track="website" className="block max-w-full [overflow-wrap:anywhere] hover:text-brand">{c.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "")}</a> : null} />
             </div>
             {c.description ? <RichText html={await linkedHtml(c.description, { self: `/companies/${c.slug}`, avoid: [c.name], exclude: [c.category ? categoryHref(c.category.slug) : null], max: 3 })} className="text-[15.5px]" /> : (
               <p className="text-[15px] text-[#56645b]">{name} is a {(c.category?.name ?? "travel business").toLowerCase()} based in {c.location?.name ?? "Kenya"}. Contact them directly for trips, prices and availability.</p>
