@@ -31,9 +31,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
   const p = await load(slug);
   if (!p) return { title: "Page not found" };
-  const description = p.meta_description ?? p.excerpt ?? toPlain(p.content, 160);
+  const description = p.meta_description?.trim() || p.excerpt?.trim() || toPlain(p.content, 160) || p.title;
   return {
-    title: p.meta_title ?? p.title,
+    title: p.meta_title?.trim() ? { absolute: p.meta_title } : p.title,
     description,
     alternates: canonicalAlt(`${siteUrl()}/${p.slug}`),
     openGraph: { title: p.meta_title ?? p.title, description, images: p.cover_url ? [p.cover_url] : undefined },
