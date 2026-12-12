@@ -32,6 +32,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
+  other: { "p:domain_verify": "2ce937acb8bd3b8703fd322845824d8a" },
 };
 
 export const viewport: Viewport = { themeColor: "#0d9482", width: "device-width", initialScale: 1, viewportFit: "cover" };
