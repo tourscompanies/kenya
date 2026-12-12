@@ -6,6 +6,7 @@ import { ArrowLeft, Clock } from "@/lib/icons";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { RichText } from "@/components/editor/rich-text";
 import { readingMinutes, toPlain } from "@/lib/rich-text";
+import { linkedHtml } from "@/lib/linking";
 import { formatDate, siteUrl } from "@/lib/utils";
 
 export const revalidate = 120;
@@ -60,7 +61,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         )}
       </header>
       <div className="wrap">
-        <RichText html={p.content} className="mx-auto mt-10 max-w-[720px] text-[17px]" />
+        <RichText html={await linkedHtml(p.content, { self: `/blog/${p.slug}`, avoid: [p.title] })} className="mx-auto mt-10 max-w-[720px] text-[17px]" />
         {p.tags.length > 0 && (
           <div className="mx-auto mt-10 flex max-w-[720px] flex-wrap gap-2 border-t border-line pt-6">
             {p.tags.map((t) => <span key={t} className="rounded-full bg-[#f2f5f0] px-3 py-1 text-xs font-medium text-[#4f6554]">#{t}</span>)}

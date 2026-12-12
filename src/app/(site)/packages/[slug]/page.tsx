@@ -18,6 +18,7 @@ import type { Departure, Extra, Faq, ItineraryDay, PackageResult, Suit } from "@
 import { cn, durationLabel, formatDate, formatKes, formatRange, seatsLabel, siteUrl, whatsappFor } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
+import { linkedHtml } from "@/lib/linking";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
 export const revalidate = 120;
@@ -160,7 +161,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
       <div className="wrap grid items-start gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_370px]">
         <div className="min-w-0 space-y-5">
           <Panel id="overview" num={num()} kicker="About this tour" title="Overview">
-            <RichText html={p.description} className="text-[16px] leading-[1.8] text-[#3f5146] md:text-[17px]" />
+            <RichText html={await linkedHtml(p.description, { self: `/packages/${p.slug}`, avoid: [p.title], max: 3 })} className="text-[16px] leading-[1.8] text-[#3f5146] md:text-[17px]" />
             {p.highlights.length > 0 && (
               <>
                 <h3 className="mb-3 mt-7 text-base font-extrabold">Trip highlights</h3>

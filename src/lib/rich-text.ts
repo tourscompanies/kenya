@@ -2,12 +2,13 @@ import sanitizeHtml from "sanitize-html";
 
 /** The only markup the editor produces; everything else is stripped before saving and again before showing. */
 const OPTIONS: sanitizeHtml.IOptions = {
-  allowedTags: ["p", "br", "h2", "h3", "h4", "strong", "b", "em", "i", "u", "s", "a", "ul", "ol", "li", "blockquote", "hr", "img", "code", "pre", "table", "thead", "tbody", "tr", "th", "td"],
-  allowedAttributes: { a: ["href", "target", "rel"], img: ["src", "alt", "title"], th: ["colspan", "rowspan"], td: ["colspan", "rowspan"] },
+  allowedTags: ["p", "br", "h1", "h2", "h3", "h4", "h5", "h6", "strong", "b", "em", "i", "u", "s", "a", "ul", "ol", "li", "blockquote", "hr", "img", "code", "pre", "table", "thead", "tbody", "tr", "th", "td"],
+  allowedAttributes: { a: ["href", "target", "rel"], img: ["src", "alt", "title"], th: ["colspan", "rowspan"], td: ["colspan", "rowspan"], "*": ["style"] },
+  // Only text alignment survives from inline styles
+  allowedStyles: { "*": { "text-align": [/^(left|center|right|justify)$/] } },
   allowedSchemes: ["https", "http", "mailto", "tel"],
   allowedSchemesByTag: { img: ["https"] },
   transformTags: {
-    h1: "h2",
     a: (tag, attribs) => {
       const external = /^https?:\/\//.test(attribs.href ?? "") && !/tourcompanies|kenya\.hcode\.site/.test(attribs.href ?? "");
       return { tagName: "a", attribs: { href: attribs.href ?? "#", ...(external ? { target: "_blank", rel: "noopener nofollow" } : {}) } };

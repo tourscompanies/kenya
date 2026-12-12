@@ -45,6 +45,11 @@ const nextConfig: NextConfig = {
       // Hero photos and avatars never change under the same name: let browsers keep them for a year
       { source: "/hero/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/avatars/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
+      // The icon sprite is requested with a version (?v=…) that changes whenever it changes
+      { source: "/icons.svg", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // Logos, flags, social badges and the footer artwork rarely change
+      { source: "/:dir(brand|flags|social)/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }] },
+      { source: "/kenya-tourism-footer.svg", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }] },
       {
         source: "/(.*)",
         headers: [

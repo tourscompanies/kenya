@@ -13,6 +13,7 @@ import type { Vehicle } from "@/lib/types";
 import { siteUrl } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
+import { linkedHtml } from "@/lib/linking";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
 export const revalidate = 120;
@@ -71,7 +72,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
           {v.description && (
             <section>
               <h2 className="mb-3 text-2xl font-extrabold">About this vehicle</h2>
-              <RichText html={v.description} />
+              <RichText html={await linkedHtml(v.description, { self: `/car-hire/${v.slug}`, avoid: [v.name], exclude: ["/car-hire-transfers-in-kenya"], max: 3 })} />
             </section>
           )}
           {(v.features.length > 0 || v.pop_up_roof) && (

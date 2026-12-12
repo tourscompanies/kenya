@@ -30,6 +30,7 @@ import { HOTEL_SELECT } from "@/lib/queries";
 import { getBadges } from "@/lib/badges";
 import { CustomBadge } from "@/components/site/custom-badge";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
+import { linkedHtml } from "@/lib/linking";
 import { SocialIcon, SOCIAL_NETWORKS } from "@/components/site/social-icon";
 
 export const revalidate = 120;
@@ -163,7 +164,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               <Fact icon={ShieldCheck} label="Status" value={verified ? "Verified business" : c.licence_verified ? "Licence checked" : null} />
               <Fact icon={Globe} label="Website" value={c.website ? <a href={c.website} target="_blank" rel="noopener nofollow" data-track="website" className="hover:text-brand">{c.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "")}</a> : null} />
             </div>
-            {c.description ? <RichText html={c.description} className="text-[15.5px]" /> : (
+            {c.description ? <RichText html={await linkedHtml(c.description, { self: `/companies/${c.slug}`, avoid: [c.name], exclude: [c.category ? categoryHref(c.category.slug) : null], max: 3 })} className="text-[15.5px]" /> : (
               <p className="text-[15px] text-[#56645b]">{name} is a {(c.category?.name ?? "travel business").toLowerCase()} based in {c.location?.name ?? "Kenya"}. Contact them directly for trips, prices and availability.</p>
             )}
             {c.services.length > 0 && <Chips title="Services" items={c.services} />}

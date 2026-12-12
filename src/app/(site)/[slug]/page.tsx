@@ -5,6 +5,7 @@ import { PageHero } from "@/components/site/page-hero";
 import { RichText } from "@/components/editor/rich-text";
 import { toPlain } from "@/lib/rich-text";
 import { categoryHref, formatDate, siteUrl } from "@/lib/utils";
+import { linkedHtml } from "@/lib/linking";
 import { CategoryLanding, categoryTitle, loadCategoryPage } from "@/components/site/category-landing";
 
 export const revalidate = 120;
@@ -49,7 +50,7 @@ export default async function ContentPage({ params }: { params: Promise<{ slug: 
       <PageHero crumb={[{ label: p.title }]} title={p.title} text={p.excerpt ?? undefined} image={p.cover_url} />
       <article className="wrap py-10">
         <div className="mx-auto max-w-[780px] rounded-[24px] bg-white p-6 shadow-[0_10px_30px_-22px_#0b2a1c59] ring-1 ring-[#e6ebe3] md:p-10">
-          <RichText html={p.content} className="text-base" />
+          <RichText html={await linkedHtml(p.content, { self: `/${p.slug}`, avoid: [p.title] })} className="text-base" />
           <p className="mt-10 border-t border-line pt-4 text-xs text-muted">Last updated {formatDate(p.updated_at)}</p>
         </div>
       </article>

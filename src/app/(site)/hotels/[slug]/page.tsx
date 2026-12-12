@@ -21,6 +21,7 @@ import type { Hotel } from "@/lib/types";
 import { capacityFrom, formatKes, niceName, siteUrl } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
+import { linkedHtml } from "@/lib/linking";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
 export const revalidate = 120;
@@ -119,7 +120,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
               <Fact icon={Building2} label="Listed by" value={<Link href={`/companies/${h.company.slug}`} className="hover:text-brand">{niceName(h.company.name)}</Link>} />
             </div>
             {h.description || h.summary ? (
-              <RichText html={h.description || h.summary} className="text-[15.5px]" />
+              <RichText html={await linkedHtml(h.description || h.summary, { self: `/hotels/${h.slug}`, avoid: [name, h.name], exclude: ["/hotels-lodges-in-kenya"], max: 3 })} className="text-[15.5px]" />
             ) : (
               <p className="text-[15px] text-[#56645b]">{name} is a {h.hotel_type.toLowerCase()} in {h.location?.name ?? "Kenya"}. Message the property directly for rates, availability and photos.</p>
             )}
