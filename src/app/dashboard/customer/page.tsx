@@ -1,9 +1,10 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BedDouble, Crown, CalendarDays, CarFront, Compass, Heart, Inbox, MapPin, MessageCircle, Plane, Search, Send, Sparkles, Star, Sun, Trophy, Users,
 } from "@/lib/icons";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { getCategories, getCountyStats } from "@/lib/queries";
 import { getViewer } from "@/lib/viewer";
 import { countyImage } from "@/lib/fallback-images";
@@ -23,16 +24,27 @@ const WEATHER_CODES: [number, string][] = [[0, "Sunny"], [2, "Partly cloudy"], [
 /** Current weather for a Kenyan town from Open-Meteo (free, no key). Cached for 30 minutes; hidden if it fails. */
 async function weatherFor(town: string) {
   try {
-    const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(town)}&count=1&countryCode=KE`, { next: { revalidate: 86400 }, signal: AbortSignal.timeout(2500) }).then((r) => r.json());
+    const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(town)}&count=1&countryCode=KE`, { next: { revalidate: 86400 }, signal: AbortSignal.timeout(1500) }).then((r) => r.json());
     const g = geo?.results?.[0];
     if (!g) return null;
-    const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,weather_code`, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(2500) }).then((r) => r.json());
+    const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,weather_code`, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(1500) }).then((r) => r.json());
     const code = Number(w?.current?.weather_code);
     if (!Number.isFinite(w?.current?.temperature_2m)) return null;
     return { temp: Math.round(w.current.temperature_2m), label: WEATHER_CODES.find(([max]) => code <= max)?.[1] ?? "Clear", place: town };
   } catch {
     return null;
   }
+}
+
+async function WeatherChip({ town }: { town: string }) {
+  const weather = await weatherFor(town);
+  if (!weather) return null;
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 ring-1 ring-white/25 backdrop-blur">
+      <Sun className="size-8 text-[#ffd76a]" />
+      <div><p className="text-2xl font-extrabold leading-none">{weather.temp}°C</p><p className="text-xs text-white/80">{weather.label} in {weather.place}</p></div>
+    </div>
+  );
 }
 
 function greeting() {
@@ -43,17 +55,20 @@ function greeting() {
 const STATUS = { new: { label: "Sent, waiting for reply", cls: "bg-[#fff4d9] text-[#8a5a00]", step: 1 }, replied: { label: "Company replied", cls: "bg-[#e3f4f1] text-[#0d9482]", step: 2 }, closed: { label: "Closed", cls: "bg-[#f1f3f0] text-[#7b887f]", step: 3 } } as const;
 
 export default async function CustomerHome() {
-  const v = (await getViewer())!;
+  // The user id is read from the sign-in token (no database trip), so every query below starts at once,
+  // alongside the profile lookup.
+  const au = (await getAuthUser())!;
   const supabase = await createClient();
-  const [enquiries, saved, counties, categories, reviews, featuredRes] = await Promise.all([
-    myEnquiries(v.id, 50), mySaved(v.id), getCountyStats(), getCategories(),
-    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("user_id", v.id),
+  const [v, enquiries, saved, counties, categories, reviews, featuredRes, boardRes] = await Promise.all([
+    getViewer().then((x) => x!),
+    myEnquiries(au.id, 50), mySaved(au.id), getCountyStats(), getCategories(),
+    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("user_id", au.id),
     // Gold, Platinum and Lifetime members (and businesses featured by staff); Platinum and Lifetime come first.
     supabase.rpc("featured_members", { min_level: 2, lim: 8 }),
+    // Current Top 100 leaders (paid bids) for the hero's bid card
+    createPublicClient().rpc("rank_board", { p_scope: "overall", p_slug: null, lim: 3, off: 0, p_since: null }),
   ]);
-  // Current Top 100 leaders (paid bids) for the hero's bid card
-  const { data: boardData } = await createPublicClient().rpc("rank_board", { p_scope: "overall", p_slug: null, lim: 3, off: 0, p_since: null });
-  const leaders = ((boardData ?? []) as BoardRow[]).filter((r) => !r.is_sample);
+  const leaders = ((boardRes.data ?? []) as BoardRow[]).filter((r) => !r.is_sample);
   type Featured = { id: string; slug: string; name: string; tagline: string | null; logo_url: string | null; cover_url: string | null; category: string | null; location: string | null; plan_level: number };
   const featured = (featuredRes.data ?? []) as Featured[];
   const featuredBadges = await getBadges(featured.map((f) => f.id));
@@ -67,15 +82,11 @@ export default async function CustomerHome() {
   const next = upcoming[0] ?? enquiries[0];
   const title = (e: (typeof enquiries)[number]) => e.package?.title ?? e.hotel?.name ?? e.vehicle?.name ?? e.company?.name ?? "Your enquiry";
   const href = (e: (typeof enquiries)[number]) => (e.package ? `/packages/${e.package.slug}` : e.hotel ? `/hotels/${e.hotel.slug}` : e.vehicle ? `/car-hire/${e.vehicle.slug}` : e.company ? `/companies/${e.company.slug}` : "/dashboard/customer/enquiries");
-  let nextImage: string | null = null;
-  if (next) {
-    const t = next.package ? ["packages", next.package.slug] : next.hotel ? ["hotels", next.hotel.slug] : next.vehicle ? ["vehicles", next.vehicle.slug] : next.company ? ["companies", next.company.slug] : null;
-    if (t) nextImage = ((await supabase.from(t[0]).select("cover_url").eq("slug", t[1]).maybeSingle()).data as { cover_url: string | null } | null)?.cover_url ?? null;
-  }
+  // Comes with the enquiry itself, so no extra trip to the database
+  const nextImage = next ? (next.package?.cover_url ?? next.hotel?.cover_url ?? next.vehicle?.cover_url ?? next.company?.cover_url ?? null) : null;
   const wa = next ? whatsappFor(next.company?.whatsapp, next.company?.phone) : null;
   const daysTo = next?.travel_date ? Math.max(0, Math.round((new Date(next.travel_date).getTime() - new Date(today).getTime()) / 86_400_000)) : null;
   const replied = enquiries.filter((e) => e.status === "replied").length;
-  const weather = await weatherFor(hero?.capital ?? "Nairobi");
   const first = v.fullName.split(" ")[0] || "traveller";
 
   const savedCards = saved.slice(0, 6).map((s) => ({
@@ -111,12 +122,8 @@ export default async function CustomerHome() {
             </div>
           </div>
           <div className="flex min-w-0 flex-col items-stretch justify-between gap-4 lg:w-[460px] lg:items-end">
-            {weather && (
-              <div className="flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 ring-1 ring-white/25 backdrop-blur">
-                <Sun className="size-8 text-[#ffd76a]" />
-                <div><p className="text-2xl font-extrabold leading-none">{weather.temp}°C</p><p className="text-xs text-white/80">{weather.label} in {weather.place}</p></div>
-              </div>
-            )}
+            {/* Weather comes from an outside service: the page shows straight away and this pops in when ready */}
+            <Suspense fallback={null}><WeatherChip town={hero?.capital ?? "Nairobi"} /></Suspense>
             <div className="grid w-full grid-cols-2 gap-2.5 sm:gap-3">
               <HeroRotator
                 label="Featured"

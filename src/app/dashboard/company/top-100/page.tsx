@@ -5,11 +5,11 @@ import { BidForm } from "@/components/dashboard/bid-form";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { getCategories, getCounties } from "@/lib/queries";
 import { formatDate, formatKes } from "@/lib/utils";
-import { companyKey } from "@/lib/preview";
+import { myCompany } from "@/lib/preview";
 
 export default async function MyBids() {
-  const { supabase, user } = await getSessionProfile();
-  const { data: company } = await supabase.from("companies").select("id, status, name").eq(...(await companyKey(user!.id))).maybeSingle();
+  const { supabase } = await getSessionProfile();
+  const { data: company } = { data: await myCompany() };
   const [categories, counties] = await Promise.all([getCategories(), getCounties()]);
   const { data: bids } = company ? await supabase.from("rank_claims").select("*").eq("company_id", company.id).order("created_at", { ascending: false }) : { data: [] };
   const label = (scope: string, slug: string | null) =>

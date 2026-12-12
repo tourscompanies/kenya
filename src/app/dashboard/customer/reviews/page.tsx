@@ -4,11 +4,12 @@ import { deleteMyReview } from "@/app/actions/customer";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { Badge } from "@/components/ui/badge";
 import { createClient } from "@/lib/supabase/server";
-import { getViewer } from "@/lib/viewer";
+import { getAuthUser } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
 
 export default async function MyReviews() {
-  const v = (await getViewer())!;
+  // The user id comes from the sign-in token (checked locally), so the query starts without waiting for the profile
+  const v = (await getAuthUser())!;
   const supabase = await createClient();
   const { data } = await supabase.from("reviews").select("id, rating, title, body, status, created_at, package:packages(title, slug)").eq("user_id", v.id).order("created_at", { ascending: false });
   const rows = (data ?? []) as unknown as { id: string; rating: number; title: string | null; body: string; status: string; created_at: string; package: { title: string; slug: string } | null }[];

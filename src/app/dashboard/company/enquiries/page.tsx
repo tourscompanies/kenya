@@ -5,12 +5,12 @@ import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { setEnquiryStatus } from "@/app/actions/dashboard";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { cn, formatDate, formatKes, formatRange } from "@/lib/utils";
-import { companyKey } from "@/lib/preview";
+import { myCompany } from "@/lib/preview";
 
 export default async function EnquiriesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status } = await searchParams;
-  const { supabase, user } = await getSessionProfile();
-  const { data: company } = await supabase.from("companies").select("id").eq(...(await companyKey(user!.id))).maybeSingle();
+  const { supabase } = await getSessionProfile();
+  const { data: company } = { data: await myCompany() };
   let q = supabase
     .from("enquiries")
     .select("*, package:packages(title, slug), departure:departures(start_date, end_date), hotel:hotels(name, slug), vehicle:vehicles(name, slug)")

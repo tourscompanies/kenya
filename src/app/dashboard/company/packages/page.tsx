@@ -6,11 +6,11 @@ import { Badge } from "@/components/ui/badge";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { durationLabel, formatKes } from "@/lib/utils";
-import { companyKey } from "@/lib/preview";
+import { myCompany } from "@/lib/preview";
 
 export default async function PackagesDashboard() {
-  const { supabase, user } = await getSessionProfile();
-  const { data: company } = await supabase.from("companies").select("id").eq(...(await companyKey(user!.id))).maybeSingle();
+  const { supabase } = await getSessionProfile();
+  const { data: company } = { data: await myCompany() };
   if (!company)
     return (
       <>

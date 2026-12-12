@@ -64,11 +64,16 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   if (!c) notFound();
 
   const supabase = await createClient();
-  const [{ data: pk }, { data: pt }, { data: lvl }, own] = await Promise.all([
+  // One round trip for everything that only needs the company
+  const [{ data: pk }, { data: pt }, { data: lvl }, own, { data: hotelRows }, { data: similarRows }] = await Promise.all([
     supabase.rpc("search_packages", { company: c.slug, lim: 50 }),
     supabase.rpc("company_coords", { cid: c.id }),
     supabase.rpc("plan_level", { cid: c.id }),
     getBadges([c.id]),
+    supabase.from("hotels").select(HOTEL_SELECT).eq("company_id", c.id).eq("status", "published").limit(6),
+    c.category_id
+      ? supabase.from("companies").select("id, slug, name, tagline, description, logo_url, cover_url, services, destinations, licence_verified, featured, is_sample, category:categories(name, slug), location:locations(name, slug)").eq("status", "approved").eq("category_id", c.category_id).neq("id", c.id).not("cover_url", "is", null).limit(3)
+      : Promise.resolve({ data: [] }),
   ]);
   const customBadges = own.get(c.id)?.custom ?? [];
   const planLevel = Number(lvl ?? 0);
@@ -91,12 +96,6 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const name = niceName(c.name);
   const socials = Object.entries((c.socials ?? {}) as Record<string, string>).filter(([k, v]) => SOCIAL_LABELS[k] && /^https?:\/\//.test(v));
   const directions = directionsUrl(name, point?.lat, point?.lng, c.location?.name);
-  const [{ data: hotelRows }, { data: similarRows }] = await Promise.all([
-    supabase.from("hotels").select(HOTEL_SELECT).eq("company_id", c.id).eq("status", "published").limit(6),
-    c.category_id
-      ? supabase.from("companies").select("id, slug, name, tagline, description, logo_url, cover_url, services, destinations, licence_verified, featured, is_sample, category:categories(name, slug), location:locations(name, slug)").eq("status", "approved").eq("category_id", c.category_id).neq("id", c.id).not("cover_url", "is", null).limit(3)
-      : Promise.resolve({ data: [] }),
-  ]);
   const hotels = (hotelRows ?? []) as unknown as Hotel[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const similar: CompanyResult[] = ((similarRows ?? []) as any[]).map((x) => ({ ...x, category: x.category?.name ?? null, category_slug: x.category?.slug ?? null, location: x.location?.name ?? null, location_slug: x.location?.slug ?? null, lat: null, lng: null, distance_km: null, total: 0 }));

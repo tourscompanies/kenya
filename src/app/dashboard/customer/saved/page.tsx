@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
-import { getViewer } from "@/lib/viewer";
+import { getAuthUser } from "@/lib/supabase/server";
 import { formatKes } from "@/lib/utils";
 import { mySaved } from "../data";
 
 export default async function Saved() {
-  const v = (await getViewer())!;
+  // The user id comes from the sign-in token (checked locally), so the query starts without waiting for the profile
+  const v = (await getAuthUser())!;
   const rows = await mySaved(v.id);
   const items = rows.flatMap((f) => {
     if (f.package) return [{ key: f.id, type: "Tour package", name: f.package.title, href: `/packages/${f.package.slug}`, img: f.package.cover_url, sub: f.package.price_from ? `From ${formatKes(f.package.price_from, f.package.currency)}` : "" }];

@@ -2,12 +2,13 @@ import Link from "next/link";
 import { MessageCircle, Phone } from "@/lib/icons";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { Badge } from "@/components/ui/badge";
-import { getViewer } from "@/lib/viewer";
+import { getAuthUser } from "@/lib/supabase/server";
 import { formatDate, formatKes } from "@/lib/utils";
 import { myEnquiries } from "../data";
 
 export default async function MyEnquiries() {
-  const v = (await getViewer())!;
+  // The user id comes from the sign-in token (checked locally), so the query starts without waiting for the profile
+  const v = (await getAuthUser())!;
   const rows = await myEnquiries(v.id);
   return (
     <>

@@ -10,20 +10,15 @@ import { VerifiedTick } from "@/components/site/verified-tick";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
 import { PLAN_LEVEL_NAMES } from "@/lib/plans";
-import { companyKey } from "@/lib/preview";
+import { myCompany } from "@/lib/preview";
 
 const statusText = { pending: "Waiting for review", approved: "Live on the site", rejected: "Changes needed" } as const;
 
 export default async function DashboardHome() {
-  const { supabase, user, profile } = await getSessionProfile();
-  const { data: company } = await supabase
-    .from("companies")
-    .select("id, name, slug, status, logo_url, cover_url, description, phone, email, whatsapp, website, verified_until, location_id, category_id")
-    .eq(...(await companyKey(user!.id)))
-    .maybeSingle();
+  const [{ supabase, profile }, own] = await Promise.all([getSessionProfile(), myCompany()]);
   const first = profile?.full_name?.split(" ")[0];
 
-  if (!company)
+  if (!own)
     return (
       <>
         <PageTitle title={`Welcome${first ? `, ${first}` : ""} 👋`} text="Let’s get your business in front of travellers." />
@@ -39,17 +34,20 @@ export default async function DashboardHome() {
 
   const today = new Date().toISOString().slice(0, 10);
   const monthAgo = new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10);
-  const [pk, enq, newEnq, deps, stats, planLevel, latestPlan, ho, ve] = await Promise.all([
-    supabase.from("packages").select("id, status").eq("company_id", company.id),
-    supabase.from("enquiries").select("id, name, email, status, kind, created_at, travellers, travel_date, package:packages(title), hotel:hotels(name), vehicle:vehicles(name)").eq("company_id", company.id).order("created_at", { ascending: false }).limit(6),
-    supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("company_id", company.id).eq("status", "new"),
-    supabase.from("departures").select("id, packages!inner(company_id)", { count: "exact", head: true }).eq("packages.company_id", company.id).gte("start_date", today),
-    supabase.rpc("company_stats", { cid: company.id, from_day: monthAgo, to_day: today }),
-    supabase.rpc("plan_level", { cid: company.id }),
-    supabase.from("memberships").select("plan, status, ends_at").eq("company_id", company.id).in("status", ["pending", "active"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    supabase.from("hotels").select("id", { count: "exact", head: true }).eq("company_id", company.id),
-    supabase.from("vehicles").select("id", { count: "exact", head: true }).eq("company_id", company.id),
+  // Everything in one round trip: the company id is already known from the sign-in check
+  const [{ data: company }, pk, enq, newEnq, deps, stats, planLevel, latestPlan, ho, ve] = await Promise.all([
+    supabase.from("companies").select("id, name, slug, status, logo_url, cover_url, description, phone, email, whatsapp, website, verified_until, location_id, category_id").eq("id", own.id).maybeSingle(),
+    supabase.from("packages").select("id, status").eq("company_id", own.id),
+    supabase.from("enquiries").select("id, name, email, status, kind, created_at, travellers, travel_date, package:packages(title), hotel:hotels(name), vehicle:vehicles(name)").eq("company_id", own.id).order("created_at", { ascending: false }).limit(6),
+    supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("company_id", own.id).eq("status", "new"),
+    supabase.from("departures").select("id, packages!inner(company_id)", { count: "exact", head: true }).eq("packages.company_id", own.id).gte("start_date", today),
+    supabase.rpc("company_stats", { cid: own.id, from_day: monthAgo, to_day: today }),
+    supabase.rpc("plan_level", { cid: own.id }),
+    supabase.from("memberships").select("plan, status, ends_at").eq("company_id", own.id).in("status", ["pending", "active"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("hotels").select("id", { count: "exact", head: true }).eq("company_id", own.id),
+    supabase.from("vehicles").select("id", { count: "exact", head: true }).eq("company_id", own.id),
   ]);
+  if (!company) return null;
   const level = Number(planLevel.data ?? 0);
   const planName = PLAN_LEVEL_NAMES[level] ?? "Free";
   const ev = (stats.data ?? []) as { event: string; n: number }[];

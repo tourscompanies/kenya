@@ -8,13 +8,11 @@ import { dashboardsFor, getViewer, homeFor } from "@/lib/viewer";
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const v = await getViewer();
-  if (!v) redirect("/login?next=/admin");
-  if (v.role !== "admin" || !v.permissions.has("dashboard.view")) redirect(homeFor(v));
-  const can = (p: string) => v.permissions.has(p);
+  // The sidebar counts run at the same time as the sign-in check (they are protected by RLS, so non-staff just
+  // get zeros), which saves a full round trip to the database on every admin page.
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
-  const [{ count: pending }, { count: bids }, { count: reviews }, { count: claims }, { count: plans }, { count: verifs }, { count: messages }] = await Promise.all([
+  const [v, [{ count: pending }, { count: bids }, { count: reviews }, { count: claims }, { count: plans }, { count: verifs }, { count: messages }]] = await Promise.all([getViewer(), Promise.all([
     supabase.from("companies").select("id", head).eq("status", "pending"),
     supabase.from("rank_claims").select("id", head).eq("status", "pending"),
     supabase.from("reviews").select("id", head).eq("status", "pending"),
@@ -22,7 +20,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     supabase.from("memberships").select("id", head).eq("status", "pending"),
     supabase.from("verifications").select("id", head).eq("status", "pending"),
     supabase.from("contact_messages").select("id", head).eq("status", "new"),
-  ]);
+  ])]);
+  if (!v) redirect("/login?next=/admin");
+  if (v.role !== "admin" || !v.permissions.has("dashboard.view")) redirect(homeFor(v));
+  const can = (p: string) => v.permissions.has(p);
   const g = (label: string, items: (NavItem | false)[]): NavGroup => ({ label, items: items.filter(Boolean) as NavItem[] });
   const groups = [
     g("Overview", [

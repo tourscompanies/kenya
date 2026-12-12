@@ -26,3 +26,13 @@ export async function companyKey(userId: string): Promise<[string, string]> {
   if (v?.previewCompany) return ["id", v.previewCompany.id];
   return ["owner_id", userId];
 }
+
+/**
+ * The company this dashboard shows (the previewed one for staff, else the user's own), with id, name, slug and
+ * status. Comes from the signed-in viewer, which is already loaded, so pages can start their own queries at once
+ * instead of looking the company up first.
+ */
+export async function myCompany() {
+  const v = await getViewer();
+  return v?.previewCompany ?? v?.company ?? null;
+}

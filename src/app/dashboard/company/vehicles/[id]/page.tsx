@@ -8,13 +8,13 @@ import { deleteListing } from "@/app/actions/dashboard";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { getLocations } from "@/lib/queries";
 import type { Vehicle } from "@/lib/types";
-import { companyKey } from "@/lib/preview";
+import { myCompany } from "@/lib/preview";
 
 export default async function EditPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
   const { id } = await params;
   const { created } = await searchParams;
   const { supabase, user } = await getSessionProfile();
-  const { data: company } = await supabase.from("companies").select("id, status").eq(...(await companyKey(user!.id))).maybeSingle();
+  const { data: company } = { data: await myCompany() };
   if (!company) notFound();
   const { data } = await supabase.from("vehicles").select("*").eq("id", id).eq("company_id", company.id).maybeSingle();
   if (!data) notFound();
