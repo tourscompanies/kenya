@@ -82,7 +82,7 @@ export default async function Pricing() {
             ))}
           </div>
           <Link href="/contact-us" className="mx-auto mt-5 flex w-fit items-center justify-center rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white">Request advertising</Link>
-          <p className="mt-3 text-center text-xs text-muted">Campaigns are arranged with our team; availability, placement dates and deliverables are confirmed before payment. Membership featured eligibility is subject to available space and rotation.</p>
+          <p className="mt-3 text-center text-xs text-muted">Campaigns are arranged with our team; availability, placement dates and deliverables are confirmed before payment. Membership featured eligibility is subject to available space and staff-managed ordering.</p>
         </div>
       </section>
       <section className="wrap pb-16 pt-4 text-center text-sm text-muted">
