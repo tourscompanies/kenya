@@ -40,7 +40,7 @@ const getCompany = cache(async (slug: string) => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("companies")
-    .select("*, category:categories(name, slug, icon), location:locations(name, slug, county:counties(name, slug))")
+    .select("*, category:categories(name, slug, icon), location:locations(name, slug, county)")
     .eq("slug", slug)
     .eq("status", "approved")
     .maybeSingle();
@@ -101,7 +101,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
     logo: schemaImage(c.logo_url),
     mainEntityOfPage: { "@type": "WebPage", "@id": `${siteUrl()}/companies/${c.slug}`, isPartOf: { "@id": websiteId() } },
     telephone: c.is_sample ? undefined : c.phone ?? undefined,
-    address: hasAddress ? { "@type": "PostalAddress", addressLocality: c.location?.name, addressRegion: c.location?.county?.name, addressCountry: "KE", streetAddress: c.address || undefined } : undefined,
+    address: hasAddress ? { "@type": "PostalAddress", addressLocality: c.location?.name, addressRegion: c.location?.county, addressCountry: "KE", streetAddress: c.address || undefined } : undefined,
     geo: point?.lat != null && point?.lng != null ? { "@type": "GeoCoordinates", latitude: point.lat, longitude: point.lng } : undefined,
   };
 
