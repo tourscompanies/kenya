@@ -14,6 +14,7 @@ import { VerifiedTick } from "@/components/site/verified-tick";
 import { getBadges } from "@/lib/badges";
 import { notFound } from "next/navigation";
 import { boardPath } from "@/lib/board-url";
+import { nextRankClaim, nairobiDayStart } from "@/lib/rank-claim";
 
 export type SP = Promise<{ board?: string; claim?: string; page?: string; period?: string }>;
 const PER_PAGE = 50;
@@ -72,7 +73,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
   const b = parseBoard(sp.board);
   const page = Math.max(1, Number(sp.page) || 1);
   const today = sp.period === "today";
-  const nairobiMidnight = new Date(Date.UTC(new Date(Date.now() + 3 * 3_600_000).getUTCFullYear(), new Date(Date.now() + 3 * 3_600_000).getUTCMonth(), new Date(Date.now() + 3 * 3_600_000).getUTCDate()) - 3 * 3_600_000).toISOString();
+  const nairobiMidnight = nairobiDayStart();
   const pub = createPublicClient();
   const [owner, categories, counties, ranking, activityRes, editorialRes] = await Promise.all([
     publicOnly ? null : viewer(),
@@ -90,8 +91,6 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
   const heading = boardHeading(b, categories, counties);
   if (!heading) notFound();
   const { rows, badges } = ranking;
-  const { data: creditRows } = rows.length ? await pub.rpc("rank_credit_totals", { p_scope: b.scope, p_slug: b.slug ?? null, p_ids: rows.map(r => r.company_id), p_since: today ? nairobiMidnight : null }) : { data: [] };
-  const credits = new Map(((creditRows ?? []) as { company_id: string; credit: number }[]).map(r => [r.company_id, Number(r.credit)]));
   const total = rows[0]?.total ?? 0;
   const editorial = (editorialRes.data ?? []) as { id: string; name: string; slug: string; logo_url: string | null; place: number }[];
   const activity = (activityRes.data ?? []) as { company_name: string; company_slug: string; scope: string; scope_slug: string | null; amount: number; confirmed_at: string }[];
@@ -100,10 +99,23 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
     b.scope === "county" ? `${counties.find((c) => c.slug === b.slug)?.name ?? "County"} County board` : "Overall board";
 
   const myCompany = owner?.company ?? null;
-  const myTotal = myCompany ? rows.find((r) => r.company_id === myCompany.id)?.amount ?? 0 : 0;
-  const target = Math.max(1, Math.min(Number(sp.claim) || 1, (rows.length || 0) + 1));
-  const holder = rows.find((r) => r.place === target);
-  const suggested = holder ? Math.max(100, holder.amount - myTotal + 1) : 100;
+  let myTotal = 0;
+  if (myCompany) {
+    let q = pub.from("rank_claims").select("amount").eq("company_id", myCompany.id).eq("status", "active").eq("scope", b.scope);
+    if (b.scope !== "overall") q = q.eq("scope_slug", b.slug!);
+    if (today) q = q.gte("confirmed_at", nairobiMidnight);
+    const { data, error } = await q;
+    if (error) throw error;
+    myTotal = (data ?? []).reduce((sum, r) => sum + Number(r.amount), 0);
+  }
+  const target = Math.max(1, Math.min(Math.floor(Number(sp.claim) || 1), Math.min(total + 1, 100)));
+  let holder = rows.find((r) => r.place === target);
+  if (!holder && target <= total) {
+    const { data, error } = await pub.rpc("rank_board", { p_scope: b.scope, p_slug: b.slug ?? null, lim: 1, off: target - 1, p_since: today ? nairobiMidnight : null });
+    if (error) throw error;
+    holder = (data ?? [])[0] as BoardRow | undefined;
+  }
+  const suggested = nextRankClaim(holder?.amount, myTotal);
   const boardHref = (board?: string, extra: { claim?: number; page?: number } = {}, hash?: string) => boardPath(board, { period: today ? "today" : undefined, ...extra }, hash);
   const boardParam = b.scope === "overall" ? "" : `${b.scope}:${b.slug}`;
   const scopeName = (scope: string, slug: string | null) =>
@@ -159,14 +171,14 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
           )}
           {editorial.length > 0 && <h2 className="mb-3 text-center text-lg font-extrabold">Sponsored rankings · bids and ranking credits</h2>}
           <ClaimBar
-            key={`${boardParam}-${target}-${today}`}
-            board={boardParam} boardLabel={boardLabel} targetPlace={target} suggested={suggested} myTotal={myTotal}
+            key={`${boardParam}-${target}-${today}-${suggested}`}
+            board={boardParam} boardLabel={boardLabel} targetPlace={target} suggested={suggested} myTotal={myTotal} today={today}
             signedIn={!!owner} myCompany={myCompany}
             categoryOptions={categories.map((c) => ({ value: `category:${c.slug}`, label: c.name }))}
             countyOptions={counties.map((c) => ({ value: `county:${c.slug}`, label: `${c.name} County page` }))}
           />
           <p className="mx-auto mt-5 max-w-[760px] text-center text-xs text-muted">
-            Winners appear as <strong>Sponsored</strong> at the top of the {b.scope === "county" ? "county page" : b.scope === "category" ? "category listings" : "homepage"}. {today ? "Showing confirmed bids and staff credits recorded today." : "Ranks combine confirmed paid bids and complimentary staff ranking credits. Credits are not payments."} {boardLabel} · {total} {total === 1 ? "company" : "companies"}.
+            Winners appear as <strong>Sponsored</strong> at the top of the {b.scope === "county" ? "county page" : b.scope === "category" ? "category listings" : "homepage"}. {today ? "Showing today’s ranking. Amounts may include complimentary credits, not customer payments." : "Ranking amounts may include complimentary credits, not customer payments."} {boardLabel} · {total} {total === 1 ? "company" : "companies"}.
           </p>
         </div>
       </section>
@@ -190,11 +202,9 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
                       <h3 className="mt-3 text-lg font-extrabold"><Link href={`/companies/${r.slug}`} className="hover:underline">{r.name}</Link>{badges.get(r.company_id)?.verified && <VerifiedTick size={18} className="ml-1 -mt-0.5" />}</h3>
                       <p className="line-clamp-2 text-sm text-muted">{r.tagline}</p>
                       <p className="mt-3 text-2xl font-extrabold text-brand">{formatKes(r.amount)}</p>
-                      <p className="text-[11px] text-muted">Ranking value{credits.has(r.company_id) ? ` · ${formatKes(credits.get(r.company_id)!)} staff credit` : ""}</p>
-                      <p className="text-xs text-muted">{r.category ?? ""}{r.location ? ` · ${r.location}` : ""}</p>
                       {r.is_sample && <span className="mt-2 inline-block rounded bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-[#b83300]">Sample</span>}
-                      <Link href={boardHref(boardParam, { claim: r.place }, "claim")} className="mt-4 flex min-h-10 items-center justify-center rounded-[9px] border border-brand px-2 text-center text-xs font-bold text-brand hover:bg-brand-mint">
-                        Claim #{r.place} for {formatKes(Math.max(100, r.amount + 1))}
+                      <Link href={boardHref(boardParam, { claim: r.place, page: page > 1 ? page : undefined }, "claim")} className="mt-4 flex min-h-10 items-center justify-center rounded-[9px] border border-brand px-2 text-center text-xs font-bold text-brand hover:bg-brand-mint">
+                        Claim #{r.place} for {formatKes(nextRankClaim(r.amount, myTotal))}
                       </Link>
                     </article>
                   ))}
@@ -210,11 +220,10 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
                       {badges.get(r.company_id)?.verified && <VerifiedTick size={16} className="ml-1 -mt-0.5" />}
                       {r.is_sample && <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold text-[#b83300]">Sample</span>}
                       <p className="truncate text-xs text-muted">{r.tagline}</p>
-                      <p className="flex items-center gap-1 text-[11px] text-muted"><MapPin className="size-3" /> {r.location ?? "Kenya"} · {r.category} · {ago(r.last_claim)}</p>
                     </div>
-                    <div><strong className="text-lg text-brand">{formatKes(r.amount)}</strong><p className="text-[11px] text-muted">Ranking value{credits.has(r.company_id) ? ` · ${formatKes(credits.get(r.company_id)!)} staff credit` : ""}</p></div>
-                    <Link href={boardHref(boardParam, { claim: r.place }, "claim")} className="rounded-[9px] border border-line px-3 py-2 text-xs font-bold hover:border-brand hover:text-brand">
-                      Claim for {formatKes(r.amount + 1)}
+                    <strong className="text-lg text-brand">{formatKes(r.amount)}</strong>
+                    <Link href={boardHref(boardParam, { claim: r.place, page: page > 1 ? page : undefined }, "claim")} className="rounded-[9px] border border-line px-3 py-2 text-xs font-bold hover:border-brand hover:text-brand">
+                      Claim #{r.place} for {formatKes(nextRankClaim(r.amount, myTotal))}
                     </Link>
                   </li>
                 ))}
@@ -248,6 +257,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
             <ul className="list-disc space-y-1.5 pl-4 text-muted">
               <li>Only approved companies can bid.</li>
               <li>Your rank is the combined value of confirmed paid bids and any complimentary staff ranking credits. Credits are not customer payments.</li>
+              <li>Claim an occupied position by exceeding its current total by KSh 500.</li>
               <li>Equal totals: the company that got there first ranks higher.</li>
               <li>Bids are not refunded when another company outbids you.</li>
               <li>A rank is promotional placement, not a recommendation. Always check a company’s tourism licence before booking.</li>

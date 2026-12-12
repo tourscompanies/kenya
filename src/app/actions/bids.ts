@@ -5,6 +5,8 @@ import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { bidSchema } from "@/lib/validation";
 import { inPreview } from "@/lib/preview";
+import { nextRankClaim, nairobiDayStart } from "@/lib/rank-claim";
+import { formatKes } from "@/lib/utils";
 
 export type BidState = { ok?: boolean; message?: string } | undefined;
 
@@ -20,6 +22,25 @@ export async function placeBid(_: BidState, fd: FormData): Promise<BidState> {
   const { data: company } = await supabase.from("companies").select("id, status").eq("owner_id", user.id).maybeSingle();
   if (!company) return { message: "Create your company profile first." };
   if (company.status !== "approved") return { message: "Your company needs to be approved before it can claim a rank." };
+  // A claim of a named position must still meet its current quote before checkout.
+  const targetInput = fd.get("targetPlace");
+  if (targetInput !== null) {
+    const target = Number(targetInput);
+    if (!Number.isInteger(target) || target < 1 || target > 100) return { message: "Choose a valid ranking position." };
+    const since = fd.get("period") === "today" ? nairobiDayStart() : null;
+    const scopeSlug = d.scope === "overall" ? null : d.scopeSlug;
+    let ownQuery = supabase.from("rank_claims").select("amount").eq("company_id", company.id).eq("status", "active").eq("scope", d.scope);
+    if (scopeSlug) ownQuery = ownQuery.eq("scope_slug", scopeSlug);
+    if (since) ownQuery = ownQuery.gte("confirmed_at", since);
+    const [rank, own] = await Promise.all([
+      supabase.rpc("rank_board", { p_scope: d.scope, p_slug: scopeSlug, lim: 1, off: target - 1, p_since: since }),
+      ownQuery,
+    ]);
+    if (rank.error || own.error) return { message: "Could not check the current ranking. Please refresh and try again." };
+    const total = (own.data ?? []).reduce((sum, row) => sum + Number(row.amount), 0);
+    const minimum = nextRankClaim(rank.data?.[0]?.amount, total);
+    if (d.amount < minimum) return { message: `The ranking has changed. The current minimum is ${formatKes(minimum)}. Refresh the page before continuing.` };
+  }
   const { data: charge, error } = await supabase.from("rank_claims").insert({
     company_id: company.id,
     scope: d.scope,
