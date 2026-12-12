@@ -11,7 +11,6 @@ import {
   Plane,
   ShieldCheck,
   Sparkles,
-  Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FeaturedListings } from "@/components/site/featured-listings";
@@ -256,7 +255,7 @@ export default async function HomePage() {
       </div>
 
       <section className="pb-4 pt-10 md:pt-12" aria-label="Why use this directory">
-        <div className="wrap phone-rail phone-rail-sm grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+        <div className="wrap phone-rail phone-rail-sm grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
             [
               ShieldCheck,
@@ -281,12 +280,6 @@ export default async function HomePage() {
               "All 47 counties",
               "Coast to the lakes",
               "bg-[#e7f0fb] text-[#2f6fd6]",
-            ],
-            [
-              Star,
-              "Handpicked listings",
-              "Featured by our team",
-              "bg-[#ece9fb] text-[#5b45c9]",
             ],
           ].map(([Icon, t, d, tone]) => {
             const I = Icon as typeof ShieldCheck;
