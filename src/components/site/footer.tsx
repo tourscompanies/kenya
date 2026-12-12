@@ -67,11 +67,11 @@ const COLUMNS: { title: string; links: L[] }[] = [
 const TRUST: [LucideIcon, string, ReactNode][] = [
   [BadgeCheck, "No booking fees", "Travellers never pay us to enquire or book."],
   [MessageCircle, "Talk to operators directly", "Your enquiry goes straight to the business."],
-  [ShieldCheck, "Check the licence first", <>A listing is not proof of licensing. Confirm with the <a href="https://www.tra.go.ke/" target="_blank" rel="noopener" className="font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-white">Tourism Regulatory Authority</a> before booking.</>],
+  [ShieldCheck, "Check the licence first", <>A listing is not proof of licensing. Confirm with the <a href="https://www.tra.go.ke/" target="_blank" rel="noopener" className="font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-current hover:text-accent focus-visible:text-accent">Tourism Regulatory Authority</a> before booking.</>],
 ];
 
-const linkCls = "group flex items-start gap-2.5 py-[6px] text-[13px] leading-snug text-[#cfe2dd] transition hover:text-white";
-const iconCls = "mt-px size-[15px] shrink-0 text-[#6fd0bf] transition group-hover:text-accent";
+const linkCls = "group flex items-start gap-2.5 py-[6px] text-[13px] leading-snug text-[#cfe2dd] transition hover:text-accent focus-visible:text-accent";
+const iconCls = "mt-px size-[15px] shrink-0 text-[#6fd0bf] transition group-hover:text-accent group-focus-visible:text-accent";
 
 function FooterLink({ href, label, Icon, external }: { href: string; label: string; Icon: LucideIcon; external?: boolean }) {
   const body = (
@@ -151,13 +151,13 @@ export async function Footer() {
 
         <nav className="mt-10 flex flex-wrap gap-1.5 border-t border-white/10 pt-6 text-[12px]" aria-label="Legal">
           {[...LEGAL, ...pages.map((p) => [`/${p.slug}`, p.title] as const)].map(([href, label]) => (
-            <Link key={href} href={href} className="rounded-full bg-white/[0.05] px-3 py-1.5 text-[#c3d6c6] ring-1 ring-white/10 transition hover:bg-white/15 hover:text-white">{label}</Link>
+            <Link key={href} href={href} className="rounded-full bg-white/[0.05] px-3 py-1.5 text-[#c3d6c6] ring-1 ring-white/10 transition hover:bg-white/15 hover:text-accent focus-visible:text-accent">{label}</Link>
           ))}
         </nav>
         <p className="mt-5 text-center text-xs text-[#c3d6c6]">
           Tour Companies in Kenya started as a simple side project. Built by{" "}
-          <a className="underline" href="https://web.facebook.com/vanuelotenyo">@Vanuel Otenyo</a>. Brought to you by{" "}
-          <a className="underline" href="https://web.facebook.com/arlingtonstudiosdesigners">Arlington Studios</a>.
+          <a className="underline transition-colors hover:text-accent focus-visible:text-accent" href="https://web.facebook.com/vanuelotenyo">@Vanuel Otenyo</a>. Brought to you by{" "}
+          <a className="underline transition-colors hover:text-accent focus-visible:text-accent" href="https://web.facebook.com/arlingtonstudiosdesigners">Arlington Studios</a>.
         </p>
         <div className="mt-2 grid items-center justify-items-center gap-3 text-center text-[12px] text-[#a8c2bb] lg:grid-cols-[1fr_auto_1fr]">
           <span className="lg:col-start-2">© {new Date().getFullYear()} Tour Companies in Kenya. Made in Kenya.</span>

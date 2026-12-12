@@ -45,6 +45,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
   const view = sp.view === "map" ? "map" : "grid";
+  const perPage = view === "map" ? 100 : PER_PAGE;
   const supabase = await createClient();
   const [categories, locations, res] = await Promise.all([
     getCategories(),
@@ -57,14 +58,14 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
       near_lat: sp.lat ? Number(sp.lat) : null,
       near_lng: sp.lng ? Number(sp.lng) : null,
       radius_km: sp.lat ? Number(sp.radius) || 100 : null,
-      lim: view === "map" ? 100 : PER_PAGE,
-      off: view === "map" ? 0 : (page - 1) * PER_PAGE,
+      lim: perPage,
+      off: (page - 1) * perPage,
     }),
   ]);
   const companies = (res.data ?? []) as CompanyResult[];
   const badges = await getBadges(companies.map((c) => c.id));
   const total = companies[0]?.total ?? 0;
-  const pages = Math.ceil(total / PER_PAGE);
+  const pages = Math.ceil(total / perPage);
   const catName = categories.find((c) => c.slug === sp.cat)?.name;
   const locName = locations.find((l) => l.slug === sp.loc)?.name;
 
@@ -127,7 +128,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
               {sp.lat && <> within {sp.radius ?? 100} km of you</>}
             </p>
             <div className="flex rounded-lg border border-line bg-white p-1" role="group" aria-label="View">
-              <Link href={href({ view: undefined })} aria-current={view === "grid"} className={cn("flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold", view === "grid" ? "bg-brand text-white" : "text-muted")}>
+              <Link href={href({ view: undefined, page: undefined })} aria-current={view === "grid"} className={cn("flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold", view === "grid" ? "bg-brand text-white" : "text-muted")}>
                 <LayoutGrid className="size-4" /> List
               </Link>
               <Link href={href({ view: "map", page: undefined })} aria-current={view === "map"} className={cn("flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold", view === "map" ? "bg-brand text-white" : "text-muted")}>
@@ -160,9 +161,9 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
                   <CompanyCard key={c.id} c={c} badges={badges.get(c.id)} icon={categories.find((x) => x.slug === c.category_slug)?.icon} />
                 ))}
               </div>
-              <PageLinks page={page} pages={pages} href={href} />
             </>
           )}
+          <PageLinks page={page} pages={pages} href={href} />
           {companies.some((c) => c.is_sample) && <p className="mt-4 text-[11px] text-[#6d796e]">Listings marked “Sample” are fictional examples, not licensed or verified businesses.</p>}
         </div>
       </div>
