@@ -22,6 +22,7 @@ import { capacityFrom, formatKes, niceName, siteUrl, canonicalAlt } from "@/lib/
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 import { linkedHtml } from "@/lib/linking";
+import { schemaImage } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
 export const revalidate = 120;
@@ -69,12 +70,12 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
   const sections: [string, string][] = [["overview", "Overview"], ...(h.rooms.length ? [["rooms", "Rooms"] as [string, string]] : []), ...(h.amenities.length ? [["amenities", "Amenities"] as [string, string]] : []), ["location", "Location"], ["good-to-know", "Good to know"]];
 
   const jsonLd = {
-    "@context": "https://schema.org", "@type": "LodgingBusiness", name, description: toPlain(h.description, 500) || h.summary || undefined,
-    url: `${siteUrl()}/hotels/${h.slug}`, image: h.cover_url ?? undefined, starRating: h.star_rating ? { "@type": "Rating", ratingValue: h.star_rating } : undefined,
+    "@context": "https://schema.org", "@type": h.hotel_type?.toLowerCase() === "hotel" ? "Hotel" : "LodgingBusiness", "@id": `${siteUrl()}/hotels/${h.slug}#property`, name, description: toPlain(h.description, 500) || h.summary || undefined,
+    url: `${siteUrl()}/hotels/${h.slug}`, image: schemaImage(h.cover_url), starRating: h.star_rating ? { "@type": "Rating", ratingValue: h.star_rating } : undefined,
     priceRange: h.price_from ? `From ${formatKes(h.price_from, h.currency)} per night` : undefined,
     address: { "@type": "PostalAddress", addressLocality: h.location?.name, addressRegion: county?.name, addressCountry: "KE", streetAddress: h.address ?? undefined },
     geo: point?.lat != null ? { "@type": "GeoCoordinates", latitude: point.lat, longitude: point.lng } : undefined,
-    amenityFeature: h.amenities.map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true })),
+    amenityFeature: (h.amenities ?? []).map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true })),
   };
 
   return (
