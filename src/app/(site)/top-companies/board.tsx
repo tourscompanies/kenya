@@ -74,7 +74,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
   const today = sp.period === "today";
   const nairobiMidnight = new Date(Date.UTC(new Date(Date.now() + 3 * 3_600_000).getUTCFullYear(), new Date(Date.now() + 3 * 3_600_000).getUTCMonth(), new Date(Date.now() + 3 * 3_600_000).getUTCDate()) - 3 * 3_600_000).toISOString();
   const pub = createPublicClient();
-  const [owner, categories, counties, ranking, activityRes] = await Promise.all([
+  const [owner, categories, counties, ranking, activityRes, editorialRes] = await Promise.all([
     publicOnly ? null : viewer(),
     getCategories(),
     getCounties(),
@@ -85,11 +85,13 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
         return { rows, badges: await getBadges(rows.map((r) => r.company_id)) };
       }),
     pub.rpc("rank_activity", { lim: 10 }),
+    !today && page === 1 && !sp.claim ? pub.rpc("editorial_top100", { p_board: b.scope === "overall" ? "overall" : b.scope + ":" + b.slug }) : Promise.resolve({ data: [] }),
   ]);
   const heading = boardHeading(b, categories, counties);
   if (!heading) notFound();
   const { rows, badges } = ranking;
   const total = rows[0]?.total ?? 0;
+  const editorial = (editorialRes.data ?? []) as { id: string; name: string; slug: string; logo_url: string | null; place: number }[];
   const activity = (activityRes.data ?? []) as { company_name: string; company_slug: string; scope: string; scope_slug: string | null; amount: number; confirmed_at: string }[];
   const boardLabel =
     b.scope === "category" ? `${categories.find((c) => c.slug === b.slug)?.name ?? "Category"} board` :
@@ -138,6 +140,22 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
               <Link href={boardPath(boardParam, { period: "today" })} className={cn("flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition", today ? "bg-accent text-white" : "text-accent hover:bg-accent-soft")}><span className={cn("size-2.5 rounded-full", today ? "bg-white" : "bg-accent")} /> Today</Link>
             </div>
           </div>
+          {editorial.length > 0 && (
+            <section className="mb-8 rounded-2xl border border-line bg-white p-5 sm:p-6" aria-label="Editorial Top 100">
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div><h2 className="text-xl font-extrabold">Top 100 · Editorial selection</h2><p className="mt-1 text-sm text-muted">Manually arranged by the directory team. This is not the paid ranking or a quality endorsement.</p></div>
+                <a href="#claim" className="rounded-lg border border-line px-3 py-2 text-xs font-bold text-brand">View paid rankings ↓</a>
+              </div>
+              <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {editorial.map((r) => <li key={r.id} className="flex min-w-0 items-center gap-3 rounded-xl border border-line p-3">
+                  <span className="w-9 shrink-0 text-center text-lg font-extrabold text-brand">#{r.place}</span>
+                  <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-brand-mint font-bold text-brand">{r.logo_url ? <Image src={r.logo_url} alt="" fill sizes="40px" className="object-contain" /> : r.name.slice(0,1)}</span>
+                  <Link href={`/companies/${r.slug}`} className="min-w-0 break-words text-sm font-bold hover:underline">{r.name}</Link>
+                </li>)}
+              </ol>
+            </section>
+          )}
+          {editorial.length > 0 && <h2 className="mb-3 text-center text-lg font-extrabold">Paid rankings · confirmed bids</h2>}
           <ClaimBar
             key={`${boardParam}-${target}-${today}`}
             board={boardParam} boardLabel={boardLabel} targetPlace={target} suggested={suggested} myTotal={myTotal}
