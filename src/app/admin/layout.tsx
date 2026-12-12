@@ -47,6 +47,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       can("listings.moderate") && { href: "/admin/hotels", label: "Hotels & lodges", icon: "bed" },
       can("listings.moderate") && { href: "/admin/vehicles", label: "Car hire", icon: "car" },
       can("listings.feature") && { href: "/admin/listings", label: "Featured listings", icon: "star" },
+      can("listings.feature") && { href: "/admin/listing-order", label: "Arrange listings", icon: "trophy" },
       can("finance.view") && { href: "/admin/bids", label: "Top 100 bids", icon: "trophy", badge: bids ?? 0 },
       can("finance.view") && { href: "/admin/memberships", label: "Memberships", icon: "star", badge: plans ?? 0 },
     ]),
