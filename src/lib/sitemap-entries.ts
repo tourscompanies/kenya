@@ -3,13 +3,12 @@ import { createClient as createSb } from "@supabase/supabase-js";
 import { siteUrl } from "@/lib/utils";
 import { boardPath } from "@/lib/board-url";
 
-export const revalidate = 3600;
 
 /**
  * Every indexable page, at its canonical address only (no filter or search addresses), with its main photo
  * for Google Images. Sample listings and drafts are left out.
  */
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export async function sitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const sb = createSb(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
   const [companies, packages, hotels, vehicles, categories, pages, posts, counties] = await Promise.all([
@@ -24,28 +23,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   type CS = { slug: string; image_url: string | null; tours: number; hotels: number; vehicles: number; companies: number };
   const cs = (counties.data ?? []) as CS[];
-  const now = new Date();
+  for (const result of [companies, packages, hotels, vehicles, categories, pages, posts, counties]) {
+    if (result.error) throw new Error(`Sitemap query failed: ${result.error.code}`);
+  }
   const img = (...urls: (string | null | undefined)[]) => {
-    const list = urls.filter((u): u is string => !!u && /^https?:\/\//.test(u));
+    const list = [...new Set(urls.flatMap((u) => {
+      if (!u || (!/^https?:\/\//i.test(u) && !/^\/(?!\/)/.test(u))) return [];
+      try { const url = new URL(u, base); return /^https?:$/.test(url.protocol) ? [url.href] : []; } catch { return []; }
+    }))];
     return list.length ? { images: list } : {};
   };
   type Row = { slug: string; updated_at?: string | null; cover_url?: string | null };
   const rows = <T extends Row>(r: { data: T[] | null }) => r.data ?? [];
 
   return [
-    { url: `${base}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
-    { url: `${base}/companies`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/packages`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/hotels`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/car-hire`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/counties`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${base}/experts`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
-    { url: `${base}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${base}/top-100-companies`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
+    { url: `${base}/`, changeFrequency: "daily", priority: 1 },
+    { url: `${base}/companies`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${base}/packages`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${base}/hotels`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${base}/car-hire`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${base}/counties`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/experts`, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${base}/blog`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${base}/top-100-companies`, changeFrequency: "daily", priority: 0.8 },
     { url: `${base}/contact-us`, changeFrequency: "yearly", priority: 0.4 },
     ...["/for-businesses", "/get-listed", "/pricing", "/partners"].map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" as const, priority: 0.5 })),
     // Category pages and their Top 100 boards
-    ...(categories.data ?? []).map((c) => ({ url: `${base}/${c.slug}-in-kenya`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.85 })),
+    ...(categories.data ?? []).map((c) => ({ url: `${base}/${c.slug}-in-kenya`, changeFrequency: "weekly" as const, priority: 0.85 })),
     ...(categories.data ?? []).map((c) => ({ url: `${base}/top-100-${c.slug}`, changeFrequency: "daily" as const, priority: 0.6 })),
     // Counties, and county lists only where there is something to list
     ...cs.map((c) => ({ url: `${base}/counties/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.75, ...img(c.image_url) })),
