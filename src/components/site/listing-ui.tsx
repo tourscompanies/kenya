@@ -27,7 +27,7 @@ export function Fact({ icon: Icon, label, value }: { icon: React.ComponentType<{
       <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-brand shadow-sm max-[389px]:hidden sm:size-10"><Icon className="size-4 sm:size-5" /></span>
       <span className="min-w-0">
         <span className="block text-[10.5px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">{label}</span>
-        <span className="line-clamp-2 block text-[13px] font-bold leading-snug [overflow-wrap:normal] sm:text-sm">{value}</span>
+        <span className="line-clamp-2 block text-[13px] font-bold leading-snug [overflow-wrap:anywhere] sm:text-sm">{value}</span>
       </span>
     </div>
   );
