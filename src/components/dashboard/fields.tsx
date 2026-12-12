@@ -62,7 +62,7 @@ export function FormNotice({ state }: { state: FormState }) {
 }
 
 /** Uploads an image to Supabase Storage (media/<user id>/…) and keeps its public URL in a hidden input. */
-export function ImageUpload({ name, label, defaultValue, aspect = "aspect-video" }: { name: string; label: string; /** Kept for callers; the server now picks the storage folder. */ userId?: string; defaultValue?: string | null; aspect?: string }) {
+export function ImageUpload({ name, label, defaultValue, aspect = "aspect-video", onBusyChange }: { name: string; label: string; /** Kept for callers; the server now picks the storage folder. */ userId?: string; defaultValue?: string | null; aspect?: string; onBusyChange?: (busy: boolean) => void }) {
   const [url, setUrl] = useState(defaultValue ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,12 +91,14 @@ export function ImageUpload({ name, label, defaultValue, aspect = "aspect-video"
                 const file = e.target.files?.[0];
                 if (!file) return;
                 setBusy(true);
+                onBusyChange?.(true);
                 setError(null);
                 const r = await uploadImage(file);
-                setBusy(false);
                 e.target.value = "";
-                if ("error" in r) return setError(r.error);
-                setUrl(r.url);
+                if ("error" in r) setError(r.error);
+                else setUrl(r.url);
+                setBusy(false);
+                onBusyChange?.(false);
               }}
             />
           </label>
