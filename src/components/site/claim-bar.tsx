@@ -6,10 +6,11 @@ import { useRouter } from "next/navigation";
 import { BadgeCheck, Building2, ChevronDown, Loader2, Minus, Plus, Search, Trophy } from "@/lib/icons";
 import { findBusinesses, placeBid, type BusinessHit } from "@/app/actions/bids";
 import { cn, formatKes } from "@/lib/utils";
+import { RANK_CLAIM_INCREMENT, MAX_RANK_BID } from "@/lib/rank-claim";
 
 type Option = { value: string; label: string };
 type Props = {
-  board: string; boardLabel: string; targetPlace: number; suggested: number; myTotal: number;
+  board: string; boardLabel: string; targetPlace: number; suggested: number; myTotal: number; today: boolean;
   signedIn: boolean; myCompany: { id: string; name: string; slug: string; status: string } | null;
   categoryOptions: Option[]; countyOptions: Option[];
 };
@@ -17,7 +18,7 @@ type Props = {
 /** outbid-style claim box: amount with −/+, your business, the board, and Claim rank. */
 export function ClaimBar(p: Props) {
   const router = useRouter();
-  const [amount, setAmount] = useState(Math.max(100, p.suggested));
+  const [amount, setAmount] = useState(p.suggested);
   const [state, action, pending] = useActionState(placeBid, undefined);
   const [q, setQ] = useState(p.myCompany?.name ?? "");
   const [hits, setHits] = useState<BusinessHit[]>([]);
@@ -25,7 +26,7 @@ export function ClaimBar(p: Props) {
   const [picked, setPicked] = useState<BusinessHit | null>(p.myCompany ? { id: p.myCompany.id, name: p.myCompany.name, slug: p.myCompany.slug, place: null, category: null, mine: true, claimed: true } : null);
   const [searching, startSearch] = useTransition();
   const box = useRef<HTMLDivElement>(null);
-  const step = amount >= 100000 ? 5000 : amount >= 10000 ? 1000 : 100;
+  const step = RANK_CLAIM_INCREMENT;
   const [scope, slug] = p.board ? p.board.split(":") : ["overall", ""];
 
   useEffect(() => {
@@ -39,29 +40,31 @@ export function ClaimBar(p: Props) {
     return () => document.removeEventListener("mousedown", off);
   }, []);
 
-  const ready = p.signedIn && picked?.mine && p.myCompany?.status === "approved" && amount >= 100;
+  const ready = p.signedIn && picked?.mine && p.myCompany?.status === "approved" && amount >= p.suggested && amount <= MAX_RANK_BID;
 
   return (
     <form action={action} id="claim" className="mx-auto max-w-[980px] scroll-mt-40">
       <input type="hidden" name="scope" value={scope} />
       <input type="hidden" name="scopeSlug" value={slug ?? ""} />
       <input type="hidden" name="amount" value={amount} />
+      <input type="hidden" name="targetPlace" value={p.targetPlace} />
+      <input type="hidden" name="period" value={p.today ? "today" : "all"} />
 
       <h2 className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-[clamp(30px,4.6vw,58px)] font-extrabold tracking-[-0.04em] text-[#14231a]">
         Claim #{p.targetPlace} for
         <span className="flex items-center gap-2">
-          <button type="button" onClick={() => setAmount((a) => Math.max(100, a - step))} className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent transition hover:bg-accent hover:text-white" aria-label="Lower amount"><Minus className="size-4" /></button>
+          <button type="button" onClick={() => setAmount((a) => Math.max(p.suggested, a - step))} className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent transition hover:bg-accent hover:text-white" aria-label="Lower amount"><Minus className="size-4" /></button>
           <span className="flex items-baseline text-accent">
             <span className="mr-1 text-[0.55em]">KSh</span>
             <input
-              type="number" min={100} step={100} value={amount}
+              type="number" min={p.suggested} max={MAX_RANK_BID} step={1} value={amount}
               onChange={(e) => setAmount(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
               className="w-[5.2ch] bg-transparent text-accent outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
               style={{ width: `${Math.max(3, String(amount).length) + 0.6}ch` }}
               aria-label="Bid amount in shillings"
             />
           </span>
-          <button type="button" onClick={() => setAmount((a) => a + step)} className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent transition hover:bg-accent hover:text-white" aria-label="Raise amount"><Plus className="size-4" /></button>
+          <button type="button" onClick={() => setAmount((a) => Math.min(MAX_RANK_BID, a + step))} className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent transition hover:bg-accent hover:text-white" aria-label="Raise amount"><Plus className="size-4" /></button>
         </span>
       </h2>
       <p className="mt-2 text-center text-sm text-muted">on the <strong className="text-ink">{p.boardLabel}</strong>{p.myTotal > 0 ? ` · you already have ${formatKes(p.myTotal)} here, your total would be ${formatKes(p.myTotal + amount)}` : ""}</p>
@@ -127,7 +130,7 @@ export function ClaimBar(p: Props) {
         ) : !p.myCompany ? (
           <p className="text-muted">Your account doesn’t manage a business yet. <Link href="/get-listed" className="font-bold text-brand underline">List one free</Link> or claim yours.</p>
         ) : (
-          <p className="text-muted">Bids go live once payment is confirmed.</p>
+          <p className="text-muted">Bids go live once payment is confirmed. Positions may change before confirmation.</p>
         )}
       </div>
     </form>
