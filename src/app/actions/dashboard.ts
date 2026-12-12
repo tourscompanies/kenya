@@ -51,6 +51,7 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
     tagline: empty(d.tagline),
     description: cleanRich(d.description),
     category_id: d.categoryId,
+    ...(fd.has("additionalCategoryIds") ? { additional_category_ids: [...new Set(d.additionalCategoryIds)].filter((id) => id !== d.categoryId) } : {}),
     location_id: empty(d.locationId),
     address: empty(d.address),
     phone: empty(d.phone),

@@ -16,7 +16,7 @@ export default async function AdminCompanies({ searchParams }: { searchParams: P
   const page = Math.max(1, Number(sp.page) || 1);
   const supabase = await createClient();
   const [{ data, count }, cats, counties, allBadges] = await Promise.all([
-    companyQuery(supabase, sp).range((page - 1) * PER_PAGE, page * PER_PAGE - 1),
+    companyQuery(supabase, sp).then(({ query }) => query.range((page - 1) * PER_PAGE, page * PER_PAGE - 1)),
     supabase.from("categories").select("id, slug, name").order("sort"),
     supabase.from("counties").select("slug, name").order("name"),
     supabase.from("badges").select("id, name").order("sort"),
@@ -33,7 +33,7 @@ export default async function AdminCompanies({ searchParams }: { searchParams: P
   for (const r of (awarded.data ?? []) as unknown as { company_id: string; badge: { name: string; color: string } | null }[]) if (r.badge) badgeMap.set(r.company_id, [...(badgeMap.get(r.company_id) ?? []), r.badge]);
   const rows: CompanyRow[] = (data ?? []).map((c) => ({
     ...c,
-    category: (c.category)?.name ?? null,
+    category: (c.category_ids ?? []).map((id) => cats.data?.find((cat) => cat.id === id)?.name).filter(Boolean).join(", ") || c.category?.name || null,
     location: (c.location)?.name ?? null,
     packages: (c.packages)[0]?.count ?? 0,
     owner: (c.owner)?.email ?? null,

@@ -51,7 +51,7 @@ export const LISTING_TYPES: ListingType[] = [
 export const HOTEL_STARS = ["1", "2", "3", "4", "5"];
 
 export type Draft = {
-  name: string; tagline: string; description: string; categorySlug: string;
+  name: string; tagline: string; description: string; categorySlug: string; additionalCategorySlugs: string[];
   county: string; locationId: string; address: string; phone: string; whatsapp: string; email: string; website: string;
   services: string[]; amenities: string[]; destinations: string[]; licenceNumber: string;
   hours: Record<string, { open: string; close: string } | null>;
@@ -60,7 +60,7 @@ export type Draft = {
 
 export function emptyDraft(t: ListingType): Draft {
   return {
-    name: "", tagline: "", description: "", categorySlug: t.category ?? "", county: "", locationId: "", address: "", phone: "", whatsapp: "", email: "", website: "",
+    name: "", tagline: "", description: "", categorySlug: t.category ?? "", additionalCategorySlugs: [], county: "", locationId: "", address: "", phone: "", whatsapp: "", email: "", website: "",
     services: [], amenities: [], destinations: [], licenceNumber: "",
     hours: Object.fromEntries(DAYS.map((d) => [d, d === "sun" ? null : { open: "08:00", close: "17:00" }])),
     hotelType: "Hotel", stars: "", confirm: false,

@@ -355,7 +355,7 @@ export async function saveCategory(fd: FormData) {
 export async function deleteCategory(fd: FormData) {
   const supabase = await requireAdmin("companies.manage");
   const id = Number(fd.get("id"));
-  const { count } = await supabase.from("companies").select("id", { count: "exact", head: true }).eq("category_id", id);
+  const { count } = await supabase.from("companies").select("id", { count: "exact", head: true }).contains("category_ids", [id]);
   if (count) return;
   await audit("category.delete", "categories", String(id));
   await supabase.from("categories").delete().eq("id", id);

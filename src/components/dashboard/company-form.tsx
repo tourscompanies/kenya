@@ -1,5 +1,5 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { locationGroups } from "@/lib/locations";
 import { Button } from "@/components/ui/button";
 import { saveCompany } from "@/app/actions/dashboard";
@@ -8,7 +8,7 @@ import type { Category, Location } from "@/lib/types";
 import { RichEditor } from "@/components/editor/rich-editor";
 
 export type CompanyValues = {
-  name?: string; tagline?: string | null; description?: string | null; category_id?: number | null; location_id?: number | null;
+  name?: string; tagline?: string | null; description?: string | null; category_id?: number | null; category_ids?: number[] | null; location_id?: number | null;
   address?: string | null; phone?: string | null; whatsapp?: string | null; email?: string | null; website?: string | null;
   licence_number?: string | null; services?: string[]; destinations?: string[]; logo_url?: string | null; cover_url?: string | null;
   lat?: number | null; lng?: number | null;
@@ -16,6 +16,8 @@ export type CompanyValues = {
 
 export function CompanyForm({ c, categories, locations, userId, defaultEmail, admin }: { c: CompanyValues | null; categories: Category[]; locations: Location[]; userId: string; defaultEmail: string; admin?: { companyId?: string } }) {
   const [state, action, pending] = useActionState(saveCompany, undefined);
+  const [selected, setSelected] = useState<number[]>(() => [...new Set([...(c?.category_id ? [c.category_id] : []), ...(c?.category_ids ?? [])])]);
+  const primary = selected[0];
   return (
     <form action={action} className="grid gap-6 xl:grid-cols-[1fr_340px]">
       {admin && <input type="hidden" name="adminMode" value="1" />}
@@ -25,7 +27,24 @@ export function CompanyForm({ c, categories, locations, userId, defaultEmail, ad
         <div className="grid gap-4 md:grid-cols-2">
           <TextField name="name" label="Company name" required defaultValue={c?.name} state={state} />
           <TextField name="tagline" label="Tagline" defaultValue={c?.tagline ?? ""} placeholder="e.g. Private safaris from Nairobi" state={state} />
-          <SelectField name="categoryId" label="Main category" defaultValue={c?.category_id ?? ""} state={state} options={[["", "Choose…"], ...categories.map((x) => [x.id, x.name] as [number, string])]} />
+          <fieldset className="md:col-span-2 rounded-xl border border-line p-4">
+            <legend className="px-1 text-sm font-bold">Business categories</legend>
+            <p className="mb-3 text-xs text-muted">Select all categories that apply to your business. Choose one selected category as your primary category.</p>
+            <input type="hidden" name="categoryId" value={primary ?? ""} />
+            <input type="hidden" name="additionalCategoryIds" value={selected.slice(1).join(",")} />
+            <div className="grid gap-2 sm:grid-cols-2">
+              {categories.map((cat) => <label key={cat.id} className="flex cursor-pointer items-center gap-2 rounded-lg border border-line p-2.5 text-sm">
+                <input type="checkbox" checked={selected.includes(cat.id)} onChange={(e) => setSelected((prev) => e.target.checked ? [...prev, cat.id] : prev.filter((id) => id !== cat.id))} className="size-4 accent-[#0d9482]" />
+                <span>{cat.name}</span>
+              </label>)}
+            </div>
+            {selected.length > 0 && <label className="mt-3 block text-sm font-semibold">Primary category
+              <select value={primary} onChange={(e) => { const id = Number(e.target.value); setSelected((prev) => [id, ...prev.filter((x) => x !== id)]); }} className="mt-1 block w-full rounded-lg border border-line bg-white p-2 text-sm">
+                {categories.filter((cat) => selected.includes(cat.id)).map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
+              </select>
+            </label>}
+            {(state?.errors?.categoryId?.[0] || state?.errors?.additionalCategoryIds?.[0]) && <p className="mt-2 text-xs text-accent">{state?.errors?.categoryId?.[0] ?? state?.errors?.additionalCategoryIds?.[0]}</p>}
+          </fieldset>
           <SelectField name="locationId" label="Based in" defaultValue={c?.location_id ?? ""} state={state} options={[["", "Choose…"]]} groups={locationGroups(locations).map((g) => ({ label: g.label, options: g.options.map((o) => [o.id, o.label] as [number, string]) }))} />
         </div>
         <RichEditor name="description" label="About your company" defaultValue={c?.description ?? ""} userId={userId} minHeight={220} hint="What you do, how long you’ve operated, what makes your trips different." error={state?.errors?.description?.[0]} />
@@ -51,7 +70,7 @@ export function CompanyForm({ c, categories, locations, userId, defaultEmail, ad
           <ImageUpload name="logoUrl" label="Logo" userId={userId} defaultValue={c?.logo_url} aspect="aspect-square max-w-[160px]" />
           <ImageUpload name="coverUrl" label="Cover photo" userId={userId} defaultValue={c?.cover_url} />
         </div>
-        <Button type="submit" className="w-full" disabled={pending}>{pending ? "Saving…" : c ? "Save profile" : "Create profile"}</Button>
+        <Button type="submit" className="w-full" disabled={pending || !selected.length}>{pending ? "Saving…" : c ? "Save profile" : "Create profile"}</Button>
       </div>
     </form>
   );

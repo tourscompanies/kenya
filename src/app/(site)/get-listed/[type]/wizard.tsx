@@ -14,8 +14,8 @@ const icons = { compass: Compass, bed: BedDouble, car: Car, plane: Plane, users:
 const input = "h-11 w-full rounded-xl border border-[#dfe5de] bg-white px-3.5 text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10";
 const label = "mb-1.5 block text-[13px] font-bold text-[#2c3e33]";
 
-export function ListingWizard({ type, counties, locations, hotelTypes, signedIn, ownsCompany, defaultEmail }: {
-  type: ListingType; counties: County[]; locations: Loc[]; hotelTypes: string[]; signedIn: boolean; ownsCompany: { name: string } | null; defaultEmail: string;
+export function ListingWizard({ type, counties, locations, hotelTypes, signedIn, ownsCompany, defaultEmail, categories }: {
+  type: ListingType; categories: { slug: string; name: string }[]; counties: County[]; locations: Loc[]; hotelTypes: string[]; signedIn: boolean; ownsCompany: { name: string } | null; defaultEmail: string;
 }) {
   const key = `tck.get-listed.${type.slug}`;
   const [d, setD] = useState<Draft>(() => ({ ...emptyDraft(type), email: defaultEmail }));
@@ -46,7 +46,8 @@ export function ListingWizard({ type, counties, locations, hotelTypes, signedIn,
   const county = counties.find((c) => c.slug === d.county);
   const areas = useMemo(() => locations.filter((l) => county && l.county_id === county.id).sort((a, b) => Number(a.kind === "sub_county") - Number(b.kind === "sub_county") || a.name.localeCompare(b.name)), [locations, county]);
   const area = locations.find((l) => String(l.id) === d.locationId);
-  const catName = type.categoryChoices?.find((c) => c.slug === d.categorySlug)?.name ?? type.title;
+  const catName = categories.find((c) => c.slug === d.categorySlug)?.name ?? type.title;
+  const extraNames = (d.additionalCategorySlugs ?? []).flatMap((slug) => categories.filter((c) => c.slug === slug && slug !== d.categorySlug).map((c) => c.name));
 
   function validate(): string | null {
     if (d.name.trim().length < 2) return "Enter the business name.";
@@ -124,10 +125,19 @@ export function ListingWizard({ type, counties, locations, hotelTypes, signedIn,
                 {type.categoryChoices && (
                   <Field group label="Type of business *" className="md:col-span-2">
                     <div className="flex flex-wrap gap-2">
-                      {type.categoryChoices.map((c) => <Chip key={c.slug} on={d.categorySlug === c.slug} onClick={() => set("categorySlug", c.slug)}>{c.name}</Chip>)}
+                      {type.categoryChoices.map((c) => <Chip key={c.slug} on={d.categorySlug === c.slug} onClick={() => setD((cur) => ({ ...cur, categorySlug: c.slug, additionalCategorySlugs: (cur.additionalCategorySlugs ?? []).filter((slug) => slug !== c.slug) }))}>{c.name}</Chip>)}
                     </div>
                   </Field>
                 )}
+                <Field group label="Additional business categories" className="md:col-span-2">
+                  <p className="mb-2 text-xs text-muted">Select any other categories that apply. Your main listing type stays the same.</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {categories.filter((c) => c.slug !== d.categorySlug).map((c) => <label key={c.slug} className="flex cursor-pointer items-center gap-2 rounded-lg border border-line p-2.5 text-sm">
+                      <input type="checkbox" checked={(d.additionalCategorySlugs ?? []).includes(c.slug)} onChange={(e) => setD((cur) => ({ ...cur, additionalCategorySlugs: e.target.checked ? [...(cur.additionalCategorySlugs ?? []), c.slug] : (cur.additionalCategorySlugs ?? []).filter((slug) => slug !== c.slug) }))} className="size-4 accent-[#0d9482]" />
+                      {c.name}
+                    </label>)}
+                  </div>
+                </Field>
                 {type.hotel && (
                   <>
                     <Field label="Property type"><select className={input} value={d.hotelType} onChange={(e) => set("hotelType", e.target.value)}>{hotelTypes.map((h) => <option key={h}>{h}</option>)}</select></Field>
@@ -236,7 +246,7 @@ export function ListingWizard({ type, counties, locations, hotelTypes, signedIn,
                 {d.tagline && <p className="text-muted">{d.tagline}</p>}
                 <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
                   <MapPin className="size-4" /> {[area?.name, county && `${county.name} County`].filter(Boolean).join(", ")}
-                  <span className="rounded-md bg-[#f0f4ee] px-2 py-0.5 text-xs font-bold text-[#4f6554]">{catName}</span>
+                  <span className="rounded-md bg-[#f0f4ee] px-2 py-0.5 text-xs font-bold text-[#4f6554]">{[catName, ...extraNames].join(", ")}</span>
                   {type.hotel && d.stars && <span className="flex text-[#f4b400]">{Array.from({ length: Number(d.stars) }, (_, i) => <Star key={i} className="size-4 fill-current" />)}</span>}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">

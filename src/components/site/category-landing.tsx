@@ -32,7 +32,7 @@ export async function CategoryLanding({ cat }: { cat: CategoryPage }) {
   const supabase = createPublicClient();
   const [{ data: list }, { data: inCat }, { data: allCats }] = await Promise.all([
     supabase.rpc("search_companies", { cat: cat.slug, lim: SHOW }),
-    supabase.from("companies").select("cover_url, location:locations(county:counties(slug, name))").eq("status", "approved").eq("category_id", cat.id).limit(3000),
+    supabase.from("companies").select("cover_url, location:locations(county:counties(slug, name))").eq("status", "approved").contains("category_ids", [cat.id]).limit(3000),
     supabase.from("categories").select("slug, name, icon").order("sort"),
   ]);
   const companies = (list ?? []) as CompanyResult[];
