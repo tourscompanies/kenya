@@ -1,3 +1,4 @@
+import { PaymentCheck } from "@/components/dashboard/paystack";
 import { requirePerm } from "@/lib/viewer";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -8,16 +9,17 @@ import { cn, formatDate, formatKes } from "@/lib/utils";
 import { RowCheck, SelectAll } from "@/components/dashboard/bulk";
 import { BulkReview } from "@/components/dashboard/bulk-review";
 
-export default async function AdminBids({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default async function AdminBids({ searchParams }: { searchParams: Promise<{ check?: string; status?: string }> }) {
   await requirePerm("finance.view");
   const { status = "pending" } = await searchParams;
+  const paymentQuery = await searchParams;
   const supabase = await createClient();
   let q = supabase.from("rank_claims").select("*, company:companies(name, slug, email, phone)").order("created_at", { ascending: false }).limit(200);
   if (["pending", "active", "rejected"].includes(status)) q = q.eq("status", status);
   const { data } = await q;
   return (
     <>
-      <PageTitle title="Top 100 bids" text="Confirm a bid once you’ve received payment; it then counts on the public board. Paystack can replace this step later." />
+      <PageTitle title="Top 100 bids" text="Confirm a bid once you’ve received payment; it then counts on the public board." />
       <div className="mb-4 flex gap-2">
         {[["pending", "Awaiting payment"], ["active", "Live"], ["rejected", "Rejected"], ["all", "All"]].map(([v, l]) => (
           <Link key={v} href={`?status=${v}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", status === v ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>
@@ -40,7 +42,7 @@ export default async function AdminBids({ searchParams }: { searchParams: Promis
                     <td className="py-3.5"><RowCheck id={b.id} label={c?.name} /></td>
                     <td className="py-3"><strong>{c?.name}</strong><span className="block text-xs text-muted">{[c?.email, c?.phone].filter(Boolean).join(" · ")}</span></td>
                     <td className="py-3 capitalize">{b.scope}{b.scope_slug ? `: ${b.scope_slug}` : ""}</td>
-                    <td className="py-3 font-bold">{formatKes(b.amount)}{b.complimentary && <span className="block text-[11px] font-semibold text-[#7a4ad8]">Complimentary</span>}</td>
+                    <td className="py-3 font-bold">{formatKes(b.amount)}{b.status === "pending" && <PaymentCheck kind="bid" id={b.id} amount={b.amount} check={paymentQuery.check} />}{b.complimentary && <span className="block text-[11px] font-semibold text-[#7a4ad8]">Complimentary</span>}</td>
                     <td className="py-3">{formatDate(b.created_at.slice(0, 10))}</td>
                     <td className="py-3"><Badge variant={b.status === "active" ? "default" : b.status === "pending" ? "warning" : "sample"}>{b.status}</Badge>{b.payment_ref && <span className="block text-xs text-muted">Ref {b.payment_ref}</span>}</td>
                     <td className="py-3">

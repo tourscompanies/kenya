@@ -17,7 +17,7 @@ export function VerificationForm({ userId, defaultName }: { userId: string; defa
       <MultiImageUpload name="documents" label="Documents (photos or scans)" userId={userId} max={8} />
       <AreaField name="note" label="Anything we should know? (optional)" rows={2} />
       <Button type="submit" disabled={pending} className="w-full sm:w-auto">{pending ? "Sending…" : "Apply for the Verified badge"}</Button>
-      <p className="text-xs text-muted">Documents are only seen by our verification team. You pay after we call you; the tick goes live once documents are checked and payment is confirmed.</p>
+      <p className="text-xs text-muted">Documents are only seen by our verification team. The tick goes live once documents are checked and payment is confirmed.</p>
     </form>
   );
 }

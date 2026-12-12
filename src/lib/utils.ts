@@ -46,6 +46,7 @@ export function formatRange(start: string, end: string) {
 }
 
 export function siteUrl() {
+  if (process.env.NODE_ENV === "production") return "https://www.tourcompaniesinkenya.co.ke";
   return (process.env.NEXT_PUBLIC_SITE_URL || "https://www.tourcompaniesinkenya.co.ke").replace(/\/$/, "");
 }
 

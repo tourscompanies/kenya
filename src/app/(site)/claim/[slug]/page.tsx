@@ -6,7 +6,7 @@ import { ClaimForm } from "./claim-form";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
 
-export const metadata: Metadata = { title: "Claim your listing", robots: { index: false } };
+export const metadata: Metadata = { title: "Claim your listing", description: "Claim your existing business listing on Tour Companies in Kenya to manage your profile and respond to enquiries.", robots: { index: false } };
 
 export default async function ClaimPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

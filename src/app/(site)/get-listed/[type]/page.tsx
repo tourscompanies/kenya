@@ -9,7 +9,7 @@ import { ListingWizard } from "./wizard";
 export async function generateMetadata({ params }: { params: Promise<{ type: string }> }): Promise<Metadata> {
   const { type } = await params;
   const t = LISTING_TYPES.find((x) => x.slug === type);
-  return { title: `List your ${t?.short ?? "business"} for free`, robots: { index: false } };
+  return { title: `List your ${t?.short ?? "business"} for free`, description: "Add your tourism business to the Kenya directory so travellers can find your services and contact you directly.", robots: { index: false } };
 }
 
 export default async function ListPage({ params }: { params: Promise<{ type: string }> }) {

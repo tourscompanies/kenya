@@ -1,3 +1,4 @@
+import { PaymentNotice } from "@/components/dashboard/paystack";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -14,7 +15,7 @@ import { myCompany } from "@/lib/preview";
 
 const statusText = { pending: "Waiting for review", approved: "Live on the site", rejected: "Changes needed" } as const;
 
-export default async function DashboardHome() {
+export default async function DashboardHome({ searchParams }: { searchParams: Promise<{ reference?: string }> }) {
   const [{ supabase, profile }, own] = await Promise.all([getSessionProfile(), myCompany()]);
   const first = profile?.full_name?.split(" ")[0];
 
@@ -71,6 +72,7 @@ export default async function DashboardHome() {
 
   return (
     <>
+      <PaymentNotice reference={(await searchParams).reference} />
       {/* Business banner */}
       <section className="relative isolate mb-6 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#075e53_0%,#0b7b6c_45%,#0d9482_100%)] p-6 text-white shadow-[0_24px_48px_-28px_#075e53] md:p-8">
         <span className="absolute -right-16 -top-16 -z-10 size-64 rounded-full bg-[#EF4300]/25 blur-3xl" aria-hidden />

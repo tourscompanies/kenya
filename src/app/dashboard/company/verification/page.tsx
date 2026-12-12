@@ -26,7 +26,7 @@ export default async function VerificationPage() {
                 <h2 className="text-lg font-bold">{live ? "You are verified" : pending ? "We are checking your request" : "Get the blue Verified tick"}</h2>
                 <p className="text-sm text-muted">
                   {live ? `Your tick is live until ${formatDate(c!.verified_until!.slice(0, 10))}.${soon ? " Renew now so it doesn’t lapse." : ""}`
-                    : pending ? "We’ll call you to arrange payment and confirm your documents."
+                    : pending ? "Our team will check your payment and documents."
                     : `${formatKes(VERIFICATION_PRICE)} per year. Hover the tick to see what travellers see.`}
                 </p>
               </div>

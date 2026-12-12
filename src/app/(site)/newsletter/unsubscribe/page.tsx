@@ -5,7 +5,7 @@ import { CheckCircle2, MailX } from "@/lib/icons";
 import { createAnonClient } from "@/lib/supabase/public";
 import { checkUnsubscribeToken } from "@/lib/email";
 
-export const metadata: Metadata = { title: "Unsubscribe", robots: { index: false } };
+export const metadata: Metadata = { title: "Unsubscribe", description: "Manage your subscription to the Tour Companies in Kenya travel newsletter.", robots: { index: false } };
 
 async function unsubscribe(fd: FormData) {
   "use server";

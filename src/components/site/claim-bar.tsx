@@ -127,7 +127,7 @@ export function ClaimBar(p: Props) {
         ) : !p.myCompany ? (
           <p className="text-muted">Your account doesn’t manage a business yet. <Link href="/get-listed" className="font-bold text-brand underline">List one free</Link> or claim yours.</p>
         ) : (
-          <p className="text-muted">Bids go live once payment is confirmed. Online M-Pesa and card payment via Paystack is coming soon.</p>
+          <p className="text-muted">Bids go live once payment is confirmed.</p>
         )}
       </div>
     </form>

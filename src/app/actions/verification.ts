@@ -1,4 +1,5 @@
 "use server";
+import { checkout } from "@/lib/paystack";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { redirect } from "next/navigation";
@@ -23,13 +24,17 @@ export async function requestVerification(_: VerifyState, fd: FormData): Promise
   const contact = String(fd.get("contactName") ?? "").trim().slice(0, 120);
   const reg = String(fd.get("registration") ?? "").trim().slice(0, 80);
   if (!contact) return { message: "Add the name of the person we can call." };
-  const { error } = await supabase.from("verifications").insert({
+  const { data: charge, error } = await supabase.from("verifications").insert({
     company_id: company.id, amount: VERIFICATION_PRICE, documents: docs, contact_name: contact, registration_number: reg || null,
     note: String(fd.get("note") ?? "").trim().slice(0, 600) || null,
-  });
+  }).select("id, amount").single();
   if (error) return { message: error.code === "23505" ? "You already have a request being checked." : "We couldn’t send your request. Please try again." };
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard/company/verification");
+  if (charge && process.env.PAYSTACK_SECRET_KEY) {
+    await checkout("verification", charge.id, charge.amount, user.email);
+    return { ok: true, message: "Request saved. Checkout could not open. Contact us before submitting another request." };
+  }
   return { ok: true, message: "Request received. We’ll call you to arrange payment and check your documents, usually within 2 working days." };
 }
 

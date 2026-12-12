@@ -154,6 +154,11 @@ export async function Footer() {
             <Link key={href} href={href} className="rounded-full bg-white/[0.05] px-3 py-1.5 text-[#c3d6c6] ring-1 ring-white/10 transition hover:bg-white/15 hover:text-white">{label}</Link>
           ))}
         </nav>
+        <p className="mt-5 text-xs text-[#c3d6c6]">
+          Tour Companies in Kenya started as a simple side project. Built by{" "}
+          <a className="underline" href="https://web.facebook.com/vanuelotenyo">@Vanuel Otenyo</a>. Brought to you by{" "}
+          <a className="underline" href="https://web.facebook.com/arlingtonstudiosdesigners">Arlington Studios</a>.
+        </p>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#a8c2bb]">
           <span>© {new Date().getFullYear()} Tour Companies in Kenya. Made in Kenya.</span>
           <LanguageSwitcher variant="full" dark align="end" />

@@ -1,4 +1,5 @@
 "use server";
+import { checkout } from "@/lib/paystack";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
@@ -19,15 +20,19 @@ export async function placeBid(_: BidState, fd: FormData): Promise<BidState> {
   const { data: company } = await supabase.from("companies").select("id, status").eq("owner_id", user.id).maybeSingle();
   if (!company) return { message: "Create your company profile first." };
   if (company.status !== "approved") return { message: "Your company needs to be approved before it can claim a rank." };
-  const { error } = await supabase.from("rank_claims").insert({
+  const { data: charge, error } = await supabase.from("rank_claims").insert({
     company_id: company.id,
     scope: d.scope,
     scope_slug: d.scope === "overall" ? null : d.scopeSlug,
     amount: d.amount,
-  });
+  }).select("id, amount").single();
   if (error) return { message: "We couldn’t record your bid. Please try again." };
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard/company/top-100");
+  if (charge && process.env.PAYSTACK_SECRET_KEY) {
+    await checkout("bid", charge.id, charge.amount, user.email);
+    return { ok: true, message: "Request saved. Checkout could not open. Contact us before submitting another request." };
+  }
   return { ok: true, message: "Bid received. It goes live on the board as soon as payment is confirmed." };
 }
 
