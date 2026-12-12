@@ -213,7 +213,7 @@ export function BookTourCard(p: Props) {
       {p.operator && (
         <div className="flex items-center gap-3 border-t border-line bg-[#e9f6f3] px-6 py-4">
           <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-brand text-lg font-bold text-white">
-            {p.operator.logo ? <Image src={p.operator.logo} alt="" fill sizes="48px" className="object-cover" /> : p.operator.name.slice(0, 1)}
+            {p.operator.logo ? <Image src={p.operator.logo} alt={`${p.operator.name} logo`} fill sizes="48px" className="object-cover" /> : p.operator.name.slice(0, 1)}
           </span>
           <div className="min-w-0 text-sm">
             <p className="text-[11px] text-muted">Your tour operator</p>

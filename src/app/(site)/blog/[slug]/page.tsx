@@ -7,7 +7,8 @@ import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { RichText } from "@/components/editor/rich-text";
 import { readingMinutes, toPlain } from "@/lib/rich-text";
 import { linkedHtml } from "@/lib/linking";
-import { formatDate, siteUrl } from "@/lib/utils";
+import { SITE_NAME, breadcrumbLd, orgId, websiteId } from "@/lib/schema";
+import { formatDate, siteUrl, canonicalAlt } from "@/lib/utils";
 
 export const revalidate = 120;
 
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: p.meta_title ?? p.title,
     description,
-    alternates: { canonical: `${siteUrl()}/blog/${p.slug}` },
+    alternates: canonicalAlt(`${siteUrl()}/blog/${p.slug}`),
     openGraph: { type: "article", title: p.meta_title ?? p.title, description, images: p.cover_url ? [p.cover_url] : undefined, publishedTime: p.published_at ?? undefined },
   };
 }
@@ -35,14 +36,22 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const { supabase, post: p } = await load((await params).slug);
   if (!p) notFound();
   const { data: more } = await supabase.from("posts").select("slug, title, cover_url, published_at").eq("status", "published").neq("id", p.id).order("published_at", { ascending: false }).limit(3);
+  const url = `${siteUrl()}/blog/${p.slug}`;
   const jsonLd = {
-    "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.meta_description ?? p.excerpt ?? toPlain(p.content, 160),
-    image: p.cover_url ?? undefined, datePublished: p.published_at ?? undefined, dateModified: p.updated_at, mainEntityOfPage: `${siteUrl()}/blog/${p.slug}`,
-    publisher: { "@type": "Organization", name: "Tour Companies in Kenya" },
+    "@context": "https://schema.org", "@type": "BlogPosting", "@id": `${url}#article`, headline: p.title, description: p.meta_description ?? p.excerpt ?? toPlain(p.content, 160),
+    image: p.cover_url ?? `${siteUrl()}/opengraph-image.png`, datePublished: p.published_at ?? undefined, dateModified: p.updated_at, inLanguage: "en-KE",
+    mainEntityOfPage: { "@type": "WebPage", "@id": url }, url,
+    articleSection: p.category ?? undefined, keywords: p.tags.length ? p.tags.join(", ") : undefined,
+    wordCount: toPlain(p.content, 1_000_000).split(/\s+/).filter(Boolean).length,
+    author: { "@type": "Organization", "@id": orgId(), name: SITE_NAME, url: `${siteUrl()}/about-us` },
+    publisher: { "@id": orgId() },
+    isPartOf: { "@id": websiteId() },
   };
+  const crumbsLd = { "@context": "https://schema.org", ...breadcrumbLd([{ href: "/blog", label: "Guides" }, ...(p.category ? [{ href: `/blog?cat=${encodeURIComponent(p.category)}`, label: p.category }] : []), { label: p.title }]) };
   return (
     <article className="pb-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbsLd).replace(/</g, "\\u003c") }} />
       <header className="wrap pt-8">
         <div className="mx-auto max-w-[820px] text-center">
           <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-brand"><ArrowLeft className="size-4" /> All articles</Link>
@@ -56,7 +65,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         </div>
         {p.cover_url && (
           <div className="relative mx-auto mt-8 aspect-[16/8] max-w-[1100px] overflow-hidden rounded-[28px] shadow-[0_24px_50px_-30px_#0b2a1c99]">
-            <Image src={p.cover_url} alt="" fill priority sizes="(max-width:1140px) 100vw, 1100px" className="object-cover" />
+            <Image src={p.cover_url} alt={p.title} fill priority sizes="(max-width:1140px) 100vw, 1100px" className="object-cover" />
           </div>
         )}
       </header>
@@ -73,7 +82,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             <div className="grid gap-5 sm:grid-cols-3">
               {more.map((m) => (
                 <Link key={m.slug} href={`/blog/${m.slug}`} className="group overflow-hidden rounded-[20px] bg-white ring-1 ring-[#e6ebe3]">
-                  <div className="relative h-36 overflow-hidden bg-brand-mint">{m.cover_url && <Image src={m.cover_url} alt="" fill sizes="33vw" className="object-cover transition duration-500 group-hover:scale-105" />}</div>
+                  <div className="relative h-36 overflow-hidden bg-brand-mint">{m.cover_url && <Image src={m.cover_url} alt={m.title} fill sizes="33vw" className="object-cover transition duration-500 group-hover:scale-105" />}</div>
                   <p className="p-4 font-bold leading-snug group-hover:text-brand">{m.title}</p>
                 </Link>
               ))}

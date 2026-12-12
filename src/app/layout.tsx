@@ -23,10 +23,14 @@ const poppins = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: "Tour Companies in Kenya | Find Safari & Travel Agencies", template: "%s | Tour Companies Kenya" },
+  title: { default: "Tour Companies in Kenya | Find Safari & Travel Agencies", template: "%s | Tour Companies in Kenya" },
   description:
     "Explore tour companies, travel agencies and safari operators in Kenya. Compare services and packages, discover destinations and plan your next Kenyan adventure.",
-  openGraph: { type: "website", siteName: "Tour Companies Kenya", locale: "en_KE" },
+  applicationName: "Tour Companies in Kenya",
+  openGraph: { type: "website", siteName: "Tour Companies in Kenya", locale: "en_KE" },
+  twitter: { card: "summary_large_image" },
+  formatDetection: { telephone: false },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
 };
 

@@ -5,7 +5,8 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { PageHero } from "@/components/site/page-hero";
 import { RichText } from "@/components/editor/rich-text";
 import { ContactForm } from "@/components/site/contact-form";
-import { siteUrl, waLink } from "@/lib/utils";
+import { JsonLd, webPageLd } from "@/lib/schema";
+import { siteUrl, waLink, canonicalAlt } from "@/lib/utils";
 
 export const revalidate = 120;
 
@@ -19,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: p?.meta_title ?? "Contact Us",
     description: p?.meta_description ?? "Questions about our directory, listings, advertising or partnerships? Send us a message.",
-    alternates: { canonical: `${siteUrl()}/contact-us` },
+    alternates: canonicalAlt(`${siteUrl()}/contact-us`),
   };
 }
 
@@ -32,6 +33,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const icon = "grid size-10 shrink-0 place-items-center rounded-xl";
   return (
     <>
+      <JsonLd data={webPageLd("ContactPage", "/contact-us", p?.title ?? "Contact Us", p?.meta_description ?? p?.excerpt)} />
       <PageHero crumb={[{ label: "Contact Us" }]} title={p?.title ?? "Contact Us"} text={p?.excerpt ?? undefined} image={p?.cover_url} />
       <section className="wrap grid gap-6 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8">
         <div className="space-y-4">

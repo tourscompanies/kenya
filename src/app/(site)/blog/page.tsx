@@ -6,15 +6,23 @@ import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { PageHero } from "@/components/site/page-hero";
 import { PageLinks } from "@/components/site/page-links";
 import { readingMinutes, toPlain } from "@/lib/rich-text";
-import { cn, formatDate, siteUrl } from "@/lib/utils";
+import { JsonLd, itemListLd, webPageLd } from "@/lib/schema";
+import { cn, formatDate, canonicalAlt } from "@/lib/utils";
 
 export const revalidate = 120;
 
-export const metadata: Metadata = {
-  title: "Kenya travel blog: safari tips, guides and news",
-  description: "Travel guides, safari tips and news from Kenya's tour companies, hotels and travel experts.",
-  alternates: { canonical: `${siteUrl()}/blog` },
-};
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ cat?: string; page?: string }> }): Promise<Metadata> {
+  const sp = await searchParams;
+  const page = Number(sp.page) > 1 ? Number(sp.page) : 1;
+  const q = new URLSearchParams(Object.entries({ cat: sp.cat, page: page > 1 ? String(page) : undefined }).filter(([, v]) => v) as [string, string][]);
+  return {
+    title: `${sp.cat ? `${sp.cat}: ` : ""}Kenya travel guides and safari tips${page > 1 ? ` (page ${page})` : ""}`,
+    description: sp.cat
+      ? `${sp.cat} guides from Tour Companies in Kenya: practical, sourced articles for travellers and tourism businesses.`
+      : "Travel guides, safari tips and practical advice for travellers and tourism businesses in Kenya.",
+    alternates: canonicalAlt(`/blog${q.size ? `?${q}` : ""}`),
+  };
+}
 
 const PER = 12;
 type Post = { id: string; slug: string; title: string; excerpt: string | null; content: string; cover_url: string | null; category: string | null; featured: boolean; published_at: string | null };
@@ -43,6 +51,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ c
   const [lead, ...rest] = page === 1 ? posts : [undefined, ...posts];
   return (
     <>
+      <JsonLd data={[webPageLd("CollectionPage", "/blog", sp.cat ? `${sp.cat} guides` : "Kenya travel guides"), itemListLd(sp.cat ? `${sp.cat} guides` : "Kenya travel guides", posts.map((p) => ({ url: `/blog/${p.slug}`, name: p.title, image: p.cover_url })))]} />
       <PageHero crumb={[{ label: "Blog" }]} title={sp.cat ? `${sp.cat}` : "Kenya travel blog"} text="Safari tips, destination guides and news from the people who run trips across Kenya." />
       <div className="wrap py-8">
         {categories.length > 0 && (
@@ -60,7 +69,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ c
           <>
             {lead && (
               <Link href={`/blog/${lead.slug}`} className="group mb-8 grid overflow-hidden rounded-[26px] bg-white shadow-[0_14px_40px_-26px_#0b2a1c80] ring-1 ring-[#e6ebe3] md:grid-cols-[1.15fr_1fr]">
-                <div className="relative min-h-[240px] overflow-hidden"><Image src={lead.cover_url ?? FALLBACK} alt="" fill priority sizes="(max-width:768px) 100vw, 55vw" className="object-cover transition duration-700 group-hover:scale-105" /></div>
+                <div className="relative min-h-[240px] overflow-hidden"><Image src={lead.cover_url ?? FALLBACK} alt={lead.title} fill priority sizes="(max-width:768px) 100vw, 55vw" className="object-cover transition duration-700 group-hover:scale-105" /></div>
                 <div className="flex flex-col justify-center p-6 md:p-10">
                   <Meta p={lead} />
                   <h2 className="mt-3 text-[clamp(24px,2.6vw,34px)] font-bold leading-tight tracking-[-0.02em] group-hover:text-brand">{lead.title}</h2>
@@ -72,7 +81,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ c
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {rest.filter(Boolean).map((p) => (
                 <Link key={p!.id} href={`/blog/${p!.slug}`} className="group flex flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3] transition hover:-translate-y-1">
-                  <div className="relative h-[190px] overflow-hidden"><Image src={p!.cover_url ?? FALLBACK} alt="" fill sizes="(max-width:640px) 100vw, 33vw" className="object-cover transition duration-700 group-hover:scale-105" /></div>
+                  <div className="relative h-[190px] overflow-hidden"><Image src={p!.cover_url ?? FALLBACK} alt={p!.title} fill sizes="(max-width:640px) 100vw, 33vw" className="object-cover transition duration-700 group-hover:scale-105" /></div>
                   <div className="flex flex-1 flex-col p-5">
                     <Meta p={p!} />
                     <h3 className="mt-2 line-clamp-2 text-lg font-bold leading-snug group-hover:text-brand">{p!.title}</h3>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { canonicalAlt } from "@/lib/utils";
 import { listHref } from "@/lib/county-slugs";
 import { PageHero } from "@/components/site/page-hero";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getCounties, VEHICLE_SELECT, VEHICLE_SELECT_COUNTY } from "@/lib/queries";
 import type { CompanyResult, Vehicle } from "@/lib/types";
 import { VEHICLE_TYPES } from "@/lib/constants";
+import { JsonLd, itemListLd, webPageLd } from "@/lib/schema";
 import { getBadges } from "@/lib/badges";
 
 export const revalidate = 120;
@@ -21,9 +23,9 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   const drive = sp.drive === "self" ? "Self-Drive " : sp.drive === "driver" ? "Chauffeur-Driven " : "";
   const kind = sp.type ? `${sp.type} Hire` : "Car Hire & Safari Vehicles";
   return {
-    title: { absolute: `${drive}${kind} in ${county ? `${county} County, Kenya` : "Kenya"} | Tour Companies Kenya` },
+    title: { absolute: `${drive}${kind} in ${county ? `${county} County, Kenya` : "Kenya"} | Tour Companies in Kenya` },
     description: `Hire ${sp.type ? sp.type.toLowerCase() + "s" : "safari Land Cruisers, vans and self-drive cars"}${county ? ` in ${county} County` : " in Kenya"}, with or without a driver. Compare daily rates and car hire companies, then enquire directly.`,
-    alternates: { canonical: listHref("/car-hire", { county: sp.county }) },
+    alternates: canonicalAlt(listHref("/car-hire", { county: sp.county, page: Number(sp.page) > 1 ? sp.page : undefined })),
     robots: sp.q || sp.type || sp.drive || sp.sort ? { index: false, follow: true } : undefined,
   };
 }
@@ -50,6 +52,7 @@ export default async function CarHirePage({ searchParams }: { searchParams: SP }
   const countyName = counties.find((c) => c.slug === sp.county)?.name;
   return (
     <>
+      <JsonLd data={[webPageLd("CollectionPage", listHref("/car-hire", { county: sp.county }), `Car hire${countyName ? ` in ${countyName} County` : " in Kenya"}`), itemListLd(`Car hire${countyName ? ` in ${countyName} County` : " in Kenya"}`, vehicles.filter((v) => !v.is_sample).map((v) => ({ url: `/car-hire/${v.slug}`, name: v.name, image: v.cover_url })))]} />
       <PageHero crumb={countyName ? [{ href: "/car-hire", label: "Car hire" }, { label: `${countyName} County` }] : [{ label: "Car hire" }]} title={`Car hire${countyName ? ` in ${countyName} County` : " in Kenya"}`} text="Safari Land Cruisers with pop-up roofs, vans for groups and self-drive cars for the city." image="https://images.unsplash.com/photo-1791718499505-de8dadeff884?auto=format&fit=crop&w=1600&q=70" />
       <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>

@@ -8,7 +8,7 @@ import { getSessionProfile } from "@/lib/supabase/server";
 import { createPublicClient } from "@/lib/supabase/public";
 import { getCategories, getCounties } from "@/lib/queries";
 import type { BoardRow } from "@/lib/types";
-import { cn, formatKes } from "@/lib/utils";
+import { cn, formatKes, canonicalAlt } from "@/lib/utils";
 import { ScrollRow } from "@/components/site/scroll-row";
 import { VerifiedTick } from "@/components/site/verified-tick";
 import { getBadges } from "@/lib/badges";
@@ -55,7 +55,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   return {
     title: h.title,
     description: h.description,
-    alternates: { canonical: boardPath(board) },
+    alternates: canonicalAlt(boardPath(board)),
     openGraph: { title: h.title, description: h.description, url: boardPath(board) },
   };
 }
@@ -246,7 +246,7 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
 function Logo({ r, big = false }: { r: BoardRow; big?: boolean }) {
   return (
     <span className={cn("relative grid shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-mint font-extrabold text-brand", big ? "size-14 text-xl" : "size-11")}>
-      {r.logo_url ? <Image src={r.logo_url} alt="" fill sizes="56px" className="object-cover" /> : r.name.slice(0, 1)}
+      {r.logo_url ? <Image src={r.logo_url} alt={`${r.name} logo`} fill sizes="56px" className="object-cover" /> : r.name.slice(0, 1)}
     </span>
   );
 }

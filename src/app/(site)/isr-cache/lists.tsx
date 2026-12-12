@@ -4,7 +4,7 @@ import Companies, { generateMetadata as companiesMeta } from "../companies/page"
 import Hotels, { generateMetadata as hotelsMeta } from "../hotels/page";
 import Packages, { generateMetadata as packagesMeta } from "../packages/page";
 import CarHire, { generateMetadata as carHireMeta } from "../car-hire/page";
-import Blog, { metadata as blogMeta } from "../blog/page";
+import Blog, { generateMetadata as blogMeta } from "../blog/page";
 import Experts, { generateMetadata as expertsMeta } from "../experts/page";
 
 /**
@@ -20,6 +20,6 @@ export const CACHED_LISTS: Record<string, Entry> = {
   hotels: { page: Hotels, meta: hotelsMeta, counties: true },
   packages: { page: Packages, meta: packagesMeta, counties: true },
   "car-hire": { page: CarHire, meta: carHireMeta, counties: true },
-  blog: { page: Blog as Entry["page"], meta: () => blogMeta },
+  blog: { page: Blog as Entry["page"], meta: blogMeta as Entry["meta"] },
   experts: { page: Experts as Entry["page"], meta: expertsMeta as Entry["meta"] },
 };

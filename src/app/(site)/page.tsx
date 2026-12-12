@@ -35,6 +35,10 @@ import { HotelCard } from "@/components/site/hotel-card";
 import { VehicleCard } from "@/components/site/vehicle-card";
 import { ExperienceTabs } from "@/components/site/experience-tabs";
 import { InitialsCover } from "@/components/site/initials-cover";
+import type { Metadata } from "next";
+import { canonicalAlt as homeCanonical } from "@/lib/utils";
+
+export const metadata: Metadata = { alternates: homeCanonical("/") };
 import { getBadges } from "@/lib/badges";
 
 export const revalidate = 120;
@@ -223,7 +227,7 @@ export default async function HomePage() {
                   <Image
                     key={a}
                     src={`/avatars/${a}.webp`}
-                    alt=""
+                    alt="Traveller"
                     width={42}
                     height={42}
                     unoptimized
@@ -625,7 +629,7 @@ export default async function HomePage() {
                 >
                   <div className="relative aspect-[16/9] bg-brand-mint">
                     {p.cover_url ? (
-                      <Image src={p.cover_url} alt="" fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                      <Image src={p.cover_url} alt={p.title} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" />
                     ) : (
                       <InitialsCover name={p.title} size="sm" />
                     )}

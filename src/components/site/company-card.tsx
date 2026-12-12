@@ -18,7 +18,7 @@ export function CompanyCard({ c, icon, badges }: { c: CompanyResult; icon?: stri
       <div className="relative h-[150px] overflow-hidden bg-brand-deep compact:h-[96px]">
         {c.cover_url ? (
           <>
-            <Image src={c.cover_url} alt="" fill sizes="(max-width:768px) 100vw, (max-width:1280px) 50vw, 30vw" className="object-cover transition duration-700 group-hover:scale-[1.06]" />
+            <Image src={c.cover_url} alt={`${c.name}${c.location ? `, ${c.location}` : ""}`} fill sizes="(max-width:768px) 100vw, (max-width:1280px) 50vw, 30vw" className="object-cover transition duration-700 group-hover:scale-[1.06]" />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,#0b2a1c00_40%,#0b2a1c8c)]" />
           </>
         ) : <InitialsCover name={c.name} className="transition duration-700 group-hover:scale-[1.04]" />}

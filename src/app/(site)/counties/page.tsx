@@ -4,12 +4,13 @@ import Link from "next/link";
 import { CountyCard } from "@/components/site/county-card";
 import { PageHero } from "@/components/site/page-hero";
 import { getCountyStats } from "@/lib/queries";
-import { plural } from "@/lib/utils";
+import { JsonLd, itemListLd, webPageLd } from "@/lib/schema";
+import { plural, canonicalAlt } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Tours by County in Kenya",
   description: "Explore all 47 counties of Kenya: tours, safari operators, hotels and car hire in Narok, Nairobi, Mombasa, Kwale, Kajiado and more.",
-  alternates: { canonical: "/counties" },
+  alternates: canonicalAlt("/counties"),
 };
 
 export default async function CountiesPage() {
@@ -18,6 +19,7 @@ export default async function CountiesPage() {
   const rest = counties.filter((c) => !c.featured).sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
+      <JsonLd data={[webPageLd("CollectionPage", "/counties", "Explore Kenya by county"), itemListLd("Explore Kenya by county", counties.map((c) => ({ url: `/counties/${c.slug}`, name: `${c.name} County`, image: c.image_url })))]} />
       <PageHero crumb={[{ label: "Counties" }]} title="Explore Kenya by county" text="All 47 counties, from the Maasai Mara in Narok to the beaches of Kwale. Find tours, companies, hotels and car hire in each." />
       <div className="wrap py-10">
         <h2 className="mb-5 text-2xl font-extrabold">Featured counties</h2>

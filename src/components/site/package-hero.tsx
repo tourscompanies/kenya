@@ -41,7 +41,7 @@ export function PackageHero({ images, title, videoUrl, overlay, actions, facts }
         <div className="flex-1 rounded-[22px] border border-line bg-white p-5 shadow-[0_6px_24px_-18px_#0b2a1c66]">{facts}</div>
         {pics.slice(1, 3).map((src, i) => (
           <button key={src} type="button" onClick={() => setOpen(i + 1)} className="group relative hidden w-[136px] shrink-0 overflow-hidden rounded-[20px] bg-[#81947c] lg:block" aria-label={`Open photo ${i + 2}`}>
-            <Image src={src} alt="" fill sizes="136px" className="object-cover transition duration-500 group-hover:scale-110" />
+            <Image src={src} alt={`${title}, photo ${i + 2}`} fill sizes="136px" className="object-cover transition duration-500 group-hover:scale-110" />
             {i === 1 && pics.length > 3 && <span className="absolute inset-0 grid place-items-center bg-black/45 text-lg font-extrabold text-white">+{pics.length - 3}</span>}
           </button>
         ))}

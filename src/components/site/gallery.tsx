@@ -51,7 +51,7 @@ export function Gallery({ images, title, videoUrl }: { images: string[]; title: 
             )}
             aria-label={`Open photo ${i + 1} of ${pics.length}`}
           >
-            <Image src={src} alt={i === 0 ? title : ""} fill priority={i === 0} sizes={i === 0 ? "(max-width:768px) 100vw, 50vw" : "25vw"} className="object-cover transition-transform duration-500 group-hover:scale-105" />
+            <Image src={src} alt={i === 0 ? title : `${title}, photo ${i + 1}`} fill priority={i === 0} sizes={i === 0 ? "(max-width:768px) 100vw, 50vw" : "25vw"} className="object-cover transition-transform duration-500 group-hover:scale-105" />
           </button>
         ))}
         <div className="absolute bottom-3 right-3 flex gap-2">
@@ -73,7 +73,7 @@ export function Gallery({ images, title, videoUrl }: { images: string[]; title: 
             </>
           )}
           <div className="relative h-[80vh] w-[min(1100px,90vw)]" onClick={(e) => e.stopPropagation()}>
-            <Image src={pics[open]} alt={`${title} — photo ${open + 1}`} fill sizes="90vw" className="object-contain" />
+            <Image src={pics[open]} alt={`${title}, photo ${open + 1}`} fill sizes="90vw" className="object-contain" />
           </div>
           <p className="absolute bottom-4 text-sm text-white/80">{open + 1} / {pics.length}</p>
         </div>

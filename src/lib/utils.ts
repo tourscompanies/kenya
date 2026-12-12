@@ -104,3 +104,11 @@ export function capacityFrom(text: string | null | undefined) {
 export function categoryHref(slug: string) {
   return `/${slug}-in-kenya`;
 }
+
+/**
+ * Canonical address plus hreflang. The site has one language version per address (English for Kenya); the
+ * Google-translated views use the same address, so they get no hreflang of their own. x-default points to it too.
+ */
+export function canonicalAlt(path: string) {
+  return { canonical: path, languages: { "en-KE": path, "x-default": path } };
+}

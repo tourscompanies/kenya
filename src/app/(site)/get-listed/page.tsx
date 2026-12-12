@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { canonicalAlt } from "@/lib/utils";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, BadgeCheck, BedDouble, Car, Compass, Eye, LayoutDashboard, MapPin, MessageSquare, PartyPopper, Plane, Search, ShieldCheck, Star, UserCheck, Users } from "@/lib/icons";
@@ -11,7 +12,7 @@ export const revalidate = 120;
 export const metadata: Metadata = {
   title: "Get Listed: Add Your Tour Company, Hotel or Car Hire for Free",
   description: "List your tour company, safari lodge, hotel, car hire or travel agency on Tour Companies in Kenya. Free listing, reviewed by our team within 1 to 2 business days.",
-  alternates: { canonical: "/get-listed" },
+  alternates: canonicalAlt("/get-listed"),
 };
 
 const icons = { compass: Compass, bed: BedDouble, car: Car, plane: Plane, users: Users };

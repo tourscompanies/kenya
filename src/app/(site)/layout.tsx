@@ -1,10 +1,12 @@
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { BottomNav } from "@/components/site/bottom-nav";
+import { JsonLd, organizationLd, websiteLd } from "@/lib/schema";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <JsonLd data={[organizationLd(), websiteLd()]} />
       <Header />
       <main id="main">{children}</main>
       <Footer />

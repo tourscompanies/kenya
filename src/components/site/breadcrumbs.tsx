@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Home } from "@/lib/icons";
 import { cn } from "@/lib/utils";
+import { JsonLd, breadcrumbLd } from "@/lib/schema";
 
 export type Crumb = { href?: string; label: string };
 
@@ -13,6 +14,7 @@ export function Breadcrumbs({ items, tone = "light", className }: { items: Crumb
   const last = items.length - 1;
   return (
     <nav aria-label="Breadcrumb" className={cn("max-w-full", className)}>
+      <JsonLd data={breadcrumbLd(items)} />
       <ol
         className={cn(
           "inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-full p-1 text-[13px] font-semibold",

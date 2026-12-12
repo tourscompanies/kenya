@@ -17,7 +17,7 @@ import { CallWhatsApp } from "@/components/site/call-whatsapp";
 import { ClaimCard } from "@/components/site/claim-card";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { CompanyResult, Hotel, PackageResult } from "@/lib/types";
-import { formatDate, niceName, siteUrl, categoryHref, whatsappFor } from "@/lib/utils";
+import { formatDate, niceName, siteUrl, categoryHref, whatsappFor, canonicalAlt } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 import { InitialsCover } from "@/components/site/initials-cover";
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${niceName(c.name)} — ${c.category?.name ?? "Tour company"}${where}`,
     description: c.tagline || toPlain(c.description, 155),
-    alternates: { canonical: `/companies/${c.slug}` },
+    alternates: canonicalAlt(`/companies/${c.slug}`),
     openGraph: { images: c.cover_url ? [c.cover_url] : undefined },
     robots: c.is_sample ? { index: false } : undefined,
   };

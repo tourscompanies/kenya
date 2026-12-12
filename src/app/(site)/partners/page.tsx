@@ -4,14 +4,14 @@ import { Handshake } from "@/lib/icons";
 import { PageHero } from "@/components/site/page-hero";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { Partner } from "@/lib/types";
-import { contactHref } from "@/lib/utils";
+import { contactHref, canonicalAlt } from "@/lib/utils";
 
 export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: "Our Partners",
   description: "The organisations we work with to help travellers find trustworthy tour companies across Kenya.",
-  alternates: { canonical: "/partners" },
+  alternates: canonicalAlt("/partners"),
 };
 
 export default async function PartnersPage() {

@@ -10,10 +10,11 @@ import { ContactCard } from "@/components/site/contact-card";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { VEHICLE_SELECT } from "@/lib/queries";
 import type { Vehicle } from "@/lib/types";
-import { siteUrl } from "@/lib/utils";
+import { siteUrl, canonicalAlt } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 import { linkedHtml } from "@/lib/linking";
+import { JsonLd, abs } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
 export const revalidate = 120;
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${v.name} for Hire in ${v.location?.name ?? "Kenya"}`,
     description: toPlain(v.description, 155) || `${v.vehicle_type} with ${v.seats ?? ""} seats for hire in Kenya.`,
-    alternates: { canonical: `/car-hire/${v.slug}` },
+    alternates: canonicalAlt(`/car-hire/${v.slug}`),
     openGraph: { images: v.cover_url ? [v.cover_url] : undefined },
     robots: v.is_sample ? { index: false } : undefined,
   };
@@ -48,6 +49,34 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
   ];
   return (
     <div className="bg-cream">
+      <JsonLd
+        data={{
+          "@type": "Car",
+          "@id": `${abs(`/car-hire/${v.slug}`)}#vehicle`,
+          name: v.name,
+          url: abs(`/car-hire/${v.slug}`),
+          description: toPlain(v.description, 300) || `${v.vehicle_type} for hire in ${v.location?.name ?? "Kenya"}.`,
+          image: [v.cover_url, ...v.gallery].filter(Boolean).slice(0, 6),
+          vehicleSeatingCapacity: v.seats ?? undefined,
+          vehicleTransmission: v.transmission ?? undefined,
+          fuelType: v.fuel ?? undefined,
+          bodyType: v.vehicle_type,
+          ...(v.daily_rate
+            ? {
+                offers: {
+                  "@type": "Offer",
+                  businessFunction: "http://purl.org/goodrelations/v1#LeaseOut",
+                  price: v.daily_rate,
+                  priceCurrency: v.currency || "KES",
+                  priceSpecification: { "@type": "UnitPriceSpecification", price: v.daily_rate, priceCurrency: v.currency || "KES", unitCode: "DAY", referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "DAY" } },
+                  availability: "https://schema.org/InStock",
+                  areaServed: v.location?.name ?? "Kenya",
+                  seller: { "@type": "Organization", name: v.company.name, url: abs(`/companies/${v.company.slug}`) },
+                },
+              }
+            : {}),
+        }}
+      />
       <Track view="vehicle_view" vehicle={v.id} />
       <div className="wrap pt-6">
         <Breadcrumbs className="mb-4" items={[{ href: "/car-hire", label: "Car hire" }, ...(v.vehicle_type ? [{ label: v.vehicle_type }] : []), { label: v.name }]} />

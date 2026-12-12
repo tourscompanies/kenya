@@ -78,3 +78,37 @@ function plainToHtml(text: string) {
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return text.split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
 }
+
+/** Questions and answers from content written as "Question?" headings followed by answer paragraphs (FAQ schema). */
+export function faqFromHtml(input: string | null | undefined): { q: string; a: string }[] {
+  const html = richHtml(input);
+  const parts = html.split(/<h[2-4][^>]*>/i).slice(1);
+  return parts
+    .map((part) => {
+      const [head, ...rest] = part.split(/<\/h[2-4]>/i);
+      const q = toPlain(head, 300).trim();
+      const a = toPlain(rest.join(" "), 1200).trim();
+      return { q, a };
+    })
+    .filter((x) => x.q.endsWith("?") && x.a.length > 0);
+}
+
+/**
+ * Gives every content image a description: images saved without alt text get the nearest heading above them,
+ * or the page title ("Maasai Mara safari guide: Getting there"). Alt text that was written by hand is kept.
+ */
+export function fillImageAlts(html: string, fallback: string) {
+  let heading = "";
+  let n = 0;
+  return html.replace(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>|<img\b([^>]*)>/gi, (m, head: string | undefined, attrs: string | undefined) => {
+    if (head !== undefined) {
+      heading = head.replace(/<[^>]+>/g, "").trim();
+      return m;
+    }
+    const a = attrs ?? "";
+    if (/\balt="[^"]*\S[^"]*"/i.test(a)) return m;
+    n++;
+    const text = (heading && heading !== fallback ? `${fallback}: ${heading}` : n > 1 ? `${fallback}, photo ${n}` : fallback).replace(/"/g, "&quot;");
+    return `<img${a.replace(/\balt="[^"]*"/i, "")} alt="${text}">`.replace(/\s+>/, ">").replace(/\/\s*alt=/, " alt=");
+  });
+}

@@ -15,7 +15,7 @@ import { PackageCard } from "@/components/site/package-card";
 import { DirectoryMap } from "@/components/site/map";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { Departure, Extra, Faq, ItineraryDay, PackageResult, Suit } from "@/lib/types";
-import { cn, durationLabel, formatDate, formatKes, formatRange, seatsLabel, siteUrl, whatsappFor } from "@/lib/utils";
+import { cn, durationLabel, formatDate, formatKes, formatRange, seatsLabel, siteUrl, whatsappFor, canonicalAlt } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 import { linkedHtml } from "@/lib/linking";
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${p.title} — ${durationLabel(p.duration_days, p.duration_nights)}`,
     description: p.summary || toPlain(p.description, 155),
-    alternates: { canonical: `/packages/${p.slug}` },
+    alternates: canonicalAlt(`/packages/${p.slug}`),
     openGraph: { images: p.cover_url ? [p.cover_url] : undefined },
     robots: p.is_sample ? { index: false } : undefined,
   };

@@ -14,8 +14,9 @@ import { ExpertCard } from "@/components/site/expert-card";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getCategories, getCountyStats, HOTEL_SELECT_COUNTY, VEHICLE_SELECT_COUNTY } from "@/lib/queries";
 import type { CompanyResult, Expert, Hotel, PackageResult, Vehicle } from "@/lib/types";
-import { plural } from "@/lib/utils";
+import { plural, canonicalAlt } from "@/lib/utils";
 import { countyImage } from "@/lib/fallback-images";
+import { JsonLd, abs, itemListLd } from "@/lib/schema";
 import { getBadges } from "@/lib/badges";
 
 export const revalidate = 120;
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `Tours, Hotels & Car Hire in ${c.name} County`,
     description: `${plural(c.tours, "tour")} and travel companies in ${c.name} County, Kenya. ${c.description ?? ""}`.trim().slice(0, 155),
-    alternates: { canonical: `/counties/${c.slug}` },
+    alternates: canonicalAlt(`/counties/${c.slug}`),
   };
 }
 
@@ -55,6 +56,21 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
 
   return (
     <>
+      <JsonLd
+        data={[
+          {
+            "@type": "TouristDestination",
+            "@id": `${abs(`/counties/${c.slug}`)}#place`,
+            name: `${c.name} County`,
+            url: abs(`/counties/${c.slug}`),
+            description: c.description ?? `Tours, travel companies, hotels and car hire in ${c.name} County, Kenya.`,
+            image: c.image_url ?? undefined,
+            containedInPlace: { "@type": "Country", name: "Kenya" },
+            ...(c.capital ? { containsPlace: { "@type": "City", name: c.capital } } : {}),
+          },
+          itemListLd(`Tour companies in ${c.name} County`, companies.filter((x) => !x.is_sample).map((x) => ({ url: `/companies/${x.slug}`, name: x.name, image: x.cover_url }))),
+        ]}
+      />
       <PageHero crumb={[{ href: "/counties", label: "Counties" }, { label: c.name }]} title={`${c.name} County`} text={c.description ?? `Tours, companies, hotels and car hire in ${c.name} County, Kenya.`} image={c.image_url ?? countyImage(c.slug, 1800)}>
         {(c.flag_url || c.capital) && (
           <div className="mt-4 flex items-center gap-3 text-sm font-semibold">

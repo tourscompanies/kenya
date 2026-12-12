@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { canonicalAlt } from "@/lib/utils";
 import { listHref } from "@/lib/county-slugs";
 import { Pagination } from "@/components/dashboard/pagination";
 import { PageHero } from "@/components/site/page-hero";
@@ -7,6 +8,7 @@ import { ListingFilters } from "@/components/site/listing-filters";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getCounties, HOTEL_SELECT, HOTEL_SELECT_COUNTY } from "@/lib/queries";
 import type { Hotel } from "@/lib/types";
+import { JsonLd, itemListLd, webPageLd } from "@/lib/schema";
 import { HOTEL_TYPES } from "@/lib/constants";
 
 export const revalidate = 120;
@@ -20,9 +22,9 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   const kind = sp.type ? `${sp.type}s` : "Hotels, Lodges & Camps";
   const stars = sp.stars ? ` (${sp.stars}+ stars)` : "";
   return {
-    title: { absolute: `${kind}${stars} in ${county ? `${county} County, Kenya` : "Kenya"}${page} | Tour Companies Kenya` },
+    title: { absolute: `${kind}${stars} in ${county ? `${county} County, Kenya` : "Kenya"}${page} | Tour Companies in Kenya` },
     description: `Compare ${sp.type ? sp.type.toLowerCase() + "s" : "hotels, safari lodges, tented camps and beach resorts"}${county ? ` in ${county} County` : " across Kenya"}. See nightly rates and contact the property directly, with no booking fees.`,
-    alternates: { canonical: listHref("/hotels", { county: sp.county, page: Number(sp.page) > 1 ? sp.page : undefined }) },
+    alternates: canonicalAlt(listHref("/hotels", { county: sp.county, page: Number(sp.page) > 1 ? sp.page : undefined })),
     robots: sp.q || sp.type || sp.stars || sp.sort ? { index: false, follow: true } : undefined,
   };
 }
@@ -45,6 +47,7 @@ export default async function HotelsPage({ searchParams }: { searchParams: SP })
   const countyName = counties.find((c) => c.slug === sp.county)?.name;
   return (
     <>
+      <JsonLd data={[webPageLd("CollectionPage", listHref("/hotels", { county: sp.county }), `Hotels & lodges${countyName ? ` in ${countyName} County` : " in Kenya"}`), itemListLd(`Hotels & lodges${countyName ? ` in ${countyName} County` : " in Kenya"}`, hotels.filter((h) => !h.is_sample).map((h) => ({ url: `/hotels/${h.slug}`, name: h.name, image: h.cover_url })))]} />
       <PageHero crumb={countyName ? [{ href: "/hotels", label: "Hotels & lodges" }, { label: `${countyName} County` }] : [{ label: "Hotels & lodges" }]} title={`Hotels & lodges${countyName ? ` in ${countyName} County` : " in Kenya"}`} text="Safari lodges, tented camps, beach resorts and city hotels, listed by the businesses that run them." image="https://images.unsplash.com/photo-1691161510065-298039a5b51b?auto=format&fit=crop&w=1600&q=70" />
       <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>

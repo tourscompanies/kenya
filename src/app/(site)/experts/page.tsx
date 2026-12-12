@@ -5,7 +5,8 @@ import { ExpertCard } from "@/components/site/expert-card";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getCounties } from "@/lib/queries";
 import type { Expert } from "@/lib/types";
-import { cn, contactHref } from "@/lib/utils";
+import { JsonLd, webPageLd } from "@/lib/schema";
+import { cn, contactHref, canonicalAlt } from "@/lib/utils";
 
 export const revalidate = 120;
 
@@ -17,7 +18,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   return {
     title: `Popular Travel Experts${name ? ` in ${name}` : " in Kenya"}`,
     description: "Talk to local travel experts, safari planners and guides across Kenya by WhatsApp, phone or email.",
-    alternates: { canonical: `/experts${county ? `?county=${county}` : ""}` },
+    alternates: canonicalAlt(`/experts${county ? `?county=${county}` : ""}`),
   };
 }
 
@@ -34,6 +35,7 @@ export default async function ExpertsPage({ searchParams }: { searchParams: SP }
   const withExperts = new Set((all ?? []).map((e) => e.county_id));
   return (
     <>
+      <JsonLd data={webPageLd("CollectionPage", "/experts", "Local travel experts in Kenya")} />
       <PageHero crumb={[{ label: "Experts" }]} title="Our popular experts" text="Local travel planners and guides who know their county. Message them on WhatsApp, call or email directly." />
       <div className="wrap py-10">
         <nav className="mb-7 flex flex-wrap gap-2" aria-label="Filter by county">

@@ -13,9 +13,11 @@ import { NearMeButton } from "@/components/site/near-me";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getCategories, getLocations } from "@/lib/queries";
 import type { CompanyResult } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, canonicalAlt, categoryHref } from "@/lib/utils";
 import { PageLinks } from "@/components/site/page-links";
 import { PageHero } from "@/components/site/page-hero";
+import { JsonLd, itemListLd, webPageLd } from "@/lib/schema";
+import { Suspense } from "react";
 import { getBadges } from "@/lib/badges";
 
 export const revalidate = 120;
@@ -30,9 +32,11 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   const loc = locs.find((l) => l.slug === sp.loc)?.name;
   const title = `${cat ?? "Tour Companies"} in ${loc ?? "Kenya"}`;
   return {
-    title,
+    // The plain list would repeat the site name ("Tour Companies in Kenya | Tour Companies in Kenya")
+    title: cat || loc ? title : { absolute: "All Tour Companies in Kenya: Safari Operators, Travel Agencies & More" },
     description: `Compare ${(cat ?? "tour companies, safari operators and travel agencies").toLowerCase()} in ${loc ?? "Kenya"}. View profiles, packages and send enquiries directly.`,
-    alternates: { canonical: `/companies${sp.cat || sp.loc ? `?${new URLSearchParams(Object.entries({ cat: sp.cat, loc: sp.loc }).filter(([, v]) => v) as [string, string][])}` : ""}` },
+    // A category on its own has a dedicated page (/safari-operators-in-kenya): that page is the canonical one
+    alternates: canonicalAlt(cat && !sp.loc ? categoryHref(sp.cat!) : `/companies${sp.cat || sp.loc ? `?${new URLSearchParams(Object.entries({ cat: sp.cat, loc: sp.loc }).filter(([, v]) => v) as [string, string][])}` : ""}`),
     robots: sp.q || sp.lat || sp.page ? { index: false, follow: true } : undefined,
   };
 }
@@ -72,6 +76,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
 
   return (
     <>
+      <JsonLd data={[webPageLd("CollectionPage", `/companies`, `${catName ?? "Tour companies"} in ${locName ?? "Kenya"}`), itemListLd(`${catName ?? "Tour companies"} in ${locName ?? "Kenya"}`, companies.filter((c) => !c.is_sample).map((c) => ({ url: `/companies/${c.slug}`, name: c.name, image: c.cover_url })))]} />
       <PageHero crumb={[{ label: "Tour companies" }]} title={`${catName ?? "Tour companies"} in ${locName ?? "Kenya"}`} text="Find travel specialists by location, service and the type of trip you want to take." />
 
       <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
@@ -102,7 +107,8 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
               </select>
             </fieldset>
             <Button type="submit" className="w-full">Apply filters</Button>
-            <NearMeButton />
+            {/* Reads the address bar, so it waits for the browser; the rest of the page stays pre-rendered */}
+            <Suspense fallback={null}><NearMeButton /></Suspense>
             {(sp.q || sp.cat || sp.loc || sp.lat) && (
               <Link href="/companies" className="block text-center text-xs font-bold text-brand hover:underline">Clear all filters</Link>
             )}

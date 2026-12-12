@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { canonicalAlt } from "@/lib/utils";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, CalendarDays, Inbox, MapPinned, Search, Store } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "List Your Tour Company in Kenya",
   description: "Add your tour company, safari operation or travel agency to Tour Companies Kenya. Publish packages and departure dates and receive traveller enquiries by email.",
-  alternates: { canonical: "/for-businesses" },
+  alternates: canonicalAlt("/for-businesses"),
 };
 
 const steps = [

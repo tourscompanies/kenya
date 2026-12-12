@@ -61,7 +61,6 @@ export async function CategoryLanding({ cat }: { cat: CategoryPage }) {
         itemListElement: companies.filter((c) => !c.is_sample).slice(0, 20).map((c, i) => ({ "@type": "ListItem", position: i + 1, url: `${siteUrl()}/companies/${c.slug}`, name: c.name })),
       },
       { "@type": "FAQPage", mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
-      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: siteUrl() }, { "@type": "ListItem", position: 2, name: "Tour companies", item: `${siteUrl()}/companies` }, { "@type": "ListItem", position: 3, name: title }] },
     ],
   };
 

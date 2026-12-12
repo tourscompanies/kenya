@@ -18,7 +18,7 @@ import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { HOTEL_SELECT, HOTEL_SELECT_COUNTY } from "@/lib/queries";
 import { getBadges } from "@/lib/badges";
 import type { Hotel } from "@/lib/types";
-import { capacityFrom, formatKes, niceName, siteUrl } from "@/lib/utils";
+import { capacityFrom, formatKes, niceName, siteUrl, canonicalAlt } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 import { linkedHtml } from "@/lib/linking";
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${name} — ${h.hotel_type} in ${h.location?.name ?? "Kenya"}`,
     description: h.summary || toPlain(h.description, 155),
-    alternates: { canonical: `/hotels/${h.slug}` },
+    alternates: canonicalAlt(`/hotels/${h.slug}`),
     openGraph: { images: h.cover_url ? [h.cover_url] : undefined },
     robots: h.is_sample ? { index: false } : undefined,
   };

@@ -4,7 +4,7 @@ import { PricingPlans } from "./plans";
 import { getViewer } from "@/lib/viewer";
 import { createClient } from "@/lib/supabase/server";
 import { PLAN_LEVEL_NAMES } from "@/lib/plans";
-import { formatKes } from "@/lib/utils";
+import { formatKes, canonicalAlt } from "@/lib/utils";
 import { VERIFICATION_PRICE } from "@/lib/plans";
 import { VerifiedTick } from "@/components/site/verified-tick";
 import Link from "next/link";
@@ -12,7 +12,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Pricing: Get Featured on Tour Companies in Kenya",
   description: "Plans for tour companies, hotels, car hire and travel agencies in Kenya: get featured on the homepage, county pages and travellers’ dashboards, rank higher and capture more enquiries.",
-  alternates: { canonical: "/pricing" },
+  alternates: canonicalAlt("/pricing"),
 };
 
 export default async function Pricing() {

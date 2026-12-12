@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { canonicalAlt } from "@/lib/utils";
 import { listHref } from "@/lib/county-slugs";
 import { CleanGetForm } from "@/components/site/clean-get-form";
 import Link from "next/link";
@@ -12,6 +13,7 @@ import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getCounties, getLocations } from "@/lib/queries";
 import type { PackageResult } from "@/lib/types";
 import { PageLinks } from "@/components/site/page-links";
+import { JsonLd, itemListLd, webPageLd } from "@/lib/schema";
 import { PageHero } from "@/components/site/page-hero";
 
 export const revalidate = 120;
@@ -27,9 +29,9 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   const where = loc ? `${loc}${county ? `, ${county} County` : ""}` : county ? `${county} County, Kenya` : "Kenya";
   const page = Number(sp.page) > 1 ? ` (Page ${Number(sp.page)})` : "";
   return {
-    title: { absolute: `${sp.style ? `${sp.style} Tours &` : "Safari, Tour & Holiday"} Packages in ${where}${page} | Tour Companies Kenya` },
+    title: { absolute: `${sp.style ? `${sp.style} Tours &` : "Safari, Tour & Holiday"} Packages in ${where}${page} | Tour Companies in Kenya` },
     description: `Compare ${sp.style ? sp.style.toLowerCase() + " " : "safari, beach and adventure "}packages${county || loc ? ` in ${loc ?? county}` : " across Kenya"} from Kenyan tour companies. Check prices, inclusions and departure dates, then enquire directly.`,
-    alternates: { canonical: listHref("/packages", { county: sp.county, loc: sp.loc, style: sp.style, page: Number(sp.page) > 1 ? sp.page : undefined }) },
+    alternates: canonicalAlt(listHref("/packages", { county: sp.county, loc: sp.loc, style: sp.style, page: Number(sp.page) > 1 ? sp.page : undefined })),
     robots: sp.q || sp.page || sp.sort || sp.max_price || sp.max_days ? { index: false, follow: true } : undefined,
   };
 }
@@ -82,6 +84,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
 
   return (
     <>
+      <JsonLd data={[webPageLd("CollectionPage", listHref("/packages", { county: sp.county }), `Travel packages ${locName ? `in ${locName}` : "in Kenya"}`), itemListLd(`Travel packages ${locName ? `in ${locName}` : "in Kenya"}`, packages.filter((p) => !p.is_sample).map((p) => ({ url: `/packages/${p.slug}`, name: p.title, image: p.cover_url })))]} />
       <PageHero crumb={countyName ? [{ href: "/packages", label: "Travel packages" }, { label: `${countyName} County` }] : [{ label: "Travel packages" }]} title={`Travel packages ${locName ? `in ${locName}` : "in Kenya"}`} text="Browse itineraries from different tour companies and travel agencies. Compare destinations, prices and inclusions before making an enquiry."  />
 
       <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
