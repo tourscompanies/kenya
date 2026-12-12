@@ -2,7 +2,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, CheckCircle2, Minus, Plus } from "@/lib/icons";
+import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Minus, Plus } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,6 +43,10 @@ export function BookTourCard(p: Props) {
   const upcoming = useMemo(() => p.departures.filter((d) => d.start_date >= today).sort((a, b) => a.start_date.localeCompare(b.start_date)), [p.departures, today]);
   const firstOpen = upcoming.find((d) => d.id === p.initialDeparture && d.seats_left > 0) ?? upcoming.find((d) => d.seats_left > 0);
   const [depId, setDepId] = useState(firstOpen?.id ?? "");
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const initial = new Date(`${firstOpen?.start_date ?? today}T12:00:00`);
+    return new Date(initial.getFullYear(), initial.getMonth(), 1);
+  });
   const [date, setDate] = useState("");
   const [adults, setAdults] = useState(2);
   const [youths, setYouths] = useState(0);
@@ -53,6 +57,11 @@ export function BookTourCard(p: Props) {
   const [pending, start] = useTransition();
 
   const dep = upcoming.find((d) => d.id === depId);
+  const monthStart = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+  const daysInMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
+  const firstWeekday = (monthStart.getDay() + 6) % 7;
+  const calendarCells = Array.from({ length: Math.ceil((firstWeekday + daysInMonth) / 7) * 7 }, (_, i) => i < firstWeekday || i >= firstWeekday + daysInMonth ? null : i - firstWeekday + 1);
+  const departuresByDate = new Map(upcoming.map((d) => [d.start_date, d]));
   const adultPrice = dep?.price ?? p.adultPrice;
   const youthPrice = p.youthPrice ?? adultPrice;
   const childPrice = p.childPrice ?? adultPrice;
@@ -99,14 +108,40 @@ export function BookTourCard(p: Props) {
           <h2 className="mb-3 text-lg font-extrabold">Book this tour</h2>
           {upcoming.length ? (
             <div>
-              <Label htmlFor="bk-dep">Departure</Label>
-              <select id="bk-dep" value={depId} onChange={(e) => setDepId(e.target.value)} className="h-11 w-full rounded-lg border border-input bg-white px-3 text-sm">
-                {upcoming.map((d) => (
-                  <option key={d.id} value={d.id} disabled={d.seats_left <= 0}>
-                    {formatRange(d.start_date, d.end_date)} · {seatsLabel(d.seats_left)}
-                  </option>
-                ))}
-              </select>
+              <div className="mb-2 flex items-center justify-between">
+                <Label>Choose a departure</Label>
+                <span className="text-[11px] text-muted">Dates with a dot are available</span>
+              </div>
+              <div className="rounded-2xl bg-[#f7f8ef] p-3.5">
+                <div className="mb-3 flex items-center justify-between">
+                  <button type="button" onClick={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))} aria-label="Previous month" className="grid size-8 place-items-center rounded-full border border-line bg-white hover:border-brand hover:text-brand"><ChevronLeft className="size-4" /></button>
+                  <p className="text-sm font-extrabold">{calendarMonth.toLocaleDateString("en-KE", { month: "long", year: "numeric" })}</p>
+                  <button type="button" onClick={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label="Next month" className="grid size-8 place-items-center rounded-full border border-line bg-white hover:border-brand hover:text-brand"><ChevronRight className="size-4" /></button>
+                </div>
+                <div className="grid grid-cols-7 gap-1 text-center">
+                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <span key={day} className="py-1 text-[10px] font-bold text-muted">{day}</span>)}
+                  {calendarCells.map((day, i) => {
+                    if (!day) return <span key={`blank-${i}`} aria-hidden className="h-9" />;
+                    const iso = `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                    const departure = departuresByDate.get(iso);
+                    const soldOut = !!departure && departure.seats_left <= 0;
+                    const selected = departure?.id === depId;
+                    const limited = !!departure && !soldOut && departure.seats_left <= 3;
+                    return (
+                      <button key={iso} type="button" disabled={!departure || soldOut} onClick={() => departure && setDepId(departure.id)} aria-pressed={selected} aria-label={departure ? `${formatRange(departure.start_date, departure.end_date)}, ${seatsLabel(departure.seats_left)}` : iso} className={cn("relative flex h-9 flex-col items-center justify-center rounded-xl text-xs font-bold transition", selected ? "bg-brand text-white" : soldOut ? "cursor-not-allowed text-[#aab0aa]" : departure ? "bg-white text-ink ring-1 ring-line hover:ring-brand" : "cursor-default text-[#aab0aa]")}>
+                        {day}
+                        {departure && <span className={cn("mt-0.5 size-1 rounded-full", selected ? "bg-white" : soldOut ? "bg-[#b9b9b9]" : limited ? "bg-[#db8a23]" : "bg-[#278451]")} />}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-muted">
+                  <span className="flex items-center gap-1"><i className="size-1.5 rounded-full bg-[#278451]" /> Available</span>
+                  <span className="flex items-center gap-1"><i className="size-1.5 rounded-full bg-[#db8a23]" /> Limited</span>
+                  <span className="flex items-center gap-1"><i className="size-1.5 rounded-full bg-[#b9b9b9]" /> Sold out</span>
+                </div>
+              </div>
+              {dep && <p className="mt-2 rounded-lg bg-[#e9f6f3] px-3 py-2 text-xs font-semibold text-brand">{formatRange(dep.start_date, dep.end_date)} · {seatsLabel(dep.seats_left)}</p>}
             </div>
           ) : (
             <div>

@@ -138,12 +138,12 @@ export function DataTable<T extends { id: string }>({
           </Dropdown.Root>
         </div>
       </div>
-      <div className="overflow-x-auto rounded-xl bg-white shadow-[0_2px_6px_#22303e0d]">
+      <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl bg-white shadow-[0_2px_6px_#22303e0d]">
         <table className="w-full min-w-[900px] text-sm">
           <thead className="border-b border-[#eceef1] bg-[#fafbfc]">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
-                {hg.headers.map((h) => <th key={h.id} className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-[#8592a3]">{flexRender(h.column.columnDef.header, h.getContext())}</th>)}
+                {hg.headers.map((h) => <th key={h.id} className={cn("px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-[#8592a3]", h.id === "actions" && "sticky right-0 z-20 bg-[#fafbfc]")}><span className={h.id === "actions" ? "sr-only" : undefined}>{flexRender(h.column.columnDef.header, h.getContext())}</span></th>)}
               </tr>
             ))}
           </thead>
@@ -151,7 +151,7 @@ export function DataTable<T extends { id: string }>({
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((r) => (
                 <tr key={r.id} className={cn("border-b border-[#eceef1] align-top last:border-0", r.getIsSelected() && "bg-brand-mint/40")}>
-                  {r.getVisibleCells().map((c) => <td key={c.id} className="px-4 py-3">{flexRender(c.column.columnDef.cell, c.getContext())}</td>)}
+                  {r.getVisibleCells().map((c) => <td key={c.id} className={cn("px-4 py-3", c.column.id === "actions" && "sticky right-0 z-10 whitespace-nowrap bg-white shadow-[-10px_0_14px_-14px_#22303e66]")}>{flexRender(c.column.columnDef.cell, c.getContext())}</td>)}
                 </tr>
               ))
             ) : (

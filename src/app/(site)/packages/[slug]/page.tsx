@@ -179,7 +179,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
           </Panel>
 
           <Panel id="included" num={num()} kicker="Inclusions" title="What’s included">
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="rounded-2xl border border-line bg-white p-5 md:p-6"><div className="grid gap-6 sm:grid-cols-2">
               <div>
                 <h3 className="mb-3 text-sm font-extrabold">Included in the package</h3>
                 <ul className="space-y-2.5">{p.inclusions.map((x: string) => <li key={x} className="flex gap-3 text-sm"><span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#e4f1e8] text-brand"><Check className="size-3.5" /></span>{x}</li>)}</ul>
@@ -190,7 +190,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
                   <ul className="space-y-2.5">{p.exclusions.map((x: string) => <li key={x} className="flex gap-3 text-sm"><span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#fdeee6] text-accent"><X className="size-3.5" /></span>{x}</li>)}</ul>
                 </div>
               )}
-            </div>
+            </div></div>
             {suits.length > 0 && (
               <div className="mt-7 rounded-2xl bg-[linear-gradient(135deg,#123d27,#1a5a37)] p-6 text-white">
                 <h3 className="mb-4 text-lg font-extrabold">Who this trip is perfect for</h3>
