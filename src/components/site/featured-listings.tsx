@@ -51,7 +51,7 @@ export async function FeaturedListings({ county, countyName, category, categoryN
               {r.tagline && <p className="line-clamp-1 text-xs text-muted">{r.tagline}</p>}
               <p className="mt-2 flex items-center justify-between gap-2 text-xs text-muted compact:flex-col compact:items-start compact:gap-0.5 compact:text-[11px]">
                 <span className="flex w-full min-w-0 items-center gap-1"><MapPin className="size-3.5 shrink-0" /><span className="truncate">{[r.category, r.location].filter(Boolean).join(" · ")}</span></span>
-                <span className="shrink-0 font-bold text-[#8a5a15]">{PLAN_LEVEL_NAMES[Math.min(3, r.plan_level)]}</span>
+                <span className="shrink-0 font-bold text-[#8a5a15]">{r.plan_level >= (county || category ? 2 : 3) ? PLAN_LEVEL_NAMES[Math.min(4, r.plan_level)] : "Staff selected"}</span>
               </p>
             </div>
           </Link>
