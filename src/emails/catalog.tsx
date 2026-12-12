@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { siteBase } from "./layout";
 import {
   AuthEmail, authSubject, BidConfirmedEmail, CompanyStatusEmail, EnquiryReceipt, EnquiryToCompany, NewsletterWelcome,
-  PlanActivatedEmail, SecurityNotice, securityNoticeSubject, VerificationEmail, type EnquiryData,
+  ContactReceipt, ContactToStaff, PlanActivatedEmail, SecurityNotice, securityNoticeSubject, VerificationEmail, type EnquiryData,
 } from "./templates";
 
 /** Every email the site sends, with sample data, for the admin preview page. */
@@ -41,6 +41,8 @@ export function emailCatalog(): CatalogItem[] {
     { id: "verify-approved", group: "Businesses", label: "Verified tick approved", when: "Admin approves a verification", subject: "Africa Safari Classics Ltd is now verified", render: () => <VerificationEmail name="Peter Mwangi" companyName="Africa Safari Classics Ltd" slug="africa-safari-classics-ltd" approved until="12 December 2027" /> },
     { id: "verify-rejected", group: "Businesses", label: "Verification declined", when: "Admin rejects a verification", subject: "An update on your verification request", render: () => <VerificationEmail name="Peter Mwangi" companyName="Africa Safari Classics Ltd" slug="africa-safari-classics-ltd" approved={false} note="The business registration certificate was unreadable. Please upload a clearer copy." /> },
     { id: "bid-confirmed", group: "Businesses", label: "Top 100 rank confirmed", when: "Admin confirms a Top 100 payment", subject: "Your Top 100 rank on the Safari Operators board is confirmed", render: () => <BidConfirmedEmail name="Peter Mwangi" companyName="Africa Safari Classics Ltd" board="Safari Operators board" amount="KSh 5,000" boardUrl={`${base}/top-100-safari-operators`} /> },
+    { id: "contact-receipt", group: "Contact", label: "Message received (to sender)", when: "Someone sends the contact form", subject: "We’ve received your message", render: () => <ContactReceipt c={{ name: "Amina Hassan", email: "amina@example.com", topicLabel: "Advertising", subject: "Homepage banner rates", message: "Hello, we would like to know your rates for a homepage banner in January." }} /> },
+    { id: "contact-staff", group: "Contact", label: "New message (to your team)", when: "Someone sends the contact form (needs CONTACT_INBOX or EMAIL_REPLY_TO)", subject: "Contact form: Homepage banner rates · Amina Hassan", render: () => <ContactToStaff c={{ name: "Amina Hassan", email: "amina@example.com", phone: "+254 712 345 678", topicLabel: "Advertising", subject: "Homepage banner rates", message: "Hello, we would like to know your rates for a homepage banner in January." }} /> },
     { id: "newsletter-welcome", group: "Newsletter", label: "Newsletter welcome", when: "Someone subscribes to the newsletter", subject: "Karibu! You’re on the Tour Companies in Kenya list", render: () => <NewsletterWelcome unsubscribeUrl={`${base}/newsletter/unsubscribe?sample=1`} /> },
   ];
 }

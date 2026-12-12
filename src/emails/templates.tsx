@@ -246,3 +246,37 @@ export function NewsletterWelcome({ unsubscribeUrl }: { unsubscribeUrl: string }
     </EmailLayout>
   );
 }
+
+/* =========================================================
+   Contact form
+   ========================================================= */
+
+export type ContactData = { name: string; email: string; phone?: string | null; topicLabel: string; subject?: string | null; message: string };
+
+export function ContactReceipt({ c }: { c: ContactData }) {
+  const base = siteBase();
+  return (
+    <EmailLayout preview="We’ve received your message and will get back to you soon." eyebrow="Message received" heading="Thanks for getting in touch"
+      footerNote="You’re receiving this because you sent a message through our contact form.">
+      <Greeting name={c.name} />
+      <P>We’ve received your message and our team will reply to <strong style={{ color: brand.ink }}>{c.email}</strong> as soon as we can.</P>
+      <Details rows={[["Topic", c.topicLabel], ["Subject", c.subject]]} />
+      <Quote label="Your message">{c.message}</Quote>
+      <Note>Looking for prices or availability for a trip? Those come straight from the companies: send them an enquiry from their page.</Note>
+      <CTA href={`${base}/companies`}>Find a company</CTA>
+    </EmailLayout>
+  );
+}
+
+export function ContactToStaff({ c }: { c: ContactData }) {
+  const base = siteBase();
+  return (
+    <EmailLayout preview={`${c.name}: ${c.subject || c.topicLabel}`} eyebrow={c.topicLabel} heading={`New message from ${c.name}`} tone="orange"
+      footerNote="Sent from the contact form on Tour Companies in Kenya.">
+      <Details rows={[["Name", c.name], ["Email", c.email], ["Phone", c.phone], ["Topic", c.topicLabel], ["Subject", c.subject]]} />
+      <Quote label="Message">{c.message}</Quote>
+      <CTA href={`${base}/admin/messages`}>Open messages in admin</CTA>
+      <Muted>Reply to this email to answer {c.name.split(" ")[0]} directly.</Muted>
+    </EmailLayout>
+  );
+}

@@ -14,13 +14,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const can = (p: string) => v.permissions.has(p);
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
-  const [{ count: pending }, { count: bids }, { count: reviews }, { count: claims }, { count: plans }, { count: verifs }] = await Promise.all([
+  const [{ count: pending }, { count: bids }, { count: reviews }, { count: claims }, { count: plans }, { count: verifs }, { count: messages }] = await Promise.all([
     supabase.from("companies").select("id", head).eq("status", "pending"),
     supabase.from("rank_claims").select("id", head).eq("status", "pending"),
     supabase.from("reviews").select("id", head).eq("status", "pending"),
     supabase.from("listing_claims").select("id", head).eq("status", "pending"),
     supabase.from("memberships").select("id", head).eq("status", "pending"),
     supabase.from("verifications").select("id", head).eq("status", "pending"),
+    supabase.from("contact_messages").select("id", head).eq("status", "new"),
   ]);
   const g = (label: string, items: (NavItem | false)[]): NavGroup => ({ label, items: items.filter(Boolean) as NavItem[] });
   const groups = [
@@ -52,6 +53,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     g("Customers & sales", [
       can("customers.view") && { href: "/admin/users?role=customer", label: "Customers", icon: "users" },
       can("enquiries.view") && { href: "/admin/enquiries", label: "Enquiries", icon: "inbox" },
+      can("enquiries.view") && { href: "/admin/messages", label: "Contact messages", icon: "mail", badge: messages ?? 0 },
       can("reviews.moderate") && { href: "/admin/reviews", label: "Reviews", icon: "reviews", badge: reviews ?? 0 },
     ]),
     g("Website", [

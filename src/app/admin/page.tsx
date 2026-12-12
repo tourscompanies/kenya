@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  Award, BadgeCheck, Building2, CalendarDays, CircleAlert, ClipboardCheck, Coins, Crown, FileCheck2, History, Inbox, MapPin, MessageSquareQuote,
+  Award, BadgeCheck, Building2, CalendarDays, CircleAlert, ClipboardCheck, Coins, Crown, FileCheck2, Inbox, MapPin, MessageSquareQuote,
   Package, PieChart, Sparkles, Star, TrendingUp, Trophy, UserPlus, Users,
 } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
@@ -34,12 +34,11 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
   const can = (p: string) => v.permissions.has(p);
   const supabase = await createClient();
   // Independent queries in parallel; an optional widget failing never blocks the page.
-  const [ov, pendingCos, recentEnq, pendingRev, activity, samples, plansPending, verifPending, claimsPending] = await Promise.all([
+  const [ov, pendingCos, recentEnq, pendingRev, samples, plansPending, verifPending, claimsPending] = await Promise.all([
     supabase.rpc("admin_overview", { from_ts: r.fromTs, to_ts: r.toTs }),
     supabase.from("companies").select("id, name, created_at, category:categories(name), location:locations(name)").eq("status", "pending").order("created_at").limit(5),
     can("enquiries.view") ? supabase.from("enquiries").select("id, name, kind, status, created_at, company:companies(name)").order("created_at", { ascending: false }).limit(5) : Promise.resolve({ data: [] }),
     supabase.from("reviews").select("id, name, rating, title, created_at").eq("status", "pending").order("created_at").limit(5),
-    can("audit.view") ? supabase.from("audit_logs").select("id, action, entity, created_at, actor:profiles!audit_logs_actor_id_fkey(full_name, email)").order("created_at", { ascending: false }).limit(7) : Promise.resolve({ data: [] }),
     supabase.from("companies").select("id", { count: "exact", head: true }).eq("is_sample", true),
     supabase.from("memberships").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("verifications").select("id", { count: "exact", head: true }).eq("status", "pending"),
@@ -52,7 +51,6 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
     const e = (o.enquiries_by_day ?? []).find((x) => x.d === d);
     return { day: d, companies: g?.companies ?? 0, customers: g?.customers ?? 0, enquiries: e?.n ?? 0 };
   });
-  const label = (s: string) => s.replace(/[._]/g, " ");
   const first = v.fullName ? v.fullName.split(" ")[0] : "";
 
   // What needs a decision today, in order of urgency.
@@ -167,25 +165,9 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
         </Panel>
       </div>
 
-      {/* Geography + activity + shortcuts */}
-      <div className="grid gap-6 xl:grid-cols-[1fr_1fr_360px]">
+      {/* Geography + shortcuts */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Panel title="Top counties" icon={MapPin}>{o.by_county?.length ? <BarList data={o.by_county} height={300} /> : <EmptyState text="No approved companies yet." />}</Panel>
-        <Panel title="Staff activity" icon={History} action={can("audit.view") ? <PanelLink href="/admin/audit">All</PanelLink> : undefined}>
-          {activity.data?.length ? (
-            <ol className="relative ml-2 space-y-4 border-l-2 border-[#e7ece5] pl-5">
-              {activity.data.map((a: { id: number; action: string; entity: string; created_at: string; actor: unknown }) => {
-                const actor = a.actor as { full_name: string | null; email: string | null } | null;
-                return (
-                  <li key={a.id} className="relative text-sm">
-                    <span className="absolute -left-[27px] top-1 size-3 rounded-full border-2 border-white bg-[#0d9482] ring-2 ring-[#e3f4f1]" />
-                    <strong>{actor?.full_name || actor?.email || "Staff"}</strong> <span className="text-[#56645b]">{label(a.action)}</span> <span className="text-muted">· {a.entity}</span>
-                    <span className="block text-[11px] text-[#9aa79e]">{new Date(a.created_at).toLocaleString("en-KE", { timeZone: "Africa/Nairobi", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
-                  </li>
-                );
-              })}
-            </ol>
-          ) : <EmptyState icon={History} text="No staff actions recorded yet." />}
-        </Panel>
         <div className="space-y-6">
           <Panel title="Shortcuts" icon={Sparkles}>
             <div className="grid grid-cols-2 gap-2.5">

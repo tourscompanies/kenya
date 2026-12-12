@@ -5,7 +5,7 @@ import { Resend } from "resend";
 import { render } from "react-email";
 import { siteUrl } from "@/lib/utils";
 import {
-  BidConfirmedEmail, CompanyStatusEmail, EnquiryReceipt, EnquiryToCompany, NewsletterWelcome, PlanActivatedEmail, VerificationEmail,
+  BidConfirmedEmail, CompanyStatusEmail, ContactReceipt, ContactToStaff, EnquiryReceipt, EnquiryToCompany, NewsletterWelcome, PlanActivatedEmail, VerificationEmail,
   type EnquiryData,
 } from "@/emails/templates";
 
@@ -170,4 +170,17 @@ export async function sendNewsletterWelcome(email: string) {
     idempotencyKey: `nl-welcome/${email.toLowerCase()}`,
     headers: { "List-Unsubscribe": `<${oneClick}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
   });
+}
+
+/* ---------- Contact form ---------- */
+
+/** Receipt to the sender, and an alert to the team inbox (CONTACT_INBOX, else EMAIL_REPLY_TO) when one is set. */
+export async function sendContactEmails(m: { name: string; email: string; phone: string | null; topic: string; subject: string | null; message: string }) {
+  const { topicLabel } = await import("@/lib/contact-topics");
+  const c = { ...m, topicLabel: topicLabel(m.topic) };
+  const inbox = process.env.CONTACT_INBOX || process.env.EMAIL_REPLY_TO;
+  await Promise.all([
+    sendMail({ to: m.email, subject: "We’ve received your message", react: <ContactReceipt c={c} />, tag: "contact_receipt" }),
+    inbox ? sendMail({ to: inbox, replyTo: m.email, subject: `Contact form: ${m.subject || c.topicLabel} · ${m.name}`, react: <ContactToStaff c={c} />, tag: "contact_to_staff" }) : Promise.resolve(false),
+  ]);
 }

@@ -18,6 +18,7 @@ const TABLES: Record<string, Cfg> = {
   posts: { perm: "content.manage", label: ["post", "posts"], del: "content.manage", site: true, fields: { status: { values: ["published", "draft"] }, featured: { values: [true, false] } } },
   enquiries: { perm: "enquiries.manage", label: ["enquiry", "enquiries"], del: "enquiries.manage", fields: { status: { values: ["new", "replied", "closed"] } } },
   reviews: { perm: "reviews.moderate", label: ["review", "reviews"], del: "reviews.moderate", site: true, fields: { status: { values: ["pending", "approved", "rejected"] } } },
+  contact_messages: { perm: "enquiries.manage", label: ["message", "messages"], del: "enquiries.manage", fields: { status: { values: ["new", "read", "closed"] } } },
   newsletter_subscribers: { perm: "marketing.manage", label: ["subscriber", "subscribers"], del: "marketing.manage", fields: { status: { values: ["subscribed", "unsubscribed"] } } },
   experts: { perm: "content.manage", label: ["expert", "experts"], del: "content.manage", site: true, fields: { active: { values: [true, false] }, popular: { values: [true, false] } } },
   partners: { perm: "content.manage", label: ["partner", "partners"], del: "content.manage", site: true, fields: { active: { values: [true, false] } } },

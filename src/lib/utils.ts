@@ -29,8 +29,9 @@ export function durationLabel(days: number, nights: number) {
 const dateFmt = new Intl.DateTimeFormat("en-KE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const shortFmt = new Intl.DateTimeFormat("en-KE", { day: "numeric", month: "long", timeZone: "UTC" });
 
+/** "2026-12-12" or a full timestamp ("2026-12-12T08:44:00+00:00") → "12 December 2026". */
 export function formatDate(d: string) {
-  return dateFmt.format(new Date(d + "T00:00:00Z"));
+  return dateFmt.format(new Date(d.slice(0, 10) + "T00:00:00Z"));
 }
 
 export function formatRange(start: string, end: string) {

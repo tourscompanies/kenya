@@ -5,13 +5,27 @@ import { categoryHref } from "@/lib/utils";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
 
+const LEGAL = [
+  ["/terms-and-conditions", "Terms and conditions"],
+  ["/privacy-policy", "Privacy policy"],
+  ["/cookie-policy", "Cookie policy"],
+  ["/disclaimer", "Disclaimer"],
+  ["/refund-policy", "Cancellation and refunds"],
+  ["/review-policy", "Review policy"],
+  ["/affiliate-disclosure", "Affiliate disclosure"],
+  ["/copyright-policy", "Copyright"],
+  ["/complaints", "Complaints"],
+] as const;
+const FIXED = new Set(["about-us", "how-it-works", "faq", "contact-us", "partner-with-us", "responsible-tourism", "list-your-business", "advertise", "listing-policy", "verification-policy", ...LEGAL.map(([h]) => h.slice(1))]);
+
 export async function Footer() {
   const supabase = await createClient();
-  const [{ data: pages }, { data: posts }, { data: cats }] = await Promise.all([
+  const [{ data: extra }, { data: cats }] = await Promise.all([
     supabase.from("pages").select("slug, title").eq("status", "published").eq("show_in_footer", true).order("sort").order("title").limit(8),
-    supabase.from("posts").select("slug, title").eq("status", "published").order("published_at", { ascending: false }).limit(4),
     supabase.from("categories").select("slug, name").order("sort"),
   ]);
+  // Pages ticked "show in footer" in Admin, other than the ones already linked below
+  const pages = (extra ?? []).filter((p) => !FIXED.has(p.slug));
   const col = "block py-[7px] text-[13px] leading-snug hover:text-white hover:underline lg:mb-1 lg:py-0.5";
   return (
     <footer className="mt-16 bg-brand-deep pt-12 text-[#d0e0d2]">
@@ -51,24 +65,30 @@ export async function Footer() {
             <Link className={col} href="/for-businesses">How listings work</Link>
             <Link className={col} href="/pricing">Pricing & featured plans</Link>
             <Link className={col} href="/top-100-companies">Claim a top rank</Link>
-            <Link className={col} href="/partners">Our partners</Link>
+            <Link className={col} href="/list-your-business">Why list with us</Link>
+            <Link className={col} href="/advertise">Advertise with us</Link>
+            <Link className={col} href="/listing-policy">Listing policy</Link>
+            <Link className={col} href="/verification-policy">Verification policy</Link>
             <Link className={col} href="/login">Sign in</Link>
-            <Link className={col} href="/signup?type=customer">Traveller account</Link>
           </div>
           <div>
-            <h3 className="mb-3.5 mt-1 text-sm font-bold text-white"><Link href="/blog" className="hover:underline">Blog</Link></h3>
-            {(posts ?? []).map((p) => (
-              <Link key={p.slug} className={`${col} line-clamp-2`} href={`/blog/${p.slug}`}>{p.title}</Link>
-            ))}
-            <Link className={`${col} font-bold text-white`} href="/blog">All travel guides →</Link>
+            <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">Company</h3>
+            <Link className={col} href="/about-us">About us</Link>
+            <Link className={col} href="/how-it-works">How it works</Link>
+            <Link className={col} href="/faq">FAQ</Link>
+            <Link className={col} href="/contact-us">Contact us</Link>
+            <Link className={col} href="/partner-with-us">Partner with us</Link>
+            <Link className={col} href="/partners">Our partners</Link>
+            <Link className={col} href="/responsible-tourism">Responsible tourism</Link>
+            <Link className={col} href="/blog">Travel guides</Link>
           </div>
         </div>
-        {!!pages?.length && (
-          <nav className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[13px]" aria-label="Site information">
-            {pages.map((p) => <Link key={p.slug} href={`/${p.slug}`} className="hover:text-white hover:underline">{p.title}</Link>)}
-          </nav>
-        )}
-        <div className="mt-8 flex flex-wrap justify-between gap-4 border-t border-white/15 pt-5 text-[11px] text-[#a8bcab]">
+        <nav className="mt-9 flex flex-wrap gap-x-1 gap-y-1 border-t border-white/15 pt-5 text-[12.5px]" aria-label="Legal">
+          {[...LEGAL, ...pages.map((p) => [`/${p.slug}`, p.title] as const)].map(([href, label]) => (
+            <Link key={href} href={href} className="rounded-full px-2.5 py-1 text-[#c3d6c6] transition hover:bg-white/10 hover:text-white">{label}</Link>
+          ))}
+        </nav>
+        <div className="mt-4 flex flex-wrap justify-between gap-4 text-[11px] text-[#a8bcab]">
           <span className="flex flex-wrap items-center gap-3">© {new Date().getFullYear()} Tour Companies in Kenya. <LanguageSwitcher variant="full" dark align="start" /></span>
           <span>A listing is not proof of licensing. Check with the Tourism Regulatory Authority before booking.</span>
         </div>

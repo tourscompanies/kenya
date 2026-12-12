@@ -1,13 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, BedDouble, Crown, CalendarDays, CarFront, Compass, Heart, Inbox, MapPin, MessageCircle, Plane, Search, Send, Star, Sun, Users,
+  ArrowRight, ArrowUpRight, BedDouble, Crown, CalendarDays, CarFront, Compass, Heart, Inbox, MapPin, MessageCircle, Plane, Search, Send, Sparkles, Star, Sun, Trophy, Users,
 } from "@/lib/icons";
 import { createClient } from "@/lib/supabase/server";
 import { getCategories, getCountyStats } from "@/lib/queries";
 import { getViewer } from "@/lib/viewer";
 import { countyImage } from "@/lib/fallback-images";
-import { categoryHref, formatDate, whatsappFor } from "@/lib/utils";
+import { categoryHref, formatDate, formatKes, whatsappFor } from "@/lib/utils";
+import { createPublicClient } from "@/lib/supabase/public";
+import { HeroRotator } from "@/components/dashboard/hero-rotator";
+import type { BoardRow } from "@/lib/types";
+import { PLAN_LEVEL_NAMES } from "@/lib/plans";
 import { CategoryIcon } from "@/components/site/icons";
 import { InitialsCover } from "@/components/site/initials-cover";
 import { VerifiedTick } from "@/components/site/verified-tick";
@@ -47,6 +51,9 @@ export default async function CustomerHome() {
     // Gold, Platinum and Lifetime members (and businesses featured by staff); Platinum and Lifetime come first.
     supabase.rpc("featured_members", { min_level: 2, lim: 8 }),
   ]);
+  // Current Top 100 leaders (paid bids) for the hero's bid card
+  const { data: boardData } = await createPublicClient().rpc("rank_board", { p_scope: "overall", p_slug: null, lim: 3, off: 0, p_since: null });
+  const leaders = ((boardData ?? []) as BoardRow[]).filter((r) => !r.is_sample);
   type Featured = { id: string; slug: string; name: string; tagline: string | null; logo_url: string | null; cover_url: string | null; category: string | null; location: string | null; plan_level: number };
   const featured = (featuredRes.data ?? []) as Featured[];
   const featuredBadges = await getBadges(featured.map((f) => f.id));
@@ -103,13 +110,29 @@ export default async function CustomerHome() {
               ))}
             </div>
           </div>
-          <div className="flex min-w-0 flex-col items-start justify-between gap-4 lg:items-end">
+          <div className="flex min-w-0 flex-col items-stretch justify-between gap-4 lg:w-[460px] lg:items-end">
             {weather && (
               <div className="flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 ring-1 ring-white/25 backdrop-blur">
                 <Sun className="size-8 text-[#ffd76a]" />
                 <div><p className="text-2xl font-extrabold leading-none">{weather.temp}°C</p><p className="text-xs text-white/80">{weather.label} in {weather.place}</p></div>
               </div>
             )}
+            <div className="grid w-full grid-cols-2 gap-2.5 sm:gap-3">
+              <HeroRotator
+                label="Featured"
+                icon={<Sparkles className="size-3.5" />}
+                items={featured.map((f) => ({ key: f.id, href: `/companies/${f.slug}`, title: f.name, sub: f.tagline ?? f.category, meta: [f.category, f.location].filter(Boolean).join(" · "), image: f.cover_url, logo: f.logo_url, tag: PLAN_LEVEL_NAMES[Math.min(3, f.plan_level)] }))}
+                empty={{ title: "Get featured here", text: "Gold, Platinum and Lifetime businesses rotate in this spot.", href: "/pricing", cta: "See plans" }}
+              />
+              <HeroRotator
+                label="Top 100 bids"
+                accent="gold"
+                interval={6000}
+                icon={<Trophy className="size-3.5" />}
+                items={leaders.map((r) => ({ key: r.company_id, href: `/companies/${r.slug}`, title: r.name, sub: r.tagline ?? r.category, meta: `${formatKes(r.amount)} bid · overall board`, logo: r.logo_url, tag: `#${r.place} overall` }))}
+                empty={{ title: "#1 is free to take", text: "Bid to appear here and at the top of the listings.", href: "/top-100-companies#claim", cta: "Claim #1" }}
+              />
+            </div>
             {hero && (
               <Link href={`/counties/${hero.slug}`} className="group rounded-2xl bg-[#04302a]/55 p-3 pr-4 ring-1 ring-white/20 backdrop-blur-md transition hover:bg-[#04302a]/70">
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#b9ece3]">Featured destination</p>
