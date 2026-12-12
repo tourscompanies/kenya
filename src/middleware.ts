@@ -25,6 +25,13 @@ export async function middleware(request: NextRequest) {
   const board = boardFromPath(pathname);
   if (board !== null) {
     const url = request.nextUrl.clone();
+    // Only anonymous, unfiltered reads can share a rendered ranking.
+    const session = request.cookies.getAll().some(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"));
+    if ((request.method === "GET" || request.method === "HEAD") && !session &&
+        !board.startsWith("county:") && [...searchParams.keys()].every((key) => key === "_rsc")) {
+      url.pathname = `/isr-cache/boards/${board ? board.slice(9) : "companies"}`;
+      return NextResponse.rewrite(url);
+    }
     url.pathname = "/top-companies";
     url.searchParams.delete("board");
     if (board) url.searchParams.set("board", board);
