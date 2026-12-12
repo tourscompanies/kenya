@@ -81,31 +81,31 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
         {packages.length > 0 && (
           <section>
             <SectionTitle eyebrow="Tours" title={`Tours in ${c.name}`} link={{ href: `/packages/${slug}`, label: "All tours" }} />
-            <div className="phone-rail grid gap-5 md:grid-cols-2 xl:grid-cols-3">{packages.map((p) => <PackageCard key={p.id} p={p} />)}</div>
+            <div className="phone-grid grid gap-5 md:grid-cols-2 xl:grid-cols-3">{packages.map((p) => <PackageCard key={p.id} p={p} />)}</div>
           </section>
         )}
         {companies.length > 0 && (
           <section>
             <SectionTitle eyebrow="Companies" title={`Tour companies in ${c.name}`} link={{ href: `/companies?county=${slug}`, label: "All companies" }} />
-            <div className="phone-rail grid gap-5 md:grid-cols-2 xl:grid-cols-3">{companies.map((x) => <CompanyCard key={x.id} c={x} badges={badges.get(x.id)} icon={categories.find((k) => k.slug === x.category_slug)?.icon} />)}</div>
+            <div className="phone-grid grid gap-5 md:grid-cols-2 xl:grid-cols-3">{companies.map((x) => <CompanyCard key={x.id} c={x} badges={badges.get(x.id)} icon={categories.find((k) => k.slug === x.category_slug)?.icon} />)}</div>
           </section>
         )}
         {hotels.length > 0 && (
           <section>
             <SectionTitle eyebrow="Stay" title={`Hotels & lodges in ${c.name}`} link={{ href: `/hotels/${slug}`, label: "All hotels" }} />
-            <div className="phone-rail grid gap-5 md:grid-cols-2 xl:grid-cols-3">{hotels.map((h) => <HotelCard key={h.id} h={h} />)}</div>
+            <div className="phone-grid grid gap-5 md:grid-cols-2 xl:grid-cols-3">{hotels.map((h) => <HotelCard key={h.id} h={h} />)}</div>
           </section>
         )}
         {vehicles.length > 0 && (
           <section>
             <SectionTitle eyebrow="Get around" title={`Car hire in ${c.name}`} link={{ href: `/car-hire/${slug}`, label: "All car hire" }} />
-            <div className="phone-rail grid gap-5 md:grid-cols-2 xl:grid-cols-3">{vehicles.map((v) => <VehicleCard key={v.id} v={v} />)}</div>
+            <div className="phone-grid grid gap-5 md:grid-cols-2 xl:grid-cols-3">{vehicles.map((v) => <VehicleCard key={v.id} v={v} />)}</div>
           </section>
         )}
         {experts.length > 0 && (
           <section>
             <SectionTitle eyebrow="Local knowledge" title={`Travel experts in ${c.name}`} link={{ href: `/experts?county=${slug}`, label: "All experts" }} />
-            <div className="phone-rail grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{experts.map((e) => <ExpertCard key={e.id} e={e} />)}</div>
+            <div className="phone-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{experts.map((e) => <ExpertCard key={e.id} e={e} />)}</div>
           </section>
         )}
       </div>

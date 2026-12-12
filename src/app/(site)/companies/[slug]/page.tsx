@@ -175,13 +175,13 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
 
           {packages.length > 0 && (
             <Section id="packages" eyebrow="Tours" title={`Tours by ${name}`}>
-              <div className="phone-rail grid gap-5 md:grid-cols-2">{packages.map((p) => <PackageCard key={p.id} p={p} />)}</div>
+              <div className="phone-grid grid gap-5 md:grid-cols-2">{packages.map((p) => <PackageCard key={p.id} p={p} />)}</div>
             </Section>
           )}
 
           {hotels.length > 0 && (
             <Section id="stays" eyebrow="Stays" title={`Places to stay by ${name}`}>
-              <div className="phone-rail grid gap-5 md:grid-cols-2">{hotels.map((x) => <HotelCard key={x.id} h={x} />)}</div>
+              <div className="phone-grid grid gap-5 md:grid-cols-2">{hotels.map((x) => <HotelCard key={x.id} h={x} />)}</div>
             </Section>
           )}
 
@@ -207,7 +207,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 <h2 className="text-[22px] font-bold md:text-[26px]">Similar {c.category?.name?.toLowerCase() ?? "companies"}</h2>
                 <Link href={c.category ? categoryHref(c.category.slug) : "/companies"} className="text-sm font-bold text-brand hover:underline">View all →</Link>
               </div>
-              <div className="phone-rail grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{similar.map((x) => <CompanyCard key={x.id} c={x} badges={simBadges.get(x.id)} />)}</div>
+              <div className="phone-grid grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{similar.map((x) => <CompanyCard key={x.id} c={x} badges={simBadges.get(x.id)} />)}</div>
             </section>
           )}
         </div>

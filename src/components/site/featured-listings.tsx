@@ -34,21 +34,21 @@ export async function FeaturedListings({ county, countyName, category, categoryN
         <h2 className="flex items-center gap-2.5 text-[clamp(24px,2.6vw,34px)] font-extrabold tracking-[-0.02em]"><Sparkles className="size-6 text-[#e0a100]" /> {title}</h2>
         <Link href="/pricing" className="tap whitespace-nowrap text-sm font-bold text-accent hover:underline">Get featured →</Link>
       </div>
-      <div className="phone-rail grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="phone-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {rows.map((r) => (
-          <Link key={r.id} href={`/companies/${r.slug}`} className="group overflow-hidden rounded-[20px] border border-[#f1d58a] bg-white shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-18px_#e0a100]">
-            <div className="relative h-28 bg-[linear-gradient(135deg,#064b43,#0d9482)]">
+          <Link key={r.id} href={`/companies/${r.slug}`} className="@container/card group overflow-hidden rounded-[20px] border border-[#f1d58a] bg-white shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-18px_#e0a100]">
+            <div className="relative h-28 bg-[linear-gradient(135deg,#064b43,#0d9482)] compact:h-20">
               {r.cover_url ? <Image src={r.cover_url} alt="" fill sizes="(max-width:640px) 100vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={r.name} size="sm" />}
-              <span className={cn("absolute right-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider", r.plan_level >= 3 ? "bg-[#f4b400] text-[#3d2600]" : "bg-white text-[#8a5a15]")}><Crown className="size-3" /> Featured</span>
+              <span className={cn("absolute right-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider compact:right-2 compact:top-2 compact:px-2 compact:py-0.5", r.plan_level >= 3 ? "bg-[#f4b400] text-[#3d2600]" : "bg-white text-[#8a5a15]")}><Crown className="size-3" /> Featured</span>
             </div>
-            <div className="-mt-7 px-4 pb-4">
-              <span className="relative grid size-14 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-brand-mint text-lg font-extrabold text-brand shadow">
+            <div className="-mt-7 px-4 pb-4 compact:-mt-6 compact:px-3 compact:pb-3">
+              <span className="relative grid size-14 place-items-center overflow-hidden rounded-2xl border-4 border-white compact:size-12 compact:rounded-xl compact:border-[3px] bg-brand-mint text-lg font-extrabold text-brand shadow">
                 {r.logo_url ? <Image src={r.logo_url} alt="" fill sizes="56px" className="object-cover" /> : r.name.slice(0, 1)}
               </span>
-              <strong className="mt-2 flex items-center gap-1 group-hover:text-brand"><span className="line-clamp-1">{r.name}</span>{badges.get(r.id)?.verified && <VerifiedTick size={16} />}</strong>
+              <strong className="mt-2 flex items-center gap-1 group-hover:text-brand compact:text-[14.5px] compact:leading-snug"><span className="line-clamp-1 compact:line-clamp-2">{r.name}</span>{badges.get(r.id)?.verified && <VerifiedTick size={16} />}</strong>
               {r.tagline && <p className="line-clamp-1 text-xs text-muted">{r.tagline}</p>}
-              <p className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
-                <span className="flex min-w-0 items-center gap-1"><MapPin className="size-3.5 shrink-0" /><span className="truncate">{[r.category, r.location].filter(Boolean).join(" · ")}</span></span>
+              <p className="mt-2 flex items-center justify-between gap-2 text-xs text-muted compact:flex-col compact:items-start compact:gap-0.5 compact:text-[11px]">
+                <span className="flex w-full min-w-0 items-center gap-1"><MapPin className="size-3.5 shrink-0" /><span className="truncate">{[r.category, r.location].filter(Boolean).join(" · ")}</span></span>
                 <span className="shrink-0 font-bold text-[#8a5a15]">{PLAN_LEVEL_NAMES[Math.min(3, r.plan_level)]}</span>
               </p>
             </div>

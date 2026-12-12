@@ -304,7 +304,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
         <section className="border-t border-line bg-white py-12">
           <div className="wrap">
             <SectionTitle kicker="You may also like" title="Explore other options" />
-            <div className="phone-rail grid gap-5 md:grid-cols-2 xl:grid-cols-4">{others.map((o) => <PackageCard key={o.id} p={o} />)}</div>
+            <div className="phone-grid grid gap-5 md:grid-cols-2 xl:grid-cols-4">{others.map((o) => <PackageCard key={o.id} p={o} />)}</div>
           </div>
         </section>
       )}

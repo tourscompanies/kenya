@@ -255,7 +255,7 @@ export default async function HomePage() {
       </div>
 
       <section className="pb-4 pt-10 md:pt-12" aria-label="Why use this directory">
-        <div className="wrap phone-rail phone-rail-sm grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="wrap phone-grid grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
             [
               ShieldCheck,
@@ -286,7 +286,7 @@ export default async function HomePage() {
             return (
               <div
                 key={t as string}
-                className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-[#e9ece6]"
+                className="flex flex-col items-start gap-2.5 rounded-2xl bg-white p-3.5 ring-1 ring-[#e9ece6] sm:flex-row sm:items-center sm:gap-3 sm:p-4"
               >
                 <span
                   className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone as string}`}
@@ -391,14 +391,14 @@ export default async function HomePage() {
               See all tours <ArrowRight className="size-4" />
             </span>
           </Link>
-          <div className="phone-rail grid gap-4 sm:grid-cols-3">
+          <div className="phone-grid grid gap-4 sm:grid-cols-3">
             {deals.map((p, i) => (
               <Link
                 key={p.id}
                 href={`/packages/${p.slug}`}
-                className="group flex flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_8px_26px_-16px_#0b2a1c66] ring-1 ring-[#e9ece6] transition hover:-translate-y-0.5"
+                className="@container/card group flex flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_8px_26px_-16px_#0b2a1c66] ring-1 ring-[#e9ece6] transition hover:-translate-y-0.5"
               >
-                <div className="relative h-[150px] bg-brand-mint">
+                <div className="relative h-[150px] bg-brand-mint compact:h-[104px]">
                   {!p.cover_url ? <InitialsCover name={p.title} size="sm" /> : (
                     <Image
                       src={p.cover_url}
@@ -414,13 +414,13 @@ export default async function HomePage() {
                     {p.is_sample ? "Sample offer" : "Featured"}
                   </span>
                 </div>
-                <div className="flex flex-1 flex-col p-4">
-                  <strong className="line-clamp-1">{p.title}</strong>
-                  <span className="text-xs text-muted">
+                <div className="flex flex-1 flex-col p-4 compact:p-3">
+                  <strong className="line-clamp-1 compact:line-clamp-2 compact:text-[14.5px] compact:leading-snug">{p.title}</strong>
+                  <span className="text-xs text-muted compact:mt-0.5 compact:line-clamp-1 compact:text-[11px]">
                     {durationLabel(p.duration_days, p.duration_nights)}
                     {p.destination ? ` · ${p.destination}` : ""}
                   </span>
-                  <span className="mt-2 text-lg font-extrabold text-accent">
+                  <span className="mt-2 text-lg font-extrabold text-accent compact:text-[15px]">
                     {p.price_from ? (
                       <>
                         <small className="mr-1 text-xs font-semibold text-muted">
@@ -459,7 +459,7 @@ export default async function HomePage() {
                 href: "/companies",
                 more: "View all companies",
                 content: (
-                  <div className="phone-rail grid gap-[18px] md:grid-cols-2 xl:grid-cols-3">
+                  <div className="phone-grid grid gap-[18px] md:grid-cols-2 xl:grid-cols-3">
                     {companies.map((c) => (
                       <CompanyCard
                         key={c.id}
@@ -477,7 +477,7 @@ export default async function HomePage() {
                 href: "/packages",
                 more: "View all packages",
                 content: (
-                  <div className="phone-rail grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="phone-grid grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {packages.map((p) => (
                       <PackageCard key={p.id} p={p} />
                     ))}
@@ -490,7 +490,7 @@ export default async function HomePage() {
                 href: "/hotels",
                 more: "View all hotels & lodges",
                 content: hotels.length ? (
-                  <div className="phone-rail grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="phone-grid grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {hotels.map((h) => (
                       <HotelCard key={h.id} h={h} />
                     ))}
@@ -505,7 +505,7 @@ export default async function HomePage() {
                 href: "/car-hire",
                 more: "View all car hire",
                 content: vehicles.length ? (
-                  <div className="phone-rail grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="phone-grid grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {vehicles.map((v) => (
                       <VehicleCard key={v.id} v={v} />
                     ))}
@@ -612,12 +612,12 @@ export default async function HomePage() {
               text="Safari advice, destination guides and news from across Kenya."
               link={{ href: "/blog", label: "Read the blog" }}
             />
-            <div className="phone-rail grid gap-5 md:grid-cols-3">
+            <div className="phone-grid grid gap-5 md:grid-cols-3">
               {posts.map((p) => (
                 <Link
                   key={p.slug}
                   href={`/blog/${p.slug}`}
-                  className="group overflow-hidden rounded-[20px] bg-paper ring-1 ring-[#e6ebe3] transition hover:-translate-y-0.5 hover:shadow-soft"
+                  className="@container/card group overflow-hidden rounded-[20px] bg-paper ring-1 ring-[#e6ebe3] transition hover:-translate-y-0.5 hover:shadow-soft"
                 >
                   <div className="relative aspect-[16/9] bg-brand-mint">
                     {p.cover_url ? (
@@ -626,11 +626,11 @@ export default async function HomePage() {
                       <InitialsCover name={p.title} size="sm" />
                     )}
                   </div>
-                  <div className="p-5">
-                    {p.category && <span className="text-[11px] font-bold uppercase tracking-wider text-accent">{p.category}</span>}
-                    <strong className="mt-1 line-clamp-2 block text-lg leading-snug group-hover:text-brand">{p.title}</strong>
-                    {p.excerpt && <p className="mt-2 line-clamp-2 text-sm text-muted">{p.excerpt}</p>}
-                    <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-brand">Read more <ArrowRight className="size-4" /></span>
+                  <div className="p-5 compact:p-3">
+                    {p.category && <span className="text-[11px] font-bold uppercase tracking-wider text-accent compact:line-clamp-1">{p.category}</span>}
+                    <strong className="mt-1 line-clamp-2 block text-lg leading-snug group-hover:text-brand compact:line-clamp-3 compact:text-[14.5px]">{p.title}</strong>
+                    {p.excerpt && <p className="mt-2 line-clamp-2 text-sm text-muted compact:hidden">{p.excerpt}</p>}
+                    <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-brand compact:mt-2 compact:text-[13px]">Read more <ArrowRight className="size-4" /></span>
                   </div>
                 </Link>
               ))}

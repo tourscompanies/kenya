@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Card styles for narrow cards (two per row on phones). The card root carries @container/card. */
+@custom-variant compact (@container card (width < 16rem));
+
 @theme {
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 
@@ -83,33 +86,14 @@
  * Phone swipe row: on small screens a card grid becomes one horizontal row that snaps card by card
  * (the next card peeks in to show there is more). From sm (640px) up the element's own grid classes apply.
  */
-@utility phone-rail {
+/* Phones: card sections sit two per row, like the category cards. A lone last card takes the full row. */
+@utility phone-grid {
   @media (width < 40rem) {
-    display: flex !important;
-    gap: 14px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 16px;
-    margin-inline: -16px;
-    padding: 4px 16px 14px;
-    scrollbar-width: none;
-    & > * {
-      flex: 0 0 min(82%, 320px);
-      scroll-snap-align: start;
-      min-width: 0;
-    }
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
-}
-
-/* Narrower swipe cards for small tiles (benefits, stats) */
-@utility phone-rail-sm {
-  @media (width < 40rem) {
-    & > * {
-      flex-basis: min(64%, 240px) !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    & > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
   }
 }
