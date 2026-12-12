@@ -4,6 +4,8 @@ import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PERIODS, priceFor, type Period, type PlanId } from "@/lib/plans";
+import { sendPlanActivated } from "@/lib/email";
+import { formatDate } from "@/lib/utils";
 
 export type PlanState = { ok?: boolean; message?: string; needAuth?: boolean } | undefined;
 
@@ -33,6 +35,11 @@ export async function reviewMembership(fd: FormData) {
   const { data, error } = fd.get("op") === "activate"
     ? await supabase.rpc("activate_membership", { mid: id, ref: String(fd.get("ref") ?? "").trim() || null })
     : await supabase.rpc("cancel_membership", { mid: id });
+  if (!error && data === "ok" && fd.get("op") === "activate") {
+    const { data: m } = await supabase.from("memberships").select("plan, ends_at, company:companies(name, owner:profiles!companies_owner_id_fkey(email, full_name))").eq("id", id).maybeSingle();
+    const co = m?.company as unknown as { name: string; owner: { email: string | null; full_name: string | null } | null } | null;
+    if (m && co) await sendPlanActivated(co.owner, { id, companyName: co.name, plan: String(m.plan).replace(/^./, (x) => x.toUpperCase()), until: m.ends_at ? formatDate(String(m.ends_at).slice(0, 10)) : null });
+  }
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/memberships");
   revalidatePath("/", "layout");

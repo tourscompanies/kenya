@@ -2,8 +2,9 @@
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { enquirySchema, reviewSchema, type EnquiryInput, type ReviewInput } from "@/lib/validation";
-import { sendEnquiryEmail } from "@/lib/email";
-import { formatKes, formatRange, siteUrl } from "@/lib/utils";
+import { sendEnquiryEmails } from "@/lib/email";
+import { randomUUID } from "node:crypto";
+import { formatDate, formatKes, formatRange } from "@/lib/utils";
 import type { Extra } from "@/lib/types";
 
 // Simple per-instance rate limit: 5 submissions per IP per 10 minutes.
@@ -31,7 +32,7 @@ export async function submitEnquiry(input: EnquiryInput): Promise<EnquiryResult>
   if (limited("enq:" + (await clientIp()))) return { ok: false, error: "You’ve sent several requests in a short time. Please wait a few minutes and try again." };
 
   const supabase = await createClient();
-  const { data: company } = await supabase.from("companies").select("id, name, email, is_sample").eq("id", d.companyId).eq("status", "approved").single();
+  const { data: company } = await supabase.from("companies").select("id, name, slug, email, is_sample").eq("id", d.companyId).eq("status", "approved").single();
   if (!company) return { ok: false, error: "This company isn’t accepting enquiries right now." };
   if (company.is_sample) return { ok: false, error: "This is a sample listing, so nothing is sent. Try a real listing." };
 
@@ -103,21 +104,24 @@ export async function submitEnquiry(input: EnquiryInput): Promise<EnquiryResult>
   });
   if (error) return { ok: false, error: "We couldn’t send your request. Please try again." };
 
-  const emailed = company.email
-    ? await sendEnquiryEmail({
-        to: company.email,
-        companyName: company.name,
-        packageTitle: (d.kind === "booking" ? "Booking request: " : "") + (subject ?? "General enquiry"),
-        departure,
-        name: d.name,
-        email: d.email,
-        phone: d.phone || undefined,
-        travellers,
-        travelDate: d.travelDate || undefined,
-        message: message || undefined,
-        dashboardUrl: `${siteUrl()}/dashboard/company/enquiries`,
-      })
-    : false;
+  const emailed = await sendEnquiryEmails({
+    e: {
+      companyName: company.name,
+      subject: subject ?? "General enquiry",
+      isBooking: d.kind === "booking",
+      departure,
+      travelDate: d.travelDate ? formatDate(d.travelDate) : null,
+      travellers,
+      name: d.name,
+      email: d.email,
+      phone: d.phone || null,
+      message: message || null,
+    },
+    companyEmail: company.email,
+    companySlug: company.slug,
+    signedIn: !!user,
+    enquiryKey: randomUUID(),
+  });
   return { ok: true, emailed };
 }
 

@@ -6,6 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 import { audit } from "@/lib/viewer";
 import { z } from "zod";
 import { expertSchema, partnerSchema } from "@/lib/validation";
+import { sendBidConfirmed, sendCompanyStatus } from "@/lib/email";
+import { boardPath } from "@/lib/board-url";
+import { formatKes, siteUrl } from "@/lib/utils";
 
 /** Every admin action checks its own permission server-side (RLS checks again in the database). */
 async function requireAdmin(perm: string) {
@@ -102,7 +105,7 @@ export async function applyCompanyOp(ids: string[], op: string) {
 }
 
 async function companyOp(supabase: Awaited<ReturnType<typeof createClient>>, id: string, op: string) {
-  const { data: c } = await supabase.from("companies").select("slug").eq("id", id).single();
+  const { data: c } = await supabase.from("companies").select("slug, name, status, owner:profiles!companies_owner_id_fkey(email, full_name)").eq("id", id).single();
   if (!c) return;
   if (op === "delete") {
     await supabase.from("companies").delete().eq("id", id);
@@ -116,7 +119,12 @@ async function companyOp(supabase: Awaited<ReturnType<typeof createClient>>, id:
       op === "feature" ? { featured: true } :
       op === "unfeature" ? { featured: false } : null;
     if (!patch) return;
-    await supabase.from("companies").update(patch).eq("id", id);
+    const { error } = await supabase.from("companies").update(patch).eq("id", id);
+    // Tell the owner when their listing goes live or is turned down (only on a real change)
+    if (!error && (op === "approve" || op === "reject") && c.status !== patch.status) {
+      const owner = c.owner as unknown as { email: string | null; full_name: string | null } | null;
+      await sendCompanyStatus(owner, { id, name: c.name, slug: c.slug }, op === "approve");
+    }
   }
   revalidateTag(PUBLIC_DATA);
   revalidatePath(`/companies/${c.slug}`);
@@ -166,7 +174,14 @@ export async function setBidStatus(fd: FormData) {
   const status = String(fd.get("status"));
   if (!["active", "rejected", "pending"].includes(status)) return;
   const ref = String(fd.get("paymentRef") ?? "").trim().slice(0, 80);
-  await supabase.from("rank_claims").update({ status, ...(status === "active" ? { payment_provider: "manual", payment_ref: ref || null } : {}) }).eq("id", String(fd.get("id")));
+  const id = String(fd.get("id"));
+  const { data: before } = await supabase.from("rank_claims").select("status, scope, scope_slug, amount, company:companies(name, owner:profiles!companies_owner_id_fkey(email, full_name))").eq("id", id).maybeSingle();
+  const { error } = await supabase.from("rank_claims").update({ status, ...(status === "active" ? { payment_provider: "manual", payment_ref: ref || null } : {}) }).eq("id", id);
+  if (!error && status === "active" && before && before.status !== "active") {
+    const co = before.company as unknown as { name: string; owner: { email: string | null; full_name: string | null } | null } | null;
+    const board = before.scope === "overall" ? "overall board" : before.scope === "category" ? `${before.scope_slug?.replace(/-/g, " ")} board` : `${before.scope_slug?.replace(/-/g, " ")} County board`;
+    if (co) await sendBidConfirmed(co.owner, { id, companyName: co.name, board, amount: formatKes(Number(before.amount)), boardUrl: `${siteUrl()}${boardPath(before.scope === "overall" ? "" : `${before.scope}:${before.scope_slug}`)}` });
+  }
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/bids");
   revalidatePath("/top-companies");

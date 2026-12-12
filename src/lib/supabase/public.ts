@@ -18,3 +18,11 @@ export function createPublicClient() {
     },
   });
 }
+
+/** Anonymous client with no caching, for the few public writes (e.g. newsletter unsubscribe). */
+export function createAnonClient() {
+  return createSupabase(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
+  });
+}

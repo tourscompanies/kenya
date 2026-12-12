@@ -64,6 +64,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     g("System", [
       can("users.manage") && { href: "/admin/users", label: "All users", icon: "user", exact: true },
       can("staff.manage") && { href: "/admin/staff", label: "Staff & roles", icon: "shield" },
+      can("settings.manage") && { href: "/admin/emails", label: "Emails", icon: "mail" },
     ]),
   ].filter((x) => x.items.length);
   const roleName = v.adminRole?.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase()) ?? "Staff";

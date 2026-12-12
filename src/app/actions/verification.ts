@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { VERIFICATION_PRICE } from "@/lib/plans";
 import { inPreview } from "@/lib/preview";
+import { sendVerificationResult } from "@/lib/email";
+import { formatDate } from "@/lib/utils";
 
 export type VerifyState = { ok?: boolean; message?: string } | undefined;
 
@@ -37,6 +39,13 @@ export async function reviewVerification(fd: FormData) {
   const { data, error } = await supabase.rpc("review_verification", {
     vid: String(fd.get("id")), approve, ref: String(fd.get("ref") ?? "").trim() || null, note: String(fd.get("note") ?? "").trim() || null,
   });
+  if (!error && data === "ok") {
+    const vid = String(fd.get("id"));
+    const { data: v } = await supabase.from("verifications").select("valid_until, review_note, company:companies(name, slug, verified_until, owner:profiles!companies_owner_id_fkey(email, full_name))").eq("id", vid).maybeSingle();
+    const co = v?.company as unknown as { name: string; slug: string; verified_until: string | null; owner: { email: string | null; full_name: string | null } | null } | null;
+    const until = v?.valid_until ?? co?.verified_until ?? null;
+    if (v && co) await sendVerificationResult(co.owner, { id: vid, companyName: co.name, slug: co.slug, approved: approve, until: until ? formatDate(String(until).slice(0, 10)) : null, note: v.review_note ?? null });
+  }
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/admin/verifications");
   revalidatePath("/", "layout");

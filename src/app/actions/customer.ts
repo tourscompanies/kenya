@@ -3,6 +3,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { sendNewsletterWelcome } from "@/lib/email";
 
 const KINDS = { package: "package_id", company: "company_id", hotel: "hotel_id", vehicle: "vehicle_id" } as const;
 export type FavKind = keyof typeof KINDS;
@@ -44,6 +45,7 @@ export async function subscribeNewsletter(_: NewsletterState, fd: FormData): Pro
   const { error } = await supabase.from("newsletter_subscribers").insert({ email: email.data, consent: true, status: "subscribed", source: String(fd.get("source") ?? "footer").slice(0, 40) });
   // A repeat sign-up hits the unique email index; treat it as success without revealing whether the address exists.
   if (error && error.code !== "23505") return { error: "We couldn’t sign you up. Please try again." };
+  if (!error) await sendNewsletterWelcome(email.data);
   return { ok: true };
 }
 
