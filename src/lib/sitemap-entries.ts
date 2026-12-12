@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { unstable_cache } from "next/cache";
+import { SITEMAP_GROUPS, type SitemapGroup } from "@/lib/sitemap-groups";
 import { createClient as createSb } from "@supabase/supabase-js";
 import { siteUrl } from "@/lib/utils";
 import { boardPath } from "@/lib/board-url";
@@ -21,7 +23,7 @@ async function allRows<T>(fetchPage: (from: number, to: number) => PromiseLike<{
   }
 }
 
-export async function sitemapEntries(): Promise<MetadataRoute.Sitemap> {
+async function loadSitemapGroups(): Promise<Record<SitemapGroup, MetadataRoute.Sitemap>> {
   const base = siteUrl();
   const sb = createSb(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
   const [companies, packages, hotels, vehicles, categories, pages, posts, counties] = await Promise.all([
@@ -49,34 +51,62 @@ export async function sitemapEntries(): Promise<MetadataRoute.Sitemap> {
   type Row = { slug: string; updated_at?: string | null; cover_url?: string | null };
   const rows = <T extends Row>(r: { data: T[] | null }) => r.data ?? [];
 
-  return [
+  const groups: Record<SitemapGroup, MetadataRoute.Sitemap> = {
+    static: [
     { url: `${base}/`, changeFrequency: "daily", priority: 1 },
-    { url: `${base}/companies`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/packages`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/hotels`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/car-hire`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/counties`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/experts`, changeFrequency: "weekly", priority: 0.6 },
-    { url: `${base}/blog`, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${base}/top-100-companies`, changeFrequency: "daily", priority: 0.8 },
     { url: `${base}/contact-us`, changeFrequency: "yearly", priority: 0.4 },
     ...["/for-businesses", "/get-listed", "/pricing", "/partners", "/plan-safari"].map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" as const, priority: 0.5 })),
-    // Category pages and their Top 100 boards
+    ],
+    categories: [
     ...(categories.data ?? []).map((c) => ({ url: `${base}/${c.slug}-in-kenya`, changeFrequency: "weekly" as const, priority: 0.85 })),
-    ...(categories.data ?? []).map((c) => ({ url: `${base}/top-100-${c.slug}`, changeFrequency: "daily" as const, priority: 0.6 })),
-    // Counties, and county lists only where there is something to list
+    ],
+    counties: [
+    { url: `${base}/counties`, changeFrequency: "weekly", priority: 0.8 },
     ...cs.map((c) => ({ url: `${base}/counties/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.75, ...img(c.image_url) })),
-    ...cs.filter((c) => c.companies > 0).map((c) => ({ url: `${base}${boardPath(`county:${c.slug}`)}`, changeFrequency: "daily" as const, priority: 0.5 })),
+    ],
+    hotels: [
+    { url: `${base}/hotels`, changeFrequency: "daily", priority: 0.9 },
     ...cs.filter((c) => c.hotels > 0).map((c) => ({ url: `${base}/hotels/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.75 })),
-    ...cs.filter((c) => c.vehicles > 0).map((c) => ({ url: `${base}/car-hire/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
-    ...cs.filter((c) => c.tours > 0).map((c) => ({ url: `${base}/packages/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.75 })),
-    // Content
-    ...(pages.data ?? []).filter((p) => p.slug !== "contact-us").map((p) => ({ url: `${base}/${p.slug}`, lastModified: p.updated_at, changeFrequency: "monthly" as const, priority: 0.5, ...img(p.cover_url) })),
-    ...(posts.data ?? []).map((p) => ({ url: `${base}/blog/${p.slug}`, lastModified: p.updated_at ?? p.published_at, changeFrequency: "monthly" as const, priority: 0.65, ...img(p.cover_url) })),
-    // Listings
-    ...(companies.data ?? []).map((c) => ({ url: `${base}/companies/${c.slug}`, lastModified: c.updated_at, changeFrequency: "weekly" as const, priority: 0.8, ...img(c.cover_url, c.logo_url) })),
-    ...rows(packages).map((p) => ({ url: `${base}/packages/${p.slug}`, lastModified: p.updated_at ?? undefined, changeFrequency: "weekly" as const, priority: 0.8, ...img(p.cover_url) })),
     ...rows(hotels).map((h) => ({ url: `${base}/hotels/${h.slug}`, lastModified: h.updated_at ?? undefined, changeFrequency: "weekly" as const, priority: 0.75, ...img(h.cover_url) })),
+    ],
+    "car-hire": [
+    { url: `${base}/car-hire`, changeFrequency: "daily", priority: 0.9 },
+    ...cs.filter((c) => c.vehicles > 0).map((c) => ({ url: `${base}/car-hire/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...rows(vehicles).map((v) => ({ url: `${base}/car-hire/${v.slug}`, lastModified: v.updated_at ?? undefined, changeFrequency: "weekly" as const, priority: 0.65, ...img(v.cover_url) })),
-  ];
+    ],
+    packages: [
+    { url: `${base}/packages`, changeFrequency: "daily", priority: 0.9 },
+    ...cs.filter((c) => c.tours > 0).map((c) => ({ url: `${base}/packages/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.75 })),
+    ...rows(packages).map((p) => ({ url: `${base}/packages/${p.slug}`, lastModified: p.updated_at ?? undefined, changeFrequency: "weekly" as const, priority: 0.8, ...img(p.cover_url) })),
+    ],
+    "top-100": [
+    { url: `${base}/top-100-companies`, changeFrequency: "daily", priority: 0.8 },
+    ...(categories.data ?? []).map((c) => ({ url: `${base}/top-100-${c.slug}`, changeFrequency: "daily" as const, priority: 0.6 })),
+    ...cs.filter((c) => c.companies > 0).map((c) => ({ url: `${base}${boardPath(`county:${c.slug}`)}`, changeFrequency: "daily" as const, priority: 0.5 })),
+    ],
+    pages: [
+    ...(pages.data ?? []).filter((p) => p.slug !== "contact-us").map((p) => ({ url: `${base}/${p.slug}`, lastModified: p.updated_at, changeFrequency: "monthly" as const, priority: 0.5, ...img(p.cover_url) })),
+    ],
+    blog: [
+    { url: `${base}/blog`, changeFrequency: "weekly", priority: 0.7 },
+    ...(posts.data ?? []).map((p) => ({ url: `${base}/blog/${p.slug}`, lastModified: p.updated_at ?? p.published_at, changeFrequency: "monthly" as const, priority: 0.65, ...img(p.cover_url) })),
+    ],
+    companies: [
+    { url: `${base}/companies`, changeFrequency: "daily", priority: 0.9 },
+    ...(companies.data ?? []).map((c) => ({ url: `${base}/companies/${c.slug}`, lastModified: c.updated_at, changeFrequency: "weekly" as const, priority: 0.8, ...img(c.cover_url, c.logo_url) })),
+    ],
+  };
+  // Ensure that a canonical URL occurs in only one child sitemap.
+  const seen = new Set<string>();
+  for (const group of SITEMAP_GROUPS) {
+    groups[group] = groups[group].filter((entry) => {
+      if (seen.has(entry.url)) return false;
+      seen.add(entry.url);
+      return true;
+    });
+  }
+  return groups;
 }
+
+export const sitemapGroups = unstable_cache(loadSitemapGroups, ["sitemap-groups-v1"], { revalidate: 3600 });
