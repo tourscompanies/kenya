@@ -1,8 +1,9 @@
 "use client";
-import { useActionState } from "react";
+import { useState, useRef, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { locationGroups } from "@/lib/locations";
 import { Button } from "@/components/ui/button";
-import { saveCompany } from "@/app/actions/dashboard";
+import type { FormState } from "@/app/actions/dashboard";
 import { AreaField, FormNotice, ImageUpload, SelectField, TextField } from "./fields";
 import type { Category, Location } from "@/lib/types";
 import { RichEditor } from "@/components/editor/rich-editor";
@@ -15,9 +16,36 @@ export type CompanyValues = {
 };
 
 export function CompanyForm({ c, categories, locations, userId, defaultEmail, admin }: { c: CompanyValues | null; categories: Category[]; locations: Location[]; userId: string; defaultEmail: string; admin?: { companyId?: string } }) {
-  const [state, action, pending] = useActionState(saveCompany, undefined);
+  const [state, setState] = useState<FormState>(undefined);
+  const [pending, setPending] = useState(false);
+  const [uploads, setUploads] = useState<Record<string, boolean>>({});
+  const uploading = Object.values(uploads).some(Boolean);
+  const saving = useRef(false);
+  const router = useRouter();
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (saving.current || uploading) return;
+    saving.current = true;
+    setPending(true);
+    setState(undefined);
+    const body = Object.fromEntries(Array.from(new FormData(e.currentTarget).entries()).filter(([, value]) => typeof value === "string"));
+    try {
+      const response = await fetch("/api/company/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const result: FormState = await response.json();
+      setState(result);
+      if (result?.ok) {
+        if (result.redirectTo) router.push(result.redirectTo);
+        else router.refresh();
+      }
+    } catch {
+      setState({ message: "Unable to save right now. Your edits remain in the form. Please try again." });
+    } finally {
+      saving.current = false;
+      setPending(false);
+    }
+  }
   return (
-    <form action={action} className="grid gap-6 xl:grid-cols-[1fr_340px]">
+    <form onSubmit={submit} className="grid gap-6 xl:grid-cols-[1fr_340px]">
       {admin && <input type="hidden" name="adminMode" value="1" />}
       {admin?.companyId && <input type="hidden" name="adminCompanyId" value={admin.companyId} />}
       <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">
@@ -48,10 +76,10 @@ export function CompanyForm({ c, categories, locations, userId, defaultEmail, ad
       </div>
       <div className="space-y-5">
         <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">
-          <ImageUpload name="logoUrl" label="Logo" userId={userId} defaultValue={c?.logo_url} aspect="aspect-square max-w-[160px]" />
-          <ImageUpload name="coverUrl" label="Cover photo" userId={userId} defaultValue={c?.cover_url} />
+          <ImageUpload name="logoUrl" label="Logo" userId={userId} defaultValue={c?.logo_url} aspect="aspect-square max-w-[160px]" onBusyChange={(busy) => setUploads((v) => ({ ...v, logo: busy }))} />
+          <ImageUpload name="coverUrl" label="Cover photo" userId={userId} defaultValue={c?.cover_url} onBusyChange={(busy) => setUploads((v) => ({ ...v, cover: busy }))} />
         </div>
-        <Button type="submit" className="w-full" disabled={pending}>{pending ? "Saving…" : c ? "Save profile" : "Create profile"}</Button>
+        <Button type="submit" className="w-full" disabled={pending || uploading}>{uploading ? "Uploading images…" : pending ? "Saving…" : c ? "Save profile" : "Create profile"}</Button>
       </div>
     </form>
   );
