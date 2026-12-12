@@ -90,6 +90,8 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
   const heading = boardHeading(b, categories, counties);
   if (!heading) notFound();
   const { rows, badges } = ranking;
+  const { data: creditRows } = rows.length ? await pub.rpc("rank_credit_totals", { p_scope: b.scope, p_slug: b.slug ?? null, p_ids: rows.map(r => r.company_id), p_since: today ? nairobiMidnight : null }) : { data: [] };
+  const credits = new Map(((creditRows ?? []) as { company_id: string; credit: number }[]).map(r => [r.company_id, Number(r.credit)]));
   const total = rows[0]?.total ?? 0;
   const editorial = (editorialRes.data ?? []) as { id: string; name: string; slug: string; logo_url: string | null; place: number }[];
   const activity = (activityRes.data ?? []) as { company_name: string; company_slug: string; scope: string; scope_slug: string | null; amount: number; confirmed_at: string }[];
@@ -144,7 +146,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
             <section className="mb-8 rounded-2xl border border-line bg-white p-5 sm:p-6" aria-label="Editorial Top 100">
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div><h2 className="text-xl font-extrabold">Top 100 · Editorial selection</h2><p className="mt-1 text-sm text-muted">Manually arranged by the directory team. This is not the paid ranking or a quality endorsement.</p></div>
-                <a href="#claim" className="rounded-lg border border-line px-3 py-2 text-xs font-bold text-brand">View paid rankings ↓</a>
+                <a href="#claim" className="rounded-lg border border-line px-3 py-2 text-xs font-bold text-brand">View sponsored rankings ↓</a>
               </div>
               <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {editorial.map((r) => <li key={r.id} className="flex min-w-0 items-center gap-3 rounded-xl border border-line p-3">
@@ -155,7 +157,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
               </ol>
             </section>
           )}
-          {editorial.length > 0 && <h2 className="mb-3 text-center text-lg font-extrabold">Paid rankings · confirmed bids</h2>}
+          {editorial.length > 0 && <h2 className="mb-3 text-center text-lg font-extrabold">Sponsored rankings · bids and ranking credits</h2>}
           <ClaimBar
             key={`${boardParam}-${target}-${today}`}
             board={boardParam} boardLabel={boardLabel} targetPlace={target} suggested={suggested} myTotal={myTotal}
@@ -164,7 +166,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
             countyOptions={counties.map((c) => ({ value: `county:${c.slug}`, label: `${c.name} County page` }))}
           />
           <p className="mx-auto mt-5 max-w-[760px] text-center text-xs text-muted">
-            Winners appear as <strong>Sponsored</strong> at the top of the {b.scope === "county" ? "county page" : b.scope === "category" ? "category listings" : "homepage"}. {today ? "Showing bids confirmed today." : "Ranks are the total of confirmed bids."} {boardLabel} · {total} {total === 1 ? "company" : "companies"}.
+            Winners appear as <strong>Sponsored</strong> at the top of the {b.scope === "county" ? "county page" : b.scope === "category" ? "category listings" : "homepage"}. {today ? "Showing confirmed bids and staff credits recorded today." : "Ranks combine confirmed paid bids and complimentary staff ranking credits. Credits are not payments."} {boardLabel} · {total} {total === 1 ? "company" : "companies"}.
           </p>
         </div>
       </section>
@@ -188,6 +190,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
                       <h3 className="mt-3 text-lg font-extrabold"><Link href={`/companies/${r.slug}`} className="hover:underline">{r.name}</Link>{badges.get(r.company_id)?.verified && <VerifiedTick size={18} className="ml-1 -mt-0.5" />}</h3>
                       <p className="line-clamp-2 text-sm text-muted">{r.tagline}</p>
                       <p className="mt-3 text-2xl font-extrabold text-brand">{formatKes(r.amount)}</p>
+                      <p className="text-[11px] text-muted">Ranking value{credits.has(r.company_id) ? ` · ${formatKes(credits.get(r.company_id)!)} staff credit` : ""}</p>
                       <p className="text-xs text-muted">{r.category ?? ""}{r.location ? ` · ${r.location}` : ""}</p>
                       {r.is_sample && <span className="mt-2 inline-block rounded bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-[#b83300]">Sample</span>}
                       <Link href={boardHref(boardParam, { claim: r.place }, "claim")} className="mt-4 flex min-h-10 items-center justify-center rounded-[9px] border border-brand px-2 text-center text-xs font-bold text-brand hover:bg-brand-mint">
@@ -209,7 +212,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
                       <p className="truncate text-xs text-muted">{r.tagline}</p>
                       <p className="flex items-center gap-1 text-[11px] text-muted"><MapPin className="size-3" /> {r.location ?? "Kenya"} · {r.category} · {ago(r.last_claim)}</p>
                     </div>
-                    <strong className="text-lg text-brand">{formatKes(r.amount)}</strong>
+                    <div><strong className="text-lg text-brand">{formatKes(r.amount)}</strong><p className="text-[11px] text-muted">Ranking value{credits.has(r.company_id) ? ` · ${formatKes(credits.get(r.company_id)!)} staff credit` : ""}</p></div>
                     <Link href={boardHref(boardParam, { claim: r.place }, "claim")} className="rounded-[9px] border border-line px-3 py-2 text-xs font-bold hover:border-brand hover:text-brand">
                       Claim for {formatKes(r.amount + 1)}
                     </Link>
@@ -228,7 +231,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
         </div>
         <aside className="space-y-5">
           <section className="rounded-2xl border border-line bg-white p-5">
-            <h2 className="mb-3 font-extrabold">Latest activity</h2>
+            <h2 className="mb-3 font-extrabold">Latest paid activity</h2>
             {activity.length ? (
               <ul className="space-y-3 text-sm">
                 {activity.map((a, i) => (
@@ -244,10 +247,10 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
             <h2 className="mb-2 font-extrabold">The rules</h2>
             <ul className="list-disc space-y-1.5 pl-4 text-muted">
               <li>Only approved companies can bid.</li>
-              <li>Your rank on a board is the total of your confirmed bids there.</li>
+              <li>Your rank is the combined value of confirmed paid bids and any complimentary staff ranking credits. Credits are not customer payments.</li>
               <li>Equal totals: the company that got there first ranks higher.</li>
               <li>Bids are not refunded when another company outbids you.</li>
-              <li>A rank is paid placement, not a recommendation. Always check a company’s tourism licence before booking.</li>
+              <li>A rank is promotional placement, not a recommendation. Always check a company’s tourism licence before booking.</li>
             </ul>
           </section>
           <section className="rounded-2xl border border-line bg-white p-5">

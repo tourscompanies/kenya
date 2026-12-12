@@ -27,7 +27,7 @@ export default async function AdminEditCompany({ params, searchParams }: { param
     supabase.rpc("plan_level", { cid: c.id }),
     supabase.from("badges").select("id, name, color").order("sort"),
     supabase.from("company_badges").select("badge_id").eq("company_id", c.id),
-    supabase.from("rank_claims").select("scope, scope_slug, complimentary").eq("company_id", c.id).eq("status", "active"),
+    supabase.from("rank_claims").select("id, scope, scope_slug, complimentary, amount, payment_provider").eq("company_id", c.id).eq("status", "active"),
     supabase.from("categories").select("slug, name").order("sort"),
     supabase.from("counties").select("slug, name").order("name"),
   ]);
@@ -58,7 +58,7 @@ export default async function AdminEditCompany({ params, searchParams }: { param
         </div>
       </Panel>
       {(can.feature || can.badges || can.verify) && (
-        <PromotePanel id={c.id} can={can} plan={Number(lvl.data ?? 0)} verifiedUntil={c.verified_until ?? null} boards={boards} places={[...placeMap.values()]}
+        <PromotePanel id={c.id} can={can} plan={Number(lvl.data ?? 0)} verifiedUntil={c.verified_until ?? null} boards={boards} places={[...placeMap.values()]} credits={(places.data ?? []).filter(r => r.complimentary && r.payment_provider === "complimentary").map(r => ({ id: r.id, amount: Number(r.amount), board: r.scope === "overall" ? "Overall" : boardName.get(`${r.scope}:${r.scope_slug}`) ?? `${r.scope}:${r.scope_slug}` }))}
           badges={(allBadges.data ?? []).map((b) => ({ ...b, has: have.has(b.id) }))} />
       )}
       <CompanyForm c={{ ...c, lat: coords?.[0]?.lat ?? null, lng: coords?.[0]?.lng ?? null }} categories={categories} locations={locations} userId={user!.id} defaultEmail="" admin={{ companyId: c.id }} />

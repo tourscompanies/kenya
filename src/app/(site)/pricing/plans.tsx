@@ -66,7 +66,7 @@ export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: bool
                 : <button disabled={pending || isCurrent} className={cta}>{pending && chosen === p.id && <Loader2 className="size-4 animate-spin" />}{isCurrent ? "Current plan" : `Choose ${p.name}`}</button>}
               </form>
               <div className={cn("my-5 border-t", dark ? "border-white/15" : "border-[#e5ebe6]")} />
-              <p className={cn("mb-3 text-[11px] font-extrabold uppercase tracking-wider", dark ? "text-[#e8c67e]" : "text-[#314b3e]")}>What's included</p>
+              <p className={cn("mb-3 text-[11px] font-extrabold uppercase tracking-wider", dark ? "text-[#e8c67e]" : "text-[#314b3e]")}>What’s included</p>
               <ul className="space-y-3 text-xs leading-relaxed">
                 {p.features.map((f) => <li key={f} className="flex items-start gap-2"><span className={cn("grid size-4 shrink-0 place-items-center rounded-full", dark ? "bg-white/10 text-[#e8c67e]" : gold ? "bg-[#f7e7bd] text-[#8a641d]" : "bg-[#e6f3eb] text-[#146348]")}><Check className="size-3" /></span>{f}</li>)}
                 {p.missing?.map((f) => <li key={f} className="flex gap-2 text-muted"><X className="mt-0.5 size-4 shrink-0 text-[#9caea2]" />{f}</li>)}
