@@ -43,7 +43,7 @@ export function CompanyCard({ c, icon, badges }: { c: CompanyResult; icon?: stri
         </h3>
         {badges && (badges.plan >= 2 || badges.custom.length > 0) && (
           <div className="relative z-10 mt-1.5 flex flex-wrap gap-1 compact:hidden">
-            {badges.plan >= 2 && <PlanBadge level={badges.plan} />}
+            {badges.plan >= 1 && <PlanBadge level={badges.plan} />}
             {badges.custom.slice(0, 3).map((b) => <CustomBadge key={b.slug} b={b} />)}
           </div>
         )}
