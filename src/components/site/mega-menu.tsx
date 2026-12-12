@@ -76,7 +76,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
             <p className={head}>Tours by county</p>
             {popular.slice(0, 6).map((c) => <Link key={c.slug} href={`/packages/${c.slug}`} className={linkCls}>{flag(c)}{c.name}</Link>)}
           </div>
-          <Promo title="Top tours this week" text="Featured packages picked by our team. Prices are set by each company." href="/packages" cta="See tours" />
+          <Promo title="Need a custom safari?" text="Tell us where you want to go, when you can travel and your budget." href="/plan-safari" cta="Plan a safari" />
         </div>
       ),
     },

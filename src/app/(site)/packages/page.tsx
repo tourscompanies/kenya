@@ -85,7 +85,8 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
   return (
     <>
       <JsonLd data={[webPageLd("CollectionPage", listHref("/packages", { county: sp.county }), `Travel packages ${locName ? `in ${locName}` : "in Kenya"}`), itemListLd(`Travel packages ${locName ? `in ${locName}` : "in Kenya"}`, packages.filter((p) => !p.is_sample).map((p) => ({ url: `/packages/${p.slug}`, name: p.title, image: p.cover_url })))]} />
-      <PageHero crumb={countyName ? [{ href: "/packages", label: "Travel packages" }, { label: `${countyName} County` }] : [{ label: "Travel packages" }]} title={`Travel packages ${locName ? `in ${locName}` : "in Kenya"}`} text="Browse itineraries from different tour companies and travel agencies. Compare destinations, prices and inclusions before making an enquiry."  />
+      <PageHero crumb={countyName ? [{ href: "/packages", label: "Travel packages" }, { label: `${countyName} County` }] : [{ label: "Travel packages" }]} title={`Travel packages ${locName ? `in ${locName}` : "in Kenya"}`} text="Browse itineraries from different tour companies and travel agencies. Compare destinations, prices and inclusions before making an enquiry." />
+      <div className="wrap mt-5 flex flex-col items-start justify-between gap-3 rounded-2xl border border-brand/15 bg-brand-mint px-5 py-4 sm:flex-row sm:items-center"><div><p className="font-extrabold">Need help shaping your trip?</p><p className="text-sm text-muted">Share your dates, interests and budget to get help finding a suitable tour company.</p></div><Link href="/plan-safari" className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-[#0b7b6c]">Plan a safari <span aria-hidden>→</span></Link></div>
 
       <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
