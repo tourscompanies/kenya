@@ -95,6 +95,18 @@ export async function applyCompanyOp(ids: string[], op: string) {
   const perm = companyOpPerm[op];
   if (!perm || !ids.length || ids.length > 200) return { ok: false, message: "Nothing to do." };
   const supabase = await requireAdmin(perm);
+  if (op === "feature" || op === "unfeature") {
+    const wanted = op === "feature";
+    const { data, error } = await supabase.from("companies").update({ featured: wanted }).in("id", ids).eq("status", "approved").select("id, slug, featured");
+    if (error) { console.error("Company featured update failed", error.code); return { ok: false, message: "Could not update featured placement." }; }
+    const changed = (data ?? []).filter((c) => c.featured === wanted);
+    await audit(`company.${op}`, "companies", null, { ids: changed.map((c) => c.id) });
+    revalidateTag(PUBLIC_DATA);
+    revalidatePath("/", "layout");
+    revalidatePath("/admin", "layout");
+    const all = changed.length === new Set(ids).size;
+    return { ok: all, message: wanted ? `${changed.length} approved companies marked Featured. Homepage and matching category/county sections will show them subject to available positions and saved ordering.` : `${changed.length} companies unfeatured. Paid-plan eligibility or manually saved board selections may still show them.` };
+  }
   for (const id of ids) await companyOp(supabase, id, op);
   await audit(`company.${op}`, "companies", ids.length === 1 ? ids[0] : null, { ids });
   revalidateTag(PUBLIC_DATA);
