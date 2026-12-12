@@ -6,7 +6,7 @@ import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
 import {
   Bold, Code, Heading2, Heading3, ImagePlus, Italic, Link2, Link2Off, List, ListOrdered, Loader2, Minus, Pilcrow, Quote, Redo2, Strikethrough, Underline, Undo2,
-} from "lucide-react";
+} from "@/lib/icons";
 import { Label } from "@/components/ui/label";
 import { uploadImage } from "@/lib/upload-image";
 import { cn } from "@/lib/utils";

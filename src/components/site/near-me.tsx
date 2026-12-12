@@ -1,7 +1,7 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { LocateFixed } from "lucide-react";
+import { LocateFixed } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 
 export function NearMeButton() {

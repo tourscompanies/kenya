@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 /** Filters stay open beside results on large screens and collapse behind a button on phones. */

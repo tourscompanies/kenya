@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Building2, Compass } from "lucide-react";
+import { ArrowRight, Building2, Compass } from "@/lib/icons";
 import { LoginForm } from "@/components/site/auth-forms";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };

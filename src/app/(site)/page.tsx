@@ -11,7 +11,7 @@ import {
   Plane,
   ShieldCheck,
   Sparkles,
-} from "lucide-react";
+} from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { FeaturedListings } from "@/components/site/featured-listings";
 import { SponsoredTop } from "@/components/site/sponsored-top";

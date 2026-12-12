@@ -1,5 +1,5 @@
 "use client";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/lib/icons";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import { cn } from "@/lib/utils";
 

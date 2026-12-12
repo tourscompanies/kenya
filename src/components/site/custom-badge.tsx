@@ -1,4 +1,4 @@
-import { Award, Crown, Flame, Gem, Heart, Leaf, Map, Medal, Mountain, ShieldCheck, Sparkles, Star, Sun, ThumbsUp, Users, Zap, type LucideIcon } from "lucide-react";
+import { Award, Crown, Flame, Gem, Heart, Leaf, Map, Medal, Mountain, ShieldCheck, Sparkles, Star, Sun, ThumbsUp, Users, Zap, type LucideIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 export const BADGE_ICONS: Record<string, LucideIcon> = {

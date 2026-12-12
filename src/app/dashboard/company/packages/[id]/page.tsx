@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { PackageForm, type PackageValues } from "@/components/dashboard/package-form";

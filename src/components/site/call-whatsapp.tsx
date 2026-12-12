@@ -1,4 +1,4 @@
-import { Phone } from "lucide-react";
+import { Phone } from "@/lib/icons";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import { whatsappFor } from "@/lib/utils";
 import { cn } from "@/lib/utils";

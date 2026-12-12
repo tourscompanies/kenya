@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Images, Play, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Images, Play, X } from "@/lib/icons";
 import { InitialsCover } from "@/components/site/initials-cover";
 
 /** Full-width photo banner with the title over it, a fact strip with two thumbnails, and a photo viewer. */

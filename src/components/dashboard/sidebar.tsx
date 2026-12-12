@@ -6,7 +6,7 @@ import {
   Award, Globe,
   BarChart3, BedDouble, Building2, CalendarDays, CarFront, ChevronDown, ChevronsLeft, Gauge, Handshake, Heart, History, Inbox, LayoutGrid,
   FileText, Mail, Map, MessageSquareQuote, Newspaper, Package, ShieldCheck, Star, Trophy, UserRound, Users, X, type LucideIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 import { Logo } from "@/components/site/logo";
 import { cn } from "@/lib/utils";
 

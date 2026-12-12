@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft, Trash2 } from "@/lib/icons";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { EnquiryForm, type EnquiryRow } from "@/components/dashboard/enquiry-form";
 import { ConfirmSubmit } from "@/components/dashboard/confirm-submit";

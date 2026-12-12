@@ -3,7 +3,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef, type RowSelectionState, type VisibilityState } from "@tanstack/react-table";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { ChevronDown, ChevronRight, Columns3, Loader2, RefreshCw, Trash2, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Columns3, Loader2, RefreshCw, Trash2, X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 /** `group` puts the action inside a named menu; actions without a group show as quick buttons. */

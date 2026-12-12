@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Trash2, X } from "lucide-react";
+import { Loader2, Trash2, X } from "@/lib/icons";
 import { bulkAdmin } from "@/app/actions/bulk";
 import { cn } from "@/lib/utils";
 

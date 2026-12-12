@@ -1,6 +1,6 @@
 import { requirePerm } from "@/lib/viewer";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageTitle, Panel } from "@/components/dashboard/shell";

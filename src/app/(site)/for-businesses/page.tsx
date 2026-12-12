@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CalendarDays, Inbox, MapPinned, Search, Store } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarDays, Inbox, MapPinned, Search, Store } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {

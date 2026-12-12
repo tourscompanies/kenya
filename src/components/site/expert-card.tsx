@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { Mail, MapPin, Phone, UserRound } from "@/lib/icons";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import type { Expert } from "@/lib/types";
 import { waLink } from "@/lib/utils";

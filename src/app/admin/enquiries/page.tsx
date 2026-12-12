@@ -3,7 +3,7 @@ import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { Pagination } from "@/components/dashboard/pagination";
 import { Badge } from "@/components/ui/badge";
 import { createClient } from "@/lib/supabase/server";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { ConfirmSubmit } from "@/components/dashboard/confirm-submit";
 import { StatusSelect } from "@/components/dashboard/enquiry-status";

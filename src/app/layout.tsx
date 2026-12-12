@@ -3,6 +3,7 @@ import Script from "next/script";
 import localFont from "next/font/local";
 import { siteUrl } from "@/lib/utils";
 import "./globals.css";
+import { TranslateLoader } from "@/components/site/translate-loader";
 
 // Poppins (SIL Open Font License), self-hosted so builds never depend on Google Fonts.
 const poppins = localFont({
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-KE" className={poppins.variable}>
       <body className="font-sans text-[15px] leading-relaxed antialiased">
         {children}
+        <TranslateLoader />
         {ga && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga}`} strategy="afterInteractive" />

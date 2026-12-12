@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { BadgeCheck, MessageCircle, ShieldCheck, Trophy } from "lucide-react";
+import { BadgeCheck, MessageCircle, ShieldCheck, Trophy } from "@/lib/icons";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { createPublicClient } from "@/lib/supabase/public";
 import { HeaderAccount } from "./header-account";
 import { getCategories, getCountyStats } from "@/lib/queries";
 import { MegaMenu } from "./mega-menu";
+import { LanguageSwitcher } from "@/components/site/language-switcher";
 
 export const navLinks = [
   { href: "/companies", label: "Tour Companies" },
@@ -29,11 +30,12 @@ export async function Header() {
             <span className="flex items-center gap-1.5"><MessageCircle className="size-3.5" /> Enquire directly with operators</span>
             <span className="hidden items-center gap-1.5 lg:flex"><ShieldCheck className="size-3.5" /> Licence information before you book</span>
           </span>
-          <span className="flex gap-5">
+          <span className="flex items-center gap-5">
             <Link href="/#guide" className="hover:underline">Travel help</Link>
             <Link href="/for-businesses" className="hover:underline">For businesses</Link>
             <Link href="/partners" className="hover:underline">Partners</Link>
             <a href="https://www.tra.go.ke/" target="_blank" rel="noopener" className="hover:underline">Tourism regulator ↗</a>
+            <LanguageSwitcher variant="full" dark className="-my-1.5 h-7 px-2 text-xs" />
           </span>
         </div>
       </div>
@@ -47,6 +49,7 @@ export async function Header() {
               <span className="top100-ping pointer-events-none absolute inset-0 rounded-full" aria-hidden />
               <Trophy className="relative size-4 text-[#7a4a00]" /> <span className="relative">Top 100</span>
             </Link>
+            <LanguageSwitcher variant="icon" className="lg:hidden" />
             <MobileNav categories={categories.map((c) => ({ slug: c.slug, name: c.name }))} counties={[...counties].sort((a, b) => b.companies - a.companies).slice(0, 8).map((c) => ({ slug: c.slug, name: c.name }))} />
           </div>
         </div>

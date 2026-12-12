@@ -3,7 +3,7 @@ import { FeaturedListings } from "@/components/site/featured-listings";
 import { locationGroups } from "@/lib/locations";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LayoutGrid, Map as MapIcon, Search, SearchX } from "lucide-react";
+import { LayoutGrid, Map as MapIcon, Search, SearchX } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { FilterPanel } from "@/components/site/filter-panel";
 import { Input } from "@/components/ui/input";
@@ -72,7 +72,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
 
   return (
     <>
-      <PageHero crumb={[{ label: "Tour companies" }]} title={`${catName ?? "Tour companies"} in ${locName ?? "Kenya"}`} text="Discover travel specialists by location, service and the type of trip you want to take." />
+      <PageHero crumb={[{ label: "Tour companies" }]} title={`${catName ?? "Tour companies"} in ${locName ?? "Kenya"}`} text="Find travel specialists by location, service and the type of trip you want to take." />
 
       <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>

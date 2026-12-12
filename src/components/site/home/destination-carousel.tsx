@@ -2,7 +2,7 @@
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/lib/icons";
 import type { CountyStat } from "@/lib/types";
 import { plural } from "@/lib/utils";
 import { countyImage } from "@/lib/fallback-images";

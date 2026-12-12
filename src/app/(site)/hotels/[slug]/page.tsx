@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { BedDouble, BadgeCheck, Building2, Check, ChevronRight, Clock, LogIn, LogOut, MapPin, ShieldCheck, Tag, Users, Wallet } from "lucide-react";
+import { BedDouble, BadgeCheck, Building2, Check, Clock, LogIn, LogOut, MapPin, ShieldCheck, Tag, Users, Wallet } from "@/lib/icons";
 import { Gallery } from "@/components/site/gallery";
 import { ContactCard } from "@/components/site/contact-card";
 import { HotelCard, Stars } from "@/components/site/hotel-card";
@@ -20,6 +20,7 @@ import type { Hotel } from "@/lib/types";
 import { capacityFrom, formatKes, niceName, siteUrl } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
 export const revalidate = 120;
 
@@ -80,11 +81,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
       <Track view="hotel_view" hotel={h.id} />
 
       <div className="wrap pt-6">
-        <nav className="mb-4 flex flex-wrap items-center gap-1 text-xs text-muted" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-ink">Home</Link><ChevronRight className="size-3" />
-          <Link href="/hotels" className="hover:text-ink">Hotels & lodges</Link>
-          {county && <><ChevronRight className="size-3" /><Link href={`/hotels/${county.slug}`} className="hover:text-ink">{county.name}</Link></>}
-        </nav>
+        <Breadcrumbs className="mb-4" items={[{ href: "/hotels", label: "Hotels & lodges" }, ...(county ? [{ href: `/hotels/${county.slug}`, label: county.name }] : []), { label: niceName(h.name) }]} />
 
         <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">

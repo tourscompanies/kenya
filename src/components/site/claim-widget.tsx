@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Minus, Plus, Trophy } from "lucide-react";
+import { Minus, Plus, Trophy } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { placeBid } from "@/app/actions/bids";
 import { formatKes } from "@/lib/utils";

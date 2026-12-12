@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Check, Crown, Loader2, X } from "lucide-react";
+import { Check, Crown, Loader2, X } from "@/lib/icons";
 import { requestPlan } from "@/app/actions/plans";
 import { PERIODS, PLANS, priceFor, type Period } from "@/lib/plans";
 import { cn } from "@/lib/utils";

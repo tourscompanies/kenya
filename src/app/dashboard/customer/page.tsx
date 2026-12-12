@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BedDouble, Crown, CalendarDays, CarFront, Compass, Heart, Inbox, MapPin, MessageCircle, Plane, Search, Send, Star, Sun, Users,
-} from "lucide-react";
+} from "@/lib/icons";
 import { createClient } from "@/lib/supabase/server";
 import { getCategories, getCountyStats } from "@/lib/queries";
 import { getViewer } from "@/lib/viewer";

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { CarFront, Check, Fuel, MapPin, Settings2, UserRound, Users } from "lucide-react";
+import { CarFront, Check, Fuel, MapPin, Settings2, UserRound, Users } from "@/lib/icons";
 import { Gallery } from "@/components/site/gallery";
 import { ContactCard } from "@/components/site/contact-card";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
@@ -13,6 +13,7 @@ import type { Vehicle } from "@/lib/types";
 import { siteUrl } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
 export const revalidate = 120;
 
@@ -48,9 +49,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
     <div className="bg-cream">
       <Track view="vehicle_view" vehicle={v.id} />
       <div className="wrap pt-6">
-        <nav className="mb-4 text-xs text-muted" aria-label="Breadcrumb">
-          <Link href="/car-hire" className="hover:underline">Car hire</Link> / <span>{v.vehicle_type}</span>
-        </nav>
+        <Breadcrumbs className="mb-4" items={[{ href: "/car-hire", label: "Car hire" }, ...(v.vehicle_type ? [{ label: v.vehicle_type }] : []), { label: v.name }]} />
         <Gallery images={[v.cover_url ?? "", ...v.gallery]} title={v.name} />
       </div>
       <div className="wrap grid gap-8 py-8 lg:grid-cols-[1fr_360px]">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Fuel, MapPin, Settings2, Users } from "lucide-react";
+import { Fuel, MapPin, Settings2, Users } from "@/lib/icons";
 import type { Vehicle } from "@/lib/types";
 import { formatKes } from "@/lib/utils";
 import { InitialsCover } from "@/components/site/initials-cover";

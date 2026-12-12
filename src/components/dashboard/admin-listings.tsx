@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bulk, RowCheck, SelectAll } from "./bulk";
 import Image from "next/image";
-import { ExternalLink, ImageOff, Plus } from "lucide-react";
+import { ExternalLink, ImageOff, Plus } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageTitle, Panel } from "@/components/dashboard/shell";

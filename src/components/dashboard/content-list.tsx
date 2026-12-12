@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ExternalLink, FileText, Plus } from "lucide-react";
+import { ExternalLink, FileText, Plus } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageTitle, Panel } from "@/components/dashboard/shell";

@@ -2,10 +2,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, BedDouble, BookOpen, Building2, CarFront, ChevronRight, Compass, MapPin, Menu, Search, Trophy, UserRound, Users, X } from "lucide-react";
+import { ArrowRight, BedDouble, BookOpen, Building2, CarFront, ChevronRight, Compass, MapPin, Menu, Search, Trophy, UserRound, Users, X } from "@/lib/icons";
 import { useSignedIn } from "./header-account";
 import { Logo } from "./logo";
 import { categoryHref, cn } from "@/lib/utils";
+import { LanguageSwitcher } from "@/components/site/language-switcher";
 
 type Props = {
   links?: { href: string; label: string }[];
@@ -57,6 +58,7 @@ export function MobileNav({ categories = [], counties = [] }: Props) {
         >
           <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-line px-4">
             <Logo size="sm" />
+            <LanguageSwitcher variant="full" className="ml-auto mr-1" />
             <button className="grid size-11 place-items-center rounded-xl text-ink hover:bg-paper" aria-label="Close menu" onClick={() => setOpen(false)}>
               <X className="size-6" />
             </button>

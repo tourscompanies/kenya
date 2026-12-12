@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, BadgeCheck, MapPin, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, MapPin, MessageCircle, Sparkles } from "@/lib/icons";
 import { CategoryIcon } from "./icons";
 import type { CompanyResult } from "@/lib/types";
 import { toPlain } from "@/lib/rich-text";

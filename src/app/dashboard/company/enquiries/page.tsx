@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { setEnquiryStatus } from "@/app/actions/dashboard";

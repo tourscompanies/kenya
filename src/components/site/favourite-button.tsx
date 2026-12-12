@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Heart } from "lucide-react";
+import { Heart } from "@/lib/icons";
 import { savedIds, toggleFavourite, type FavKind } from "@/app/actions/customer";
 import { cn } from "@/lib/utils";
 

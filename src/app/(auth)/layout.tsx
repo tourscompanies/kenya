@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, MapPin, MessageSquare, ShieldCheck } from "lucide-react";
+import { BadgeCheck, MapPin, MessageSquare, ShieldCheck } from "@/lib/icons";
 import { Logo } from "@/components/site/logo";
 
 const perks = [

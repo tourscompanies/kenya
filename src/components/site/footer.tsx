@@ -3,6 +3,7 @@ import { Logo } from "./logo";
 import { NewsletterForm } from "./newsletter-form";
 import { categoryHref } from "@/lib/utils";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
+import { LanguageSwitcher } from "@/components/site/language-switcher";
 
 export async function Footer() {
   const supabase = await createClient();
@@ -68,7 +69,7 @@ export async function Footer() {
           </nav>
         )}
         <div className="mt-8 flex flex-wrap justify-between gap-4 border-t border-white/15 pt-5 text-[11px] text-[#a8bcab]">
-          <span>© {new Date().getFullYear()} Tour Companies in Kenya.</span>
+          <span className="flex flex-wrap items-center gap-3">© {new Date().getFullYear()} Tour Companies in Kenya. <LanguageSwitcher variant="full" dark align="start" /></span>
           <span>A listing is not proof of licensing. Check with the Tourism Regulatory Authority before booking.</span>
         </div>
         <p className="mt-2.5 text-[11px] text-[#a8bcab]">

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BedDouble, Building2, CarFront, Compass, Hourglass, List, MapPin, Search, Star } from "lucide-react";
+import { BedDouble, Building2, CarFront, Compass, Hourglass, List, MapPin, Search, Star } from "@/lib/icons";
 import type { Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Building2, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building2, MapPin, MessageCircle, ShieldCheck } from "@/lib/icons";
 import { createPublicClient } from "@/lib/supabase/public";
 import { getBadges } from "@/lib/badges";
 import { PageHero } from "@/components/site/page-hero";
@@ -71,7 +71,7 @@ export async function CategoryLanding({ cat }: { cat: CategoryPage }) {
       <PageHero crumb={[{ href: "/companies", label: "Tour companies" }, { label: title }]} title={title} text={`${total.toLocaleString()} ${total === 1 ? "business" : "businesses"} listed${counties.length ? ` across ${counties.length} ${counties.length === 1 ? "county" : "counties"}` : ""}. ${cat.description ?? ""}`.trim()} image={cover}>
         <div className="mt-6 flex flex-wrap gap-2.5">
           <Link href={`/companies?cat=${cat.slug}`} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-brand shadow hover:bg-brand-mint">Search &amp; filter all {total} <ArrowRight className="size-4" /></Link>
-          <Link href="/get-listed" className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/40 px-5 text-sm font-bold text-white hover:bg-white/10">List your business free</Link>
+          <Link href="/get-listed" className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/40 px-5 text-sm font-bold text-white hover:bg-white/10">Get listed free</Link>
         </div>
       </PageHero>
 

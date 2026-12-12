@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { Crown, MapPin, Trophy } from "lucide-react";
+import { Crown, MapPin, Trophy } from "@/lib/icons";
 import { ClaimBar } from "@/components/site/claim-bar";
 import { CategoryIcon } from "@/components/site/icons";
 import { getSessionProfile } from "@/lib/supabase/server";

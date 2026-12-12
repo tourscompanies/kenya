@@ -1,4 +1,4 @@
-import { Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "@/lib/icons";
 import { Card } from "@/components/ui/card";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import { EnquiryForm } from "./enquiry-form";

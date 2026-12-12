@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { listHref } from "@/lib/county-slugs";
 import { CleanGetForm } from "@/components/site/clean-get-form";
 import Link from "next/link";
-import { SearchX } from "lucide-react";
+import { SearchX } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { FilterPanel } from "@/components/site/filter-panel";
 import { Input } from "@/components/ui/input";

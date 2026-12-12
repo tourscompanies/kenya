@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CheckCircle2, MailX } from "lucide-react";
+import { CheckCircle2, MailX } from "@/lib/icons";
 import { createAnonClient } from "@/lib/supabase/public";
 import { checkUnsubscribeToken } from "@/lib/email";
 

@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/lib/icons";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { CategoryIcon, categoryIcons } from "@/components/site/icons";
 import { deleteCategory, saveCategory } from "@/app/actions/admin";

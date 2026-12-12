@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck } from "@/lib/icons";
 
 /** Shown on listings that no business account manages yet. */
 export function ClaimCard({ slug, name }: { slug: string; name: string }) {

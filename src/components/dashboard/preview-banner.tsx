@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Eye, LogOut, Repeat } from "lucide-react";
+import { Eye, LogOut, Repeat } from "@/lib/icons";
 import { endPreview } from "@/app/actions/preview";
 
 /** Shown to staff on the company dashboard: who they are previewing, or how to pick a company. */

@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { BadgeCheck, BedDouble, Building2, ChevronRight, Clock, Compass, Globe, Mail, MapPin, MessageCircle, Phone, ShieldAlert, ShieldCheck } from "lucide-react";
+import { BadgeCheck, BedDouble, Building2, Clock, Compass, Globe, Mail, MapPin, MessageCircle, Phone, ShieldAlert, ShieldCheck } from "@/lib/icons";
 import { DAYS, DAY_NAMES } from "@/lib/get-listed";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -29,6 +29,8 @@ import { DirectionsButton, Fact, MobileActionBar, Section, directionsUrl } from 
 import { HOTEL_SELECT } from "@/lib/queries";
 import { getBadges } from "@/lib/badges";
 import { CustomBadge } from "@/components/site/custom-badge";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
+import { SocialIcon, SOCIAL_NETWORKS } from "@/components/site/social-icon";
 
 export const revalidate = 120;
 
@@ -112,10 +114,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <div className="relative h-[260px] overflow-hidden rounded-[28px] bg-brand-deep md:h-[380px]">
           {c.cover_url ? <Image src={c.cover_url} alt={`${name}`} fill priority sizes="(max-width:1400px) 100vw, 1400px" className="object-cover" /> : <InitialsCover name={c.name} size="xl" />}
           <div className="absolute inset-0 bg-[linear-gradient(180deg,#0b2a1c00_45%,#0b2a1ccc)]" />
-          <nav className="absolute left-5 top-5 flex flex-wrap items-center gap-1 rounded-full bg-black/35 px-3 py-1.5 text-xs text-white/90 backdrop-blur" aria-label="Breadcrumb">
-            <Link href="/companies" className="hover:text-white">Tour companies</Link>
-            {c.category && <><ChevronRight className="size-3" /><Link href={categoryHref(c.category.slug)} className="hover:text-white">{c.category.name}</Link></>}
-          </nav>
+          <Breadcrumbs tone="dark" className="absolute left-4 right-16 top-4 [&_ol]:bg-black/30" items={[{ href: "/companies", label: "Tour companies" }, ...(c.category ? [{ href: categoryHref(c.category.slug), label: c.category.name }] : []), { label: niceName(c.name) }]} />
           <div className="absolute right-5 top-5 flex items-center gap-2">
             <FavouriteButton kind="company" id={c.id} className="bg-white/90" />
           </div>
@@ -260,14 +259,16 @@ function Chips({ title, items, pin }: { title: string; items: string[]; pin?: bo
   );
 }
 
-const SOCIAL_LABELS: Record<string, string> = { facebook: "Facebook", instagram: "Instagram", linkedin: "LinkedIn", youtube: "YouTube", x: "X" };
+const SOCIAL_LABELS = SOCIAL_NETWORKS;
 
 function SocialLinks({ items }: { items: [string, string][] }) {
   if (!items.length) return null;
   return (
     <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
       {items.map(([k, v]) => (
-        <a key={k} href={v} target="_blank" rel="noopener nofollow" className="rounded-full bg-[#f2f5f0] px-3 py-1.5 text-xs font-bold text-[#3d4a42] hover:bg-brand hover:text-white">{SOCIAL_LABELS[k]}</a>
+        <a key={k} href={v} target="_blank" rel="noopener nofollow" className="inline-flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3.5 text-xs font-bold text-[#3d4a42] transition hover:-translate-y-0.5 hover:border-brand hover:shadow-sm">
+          <SocialIcon network={k} size={26} /> {SOCIAL_LABELS[k]}
+        </a>
       ))}
     </div>
   );

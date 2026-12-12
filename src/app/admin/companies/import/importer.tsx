@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Papa from "papaparse";
-import { FileUp, Loader2 } from "lucide-react";
+import { FileUp, Loader2 } from "@/lib/icons";
 import { copyImportedPhotos, importContactBatch, revalidateAfterImport, type ContactRow } from "@/app/actions/import";
 
 const pick = (r: Record<string, string>, ...keys: string[]) => keys.map((k) => (r[k] ?? "").trim()).find(Boolean) ?? "";

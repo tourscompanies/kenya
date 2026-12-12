@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   Award, BadgeCheck, Building2, CalendarDays, CircleAlert, ClipboardCheck, Coins, Crown, FileCheck2, History, Inbox, MapPin, MessageSquareQuote,
   Package, PieChart, Sparkles, Star, TrendingUp, Trophy, UserPlus, Users,
-} from "lucide-react";
+} from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Initials, Panel, PanelLink, StatCard } from "@/components/dashboard/shell";
 import { RangeFilter } from "@/components/dashboard/range-filter";

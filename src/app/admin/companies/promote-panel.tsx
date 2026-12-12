@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Award, Crown, Loader2, Trophy, X } from "lucide-react";
+import { Award, Crown, Loader2, Trophy, X } from "@/lib/icons";
 import { applyCompanyOp } from "@/app/actions/admin";
 import { VerifiedTick } from "@/components/site/verified-tick";
 import { PLAN_LEVEL_NAMES } from "@/lib/plans";

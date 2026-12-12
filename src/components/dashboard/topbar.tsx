@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Bell, ChevronRight, LayoutDashboard, LogOut, Menu, Search, UserRound } from "lucide-react";
+import { Bell, ChevronRight, LayoutDashboard, LogOut, Menu, Search, UserRound } from "@/lib/icons";
 import { getMyNotifications, markNotificationsRead, type NotificationRow } from "@/app/actions/notifications";
 import { cn } from "@/lib/utils";
 

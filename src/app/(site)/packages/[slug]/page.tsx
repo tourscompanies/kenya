@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { Check, Clock, Compass, Languages, MapPin, ShieldCheck, Sparkles, Star, UserRound, Users, X } from "lucide-react";
+import { Check, Clock, Compass, Languages, MapPin, ShieldCheck, Sparkles, Star, UserRound, Users, X } from "@/lib/icons";
 import { PackageHero } from "@/components/site/package-hero";
 import { JumpNav } from "@/components/site/jump-nav";
 import { BookTourCard } from "@/components/site/book-tour-card";
@@ -18,6 +18,7 @@ import type { Departure, Extra, Faq, ItineraryDay, PackageResult, Suit } from "@
 import { cn, durationLabel, formatDate, formatKes, formatRange, seatsLabel, siteUrl, whatsappFor } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
 export const revalidate = 120;
 
@@ -116,11 +117,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
       <Track view="package_view" package={p.id} />
 
       <div className="wrap pt-5">
-        <nav className="mb-4 flex items-center gap-2 text-[13px] text-muted" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-ink">Home</Link><span className="opacity-40">/</span>
-          <Link href="/packages" className="hover:text-ink">Tours</Link>
-          {p.destination && <><span className="opacity-40">/</span><span>{p.destination}</span></>}
-        </nav>
+        <Breadcrumbs className="mb-4" items={[{ href: "/packages", label: "Tours" }, ...(p.destination ? [{ label: p.destination }] : []), { label: p.title }]} />
         <PackageHero
           images={[p.cover_url ?? "", ...(p.gallery ?? [])]}
           title={p.title}

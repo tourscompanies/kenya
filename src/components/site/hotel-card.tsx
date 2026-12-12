@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, CalendarCheck, MapPin, Star } from "lucide-react";
+import { ArrowRight, CalendarCheck, MapPin, Star } from "@/lib/icons";
 import type { Hotel } from "@/lib/types";
 import { formatKes, niceName } from "@/lib/utils";
 import { InitialsCover } from "@/components/site/initials-cover";

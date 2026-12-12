@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Navigation, Phone } from "lucide-react";
+import { Navigation, Phone } from "@/lib/icons";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import { cn, whatsappFor } from "@/lib/utils";
 

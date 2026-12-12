@@ -3,7 +3,7 @@ import Image from "next/image";
 import {
   ArrowRight, BadgeCheck, BedDouble, CalendarDays, CarFront, Check, CircleAlert, Crown, Eye, ExternalLink, Image as ImageIcon, Inbox, MousePointerClick,
   Package, Plus, Rocket, Sparkles, Trophy,
-} from "lucide-react";
+} from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Initials, PageTitle, Panel, PanelLink, StatCard } from "@/components/dashboard/shell";
 import { VerifiedTick } from "@/components/site/verified-tick";

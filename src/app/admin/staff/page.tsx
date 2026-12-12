@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Check, Lock } from "lucide-react";
+import { Check, Lock } from "@/lib/icons";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { setRolePermission } from "@/app/actions/admin";
 import { createClient } from "@/lib/supabase/server";

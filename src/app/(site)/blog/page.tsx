@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Clock } from "lucide-react";
+import { ArrowUpRight, Clock } from "@/lib/icons";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { PageHero } from "@/components/site/page-hero";
 import { PageLinks } from "@/components/site/page-links";

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, CalendarDays } from "lucide-react";
+import { ArrowRight, CalendarDays } from "@/lib/icons";
 import { durationLabel, formatDate, formatKes } from "@/lib/utils";
 import type { PackageResult } from "@/lib/types";
 import { InitialsCover } from "@/components/site/initials-cover";

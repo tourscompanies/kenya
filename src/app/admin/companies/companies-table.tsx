@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useTransition } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Ban, BadgeCheck, Check, ExternalLink, Eye, Loader2, MoreHorizontal, Pencil, Star } from "lucide-react";
+import { Ban, BadgeCheck, Check, ExternalLink, Eye, Loader2, MoreHorizontal, Pencil, Star } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type BulkAction } from "@/components/dashboard/data-table";
 import { applyCompanyOp } from "@/app/actions/admin";

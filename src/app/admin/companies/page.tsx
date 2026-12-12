@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download, Plus, Upload } from "lucide-react";
+import { Download, Plus, Upload } from "@/lib/icons";
 import { PageTitle } from "@/components/dashboard/shell";
 import { Pagination } from "@/components/dashboard/pagination";
 import { createClient } from "@/lib/supabase/server";

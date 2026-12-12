@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { locationGroups } from "@/lib/locations";
 import { useState } from "react";
 import Link from "next/link";
-import { List, MapPin, Search } from "lucide-react";
+import { List, MapPin, Search } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import type { Category, Location } from "@/lib/types";
 import { cn } from "@/lib/utils";

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Images, Play, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Images, Play, X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { InitialsCover } from "@/components/site/initials-cover";
 

@@ -1,4 +1,4 @@
-import { BedDouble, Building2, Car, Compass, Mountain, Plane, Sun, Users, type LucideIcon } from "lucide-react";
+import { BedDouble, Building2, Car, Compass, Mountain, Plane, Sun, Users, type LucideIcon } from "@/lib/icons";
 
 export const categoryIcons: Record<string, LucideIcon> = {
   compass: Compass,

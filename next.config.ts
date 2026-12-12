@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   experimental: {
     // AVIF conversion is the heaviest work the server does: convert one image at a time so memory stays flat
     // on a small server, and allow up to 15 seconds for a large photo while the server is busy.
+    optimizePackageImports: ["@untitledui/icons"],
     imgOptConcurrency: 1,
     imgOptTimeoutInSeconds: 15,
   },

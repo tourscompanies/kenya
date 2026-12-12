@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Globe, Search } from "lucide-react";
+import { ExternalLink, Globe, Search } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { RichEditor } from "@/components/editor/rich-editor";
 import { savePage, savePost, type ContentState } from "@/app/actions/content";

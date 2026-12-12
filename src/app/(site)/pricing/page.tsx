@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/lib/icons";
 import { PricingPlans } from "./plans";
 import { getViewer } from "@/lib/viewer";
 import { createClient } from "@/lib/supabase/server";

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 export type ExperienceTab = { id: string; label: string; href: string; more: string; content: React.ReactNode };

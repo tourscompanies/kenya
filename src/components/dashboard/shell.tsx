@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, type LucideIcon } from "@/lib/icons";
 import { ShellClient } from "./shell-client";
 import type { NavGroup } from "./sidebar";
 

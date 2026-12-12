@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, XCircle } from "@/lib/icons";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { VerifiedTick } from "@/components/site/verified-tick";
 import { getSessionProfile } from "@/lib/supabase/server";

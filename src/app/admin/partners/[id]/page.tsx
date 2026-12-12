@@ -1,6 +1,6 @@
 import { requirePerm } from "@/lib/viewer";
 import { notFound } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/dashboard/shell";
 import { PartnerForm } from "@/components/dashboard/admin-forms";

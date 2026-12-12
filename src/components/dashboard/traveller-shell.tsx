@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Compass, Heart, Home, Inbox, Search, Star, UserRound } from "lucide-react";
+import { Compass, Heart, Home, Inbox, Search, Star, UserRound } from "@/lib/icons";
 import { Logo } from "@/components/site/logo";
 import { AccountMenu, NotificationsBell } from "./topbar";
 import { cn } from "@/lib/utils";

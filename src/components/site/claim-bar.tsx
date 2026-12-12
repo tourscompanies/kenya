@@ -3,7 +3,7 @@ import { boardPath } from "@/lib/board-url";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Building2, ChevronDown, Loader2, Minus, Plus, Search, Trophy } from "lucide-react";
+import { BadgeCheck, Building2, ChevronDown, Loader2, Minus, Plus, Search, Trophy } from "@/lib/icons";
 import { findBusinesses, placeBid, type BusinessHit } from "@/app/actions/bids";
 import { cn, formatKes } from "@/lib/utils";
 

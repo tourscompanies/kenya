@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck } from "@/lib/icons";
 import { ClaimForm } from "./claim-form";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";

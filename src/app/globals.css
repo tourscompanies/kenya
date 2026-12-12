@@ -163,3 +163,9 @@
 .rich-editor .ProseMirror { outline: none; min-height: var(--editor-min, 220px); }
 .rich-editor .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #9aa69e; float: left; height: 0; pointer-events: none; }
 .rich-editor .ProseMirror img.ProseMirror-selectednode { outline: 3px solid var(--color-brand); }
+
+/* Google website translator: keep the page clean (no top banner, tooltips or highlight boxes) */
+.goog-te-banner-frame, iframe.skiptranslate, #goog-gt-tt, .goog-te-balloon-frame, .goog-tooltip, .goog-te-spinner-pos { display: none !important; }
+body { top: 0 !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }
+font[style] { background: transparent !important; box-shadow: none !important; }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Handshake } from "lucide-react";
+import { Handshake } from "@/lib/icons";
 import { PageHero } from "@/components/site/page-hero";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { Partner } from "@/lib/types";

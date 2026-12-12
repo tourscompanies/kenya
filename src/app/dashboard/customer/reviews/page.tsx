@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Star, Trash2 } from "lucide-react";
+import { Star, Trash2 } from "@/lib/icons";
 import { deleteMyReview } from "@/app/actions/customer";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { Badge } from "@/components/ui/badge";

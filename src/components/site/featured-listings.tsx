@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Crown, MapPin, Sparkles } from "lucide-react";
+import { ArrowRight, Crown, MapPin, Sparkles } from "@/lib/icons";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { PLAN_LEVEL_NAMES } from "@/lib/plans";
 import { cn } from "@/lib/utils";

@@ -1,6 +1,6 @@
 import { requirePerm } from "@/lib/viewer";
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { Star } from "@/lib/icons";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { setReviewStatus } from "@/app/actions/admin";
 import { createClient } from "@/lib/supabase/server";

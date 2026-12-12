@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { render } from "react-email";
-import { CheckCircle2, CircleAlert, Mail, Send } from "lucide-react";
+import { CheckCircle2, CircleAlert, Mail, Send } from "@/lib/icons";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { requirePerm } from "@/lib/viewer";
 import { emailCatalog } from "@/emails/catalog";

@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BadgeCheck, BedDouble, Building2, Car, Check, ChevronRight, Clock, Compass, Eye, Globe, Home, Mail, MapPin, Phone, Plane, Plus, ShieldCheck, Star, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, BedDouble, Building2, Car, Check, Clock, Compass, Eye, Globe, Mail, MapPin, Phone, Plane, Plus, ShieldCheck, Star, Users, X } from "@/lib/icons";
 import { submitListing } from "@/app/actions/get-listed";
 import { DAY_NAMES, DAYS, DESTINATIONS, HOTEL_STARS, emptyDraft, type Draft, type ListingType } from "@/lib/get-listed";
 import { cn } from "@/lib/utils";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
 type County = { slug: string; name: string; id: number };
 type Loc = { id: number; name: string; kind: string; county_id: number | null };
@@ -85,10 +86,7 @@ export function ListingWizard({ type, counties, locations, hotelTypes, signedIn,
   return (
     <div className="bg-[#f3f6f3] pb-16">
       <div className="wrap pt-6">
-        <nav className="mb-6 inline-flex flex-wrap items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-[13px]" aria-label="Breadcrumb">
-          <Home className="size-3.5 text-muted" /><Link href="/" className="text-muted hover:text-ink">Home</Link><ChevronRight className="size-3.5 text-muted" />
-          <Link href="/get-listed" className="text-muted hover:text-ink">Get Listed</Link><ChevronRight className="size-3.5 text-muted" /><strong>{type.title}</strong>
-        </nav>
+        <Breadcrumbs className="mb-6" items={[{ href: "/get-listed", label: "Get listed" }, { label: type.title }]} />
         <div className="flex items-start gap-4">
           <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-mint text-brand"><Icon className="size-7" /></span>
           <div>

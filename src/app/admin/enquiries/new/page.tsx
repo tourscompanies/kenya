@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/lib/icons";
 import { PageTitle } from "@/components/dashboard/shell";
 import { EnquiryForm } from "@/components/dashboard/enquiry-form";
 import { requirePerm } from "@/lib/viewer";

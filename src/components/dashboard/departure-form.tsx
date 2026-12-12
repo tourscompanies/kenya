@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useEffect, useRef } from "react";
-import { Plus } from "lucide-react";
+import { Plus } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { addDeparture } from "@/app/actions/dashboard";
 import { FormNotice, TextField } from "./fields";
