@@ -29,7 +29,7 @@ export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: bool
       )}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         {PLANS.map((p) => {
-          const lifetime = p.id === "lifetime";
+          const lifetime = false;
           const total = p.id === "free" ? 0 : priceFor(p.id, lifetime ? "lifetime" : period);
           const monthly = p.id === "free" || lifetime ? null : Math.round(total / per.months);
           const isCurrent = current === p.name;
@@ -43,6 +43,7 @@ export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: bool
               <form action={action} className="mt-5" onSubmit={() => setChosen(p.id)}>
                 <input type="hidden" name="plan" value={p.id} />
                 <input type="hidden" name="period" value={period} />
+                <input type="hidden" name="quotedAmount" value={total} />
                 {p.id === "free" ? (
                   <Link href={hasCompany ? "/dashboard/company" : "/get-listed"} className="flex h-11 items-center justify-center rounded-xl border border-line text-sm font-bold hover:border-brand">{isCurrent || hasCompany ? "Your current plan" : "Get listed free"}</Link>
                 ) : !signedIn ? (
