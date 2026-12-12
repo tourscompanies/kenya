@@ -14,6 +14,7 @@ export type VerifyState = { ok?: boolean; message?: string } | undefined;
 /** Owner applies for the blue tick. The fee is set here from the price list, never from the browser. */
 export async function requestVerification(_: VerifyState, fd: FormData): Promise<VerifyState> {
   if (await inPreview()) return { message: "Preview mode is read-only: nothing is saved while you view another company’s dashboard." };
+  if (Number(fd.get("quotedAmount")) !== VERIFICATION_PRICE) return { message: "The verification fee has changed. Reload this page before applying." };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/dashboard/company/verification");
