@@ -1,3 +1,4 @@
+import { Top100CreditEditor } from "@/components/dashboard/top100-credit-editor";
 import { PaymentCheck } from "@/components/dashboard/paystack";
 import { requirePerm } from "@/lib/viewer";
 import Link from "next/link";
@@ -10,7 +11,8 @@ import { RowCheck, SelectAll } from "@/components/dashboard/bulk";
 import { BulkReview } from "@/components/dashboard/bulk-review";
 
 export default async function AdminBids({ searchParams }: { searchParams: Promise<{ check?: string; status?: string }> }) {
-  await requirePerm("finance.view");
+  const viewer = await requirePerm("finance.view");
+  const canEditCredit = viewer.permissions.has("finance.manage") || viewer.permissions.has("listings.feature");
   const { status = "pending" } = await searchParams;
   const paymentQuery = await searchParams;
   const supabase = await createClient();
@@ -19,7 +21,7 @@ export default async function AdminBids({ searchParams }: { searchParams: Promis
   const { data } = await q;
   return (
     <>
-      <PageTitle title="Top 100 bids" text="Confirm a bid once you’ve received payment; it then counts on the public board." />
+      <PageTitle title="Top 100 bids" text="Review genuine payments and edit active complimentary ranking credits. Ranking credits are not customer payments." />
       <Link href="/admin/listing-order?kind=top100" className="mb-4 inline-flex rounded-lg border border-line bg-white px-4 py-2 text-sm font-bold">Arrange editorial Top 100 ↗</Link>
       <div className="mb-4 flex gap-2">
         {[["pending", "Awaiting payment"], ["active", "Live"], ["rejected", "Rejected"], ["all", "All"]].map(([v, l]) => (
@@ -43,7 +45,7 @@ export default async function AdminBids({ searchParams }: { searchParams: Promis
                     <td className="py-3.5"><RowCheck id={b.id} label={c?.name} /></td>
                     <td className="py-3"><strong>{c?.name}</strong><span className="block text-xs text-muted">{[c?.email, c?.phone].filter(Boolean).join(" · ")}</span></td>
                     <td className="py-3 capitalize">{b.scope}{b.scope_slug ? `: ${b.scope_slug}` : ""}</td>
-                    <td className="py-3 font-bold">{formatKes(b.amount)}{b.status === "pending" && <PaymentCheck kind="bid" id={b.id} amount={b.amount} check={paymentQuery.check} />}{b.complimentary && <span className="block text-[11px] font-semibold text-[#7a4ad8]">Complimentary</span>}</td>
+                    <td className="py-3 font-bold">{formatKes(b.amount)}{b.status === "pending" && <PaymentCheck kind="bid" id={b.id} amount={b.amount} check={paymentQuery.check} />}{b.complimentary && <span className="block text-[11px] font-semibold text-[#7a4ad8]">Complimentary ranking credit</span>}{canEditCredit && b.complimentary && b.payment_provider === "complimentary" && b.status === "active" && <Top100CreditEditor key={`${b.id}-${b.amount}`} id={b.id} amount={Number(b.amount)} />}</td>
                     <td className="py-3">{formatDate(b.created_at.slice(0, 10))}</td>
                     <td className="py-3"><Badge variant={b.status === "active" ? "default" : b.status === "pending" ? "warning" : "sample"}>{b.status}</Badge>{b.payment_ref && <span className="block text-xs text-muted">Ref {b.payment_ref}</span>}</td>
                     <td className="py-3">
