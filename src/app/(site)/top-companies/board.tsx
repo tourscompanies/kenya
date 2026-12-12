@@ -220,7 +220,6 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
                       {badges.get(r.company_id)?.verified && <VerifiedTick size={16} className="ml-1 -mt-0.5" />}
                       {r.is_sample && <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold text-[#b83300]">Sample</span>}
                       <p className="truncate text-xs text-muted">{r.tagline}</p>
-                      <p className="flex items-center gap-1 text-[11px] text-muted"><MapPin className="size-3" /> {r.location ?? "Kenya"} · {r.category} · {ago(r.last_claim)}</p>
                     </div>
                     <strong className="text-lg text-brand">{formatKes(r.amount)}</strong>
                     <Link href={boardHref(boardParam, { claim: r.place, page: page > 1 ? page : undefined }, "claim")} className="rounded-[9px] border border-line px-3 py-2 text-xs font-bold hover:border-brand hover:text-brand">
