@@ -220,6 +220,12 @@ export default async function HomePage() {
               >
                 View packages
               </Link>
+              <Link
+                href="/plan-safari"
+                className="inline-flex h-11 items-center rounded-xl bg-white/80 px-5 text-sm font-bold text-brand ring-1 ring-brand/20 transition hover:bg-brand-mint"
+              >
+                Plan a safari
+              </Link>
             </div>
             <div className="mt-5 flex items-center gap-3 text-sm text-[#41564a]">
               <span className="flex -space-x-2.5">
