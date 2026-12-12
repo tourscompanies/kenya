@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Check, Crown, Loader2, X } from "@/lib/icons";
+import { Check, Loader2, X } from "@/lib/icons";
 import { requestPlan } from "@/app/actions/plans";
 import { PERIODS, PLANS, priceFor, type Period } from "@/lib/plans";
 import { cn } from "@/lib/utils";
@@ -29,17 +29,16 @@ export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: bool
       )}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         {PLANS.map((p) => {
-          const lifetime = false;
-          const total = p.id === "free" ? 0 : priceFor(p.id, lifetime ? "lifetime" : period);
-          const monthly = p.id === "free" || lifetime ? null : Math.round(total / per.months);
+          const total = p.id === "free" ? 0 : priceFor(p.id, period);
+          const monthly = p.id === "free" ? null : Math.round(total / per.months);
           const isCurrent = current === p.name;
           return (
-            <article key={p.id} className={cn("relative flex flex-col rounded-[22px] border bg-white p-6", p.highlight ? "border-accent shadow-[0_20px_44px_-26px_#ef4300]" : lifetime ? "border-[#f4b400]" : "border-line")}>
-              {p.badge && <span className={cn("absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider", p.highlight ? "bg-accent text-white" : lifetime ? "bg-[#f4b400] text-[#3d2600]" : "bg-[#14231a] text-white")}>{p.badge}</span>}
-              <h2 className="flex items-center gap-1.5 text-xl font-extrabold">{lifetime && <Crown className="size-5 text-[#e0a100]" />}{p.name}</h2>
+            <article key={p.id} className={cn("relative flex flex-col rounded-[22px] border bg-white p-6", p.highlight ? "border-accent shadow-[0_20px_44px_-26px_#ef4300]" : "border-line")}>
+              {p.badge && <span className={cn("absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider", p.highlight ? "bg-accent text-white" : "bg-[#14231a] text-white")}>{p.badge}</span>}
+              <h2 className="flex items-center gap-1.5 text-xl font-extrabold">{p.name}</h2>
               <p className="mt-0.5 min-h-10 text-sm text-muted">{p.tagline}</p>
               <p className="mt-4"><span className="text-xs font-bold text-muted">KES</span> <span className="text-4xl font-extrabold tracking-[-0.04em]">{(monthly ?? total).toLocaleString("en-KE")}</span></p>
-              <p className="text-xs text-muted">{p.id === "free" ? "forever" : lifetime ? "one-time payment" : period === "monthly" ? "per month" : `per month · KES ${total.toLocaleString("en-KE")} billed every ${per.months} months`}</p>
+              <p className="text-xs text-muted">{p.id === "free" ? "forever" : period === "monthly" ? "per month" : `per month · KES ${total.toLocaleString("en-KE")} billed every ${per.months} months`}</p>
               <form action={action} className="mt-5" onSubmit={() => setChosen(p.id)}>
                 <input type="hidden" name="plan" value={p.id} />
                 <input type="hidden" name="period" value={period} />
@@ -47,13 +46,13 @@ export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: bool
                 {p.id === "free" ? (
                   <Link href={hasCompany ? "/dashboard/company" : "/get-listed"} className="flex h-11 items-center justify-center rounded-xl border border-line text-sm font-bold hover:border-brand">{isCurrent || hasCompany ? "Your current plan" : "Get listed free"}</Link>
                 ) : !signedIn ? (
-                  <Link href="/login?next=/pricing" className={cn("flex h-11 items-center justify-center rounded-xl text-sm font-bold text-white", p.highlight ? "bg-accent hover:bg-[#d23b00]" : "bg-[#14231a] hover:bg-black")}>{lifetime ? "Buy lifetime" : `Upgrade to ${p.name}`}</Link>
+                  <Link href="/login?next=/pricing" className={cn("flex h-11 items-center justify-center rounded-xl text-sm font-bold text-white", p.highlight ? "bg-accent hover:bg-[#d23b00]" : "bg-[#14231a] hover:bg-black")}>{`Upgrade to ${p.name}`}</Link>
                 ) : !hasCompany ? (
                   <Link href="/get-listed" className="flex h-11 items-center justify-center rounded-xl border border-line text-sm font-bold hover:border-brand">List your business first</Link>
                 ) : (
-                  <button disabled={pending || isCurrent} className={cn("flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold text-white disabled:opacity-60", p.highlight ? "bg-accent hover:bg-[#d23b00]" : lifetime ? "bg-[linear-gradient(135deg,#f4b400,#e08a00)] text-[#3d2600]" : "bg-[#14231a] hover:bg-black")}>
+                  <button disabled={pending || isCurrent} className={cn("flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold text-white disabled:opacity-60", p.highlight ? "bg-accent hover:bg-[#d23b00]" : "bg-[#14231a] hover:bg-black")}>
                     {pending && chosen === p.id ? <Loader2 className="size-4 animate-spin" /> : null}
-                    {isCurrent ? "Current plan" : lifetime ? "Buy lifetime" : `Upgrade to ${p.name}`}
+                    {isCurrent ? "Current plan" : `Upgrade to ${p.name}`}
                   </button>
                 )}
               </form>
