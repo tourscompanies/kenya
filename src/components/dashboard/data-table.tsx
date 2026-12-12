@@ -3,10 +3,73 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef, type RowSelectionState, type VisibilityState } from "@tanstack/react-table";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Columns3, Loader2, RefreshCw } from "lucide-react";
+import { ChevronDown, ChevronRight, Columns3, Loader2, RefreshCw, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type BulkAction = { op: string; label: string; tone?: "default" | "danger"; confirm?: string; options?: [string, string][] };
+/** `group` puts the action inside a named menu; actions without a group show as quick buttons. */
+export type BulkAction = { op: string; label: string; tone?: "default" | "danger"; confirm?: string; options?: [string, string][]; group?: string };
+
+const menuCls = "z-50 min-w-52 rounded-xl border border-line bg-white p-1.5 text-sm text-ink shadow-[0_12px_32px_-12px_#0b2a1c40]";
+const itemCls = "flex cursor-pointer select-none items-center justify-between gap-3 rounded-lg px-2.5 py-2 font-medium outline-none data-[highlighted]:bg-brand-mint data-[highlighted]:text-brand data-[disabled]:opacity-50";
+
+/** Selection toolbar: a few quick buttons, the rest tucked into grouped menus, delete set apart. */
+function BulkBar({ count, bulk, pending, onClear, onRun }: { count: number; bulk: BulkAction[]; pending: boolean; onClear: () => void; onRun: (b: BulkAction, v?: string) => void }) {
+  const quick = bulk.filter((b) => !b.group && b.tone !== "danger");
+  const danger = bulk.filter((b) => b.tone === "danger");
+  const groups = [...new Set(bulk.filter((b) => b.group).map((b) => b.group!))];
+  const btn = "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-bold transition disabled:opacity-50";
+  return (
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 rounded-xl bg-brand-deep px-2.5 py-2 text-white shadow-[0_10px_30px_-14px_#075e53]">
+      <span className="inline-flex h-9 items-center gap-2 rounded-lg bg-white/10 pl-3 pr-1 text-[13px] font-bold">
+        {count} selected
+        <button type="button" onClick={onClear} className="grid size-7 place-items-center rounded-md hover:bg-white/15" aria-label="Clear selection"><X className="size-4" /></button>
+      </span>
+      {quick.map((b) => b.options ? (
+        <OptionsMenu key={b.op} b={b} pending={pending} onRun={onRun} trigger={<>{b.label} <ChevronDown className="size-3.5" /></>} className={cn(btn, "bg-white text-brand-deep hover:bg-brand-mint")} />
+      ) : (
+        <button key={b.op} type="button" disabled={pending} onClick={() => onRun(b)} className={cn(btn, "bg-white text-brand-deep hover:bg-brand-mint")}>{b.label}</button>
+      ))}
+      {groups.map((g) => (
+        <Dropdown.Root key={g}>
+          <Dropdown.Trigger disabled={pending} className={cn(btn, "bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20 data-[state=open]:bg-white/20")}>{g} <ChevronDown className="size-3.5" /></Dropdown.Trigger>
+          <Dropdown.Portal>
+            <Dropdown.Content align="start" sideOffset={6} className={menuCls}>
+              {bulk.filter((b) => b.group === g).map((b) => b.options ? (
+                <Dropdown.Sub key={b.op}>
+                  <Dropdown.SubTrigger className={itemCls}>{b.label} <ChevronRight className="size-4 text-muted" /></Dropdown.SubTrigger>
+                  <Dropdown.Portal>
+                    <Dropdown.SubContent sideOffset={6} className={cn(menuCls, "max-h-80 overflow-y-auto")}>
+                      {b.options.map(([v, l]) => <Dropdown.Item key={v} onSelect={() => onRun(b, v)} className={itemCls}>{l}</Dropdown.Item>)}
+                    </Dropdown.SubContent>
+                  </Dropdown.Portal>
+                </Dropdown.Sub>
+              ) : (
+                <Dropdown.Item key={b.op} onSelect={() => onRun(b)} className={itemCls}>{b.label}</Dropdown.Item>
+              ))}
+            </Dropdown.Content>
+          </Dropdown.Portal>
+        </Dropdown.Root>
+      ))}
+      {pending && <Loader2 className="size-4 animate-spin" />}
+      {danger.map((b) => (
+        <button key={b.op} type="button" disabled={pending} onClick={() => onRun(b)} className={cn(btn, "ml-auto bg-accent text-white hover:bg-accent-dark")}><Trash2 className="size-4" /> {b.label}</button>
+      ))}
+    </div>
+  );
+}
+
+function OptionsMenu({ b, pending, onRun, trigger, className }: { b: BulkAction; pending: boolean; onRun: (b: BulkAction, v?: string) => void; trigger: React.ReactNode; className: string }) {
+  return (
+    <Dropdown.Root>
+      <Dropdown.Trigger disabled={pending} className={className}>{trigger}</Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content align="start" sideOffset={6} className={cn(menuCls, "max-h-80 overflow-y-auto")}>
+          {b.options!.map(([v, l]) => <Dropdown.Item key={v} onSelect={() => onRun(b, v)} className={itemCls}>{l}</Dropdown.Item>)}
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
+  );
+}
 
 /** Server-paginated table: the page passes one page of rows; selection, column visibility and bulk actions run here. */
 export function DataTable<T extends { id: string }>({
@@ -39,56 +102,23 @@ export function DataTable<T extends { id: string }>({
   );
   const table = useReactTable({ data: rows, columns: cols, getRowId: (r) => r.id, state: { rowSelection: selection, columnVisibility: visibility }, onRowSelectionChange: setSelection, onColumnVisibilityChange: setVisibility, getCoreRowModel: getCoreRowModel(), enableRowSelection: true });
   const ids = Object.keys(selection).filter((k) => selection[k]);
+  const runBulk = (b: BulkAction, value?: string) => {
+    if (!onBulk) return;
+    const opt = value ? (b.options?.find(([x]) => x === value)?.[1] ?? value) : "";
+    if (b.confirm && !window.confirm(b.confirm.replace("{n}", String(ids.length)).replace("{v}", opt))) return;
+    start(async () => {
+      const r = await onBulk(ids, value ? `${b.op}:${value}` : b.op);
+      setMsg(r.message ?? null);
+      setSelection({});
+      router.refresh();
+    });
+  };
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div className={cn("mb-3 flex flex-wrap items-center gap-2", ids.length > 0 && "sticky top-2 z-20")}>
         {ids.length > 0 && onBulk ? (
-          <div className="flex flex-wrap items-center gap-2 rounded-lg bg-brand-mint px-3 py-1.5 text-sm">
-            <strong>{ids.length} selected</strong>
-            {bulk.map((b) => b.options ? (
-              <select
-                key={b.op}
-                disabled={pending}
-                value=""
-                aria-label={b.label}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (!v) return;
-                  const opt = b.options!.find(([x]) => x === v)?.[1] ?? v;
-                  if (b.confirm && !window.confirm(b.confirm.replace("{n}", String(ids.length)).replace("{v}", opt))) return;
-                  start(async () => {
-                    const r = await onBulk(ids, `${b.op}:${v}`);
-                    setMsg(r.message ?? null);
-                    setSelection({});
-                    router.refresh();
-                  });
-                }}
-                className="h-7 max-w-44 rounded-md bg-white px-2 text-xs font-bold text-brand"
-              >
-                <option value="">{b.label}…</option>
-                {b.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select>
-            ) : (
-              <button
-                key={b.op}
-                disabled={pending}
-                onClick={() => {
-                  if (b.confirm && !window.confirm(b.confirm.replace("{n}", String(ids.length)))) return;
-                  start(async () => {
-                    const r = await onBulk(ids, b.op);
-                    setMsg(r.message ?? null);
-                    setSelection({});
-                    router.refresh();
-                  });
-                }}
-                className={cn("rounded-md px-2.5 py-1 text-xs font-bold", b.tone === "danger" ? "bg-white text-accent" : "bg-white text-brand hover:bg-brand hover:text-white")}
-              >
-                {b.label}
-              </button>
-            ))}
-            {pending && <Loader2 className="size-4 animate-spin" />}
-          </div>
+          <BulkBar count={ids.length} bulk={bulk} pending={pending} onClear={() => setSelection({})} onRun={runBulk} />
         ) : (
           msg && <p className="text-sm text-brand" role="status">{msg}</p>
         )}

@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, X } from "lucide-react";
+import { Loader2, Trash2, X } from "lucide-react";
 import { bulkAdmin } from "@/app/actions/bulk";
 import { cn } from "@/lib/utils";
 
@@ -46,22 +46,24 @@ export function Bulk({ table, ops, run, children }: { table?: string; ops: BulkO
   return (
     <BulkCtx.Provider value={ctx}>
       {ids.length > 0 ? (
-        <div className="sticky top-2 z-20 mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-[#14231a] px-3 py-2 text-sm text-white shadow-lg">
-          <strong className="mr-1">{ids.length} selected</strong>
+        <div className="sticky top-2 z-20 mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-brand-deep px-2.5 py-2 text-sm text-white shadow-[0_10px_30px_-14px_#075e53]">
+          <span className="inline-flex h-9 items-center gap-2 rounded-lg bg-white/10 pl-3 pr-1 text-[13px] font-bold">
+            {ids.length} selected
+            <button type="button" onClick={() => setSelected(new Set())} className="grid size-7 place-items-center rounded-md hover:bg-white/15" aria-label="Clear selection"><X className="size-4" /></button>
+          </span>
           {ops.map((o) =>
             o.options ? (
-              <select key={o.op} disabled={pending} value="" aria-label={o.label} onChange={(e) => e.target.value && exec(o, e.target.value)} className="h-8 rounded-md bg-white px-2 text-xs font-bold text-ink">
+              <select key={o.op} disabled={pending} value="" aria-label={o.label} onChange={(e) => e.target.value && exec(o, e.target.value)} className="h-9 rounded-lg bg-white px-2.5 text-[13px] font-bold text-brand-deep">
                 <option value="">{o.label}…</option>
                 {o.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             ) : (
-              <button key={o.op} type="button" disabled={pending} onClick={() => exec(o)} className={cn("h-8 rounded-md px-3 text-xs font-bold", o.tone === "danger" ? "bg-accent text-white hover:bg-[#d23b00]" : "bg-white text-ink hover:bg-brand-mint")}>
-                {o.label}
+              <button key={o.op} type="button" disabled={pending} onClick={() => exec(o)} className={cn("inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-bold disabled:opacity-50", o.tone === "danger" ? "ml-auto bg-accent text-white hover:bg-accent-dark" : "bg-white text-brand-deep hover:bg-brand-mint")}>
+                {o.tone === "danger" && <Trash2 className="size-4" />}{o.label}
               </button>
             ),
           )}
           {pending && <Loader2 className="size-4 animate-spin" />}
-          <button type="button" onClick={() => setSelected(new Set())} className="ml-auto grid size-8 place-items-center rounded-md hover:bg-white/10" aria-label="Clear selection"><X className="size-4" /></button>
         </div>
       ) : msg ? (
         <p role="status" className={cn("mb-3 rounded-lg px-3 py-2 text-sm font-semibold", msg.ok ? "bg-brand-mint text-brand" : "bg-accent-soft text-accent")}>{msg.text}</p>

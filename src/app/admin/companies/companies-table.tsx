@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { BadgeCheck, ExternalLink, Star } from "lucide-react";
+import * as Dropdown from "@radix-ui/react-dropdown-menu";
+import { Ban, BadgeCheck, Check, ExternalLink, Loader2, MoreHorizontal, Pencil, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type BulkAction } from "@/components/dashboard/data-table";
 import { applyCompanyOp } from "@/app/actions/admin";
@@ -28,16 +29,32 @@ type Lists = { badges: [string, string][]; categories: [string, string][]; board
 function RowActions({ c, perms }: { c: CompanyRow; perms: string[] }) {
   const [pending, start] = useTransition();
   const run = (op: string) => start(async () => { await applyCompanyOp([c.id], op); });
-  const btn = "rounded-md border border-line px-2.5 py-1 text-xs font-bold hover:border-brand disabled:opacity-50";
   const can = (p: string) => perms.includes(p);
+  const approve = can("companies.manage") && c.status !== "approved";
+  const item = "flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium outline-none data-[highlighted]:bg-brand-mint data-[highlighted]:text-brand";
   return (
-    <div className="flex flex-wrap justify-end gap-1.5">
-      {can("companies.manage") && c.status !== "approved" && <button disabled={pending} onClick={() => run("approve")} className="rounded-md bg-brand px-2.5 py-1 text-xs font-bold text-white disabled:opacity-50">Approve</button>}
-      {can("companies.manage") && c.status !== "rejected" && <button disabled={pending} onClick={() => run("reject")} className={btn}>Reject</button>}
-      {can("companies.verify") && c.licence_number && <button disabled={pending} onClick={() => run(c.licence_verified ? "unverify" : "verify")} className={btn}>{c.licence_verified ? "Unmark licence" : "Licence checked"}</button>}
-      {can("listings.feature") && c.status === "approved" && <button disabled={pending} onClick={() => run(c.featured ? "unfeature" : "feature")} className={btn}>{c.featured ? "Unfeature" : "Feature"}</button>}
-      {can("companies.manage") && <Link href={`/admin/companies/${c.id}`} className={btn}>Edit</Link>}
-      {c.status === "approved" && <Link href={`/companies/${c.slug}`} target="_blank" className={btn + " inline-flex items-center gap-1"}>View <ExternalLink className="size-3" /></Link>}
+    <div className="flex items-center justify-end gap-1.5">
+      {pending && <Loader2 className="size-4 animate-spin text-muted" />}
+      {approve ? (
+        <button disabled={pending} onClick={() => run("approve")} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"><Check className="size-3.5" /> Approve</button>
+      ) : can("companies.manage") ? (
+        <Link href={`/admin/companies/${c.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-bold hover:border-brand hover:text-brand"><Pencil className="size-3.5" /> Edit</Link>
+      ) : null}
+      <Dropdown.Root>
+        <Dropdown.Trigger disabled={pending} aria-label={`More actions for ${c.name}`} className="grid size-8 place-items-center rounded-lg border border-line bg-white text-ink hover:border-brand hover:text-brand data-[state=open]:border-brand data-[state=open]:text-brand"><MoreHorizontal className="size-4" /></Dropdown.Trigger>
+        <Dropdown.Portal>
+          <Dropdown.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-xl border border-line bg-white p-1.5 text-ink shadow-[0_12px_32px_-12px_#0b2a1c40]">
+            {approve && can("companies.manage") && <Dropdown.Item asChild className={item}><Link href={`/admin/companies/${c.id}`}><Pencil className="size-4 text-muted" /> Edit</Link></Dropdown.Item>}
+            {c.status === "approved" && <Dropdown.Item asChild className={item}><Link href={`/companies/${c.slug}`} target="_blank"><ExternalLink className="size-4 text-muted" /> View on site</Link></Dropdown.Item>}
+            {can("listings.feature") && c.status === "approved" && <Dropdown.Item onSelect={() => run(c.featured ? "unfeature" : "feature")} className={item}><Star className="size-4 text-muted" /> {c.featured ? "Unfeature" : "Feature"}</Dropdown.Item>}
+            {can("companies.verify") && c.licence_number && <Dropdown.Item onSelect={() => run(c.licence_verified ? "unverify" : "verify")} className={item}><BadgeCheck className="size-4 text-muted" /> {c.licence_verified ? "Unmark licence" : "Mark licence checked"}</Dropdown.Item>}
+            {can("companies.manage") && c.status !== "rejected" && <>
+              <Dropdown.Separator className="my-1 h-px bg-line" />
+              <Dropdown.Item onSelect={() => run("reject")} className={item + " text-accent data-[highlighted]:bg-accent-soft data-[highlighted]:text-accent"}><Ban className="size-4" /> Reject</Dropdown.Item>
+            </>}
+          </Dropdown.Content>
+        </Dropdown.Portal>
+      </Dropdown.Root>
     </div>
   );
 }
@@ -77,23 +94,23 @@ export function CompaniesTable({ rows, perms, lists }: { rows: CompanyRow[]; per
     { id: "actions", header: "", enableHiding: false, cell: ({ row }) => <RowActions c={row.original} perms={perms} /> },
   ];
   const bulk: BulkAction[] = [
-    ...(perms.includes("companies.manage") ? [{ op: "approve", label: "Approve" }, { op: "reject", label: "Reject" }, { op: "pending", label: "Back to review" }] : []),
-    ...(perms.includes("companies.verify") ? [{ op: "verify", label: "Mark licence checked" }] : []),
-    ...(perms.includes("companies.manage") ? [{ op: "category", label: "Change category", options: lists.categories, confirm: "Move {n} companies to {v}?" }] : []),
+    ...(perms.includes("companies.manage") ? [{ op: "approve", label: "Approve" }, { op: "reject", label: "Reject" }, { op: "pending", label: "Back to review", group: "Status" }] : []),
+    ...(perms.includes("companies.verify") ? [{ op: "verify", label: "Mark licence checked", group: "Status" }] : []),
+    ...(perms.includes("companies.manage") ? [{ op: "category", label: "Change category", options: lists.categories, group: "Status", confirm: "Move {n} companies to {v}?" }] : []),
     ...(perms.includes("listings.feature") ? [
-      { op: "feature", label: "Feature" }, { op: "unfeature", label: "Unfeature" },
-      { op: "plan", label: "Give plan", options: PLAN_OPTIONS, confirm: "Give {n} companies {v} free of charge? They get every benefit of that plan." },
-      { op: "unplan", label: "Remove free plan", confirm: "Remove complimentary plans from {n} companies? Paid plans are not touched." },
-      { op: "top100", label: "Add to Top 100", options: lists.boards, confirm: "Place {n} companies at the top of the {v}? This is complimentary and is not counted as revenue." },
-      { op: "untop", label: "Remove from Top 100", options: lists.boards, confirm: "Remove complimentary places on the {v} for {n} companies?" },
+      { op: "feature", label: "Feature", group: "Promote" }, { op: "unfeature", label: "Unfeature", group: "Promote" },
+      { op: "plan", label: "Give plan", options: PLAN_OPTIONS, group: "Promote", confirm: "Give {n} companies {v} free of charge? They get every benefit of that plan." },
+      { op: "unplan", label: "Remove free plan", group: "Promote", confirm: "Remove complimentary plans from {n} companies? Paid plans are not touched." },
+      { op: "top100", label: "Add to Top 100", options: lists.boards, group: "Promote", confirm: "Place {n} companies at the top of the {v}? This is complimentary and is not counted as revenue." },
+      { op: "untop", label: "Remove from Top 100", options: lists.boards, group: "Promote", confirm: "Remove complimentary places on the {v} for {n} companies?" },
     ] as BulkAction[] : []),
     ...(perms.includes("badges.manage") && lists.badges.length ? [
-      { op: "badge", label: "Award badge", options: lists.badges, confirm: "Award “{v}” to {n} companies?" },
-      { op: "unbadge", label: "Remove badge", options: lists.badges },
+      { op: "badge", label: "Award badge", options: lists.badges, group: "Badges", confirm: "Award “{v}” to {n} companies?" },
+      { op: "unbadge", label: "Remove badge", options: lists.badges, group: "Badges" },
     ] as BulkAction[] : []),
     ...(perms.includes("companies.verify") ? [
-      { op: "tick", label: "Give blue tick (12 months)", confirm: "Give the Verified blue tick to {n} companies for 12 months?" },
-      { op: "untick", label: "Remove blue tick" },
+      { op: "tick", label: "Give blue tick (12 months)", group: "Badges", confirm: "Give the Verified blue tick to {n} companies for 12 months?" },
+      { op: "untick", label: "Remove blue tick", group: "Badges" },
     ] as BulkAction[] : []),
     ...(perms.includes("companies.manage") ? [{ op: "delete", label: "Delete", tone: "danger" as const, confirm: "Permanently delete {n} companies and all their packages, hotels, vehicles and enquiries? This cannot be undone." }] : []),
   ];
