@@ -32,7 +32,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
     title: { absolute: `${sp.style ? `${sp.style} Tours &` : "Safari, Tour & Holiday"} Packages in ${where}${page} | Tour Companies in Kenya` },
     description: `Compare ${sp.style ? sp.style.toLowerCase() + " " : "safari, beach and adventure "}packages${county || loc ? ` in ${loc ?? county}` : " across Kenya"} from Kenyan tour companies. Check prices, inclusions and departure dates, then enquire directly.`,
     alternates: canonicalAlt(listHref("/packages", { county: sp.county, loc: sp.loc, style: sp.style, page: Number(sp.page) > 1 ? sp.page : undefined })),
-    robots: sp.q || sp.page || sp.sort || sp.max_price || sp.max_days ? { index: false, follow: true } : undefined,
+    robots: sp.q || sp.loc || sp.style || sp.sort || sp.max_price || sp.max_days ? { index: false, follow: true } : undefined,
   };
 }
 
