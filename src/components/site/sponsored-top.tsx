@@ -1,3 +1,4 @@
+import { boardPath } from "@/lib/board-url";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Crown, Trophy } from "lucide-react";
@@ -10,10 +11,10 @@ export async function SponsoredTop({ scope, slug, where }: { scope: "overall" | 
   const supabase = await createClient();
   const { data } = await supabase.rpc("rank_board", { p_scope: scope, p_slug: slug ?? null, lim: 3, off: 0 });
   const rows = (data ?? []) as BoardRow[];
-  const board = scope === "overall" ? "" : `?board=${scope}:${slug}`;
+  const board = boardPath(scope === "overall" ? "" : `${scope}:${slug}`, undefined, "claim");
   if (!rows.length)
     return (
-      <Link href={`/top-companies${board}#claim`} className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-[#f4b400] bg-[#fffaf0] px-5 py-4 text-sm">
+      <Link href={board} className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-[#f4b400] bg-[#fffaf0] px-5 py-4 text-sm">
         <span className="flex items-center gap-2.5"><Crown className="size-5 text-[#f4b400]" /> <span><strong>The #1 spot {where} is free to take.</strong> <span className="text-muted">Bid to appear here as a sponsored business.</span></span></span>
         <span className="flex items-center gap-1 font-bold text-accent group-hover:underline">Claim #1 <ArrowRight className="size-4" /></span>
       </Link>
@@ -22,7 +23,7 @@ export async function SponsoredTop({ scope, slug, where }: { scope: "overall" | 
     <section aria-label={`Sponsored ${where}`}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#8a5a15]"><Trophy className="size-4 text-[#f4b400]" /> Top {where} · Sponsored</p>
-        <Link href={`/top-companies${board}#claim`} className="text-xs font-bold text-accent hover:underline">Claim a spot →</Link>
+        <Link href={board} className="text-xs font-bold text-accent hover:underline">Claim a spot →</Link>
       </div>
       <div className="phone-rail grid gap-3 md:grid-cols-3">
         {rows.map((r) => (

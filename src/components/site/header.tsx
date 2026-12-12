@@ -14,7 +14,7 @@ export const navLinks = [
   { href: "/car-hire", label: "Car Hire" },
   { href: "/counties", label: "Counties" },
   { href: "/experts", label: "Experts" },
-  { href: "/top-companies", label: "Top 100" },
+  { href: "/top-100-companies", label: "Top 100" },
 ];
 
 export async function Header() {
@@ -43,7 +43,7 @@ export async function Header() {
 <MegaMenu categories={categories} counties={counties} styles={styles} />
           <div className="flex items-center gap-2 md:gap-3.5">
             <HeaderAccount />
-            <Link href="/top-companies" className="relative flex h-9 items-center gap-1 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] px-3 text-xs font-extrabold text-[#3d2600] ring-2 ring-[#ffe9a8] xl:hidden">
+            <Link href="/top-100-companies" className="relative flex h-9 items-center gap-1 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] px-3 text-xs font-extrabold text-[#3d2600] ring-2 ring-[#ffe9a8] xl:hidden">
               <span className="top100-ping pointer-events-none absolute inset-0 rounded-full" aria-hidden />
               <Trophy className="relative size-4 text-[#7a4a00]" /> <span className="relative">Top 100</span>
             </Link>

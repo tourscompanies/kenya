@@ -184,10 +184,10 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
         </div>
       ))}
       <Link
-        href="/top-companies"
+        href="/top-100-companies"
         className={cn(
           "top100-btn group relative ml-1 flex items-center gap-1.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] py-2 pl-2.5 pr-3 text-[13px] font-extrabold text-[#3d2600] shadow-[0_6px_18px_-6px_#e0a100] ring-2 ring-[#ffe9a8] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-6px_#e0a100]",
-          path.startsWith("/top-companies") && "ring-[#14231a]",
+          path.startsWith("/top-100-companies") && "ring-[#14231a]",
         )}
       >
         <span className="top100-ping pointer-events-none absolute inset-0 rounded-full" aria-hidden />

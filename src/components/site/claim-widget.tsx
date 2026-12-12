@@ -51,7 +51,7 @@ export function ClaimWidget(p: Props) {
       ) : p.signedIn ? (
         <Button asChild variant="accent" size="lg" className="mt-4 w-full"><Link href="/dashboard/company/profile">Finish your company profile to bid</Link></Button>
       ) : (
-        <Button asChild variant="accent" size="lg" className="mt-4 w-full"><Link href="/login?next=/top-companies">Sign in to claim a rank</Link></Button>
+        <Button asChild variant="accent" size="lg" className="mt-4 w-full"><Link href="/login?next=/top-100-companies">Sign in to claim a rank</Link></Button>
       )}
       <p className="mt-3 text-[11px] text-muted">Your total across all your bids on a board sets your rank. Bids go live once payment is confirmed. Online card and M-Pesa payment via Paystack is coming soon.</p>
     </form>

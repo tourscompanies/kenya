@@ -25,7 +25,7 @@ export default async function MyBids() {
   return (
     <>
       <PageTitle title="Top 100 bids" text="Bid to rank higher on the public Top 100 board. Your total on a board sets your position.">
-        <Link href="/top-companies" target="_blank" className="text-sm font-bold text-brand hover:underline">View the board ↗</Link>
+        <Link href="/top-100-companies" target="_blank" className="text-sm font-bold text-brand hover:underline">View the board ↗</Link>
       </PageTitle>
       {!company || company.status !== "approved" ? (
         <Panel><p className="text-sm text-muted">Your company needs to be approved before it can bid.</p></Panel>

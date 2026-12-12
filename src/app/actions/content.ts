@@ -57,7 +57,7 @@ export async function savePage(_: ContentState, fd: FormData): Promise<ContentSt
   const d = parsed.data;
   const slug = slugify(d.slug || d.title);
   if (!slug) return { errors: { slug: ["Add a web address."] } };
-  if (RESERVED.has(slug)) return { errors: { slug: ["That address is already used by the site. Choose another."] } };
+  if (RESERVED.has(slug) || slug.startsWith("top-100-")) return { errors: { slug: ["That address is already used by the site. Choose another."] } };
   const id = String(fd.get("id") || "");
   const row = { ...common(d), slug, sort: d.sort, show_in_footer: fd.get("showInFooter") === "on" };
   const { data, error } = id ? await supabase.from("pages").update(row).eq("id", id).select("id").single() : await supabase.from("pages").insert(row).select("id").single();

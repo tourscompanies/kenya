@@ -53,7 +53,7 @@ export default async function Pricing() {
             <h3 className="mt-4 text-lg font-bold">Top 100 rank</h3>
             <p className="mt-1 text-sm text-muted">Bid for a numbered spot on the Top 100 boards for Kenya, your county or your category. Shown as Sponsored.</p>
             <p className="mt-4 text-sm font-semibold text-accent">From KSh 100</p>
-            <Link href="/top-companies" className="mt-4 flex h-11 items-center justify-center rounded-xl border border-line text-sm font-bold hover:border-brand hover:text-brand">Claim a rank</Link>
+            <Link href="/top-100-companies" className="mt-4 flex h-11 items-center justify-center rounded-xl border border-line text-sm font-bold hover:border-brand hover:text-brand">Claim a rank</Link>
           </div>
         </div>
       </section>

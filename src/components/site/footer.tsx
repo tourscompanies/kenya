@@ -41,7 +41,7 @@ export async function Footer() {
             <Link className={col} href="/companies">Find a company</Link>
             <Link className={col} href="/packages">Compare packages</Link>
             <Link className={col} href="/experts">Travel experts</Link>
-            <Link className={col} href="/top-companies">Top 100 companies</Link>
+            <Link className={col} href="/top-100-companies">Top 100 companies</Link>
             <a className={col} href="https://www.tra.go.ke/" target="_blank" rel="noopener">Licence information ↗</a>
           </div>
           <div>
@@ -49,7 +49,7 @@ export async function Footer() {
             <Link className={col} href="/get-listed">List your company</Link>
             <Link className={col} href="/for-businesses">How listings work</Link>
             <Link className={col} href="/pricing">Pricing & featured plans</Link>
-            <Link className={col} href="/top-companies">Claim a top rank</Link>
+            <Link className={col} href="/top-100-companies">Claim a top rank</Link>
             <Link className={col} href="/partners">Our partners</Link>
             <Link className={col} href="/login">Sign in</Link>
             <Link className={col} href="/signup?type=customer">Traveller account</Link>

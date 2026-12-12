@@ -12,6 +12,8 @@ import { cn, formatKes } from "@/lib/utils";
 import { ScrollRow } from "@/components/site/scroll-row";
 import { VerifiedTick } from "@/components/site/verified-tick";
 import { getBadges } from "@/lib/badges";
+import { notFound } from "next/navigation";
+import { boardPath } from "@/lib/board-url";
 
 type SP = Promise<{ board?: string; claim?: string; page?: string; period?: string }>;
 const PER_PAGE = 50;
@@ -20,6 +22,20 @@ function parseBoard(board?: string): { scope: "overall" | "category" | "county";
   if (board?.startsWith("category:")) return { scope: "category", slug: board.slice(9) };
   if (board?.startsWith("county:")) return { scope: "county", slug: board.slice(7) };
   return { scope: "overall" };
+}
+
+type Named = { slug: string; name: string };
+/** Unique page title and description per board; null when the board doesn't exist. */
+function boardHeading(b: ReturnType<typeof parseBoard>, cats: Named[], counties: Named[]) {
+  if (b.scope === "category") {
+    const c = cats.find((x) => x.slug === b.slug);
+    return c ? { title: `Top 100 ${c.name} in Kenya`, description: `See the Top 100 ${c.name.toLowerCase()} in Kenya, ranked live. Find out who holds #1 and claim a top spot for your business.` } : null;
+  }
+  if (b.scope === "county") {
+    const c = counties.find((x) => x.slug === b.slug);
+    return c ? { title: `Top 100 Tour Companies in ${c.name} County`, description: `See the Top 100 tour companies, hotels and travel businesses in ${c.name} County, ranked live. Claim #1 for your business.` } : null;
+  }
+  return { title: "Top 100 Tour Companies in Kenya", description: "The Top 100 board: tour companies in Kenya claim their rank. See who holds #1 overall, in each category and in each county." };
 }
 
 function ago(iso: string | null) {
@@ -34,11 +50,13 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   const { board } = await searchParams;
   const b = parseBoard(board);
   const [cats, counties] = await Promise.all([getCategories(), getCounties()]);
-  const label = b.scope === "category" ? cats.find((c) => c.slug === b.slug)?.name : b.scope === "county" ? `${counties.find((c) => c.slug === b.slug)?.name} County` : null;
+  const h = boardHeading(b, cats, counties);
+  if (!h) notFound();
   return {
-    title: `Top 100 ${label ? `${label} ` : "Tour Companies "}in Kenya`,
-    description: "The Top 100 board: tour companies in Kenya claim their rank. See who holds #1 overall, in each category and in each county.",
-    alternates: { canonical: `/top-companies${board ? `?board=${board}` : ""}` },
+    title: h.title,
+    description: h.description,
+    alternates: { canonical: boardPath(board) },
+    openGraph: { title: h.title, description: h.description, url: boardPath(board) },
   };
 }
 
@@ -56,6 +74,8 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
     pub.rpc("rank_board", { p_scope: b.scope, p_slug: b.slug ?? null, lim: PER_PAGE, off: (page - 1) * PER_PAGE, p_since: today ? nairobiMidnight : null }),
     pub.rpc("rank_activity", { lim: 10 }),
   ]);
+  const heading = boardHeading(b, categories, counties);
+  if (!heading) notFound();
   const rows = (boardRes.data ?? []) as BoardRow[];
   const badges = await getBadges(rows.map((r) => r.company_id));
   const total = rows[0]?.total ?? 0;
@@ -74,8 +94,7 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
   const target = Math.max(1, Math.min(Number(sp.claim) || 1, (rows.length || 0) + 1));
   const holder = rows.find((r) => r.place === target);
   const suggested = holder ? Math.max(100, holder.amount - myTotal + 1) : 100;
-  const periodQ = today ? "&period=today" : "";
-  const boardHref = (board?: string, extra = "") => { const q = `${board ? `&board=${board}` : ""}${periodQ}${extra}`; return `/top-companies${q ? `?${q.slice(1)}` : ""}`; };
+  const boardHref = (board?: string, extra: { claim?: number; page?: number } = {}, hash?: string) => boardPath(board, { period: today ? "today" : undefined, ...extra }, hash);
   const boardParam = b.scope === "overall" ? "" : `${b.scope}:${b.slug}`;
   const scopeName = (scope: string, slug: string | null) =>
     scope === "overall" ? "overall" : scope === "category" ? categories.find((c) => c.slug === slug)?.name ?? slug : `${counties.find((c) => c.slug === slug)?.name ?? slug} County`;
@@ -106,10 +125,11 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
 
       <section className="pb-10 pt-8">
         <div className="wrap">
+          <h1 className="mb-4 text-center text-[13px] font-extrabold uppercase tracking-[0.14em] text-accent">{heading.title}</h1>
           <div className="mb-7 flex justify-center">
             <div className="inline-flex rounded-2xl border border-line bg-white p-1.5">
-              <Link href={`/top-companies${boardParam ? `?board=${boardParam}` : ""}`} className={cn("flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition", !today ? "bg-accent text-white" : "text-accent hover:bg-accent-soft")}><Trophy className="size-4" /> All-time</Link>
-              <Link href={`/top-companies?${boardParam ? `board=${boardParam}&` : ""}period=today`} className={cn("flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition", today ? "bg-accent text-white" : "text-accent hover:bg-accent-soft")}><span className={cn("size-2.5 rounded-full", today ? "bg-white" : "bg-accent")} /> Today</Link>
+              <Link href={boardPath(boardParam)} className={cn("flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition", !today ? "bg-accent text-white" : "text-accent hover:bg-accent-soft")}><Trophy className="size-4" /> All-time</Link>
+              <Link href={boardPath(boardParam, { period: "today" })} className={cn("flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition", today ? "bg-accent text-white" : "text-accent hover:bg-accent-soft")}><span className={cn("size-2.5 rounded-full", today ? "bg-white" : "bg-accent")} /> Today</Link>
             </div>
           </div>
           <ClaimBar
@@ -146,7 +166,7 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
                       <p className="mt-3 text-2xl font-extrabold text-brand">{formatKes(r.amount)}</p>
                       <p className="text-xs text-muted">{r.category ?? ""}{r.location ? ` · ${r.location}` : ""}</p>
                       {r.is_sample && <span className="mt-2 inline-block rounded bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-[#b83300]">Sample</span>}
-                      <Link href={boardHref(boardParam, `&claim=${r.place}#claim`)} className="mt-4 flex min-h-10 items-center justify-center rounded-[9px] border border-brand px-2 text-center text-xs font-bold text-brand hover:bg-brand-mint">
+                      <Link href={boardHref(boardParam, { claim: r.place }, "claim")} className="mt-4 flex min-h-10 items-center justify-center rounded-[9px] border border-brand px-2 text-center text-xs font-bold text-brand hover:bg-brand-mint">
                         Claim #{r.place} for {formatKes(Math.max(100, r.amount + 1))}
                       </Link>
                     </article>
@@ -166,7 +186,7 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
                       <p className="flex items-center gap-1 text-[11px] text-muted"><MapPin className="size-3" /> {r.location ?? "Kenya"} · {r.category} · {ago(r.last_claim)}</p>
                     </div>
                     <strong className="text-lg text-brand">{formatKes(r.amount)}</strong>
-                    <Link href={boardHref(boardParam, `&claim=${r.place}#claim`)} className="rounded-[9px] border border-line px-3 py-2 text-xs font-bold hover:border-brand hover:text-brand">
+                    <Link href={boardHref(boardParam, { claim: r.place }, "claim")} className="rounded-[9px] border border-line px-3 py-2 text-xs font-bold hover:border-brand hover:text-brand">
                       Claim for {formatKes(r.amount + 1)}
                     </Link>
                   </li>
@@ -175,7 +195,7 @@ export default async function TopCompaniesPage({ searchParams }: { searchParams:
               {total > PER_PAGE && (
                 <nav className="mt-6 flex justify-center gap-1.5" aria-label="Pagination">
                   {Array.from({ length: Math.ceil(total / PER_PAGE) }, (_, i) => i + 1).map((n) => (
-                    <Link key={n} href={boardHref(boardParam, n > 1 ? `&page=${n}` : "")} className={cn("grid size-9 place-items-center rounded-lg text-sm font-bold", n === page ? "bg-brand text-white" : "border border-line bg-white")}>{n}</Link>
+                    <Link key={n} href={boardHref(boardParam, n > 1 ? { page: n } : {})} className={cn("grid size-9 place-items-center rounded-lg text-sm font-bold", n === page ? "bg-brand text-white" : "border border-line bg-white")}>{n}</Link>
                   ))}
                 </nav>
               )}

@@ -1,4 +1,5 @@
 "use client";
+import { boardPath } from "@/lib/board-url";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -46,7 +47,7 @@ export function ClaimBar(p: Props) {
       <input type="hidden" name="scopeSlug" value={slug ?? ""} />
       <input type="hidden" name="amount" value={amount} />
 
-      <h1 className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-[clamp(30px,4.6vw,58px)] font-extrabold tracking-[-0.04em] text-[#14231a]">
+      <h2 className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-[clamp(30px,4.6vw,58px)] font-extrabold tracking-[-0.04em] text-[#14231a]">
         Claim #{p.targetPlace} for
         <span className="flex items-center gap-2">
           <button type="button" onClick={() => setAmount((a) => Math.max(100, a - step))} className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent transition hover:bg-accent hover:text-white" aria-label="Lower amount"><Minus className="size-4" /></button>
@@ -62,7 +63,7 @@ export function ClaimBar(p: Props) {
           </span>
           <button type="button" onClick={() => setAmount((a) => a + step)} className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent transition hover:bg-accent hover:text-white" aria-label="Raise amount"><Plus className="size-4" /></button>
         </span>
-      </h1>
+      </h2>
       <p className="mt-2 text-center text-sm text-muted">on the <strong className="text-ink">{p.boardLabel}</strong>{p.myTotal > 0 ? ` · you already have ${formatKes(p.myTotal)} here, your total would be ${formatKes(p.myTotal + amount)}` : ""}</p>
 
       <div className="mt-6 grid gap-3 md:grid-cols-[1.5fr_1fr_auto]">
@@ -99,7 +100,7 @@ export function ClaimBar(p: Props) {
 
         <label className="relative flex h-14 items-center gap-2 rounded-2xl border border-[#e4e2da] bg-white px-4 shadow-[0_6px_20px_-14px_#0b2a1c55]">
           <Trophy className="size-4 shrink-0 text-[#f4b400]" />
-          <select value={p.board} onChange={(e) => router.push(`/top-companies${e.target.value ? `?board=${e.target.value}` : ""}#claim`, { scroll: false })} className="w-full appearance-none bg-transparent pr-6 text-[15px] outline-none" aria-label="Board">
+          <select value={p.board} onChange={(e) => router.push(boardPath(e.target.value, undefined, "claim"), { scroll: false })} className="w-full appearance-none bg-transparent pr-6 text-[15px] outline-none" aria-label="Board">
             <option value="">Whole website (overall)</option>
             <optgroup label="Category boards">{p.categoryOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</optgroup>
             <optgroup label="County pages">{p.countyOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</optgroup>
@@ -110,7 +111,7 @@ export function ClaimBar(p: Props) {
         {p.signedIn ? (
           <button disabled={!ready || pending} className="h-14 rounded-2xl bg-accent px-7 text-[15px] font-bold text-white shadow-[0_10px_24px_-12px_#ef4300] transition hover:bg-[#d23b00] disabled:bg-[#fbd1bd] disabled:shadow-none">{pending ? "Sending…" : "Claim rank"}</button>
         ) : (
-          <Link href="/login?next=/top-companies%23claim" className="flex h-14 items-center justify-center rounded-2xl bg-accent px-7 text-[15px] font-bold text-white hover:bg-[#d23b00]">Claim rank</Link>
+          <Link href="/login?next=/top-100-companies%23claim" className="flex h-14 items-center justify-center rounded-2xl bg-accent px-7 text-[15px] font-bold text-white hover:bg-[#d23b00]">Claim rank</Link>
         )}
       </div>
 

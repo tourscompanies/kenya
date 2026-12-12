@@ -77,7 +77,7 @@ export function MobileNav({ categories = [], counties = [] }: Props) {
               </label>
             </form>
 
-            <Link href="/top-companies" className="mt-4 flex items-center gap-3 rounded-2xl bg-[linear-gradient(135deg,#ffd76a,#f4b400_50%,#e08a00)] px-4 py-3 text-[#3d2600]">
+            <Link href="/top-100-companies" className="mt-4 flex items-center gap-3 rounded-2xl bg-[linear-gradient(135deg,#ffd76a,#f4b400_50%,#e08a00)] px-4 py-3 text-[#3d2600]">
               <Trophy className="size-6" />
               <span className="flex-1"><strong className="block leading-tight">Top 100 companies</strong><small className="text-xs text-[#5c3d00]">See who ranks first in Kenya</small></span>
               <ChevronRight className="size-5" />
