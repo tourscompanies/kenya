@@ -101,7 +101,7 @@ AS $function$
   left join public.categories cat on cat.id = case when cat_slug is null then c.category_id else (select id from public.categories where slug = cat_slug) end
   left join public.locations l on l.id = c.location_id
   left join public.counties co on co.id = l.county_id
-  where c.status = 'approved' and (public.plan_level(c.id) >= min_level or c.featured or c.id = any((select o.company_ids from public.company_display_orders o where o.kind='featured' and o.board=case when cat_slug is not null then 'category:'||cat_slug when county_slug is not null then 'county:'||county_slug else 'overall' end)))
+  where c.status = 'approved' and (public.plan_level(c.id) >= min_level or c.featured or array_position((select o.company_ids from public.company_display_orders o where o.kind='featured' and o.board=case when cat_slug is not null then 'category:'||cat_slug when county_slug is not null then 'county:'||county_slug else 'overall' end), c.id) is not null)
     and (county_slug is null or co.slug = county_slug)
     and (cat_slug is null or cat.id = any(c.category_ids))
   order by array_position((select o.company_ids from public.company_display_orders o where o.kind='featured' and o.board=case when cat_slug is not null then 'category:'||cat_slug when county_slug is not null then 'county:'||county_slug else 'overall' end), c.id) asc nulls last,
