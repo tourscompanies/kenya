@@ -75,7 +75,7 @@ export default async function CarHirePage({ searchParams }: { searchParams: SP }
             <section className="mt-10">
               <div className="mb-4 flex items-end justify-between gap-3">
                 <h2 className="text-2xl font-extrabold">Car hire &amp; transfer companies{countyName ? ` in ${countyName}` : ""}</h2>
-                <Link href={`/companies?cat=car-hire-transfers${sp.county ? `&county=${sp.county}` : ""}`} className="whitespace-nowrap text-sm font-bold text-brand hover:underline">All {firmTotal} →</Link>
+                <Link href={`/companies?cat=car-hire-transfers${sp.county ? `&county=${sp.county}` : ""}`} className="tap whitespace-nowrap text-sm font-bold text-brand hover:underline">All {firmTotal} →</Link>
               </div>
               <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{firms.map((c) => <CompanyCard key={c.id} c={c} badges={badges.get(c.id)} icon="car" />)}</div>
             </section>

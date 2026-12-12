@@ -12,7 +12,7 @@ export function VerifiedTick({ size = 18, className, until }: { size?: number; c
         <path fill={`url(#${id}-g)`} d="M12 1.6l2.2 1.7 2.8-.3 1.1 2.6 2.6 1.1-.3 2.8 1.7 2.2-1.7 2.2.3 2.8-2.6 1.1-1.1 2.6-2.8-.3L12 22.4l-2.2-1.7-2.8.3-1.1-2.6-2.6-1.1.3-2.8L1.9 12l1.7-2.2-.3-2.8 2.6-1.1 1.1-2.6 2.8.3z" />
         <path d="M7.6 12.3l3 3 5.8-6.2" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span role="tooltip" className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-50 w-max max-w-[220px] -translate-x-1/2 scale-95 rounded-lg bg-[#14231a] px-3 py-2 text-left text-[11px] font-medium leading-snug text-white opacity-0 shadow-lg transition duration-150 group-hover/vt:scale-100 group-hover/vt:opacity-100 group-focus/vt:scale-100 group-focus/vt:opacity-100">
+      <span role="tooltip" className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-50 w-max max-w-[min(220px,70vw)] -translate-x-1/2 scale-95 rounded-lg bg-[#14231a] px-3 py-2 text-left text-[11px] font-medium leading-snug text-white opacity-0 shadow-lg transition duration-150 group-hover/vt:scale-100 group-hover/vt:opacity-100 group-focus/vt:scale-100 group-focus/vt:opacity-100">
         <strong className="flex items-center gap-1 text-[12px] font-bold text-[#7cc3ff]">Verified</strong>
         Business documents checked by Tour Companies Kenya{until ? ` · valid to ${until}` : ""}.
         <span className="absolute left-1/2 top-full -translate-x-1/2 border-[5px] border-transparent border-t-[#14231a]" />
@@ -26,7 +26,7 @@ export function PlanBadge({ level, className }: { level: number; className?: str
   if (level < 2) return null;
   const name = level >= 3 ? "Platinum" : "Gold";
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide", level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]", className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide", level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]", className)}>
       ★ {name}
     </span>
   );

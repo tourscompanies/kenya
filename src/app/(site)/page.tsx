@@ -256,7 +256,7 @@ export default async function HomePage() {
       </div>
 
       <section className="pb-4 pt-10 md:pt-12" aria-label="Why use this directory">
-        <div className="wrap grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+        <div className="wrap phone-rail phone-rail-sm grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
           {[
             [
               ShieldCheck,
@@ -323,9 +323,9 @@ export default async function HomePage() {
               <Link
                 key={c.slug}
                 href={categoryHref(c.slug)}
-                className="flex min-h-[130px] flex-col items-start rounded-xl border border-line bg-white px-4 py-5 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-soft md:min-h-[150px]"
+                className="flex min-h-[112px] flex-col items-start rounded-xl border border-line bg-white px-3.5 py-4 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-soft sm:px-4 sm:py-5 md:min-h-[150px]"
               >
-                <span className="mb-3.5 grid size-[43px] place-items-center rounded-[11px] bg-[#e3f4f1] text-brand">
+                <span className="mb-3 grid size-10 place-items-center rounded-[11px] bg-[#e3f4f1] text-brand sm:mb-3.5 sm:size-[43px]">
                   <CategoryIcon name={c.icon} className="size-6" />
                 </span>
                 <strong className="text-sm">{c.name}</strong>
@@ -398,7 +398,7 @@ export default async function HomePage() {
               See all tours <ArrowRight className="size-4" />
             </span>
           </Link>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="phone-rail grid gap-4 sm:grid-cols-3">
             {deals.map((p, i) => (
               <Link
                 key={p.id}
@@ -466,7 +466,7 @@ export default async function HomePage() {
                 href: "/companies",
                 more: "View all companies",
                 content: (
-                  <div className="grid gap-[18px] md:grid-cols-2 xl:grid-cols-3">
+                  <div className="phone-rail grid gap-[18px] md:grid-cols-2 xl:grid-cols-3">
                     {companies.map((c) => (
                       <CompanyCard
                         key={c.id}
@@ -484,7 +484,7 @@ export default async function HomePage() {
                 href: "/packages",
                 more: "View all packages",
                 content: (
-                  <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="phone-rail grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {packages.map((p) => (
                       <PackageCard key={p.id} p={p} />
                     ))}
@@ -497,7 +497,7 @@ export default async function HomePage() {
                 href: "/hotels",
                 more: "View all hotels & lodges",
                 content: hotels.length ? (
-                  <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="phone-rail grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {hotels.map((h) => (
                       <HotelCard key={h.id} h={h} />
                     ))}
@@ -512,7 +512,7 @@ export default async function HomePage() {
                 href: "/car-hire",
                 more: "View all car hire",
                 content: vehicles.length ? (
-                  <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="phone-rail grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {vehicles.map((v) => (
                       <VehicleCard key={v.id} v={v} />
                     ))}
@@ -619,7 +619,7 @@ export default async function HomePage() {
               text="Safari advice, destination guides and news from across Kenya."
               link={{ href: "/blog", label: "Read the blog" }}
             />
-            <div className="grid gap-5 md:grid-cols-3">
+            <div className="phone-rail grid gap-5 md:grid-cols-3">
               {posts.map((p) => (
                 <Link
                   key={p.slug}
@@ -658,7 +658,7 @@ export default async function HomePage() {
               and holiday package.
             </p>
             <a
-              className="mt-4 inline-flex text-[13px] font-extrabold text-brand hover:underline"
+              className="tap mt-4 inline-flex text-[13px] font-extrabold text-brand hover:underline"
               href="https://www.tra.go.ke/"
               target="_blank"
               rel="noopener"
@@ -740,7 +740,7 @@ function SectionHeading({
     <div className="mb-6 flex flex-col items-start justify-between gap-3 md:flex-row md:items-end md:gap-5">
       <div>
         <span className="eyebrow">{eyebrow}</span>
-        <h2 className="mt-2 text-[clamp(29px,3.1vw,43px)] font-extrabold">
+        <h2 className="mt-2 text-[clamp(26px,3.1vw,43px)] font-extrabold">
           {title}
         </h2>
         {text && <p className="mt-2 max-w-[680px] text-muted">{text}</p>}
@@ -748,7 +748,7 @@ function SectionHeading({
       {link && (
         <Link
           href={link.href}
-          className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-extrabold text-brand hover:underline"
+          className="tap inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-extrabold text-brand hover:underline"
         >
           {link.label} <ArrowRight className="size-4" />
         </Link>

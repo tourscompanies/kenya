@@ -145,7 +145,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
                       <strong className="block truncate text-sm">{e.name}</strong>
                       <span className="block truncate text-xs text-muted">to {(e.company as { name: string } | null)?.name ?? "—"}</span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${e.kind === "booking" ? "bg-[#e3f4f1] text-[#0d9482]" : e.status === "new" ? "bg-[#fff4d9] text-[#b26b00]" : "bg-[#f1f3f0] text-[#7b887f]"}`}>{e.kind === "booking" ? "Booking" : e.status}</span>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide ${e.kind === "booking" ? "bg-[#e3f4f1] text-[#0d9482]" : e.status === "new" ? "bg-[#fff4d9] text-[#b26b00]" : "bg-[#f1f3f0] text-[#7b887f]"}`}>{e.kind === "booking" ? "Booking" : e.status}</span>
                   </Link>
                 </li>
               ))}

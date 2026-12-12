@@ -24,10 +24,10 @@ export function Fact({ icon: Icon, label, value }: { icon: React.ComponentType<{
   if (value == null || value === "" || value === false) return null;
   return (
     <div className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-[#f5f8f3] p-3 sm:gap-3 sm:p-3.5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-brand shadow-sm sm:size-10"><Icon className="size-[18px] sm:size-5" /></span>
+      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-brand shadow-sm max-[389px]:hidden sm:size-10"><Icon className="size-4 sm:size-5" /></span>
       <span className="min-w-0">
-        <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</span>
-        <span className="line-clamp-2 block break-words text-sm font-bold leading-snug">{value}</span>
+        <span className="block text-[10.5px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">{label}</span>
+        <span className="line-clamp-2 block text-[13px] font-bold leading-snug [overflow-wrap:normal] sm:text-sm">{value}</span>
       </span>
     </div>
   );
@@ -51,7 +51,7 @@ export function DirectionsButton({ href }: { href: string }) {
 export function MobileActionBar({ price, priceNote, phone, whatsapp, message, enquireHref = "#enquire" }: { price?: string | null; priceNote?: string; phone?: string | null; whatsapp?: string | null; message: string; enquireHref?: string }) {
   const wa = whatsappFor(whatsapp, phone);
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+    <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 pt-3 shadow-[0_-10px_30px_-18px_#0005] backdrop-blur lg:hidden">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           {price ? <><p className="truncate text-base font-bold leading-tight">{price}</p><p className="text-[11px] text-muted">{priceNote}</p></> : <p className="text-sm font-bold">No booking fees</p>}

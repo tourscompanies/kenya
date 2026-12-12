@@ -78,7 +78,7 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
 
       <nav className="fixed inset-x-3 bottom-3 z-30 flex justify-around rounded-[22px] bg-white/95 p-1.5 shadow-[0_12px_32px_-12px_#0b2a1c66] ring-1 ring-[#e7ece5] backdrop-blur lg:hidden" aria-label="Traveller menu">
         {NAV.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} className={cn("flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-[10px] font-bold transition", active(n) ? "bg-[#0d9482] text-white" : "text-[#56645b]")}>
+          <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} className={cn("flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-bold transition", active(n) ? "bg-[#0d9482] text-white" : "text-[#56645b]")}>
             <n.icon className="size-5" />
             {n.short ?? n.label}
           </Link>

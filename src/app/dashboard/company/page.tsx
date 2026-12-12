@@ -124,7 +124,7 @@ export default async function DashboardHome() {
                         <strong className="block truncate text-sm">{e.name}</strong>
                         <span className="block truncate text-xs text-muted">{about}{e.travellers ? ` · ${e.travellers} pax` : ""}{e.travel_date ? ` · ${formatDate(e.travel_date)}` : ""}</span>
                       </span>
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${e.status === "new" ? "bg-[#fff4d9] text-[#b26b00]" : e.status === "replied" ? "bg-[#e3f4f1] text-[#0d9482]" : "bg-[#f1f3f0] text-[#7b887f]"}`}>{e.status === "new" ? "Reply" : e.status}</span>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide ${e.status === "new" ? "bg-[#fff4d9] text-[#b26b00]" : e.status === "replied" ? "bg-[#e3f4f1] text-[#0d9482]" : "bg-[#f1f3f0] text-[#7b887f]"}`}>{e.status === "new" ? "Reply" : e.status}</span>
                     </Link>
                   </li>
                 );

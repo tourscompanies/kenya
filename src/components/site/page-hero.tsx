@@ -9,9 +9,9 @@ export function PageHero({ crumb, title, text, image, children }: { crumb: { hre
         <Image src={bg} alt="" fill priority sizes="(max-width:1400px) 100vw, 1400px" className="-z-20 object-cover" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#075e53f2_0%,#075e53cc_38%,#075e5340_75%,#075e531a)]" />
         <nav className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-white/75" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-white">Home</Link>
+          <Link href="/" className="tap hover:text-white">Home</Link>
           {crumb.map((c) => (
-            <span key={c.label} className="flex items-center gap-1.5"><span className="opacity-50">/</span>{c.href ? <Link href={c.href} className="hover:text-white">{c.label}</Link> : <span className="text-white">{c.label}</span>}</span>
+            <span key={c.label} className="flex items-center gap-1.5"><span className="opacity-50">/</span>{c.href ? <Link href={c.href} className="tap hover:text-white">{c.label}</Link> : <span className="text-white">{c.label}</span>}</span>
           ))}
         </nav>
         <h1 className="mt-4 max-w-[760px] text-[clamp(30px,3.8vw,50px)] font-bold leading-[1.1] tracking-[-0.02em]">{title}</h1>
@@ -29,7 +29,7 @@ export function SectionTitle({ eyebrow, title, link }: { eyebrow?: string; title
         {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h2 className="mt-1.5 text-[clamp(24px,2.6vw,34px)] font-extrabold">{title}</h2>
       </div>
-      {link && <Link href={link.href} className="text-[13px] font-extrabold text-brand hover:underline">{link.label} →</Link>}
+      {link && <Link href={link.href} className="tap text-[13px] font-extrabold text-brand hover:underline">{link.label} →</Link>}
     </div>
   );
 }

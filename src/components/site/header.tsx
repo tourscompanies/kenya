@@ -22,7 +22,7 @@ export async function Header() {
   const styles = ((styleRows ?? []) as { travel_style: string }[]).map((r) => r.travel_style).filter(Boolean);
   return (
     <>
-      <div className="hidden bg-brand-deep text-xs text-[#dbe6dc] md:block">
+      <div className="hidden bg-brand-deep text-xs text-[#dbe6dc] lg:block">
         <div className="wrap flex justify-between py-[7px]">
           <span className="flex gap-5">
             <span className="flex items-center gap-1.5"><BadgeCheck className="size-3.5" /> No booking fees</span>
@@ -43,11 +43,11 @@ export async function Header() {
 <MegaMenu categories={categories} counties={counties} styles={styles} />
           <div className="flex items-center gap-2 md:gap-3.5">
             <HeaderAccount />
-            <Link href="/top-companies" className="relative flex items-center gap-1 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] px-3 py-1.5 text-xs font-extrabold text-[#3d2600] ring-2 ring-[#ffe9a8] xl:hidden">
+            <Link href="/top-companies" className="relative flex h-9 items-center gap-1 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] px-3 text-xs font-extrabold text-[#3d2600] ring-2 ring-[#ffe9a8] xl:hidden">
               <span className="top100-ping pointer-events-none absolute inset-0 rounded-full" aria-hidden />
               <Trophy className="relative size-4 text-[#7a4a00]" /> <span className="relative">Top 100</span>
             </Link>
-            <MobileNav links={navLinks} />
+            <MobileNav categories={categories.map((c) => ({ slug: c.slug, name: c.name }))} counties={[...counties].sort((a, b) => b.companies - a.companies).slice(0, 8).map((c) => ({ slug: c.slug, name: c.name }))} />
           </div>
         </div>
       </header>

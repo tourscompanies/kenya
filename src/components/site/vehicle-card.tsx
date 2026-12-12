@@ -10,8 +10,8 @@ export function VehicleCard({ v }: { v: Vehicle }) {
     <article className="group relative flex flex-col overflow-hidden rounded-[15px] border border-line bg-white shadow-[0_4px_18px_#075e5309]">
       <div className="relative h-[180px] bg-gradient-to-br from-[#e3f4f1] to-[#d2e6d8]">
         {v.cover_url ? <Image src={v.cover_url} alt={v.name} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" /> : <InitialsCover name={v.name} />}
-        {v.featured && <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#f4b400] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#3d2600] shadow">★ Featured</span>}
-        {v.is_sample && <span className="absolute left-3 top-3 rounded-[5px] bg-white px-2 py-0.5 text-[10px] font-bold text-[#b83300]">Sample</span>}
+        {v.featured && <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#f4b400] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#3d2600] shadow">★ Featured</span>}
+        {v.is_sample && <span className="absolute left-3 top-3 rounded-[5px] bg-white px-2 py-0.5 text-[11px] font-bold text-[#b83300]">Sample</span>}
         <span className="absolute bottom-3 left-3 rounded-[7px] bg-white px-2.5 py-1 text-xs font-bold">{v.vehicle_type}</span>
       </div>
       <div className="flex flex-1 flex-col p-5">

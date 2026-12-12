@@ -138,7 +138,7 @@ export default async function CustomerHome() {
 
       {/* Next trip + recent */}
       <div className="grid gap-6 xl:grid-cols-[1.25fr_1fr]">
-        <section className="overflow-hidden rounded-[28px] bg-white ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]">
+        <section className="min-w-0 overflow-hidden rounded-[28px] bg-white ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]">
           <div className="flex items-center justify-between px-6 pt-5">
             <h2 className="text-lg font-extrabold">{upcoming.length ? "Your next trip" : "Latest request"}</h2>
             <Link href="/dashboard/customer/enquiries" className="inline-flex items-center gap-1 rounded-full bg-[#f1f5f0] px-3 py-1 text-xs font-bold text-[#0d9482] hover:bg-[#0d9482] hover:text-white">All trips <ArrowUpRight className="size-3.5" /></Link>
@@ -186,7 +186,7 @@ export default async function CustomerHome() {
           )}
         </section>
 
-        <section className="rounded-[28px] bg-white p-6 ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]">
+        <section className="min-w-0 rounded-[28px] bg-white p-5 sm:p-6 ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]">
           <h2 className="mb-3 text-lg font-extrabold">Recent requests</h2>
           {enquiries.length ? (
             <ul className="-mx-2 space-y-1">
@@ -200,7 +200,7 @@ export default async function CustomerHome() {
                         <strong className="block truncate text-sm">{title(e)}</strong>
                         <span className="block truncate text-xs text-[#7b887f]">{e.company?.name} · {formatDate(e.created_at.slice(0, 10))}</span>
                       </span>
-                      <span className={`hidden shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold sm:block ${st.cls}`}>{st.label}</span>
+                      <span className={`hidden shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold sm:block ${st.cls}`}>{st.label}</span>
                     </Link>
                   </li>
                 );
@@ -220,7 +220,7 @@ export default async function CustomerHome() {
               <h2 className="flex items-center gap-2 text-xl font-extrabold"><Crown className="size-5 text-[#e0a100]" /> Featured businesses</h2>
               <p className="text-sm text-[#7b887f]">Gold and Platinum members, picked for travellers planning a trip.</p>
             </div>
-            <span className="shrink-0 rounded-full bg-[#fff4d9] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#8a5a00]">Sponsored</span>
+            <span className="shrink-0 rounded-full bg-[#fff4d9] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#8a5a00]">Sponsored</span>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {featured.slice(0, 8).map((f) => {
@@ -229,7 +229,7 @@ export default async function CustomerHome() {
                 <Link key={f.id} href={`/companies/${f.slug}`} className="group overflow-hidden rounded-[22px] bg-white ring-1 ring-[#f1d58a] shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-20px_#e0a100]">
                   <div className="relative h-32 bg-[linear-gradient(135deg,#064b43,#0d9482)]">
                     {f.cover_url ? <Image src={f.cover_url} alt="" fill sizes="(max-width:640px) 100vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={f.name} size="sm" />}
-                    <span className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider shadow ${f.plan_level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]"}`}><Crown className="size-3" /> {f.plan_level >= 3 ? "Platinum" : "Gold"}</span>
+                    <span className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider shadow ${f.plan_level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]"}`}><Crown className="size-3" /> {f.plan_level >= 3 ? "Platinum" : "Gold"}</span>
                   </div>
                   <div className="-mt-7 px-4 pb-4">
                     <span className="relative grid size-14 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-[#e3f4f1] text-lg font-extrabold text-[#0d9482] shadow">
@@ -260,7 +260,7 @@ export default async function CustomerHome() {
                   {s.image ? <Image src={s.image} alt="" fill sizes="(max-width:768px) 50vw, 16vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={s.title} size="sm" />}
                   <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white text-[#EF4300] shadow"><Heart className="size-3.5 fill-current" /></span>
                 </div>
-                <div className="p-3"><span className="text-[10px] font-extrabold uppercase tracking-wider text-[#9aa79e]">{s.type}</span><strong className="line-clamp-2 block text-sm leading-snug">{s.title}</strong></div>
+                <div className="p-3"><span className="text-[11px] font-extrabold uppercase tracking-wider text-[#9aa79e]">{s.type}</span><strong className="line-clamp-2 block text-sm leading-snug">{s.title}</strong></div>
               </Link>
             ))}
           </div>
@@ -292,7 +292,7 @@ export default async function CustomerHome() {
       </section>
 
       {/* Categories */}
-      <section className="rounded-[28px] bg-white p-6 ring-1 ring-[#e7ece5]">
+      <section className="min-w-0 rounded-[28px] bg-white p-5 sm:p-6 ring-1 ring-[#e7ece5]">
         <h2 className="text-xl font-extrabold">Find the right specialist</h2>
         <p className="mb-4 text-sm text-[#7b887f]">Browse businesses by what you need.</p>
         <div className="flex flex-wrap gap-2.5">

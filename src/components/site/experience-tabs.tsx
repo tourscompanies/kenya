@@ -34,7 +34,7 @@ export function ExperienceTabs({ tabs }: { tabs: ExperienceTab[] }) {
         <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={t.id !== current?.id}>
           {t.content}
           <div className="mt-6 text-center">
-            <Link href={t.href} className="inline-flex items-center gap-1.5 text-sm font-extrabold text-brand hover:underline">
+            <Link href={t.href} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-brand/25 bg-white px-5 text-sm font-extrabold text-brand transition hover:border-brand hover:bg-brand-mint">
               {t.more} <ArrowRight className="size-4" />
             </Link>
           </div>

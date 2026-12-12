@@ -48,7 +48,7 @@ export function StatCard({ label, value, hint, tone = "brand", href, icon: Icon 
       {hint && <p className="mt-2 text-xs leading-snug text-[#7b887f]">{hint}</p>}
     </>
   );
-  const cls = "group relative block overflow-hidden rounded-2xl bg-white p-5 ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]";
+  const cls = "group relative block min-w-0 overflow-hidden rounded-2xl bg-white p-5 ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]";
   return href ? (
     <Link href={href} className={`${cls} transition hover:-translate-y-0.5 hover:shadow-[0_1px_2px_#0b2a1c0a,0_16px_32px_-18px_#0b2a1c59]`}>{body}</Link>
   ) : (
@@ -58,7 +58,7 @@ export function StatCard({ label, value, hint, tone = "brand", href, icon: Icon 
 
 export function Panel({ title, action, children, className = "", icon: Icon }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string; icon?: LucideIcon }) {
   return (
-    <section className={`rounded-2xl bg-white ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40] ${className}`}>
+    <section className={`min-w-0 rounded-2xl bg-white ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40] ${className}`}>
       {title && (
         <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
           <h2 className="flex items-center gap-2 text-[15px] font-extrabold text-[#14231a]">

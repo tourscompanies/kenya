@@ -11,18 +11,18 @@ export async function Footer() {
     supabase.from("posts").select("slug, title").eq("status", "published").order("published_at", { ascending: false }).limit(4),
     supabase.from("categories").select("slug, name").order("sort"),
   ]);
-  const col = "mb-2.5 block text-[13px] hover:text-white hover:underline";
+  const col = "block py-[7px] text-[13px] leading-snug hover:text-white hover:underline lg:mb-1 lg:py-0.5";
   return (
     <footer className="mt-16 bg-brand-deep pt-12 text-[#d0e0d2]">
       <div className="wrap">
-        <div className="grid gap-9 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.35fr_1.15fr_1fr_1fr_1fr_1.1fr]">
-          <div className="sm:col-span-2 md:col-span-3 lg:col-span-1">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 md:gap-9 lg:grid-cols-[1.35fr_1.15fr_1fr_1fr_1fr_1.1fr]">
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Logo light size="lg" />
             <p className="mt-4 max-w-[290px] text-[13px] text-[#b2c5b4]">
               An independent directory connecting travellers with tour companies, safari operators and travel agencies across Kenya.
             </p>
             <h3 className="mb-2.5 mt-6 text-sm font-bold text-white">Travel ideas in your inbox</h3>
-            <div className="max-w-[320px]"><NewsletterForm /></div>
+            <div className="max-w-[380px]"><NewsletterForm /></div>
           </div>
           <div>
             <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">Categories</h3>

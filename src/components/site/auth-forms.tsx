@@ -28,7 +28,7 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: bool
         <Input id="password" name="password" type="password" autoComplete="current-password" required minLength={8} />
       </div>
       <Button type="submit" className="w-full" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</Button>
-      <button type="submit" formAction={resetAction} formNoValidate disabled={resetPending} className="w-full text-center text-xs font-bold text-brand hover:underline">
+      <button type="submit" formAction={resetAction} formNoValidate disabled={resetPending} className="min-h-11 w-full text-center text-[13px] font-bold text-brand hover:underline">
         Forgot your password? Email me a reset link
       </button>
     </form>

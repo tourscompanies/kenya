@@ -304,12 +304,12 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
         <section className="border-t border-line bg-white py-12">
           <div className="wrap">
             <SectionTitle kicker="You may also like" title="Explore other options" />
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">{others.map((o) => <PackageCard key={o.id} p={o} />)}</div>
+            <div className="phone-rail grid gap-5 md:grid-cols-2 xl:grid-cols-4">{others.map((o) => <PackageCard key={o.id} p={o} />)}</div>
           </div>
         </section>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-white px-4 py-3 shadow-[0_-8px_24px_-12px_#0003] lg:hidden">
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-white px-4 pt-3 shadow-[0_-8px_24px_-12px_#0003] lg:hidden">
         <div>
           <p className="text-[11px] text-muted">{p.price_from != null ? "From, per adult" : "Price"}</p>
           <p className="text-xl font-extrabold leading-tight text-accent">{formatKes(p.price_from, p.currency)}</p>

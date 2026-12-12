@@ -177,7 +177,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
                 <h2 className="text-[22px] font-bold md:text-[26px]">More stays in {county?.name}</h2>
                 <Link href={county ? `/hotels/${county.slug}` : "/hotels"} className="text-sm font-bold text-brand hover:underline">View all →</Link>
               </div>
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{nearby.map((x) => <HotelCard key={x.id} h={x} />)}</div>
+              <div className="phone-rail grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{nearby.map((x) => <HotelCard key={x.id} h={x} />)}</div>
             </section>
           )}
         </div>
