@@ -1,9 +1,16 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Logo } from "./logo";
 import { NewsletterForm } from "./newsletter-form";
 import { categoryHref } from "@/lib/utils";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
+import { CategoryIcon } from "./icons";
+import {
+  Award, BadgeCheck, BedDouble, BookOpen, Building2, CarFront, ClipboardCheck, Compass, ExternalLink, FileCheck2, Handshake, Heart,
+  LayoutGrid, Leaf, LogIn, Mail, MapPin, Megaphone, MessageCircle, Package, Rocket, Search, ShieldCheck, Sparkles, Store, Tag, Trophy,
+  Users, type LucideIcon,
+} from "@/lib/icons";
 
 const LEGAL = [
   ["/terms-and-conditions", "Terms and conditions"],
@@ -18,87 +25,139 @@ const LEGAL = [
 ] as const;
 const FIXED = new Set(["about-us", "how-it-works", "faq", "contact-us", "partner-with-us", "responsible-tourism", "list-your-business", "advertise", "listing-policy", "verification-policy", ...LEGAL.map(([h]) => h.slice(1))]);
 
+type L = [href: string, label: string, Icon: LucideIcon, external?: boolean];
+const COLUMNS: { title: string; links: L[] }[] = [
+  { title: "Explore", links: [
+    ["/companies", "All tour companies", Building2],
+    ["/packages", "Travel packages", Package],
+    ["/hotels", "Hotels & lodges", BedDouble],
+    ["/car-hire", "Car hire", CarFront],
+    ["/counties", "Counties", MapPin],
+  ] },
+  { title: "For travellers", links: [
+    ["/companies", "Find a company", Search],
+    ["/packages", "Compare packages", LayoutGrid],
+    ["/experts", "Travel experts", Users],
+    ["/top-100-companies", "Top 100 companies", Trophy],
+    ["https://www.tra.go.ke/", "Licence information", ShieldCheck, true],
+  ] },
+  { title: "For businesses", links: [
+    ["/get-listed", "Get listed", Rocket],
+    ["/for-businesses", "How listings work", Store],
+    ["/pricing", "Pricing & featured plans", Tag],
+    ["/top-100-companies", "Claim a top rank", Award],
+    ["/list-your-business", "Why list with us", Sparkles],
+    ["/advertise", "Advertise with us", Megaphone],
+    ["/listing-policy", "Listing policy", ClipboardCheck],
+    ["/verification-policy", "Verification policy", FileCheck2],
+    ["/login", "Sign in", LogIn],
+  ] },
+  { title: "Company", links: [
+    ["/about-us", "About us", Heart],
+    ["/how-it-works", "How it works", Compass],
+    ["/faq", "FAQ", MessageCircle],
+    ["/contact-us", "Contact us", Mail],
+    ["/partner-with-us", "Partner with us", Handshake],
+    ["/partners", "Our partners", Users],
+    ["/responsible-tourism", "Responsible tourism", Leaf],
+    ["/blog", "Travel guides", BookOpen],
+  ] },
+];
+
+const TRUST: [LucideIcon, string, ReactNode][] = [
+  [BadgeCheck, "No booking fees", "Travellers never pay us to enquire or book."],
+  [MessageCircle, "Talk to operators directly", "Your enquiry goes straight to the business."],
+  [ShieldCheck, "Check the licence first", <>A listing is not proof of licensing. Confirm with the <a href="https://www.tra.go.ke/" target="_blank" rel="noopener" className="font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-white">Tourism Regulatory Authority</a> before booking.</>],
+];
+
+const linkCls = "group flex items-start gap-2.5 py-[6px] text-[13px] leading-snug text-[#cfe2dd] transition hover:text-white";
+const iconCls = "mt-px size-[15px] shrink-0 text-[#6fd0bf] transition group-hover:text-accent";
+
+function FooterLink({ href, label, Icon, external }: { href: string; label: string; Icon: LucideIcon; external?: boolean }) {
+  const body = (
+    <>
+      <Icon className={iconCls} aria-hidden />
+      <span className="transition group-hover:translate-x-0.5">{label}</span>
+      {external && <ExternalLink className="mt-0.5 size-3 shrink-0 opacity-60" aria-hidden />}
+    </>
+  );
+  return external
+    ? <a className={linkCls} href={href} target="_blank" rel="noopener">{body}</a>
+    : <Link className={linkCls} href={href}>{body}</Link>;
+}
+
+function ColTitle({ children }: { children: ReactNode }) {
+  return (
+    <h3 className="mb-3 flex items-center gap-2 whitespace-nowrap text-[15px] font-extrabold text-white">
+      <span className="h-[3px] w-5 rounded-full bg-accent" aria-hidden />
+      {children}
+    </h3>
+  );
+}
+
 export async function Footer() {
   const supabase = await createClient();
   const [{ data: extra }, { data: cats }] = await Promise.all([
     supabase.from("pages").select("slug, title").eq("status", "published").eq("show_in_footer", true).order("sort").order("title").limit(8),
-    supabase.from("categories").select("slug, name").order("sort"),
+    supabase.from("categories").select("slug, name, icon").order("sort"),
   ]);
   // Pages ticked "show in footer" in Admin, other than the ones already linked below
   const pages = (extra ?? []).filter((p) => !FIXED.has(p.slug));
-  const col = "block py-[7px] text-[13px] leading-snug hover:text-white hover:underline lg:mb-1 lg:py-0.5";
   return (
-    <footer className="mt-16 bg-brand-deep pt-12 text-[#d0e0d2]">
-      <div className="wrap">
-        <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 md:gap-9 lg:grid-cols-[1.35fr_1.15fr_1fr_1fr_1fr_1.1fr]">
+    <footer className="relative mt-16 overflow-hidden bg-[radial-gradient(1200px_500px_at_10%_-10%,#0d948233,transparent_60%),linear-gradient(180deg,#075e53,#06493f)] text-[#d0e0d2]">
+      {/* Trust strip */}
+      <div className="border-b border-white/10">
+        <div className="wrap grid gap-3 py-6 md:grid-cols-3">
+          {TRUST.map(([Icon, title, text]) => (
+            <div key={title} className="flex items-start gap-3.5 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-brand shadow-[0_6px_16px_-8px_#00000080]"><Icon className="size-5" aria-hidden /></span>
+              <span className="min-w-0">
+                <span className="block text-sm font-bold text-white">{title}</span>
+                <span className="mt-0.5 block text-[12.5px] leading-snug text-[#b9d0ca]">{text}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="wrap pt-11">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-3 lg:grid-cols-[1.25fr_1.2fr_1fr_1.05fr_1.1fr_1fr] lg:gap-7">
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Logo light size="lg" />
-            <p className="mt-4 max-w-[290px] text-[13px] text-[#b2c5b4]">
+            <p className="mt-4 max-w-[300px] text-[13px] leading-relaxed text-[#b9d0ca]">
               An independent directory connecting travellers with tour companies, safari operators and travel agencies across Kenya.
             </p>
-            <h3 className="mb-2.5 mt-6 text-sm font-bold text-white">Travel ideas in your inbox</h3>
-            <div className="max-w-[380px]"><NewsletterForm /></div>
+            <div className="mt-6 max-w-[380px] rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
+              <h3 className="mb-2.5 flex items-center gap-2 text-sm font-bold text-white"><Mail className="size-4 text-[#6fd0bf]" aria-hidden /> Travel ideas in your inbox</h3>
+              <NewsletterForm />
+            </div>
           </div>
-          <div>
-            <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">Categories</h3>
-            {(cats ?? []).map((c) => <Link key={c.slug} className={col} href={categoryHref(c.slug)}>{c.name} in Kenya</Link>)}
-          </div>
-          <div>
-            <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">Explore</h3>
-            <Link className={col} href="/companies">All tour companies</Link>
-            <Link className={col} href="/packages">Travel packages</Link>
-            <Link className={col} href="/hotels">Hotels & lodges</Link>
-            <Link className={col} href="/car-hire">Car hire</Link>
-            <Link className={col} href="/counties">Counties</Link>
-          </div>
-          <div>
-            <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">For travellers</h3>
-            <Link className={col} href="/companies">Find a company</Link>
-            <Link className={col} href="/packages">Compare packages</Link>
-            <Link className={col} href="/experts">Travel experts</Link>
-            <Link className={col} href="/top-100-companies">Top 100 companies</Link>
-            <a className={col} href="https://www.tra.go.ke/" target="_blank" rel="noopener">Licence information ↗</a>
-          </div>
-          <div>
-            <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">For businesses</h3>
-            <Link className={col} href="/get-listed">Get listed</Link>
-            <Link className={col} href="/for-businesses">How listings work</Link>
-            <Link className={col} href="/pricing">Pricing & featured plans</Link>
-            <Link className={col} href="/top-100-companies">Claim a top rank</Link>
-            <Link className={col} href="/list-your-business">Why list with us</Link>
-            <Link className={col} href="/advertise">Advertise with us</Link>
-            <Link className={col} href="/listing-policy">Listing policy</Link>
-            <Link className={col} href="/verification-policy">Verification policy</Link>
-            <Link className={col} href="/login">Sign in</Link>
-          </div>
-          <div>
-            <h3 className="mb-3.5 mt-1 text-sm font-bold text-white">Company</h3>
-            <Link className={col} href="/about-us">About us</Link>
-            <Link className={col} href="/how-it-works">How it works</Link>
-            <Link className={col} href="/faq">FAQ</Link>
-            <Link className={col} href="/contact-us">Contact us</Link>
-            <Link className={col} href="/partner-with-us">Partner with us</Link>
-            <Link className={col} href="/partners">Our partners</Link>
-            <Link className={col} href="/responsible-tourism">Responsible tourism</Link>
-            <Link className={col} href="/blog">Travel guides</Link>
-          </div>
+          <nav aria-label="Categories">
+            <ColTitle>Categories</ColTitle>
+            {(cats ?? []).map((c) => (
+              <Link key={c.slug} className={linkCls} href={categoryHref(c.slug)}>
+                <CategoryIcon name={c.icon ?? ""} className={iconCls} />
+                <span className="transition group-hover:translate-x-0.5">{c.name} in Kenya</span>
+              </Link>
+            ))}
+          </nav>
+          {COLUMNS.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <ColTitle>{col.title}</ColTitle>
+              {col.links.map(([href, label, Icon, external]) => <FooterLink key={label} href={href} label={label} Icon={Icon} external={external} />)}
+            </nav>
+          ))}
         </div>
-        <nav className="mt-9 flex flex-wrap gap-x-1 gap-y-1 border-t border-white/15 pt-5 text-[12.5px]" aria-label="Legal">
+
+        <nav className="mt-10 flex flex-wrap gap-1.5 border-t border-white/10 pt-6 text-[12px]" aria-label="Legal">
           {[...LEGAL, ...pages.map((p) => [`/${p.slug}`, p.title] as const)].map(([href, label]) => (
-            <Link key={href} href={href} className="rounded-full px-2.5 py-1 text-[#c3d6c6] transition hover:bg-white/10 hover:text-white">{label}</Link>
+            <Link key={href} href={href} className="rounded-full bg-white/[0.05] px-3 py-1.5 text-[#c3d6c6] ring-1 ring-white/10 transition hover:bg-white/15 hover:text-white">{label}</Link>
           ))}
         </nav>
-        <div className="mt-4 flex flex-wrap justify-between gap-4 text-[11px] text-[#a8bcab]">
-          <span className="flex flex-wrap items-center gap-3">© {new Date().getFullYear()} Tour Companies in Kenya. <LanguageSwitcher variant="full" dark align="start" /></span>
-          <span>A listing is not proof of licensing. Check with the Tourism Regulatory Authority before booking.</span>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#a8c2bb]">
+          <span>© {new Date().getFullYear()} Tour Companies in Kenya. Made in Kenya.</span>
+          <LanguageSwitcher variant="full" dark align="end" />
         </div>
-        <p className="mt-2.5 text-[11px] text-[#a8bcab]">
-          Photography via Unsplash:{" "}
-          <a className="underline" href="https://unsplash.com/photos/safari-vehicle-under-acacia-tree-gqKxQgct_3U">Nk Ni</a>,{" "}
-          <a className="underline" href="https://unsplash.com/photos/elephants-stand-in-the-grassy-savanna-landscape-vgKbOHHQrcU">Craig Stevenson</a>,{" "}
-          <a className="underline" href="https://unsplash.com/photos/elephants-walking-beneath-mount-kilimanjaro-ebqLhB-25gg">Nk Ni</a>,{" "}
-          <a className="underline" href="https://unsplash.com/photos/the-sun-is-setting-over-the-beach-with-palm-trees-Z-yATRnA0es">Flo P</a>.
-        </p>
       </div>
       {/* Illustrated Kenya skyline: decorative, full width, sits on the very bottom edge */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

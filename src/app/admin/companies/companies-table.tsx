@@ -41,7 +41,7 @@ function RowActions({ c, perms }: { c: CompanyRow; perms: string[] }) {
       ) : can("companies.manage") ? (
         <Link href={`/admin/companies/${c.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-bold hover:border-brand hover:text-brand"><Pencil className="size-3.5" /> Edit</Link>
       ) : null}
-      <Dropdown.Root>
+      <Dropdown.Root modal={false}>
         <Dropdown.Trigger disabled={pending} aria-label={`More actions for ${c.name}`} className="grid size-8 place-items-center rounded-lg border border-line bg-white text-ink hover:border-brand hover:text-brand data-[state=open]:border-brand data-[state=open]:text-brand"><MoreHorizontal className="size-4" /></Dropdown.Trigger>
         <Dropdown.Portal>
           <Dropdown.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-xl border border-line bg-white p-1.5 text-ink shadow-[0_12px_32px_-12px_#0b2a1c40]">

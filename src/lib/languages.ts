@@ -5,7 +5,7 @@
  * `code` is the Google Translate language code; `flag` is a file in /public/flags/lang.
  */
 export const LANGUAGES = [
-  { code: "en", name: "English", native: "English", flag: "gb" },
+  { code: "en", name: "English (Kenya)", native: "English (Kenya)", flag: "ke" },
   { code: "sw", name: "Swahili", native: "Kiswahili", flag: "ke" },
   { code: "fr", name: "French", native: "Français", flag: "fr" },
   { code: "de", name: "German", native: "Deutsch", flag: "de" },

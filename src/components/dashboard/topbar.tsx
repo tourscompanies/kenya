@@ -51,7 +51,7 @@ export function NotificationsBell() {
     return () => clearInterval(t);
   });
   return (
-    <Dropdown.Root onOpenChange={(o) => o && load()}>
+    <Dropdown.Root modal={false} onOpenChange={(o) => o && load()}>
       <Dropdown.Trigger className="relative grid size-10 place-items-center rounded-full hover:bg-[#f2f4f2]" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
         <Bell className="size-5 text-[#566a7f]" />
         {unread > 0 && <span className="absolute right-1.5 top-1.5 grid min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-white">{unread > 9 ? "9+" : unread}</span>}
@@ -122,7 +122,7 @@ export function Topbar({ name, email, roleLabel, dashboards, searchAction, onMen
 export function AccountMenu({ name, email, roleLabel, dashboards }: { name: string; email: string; roleLabel: string; dashboards: { href: string; label: string }[] }) {
   const initials = (name || email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase()).join("");
   return (
-    <Dropdown.Root>
+    <Dropdown.Root modal={false}>
       <Dropdown.Trigger className="flex items-center gap-2.5 rounded-full p-1 hover:bg-[#f2f4f2]" aria-label="Account menu">
         <span className="relative grid size-10 place-items-center rounded-full bg-brand text-sm font-bold text-white">
           {initials}

@@ -30,7 +30,7 @@ function BulkBar({ count, bulk, pending, onClear, onRun }: { count: number; bulk
         <button key={b.op} type="button" disabled={pending} onClick={() => onRun(b)} className={cn(btn, "bg-white text-brand-deep hover:bg-brand-mint")}>{b.label}</button>
       ))}
       {groups.map((g) => (
-        <Dropdown.Root key={g}>
+        <Dropdown.Root modal={false} key={g}>
           <Dropdown.Trigger disabled={pending} className={cn(btn, "bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20 data-[state=open]:bg-white/20")}>{g} <ChevronDown className="size-3.5" /></Dropdown.Trigger>
           <Dropdown.Portal>
             <Dropdown.Content align="start" sideOffset={6} className={menuCls}>
@@ -60,7 +60,7 @@ function BulkBar({ count, bulk, pending, onClear, onRun }: { count: number; bulk
 
 function OptionsMenu({ b, pending, onRun, trigger, className }: { b: BulkAction; pending: boolean; onRun: (b: BulkAction, v?: string) => void; trigger: React.ReactNode; className: string }) {
   return (
-    <Dropdown.Root>
+    <Dropdown.Root modal={false}>
       <Dropdown.Trigger disabled={pending} className={className}>{trigger}</Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content align="start" sideOffset={6} className={cn(menuCls, "max-h-80 overflow-y-auto")}>
@@ -124,7 +124,7 @@ export function DataTable<T extends { id: string }>({
         )}
         <div className="ml-auto flex gap-2">
           <button onClick={() => router.refresh()} className="grid size-9 place-items-center rounded-lg border border-line bg-white" aria-label="Refresh"><RefreshCw className="size-4" /></button>
-          <Dropdown.Root>
+          <Dropdown.Root modal={false}>
             <Dropdown.Trigger className="flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-sm font-semibold"><Columns3 className="size-4" /> Columns</Dropdown.Trigger>
             <Dropdown.Portal>
               <Dropdown.Content align="end" className="z-50 min-w-44 rounded-lg border border-line bg-white p-1.5 shadow-lg">

@@ -23,19 +23,20 @@ export async function Header() {
   const styles = ((styleRows ?? []) as { travel_style: string }[]).map((r) => r.travel_style).filter(Boolean);
   return (
     <>
-      <div className="hidden bg-brand-deep text-xs text-[#dbe6dc] lg:block">
-        <div className="wrap flex justify-between py-[7px]">
-          <span className="flex gap-5">
-            <span className="flex items-center gap-1.5"><BadgeCheck className="size-3.5" /> No booking fees</span>
-            <span className="flex items-center gap-1.5"><MessageCircle className="size-3.5" /> Enquire directly with operators</span>
-            <span className="hidden items-center gap-1.5 lg:flex"><ShieldCheck className="size-3.5" /> Licence information before you book</span>
-          </span>
+      <div className="hidden bg-brand-deep text-[12px] font-medium text-[#dbe6dc] lg:block">
+        <div className="wrap flex h-9 items-center justify-between">
           <span className="flex items-center gap-5">
-            <Link href="/#guide" className="hover:underline">Travel help</Link>
-            <Link href="/for-businesses" className="hover:underline">For businesses</Link>
-            <Link href="/partners" className="hover:underline">Partners</Link>
-            <a href="https://www.tra.go.ke/" target="_blank" rel="noopener" className="hover:underline">Tourism regulator ↗</a>
-            <LanguageSwitcher variant="full" dark className="-my-1.5 h-7 px-2 text-xs" />
+            <span className="flex items-center gap-1.5"><BadgeCheck className="size-3.5 text-[#6fd0bf]" /> No booking fees</span>
+            <span className="flex items-center gap-1.5"><MessageCircle className="size-3.5 text-[#6fd0bf]" /> Enquire directly with operators</span>
+            <span className="hidden items-center gap-1.5 xl:flex"><ShieldCheck className="size-3.5 text-[#6fd0bf]" /> Licence information before you book</span>
+          </span>
+          <span className="flex items-center gap-4">
+            <Link href="/#guide" className="hover:text-white">Travel help</Link>
+            <Link href="/for-businesses" className="hover:text-white">For businesses</Link>
+            <Link href="/partners" className="hover:text-white">Partners</Link>
+            <a href="https://www.tra.go.ke/" target="_blank" rel="noopener" className="hover:text-white">Tourism regulator ↗</a>
+            <span className="h-4 w-px bg-white/20" aria-hidden />
+            <LanguageSwitcher variant="full" dark className="h-[26px] gap-1 px-2 text-[11.5px]" />
           </span>
         </div>
       </div>

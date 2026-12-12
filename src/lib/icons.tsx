@@ -131,6 +131,7 @@ import {
   XCircle as UXCircle,
   XClose as UXClose,
   Zap as UZap,
+  Announcement01 as UAnnouncement01,
 } from "@untitledui/icons";
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number; color?: string };
@@ -272,3 +273,4 @@ export const Wallet = bold(UWallet02, "Wallet");
 export const X = bold(UXClose, "X");
 export const XCircle = bold(UXCircle, "XCircle");
 export const Zap = bold(UZap, "Zap");
+export const Megaphone = bold(UAnnouncement01, "Megaphone");
