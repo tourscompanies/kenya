@@ -23,10 +23,10 @@ export function VerifiedTick({ size = 18, className, until }: { size?: number; c
 
 /** Paid plan chip (Gold / Platinum / Lifetime members). */
 export function PlanBadge({ level, className }: { level: number; className?: string }) {
-  if (level < 2) return null;
-  const name = level >= 3 ? "Platinum" : "Gold";
+  if (level < 1) return null;
+  const name = level >= 4 ? "Enterprise" : level === 3 ? "Platinum" : level === 2 ? "Gold" : "Standard";
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide", level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]", className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide", level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : level === 2 ? "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]" : "bg-[#eef2ec] text-[#46564d]", className)}>
       ★ {name}
     </span>
   );
