@@ -132,7 +132,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 {assignedCategories.map((cat) => <Link key={cat.id} href={categoryHref(cat.slug)} className="rounded-full bg-brand-mint px-3 py-1 text-xs font-bold text-brand hover:bg-brand hover:text-white">{cat.name}</Link>)}
-                {planLevel >= 2 && <PlanBadge level={planLevel} />}
+                {planLevel >= 1 && <PlanBadge level={planLevel} />}
                 {customBadges.map((b) => <CustomBadge key={b.slug} b={b} size="md" />)}
                 {c.licence_verified && <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f3fd] px-3 py-1 text-xs font-bold text-[#1677c4]"><BadgeCheck className="size-3.5" /> Licence checked</span>}
                 {c.is_sample && <Badge variant="sample">Sample listing</Badge>}
