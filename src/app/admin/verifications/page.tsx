@@ -1,3 +1,4 @@
+import { PaymentCheck } from "@/components/dashboard/paystack";
 import Link from "next/link";
 import Image from "next/image";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
@@ -16,9 +17,10 @@ type Row = {
   company: { id: string; name: string; slug: string; phone: string | null; email: string | null; licence_number: string | null } | null;
 };
 
-export default async function AdminVerifications({ searchParams }: { searchParams: Promise<{ status?: string; msg?: string }> }) {
+export default async function AdminVerifications({ searchParams }: { searchParams: Promise<{ check?: string; status?: string; msg?: string }> }) {
   await requirePerm("companies.verify");
   const { status = "pending", msg } = await searchParams;
+  const paymentQuery = await searchParams;
   const supabase = await createClient();
   let q = supabase.from("verifications").select("*, company:companies(id, name, slug, phone, email, licence_number)").order("created_at", { ascending: false }).limit(100);
   if (status !== "all") q = q.eq("status", status);
@@ -49,7 +51,7 @@ export default async function AdminVerifications({ searchParams }: { searchParam
                 <p className="text-sm text-muted">
                   {r.contact_name} · {r.company?.phone ?? "no phone"} · {r.company?.email ?? "no email"} · applied {formatDate(r.created_at.slice(0, 10))}
                 </p>
-                <p className="text-sm text-muted">Reg. no: {r.registration_number ?? "—"} · Licence on profile: {r.company?.licence_number ?? "—"} · Fee {formatKes(r.amount)}</p>
+                <p className="text-sm text-muted">Reg. no: {r.registration_number ?? "—"} · Licence on profile: {r.company?.licence_number ?? "—"} · Fee {formatKes(r.amount)}{r.status === "pending" && <PaymentCheck kind="verification" id={r.id} amount={r.amount} check={paymentQuery.check} />}</p>
                 {r.note && <p className="mt-1 text-sm">“{r.note}”</p>}
               </div>
               <Badge variant={r.status === "approved" ? "default" : r.status === "pending" ? "warning" : "muted"} className="capitalize">{r.status}</Badge>
