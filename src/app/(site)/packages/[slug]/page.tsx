@@ -1,3 +1,4 @@
+import { PageLinks } from "@/components/site/page-links";
 import { Track } from "@/components/site/track";
 import { FavouriteButton } from "@/components/site/favourite-button";
 import type { Metadata } from "next";
@@ -47,14 +48,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function PackagePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ dep?: string }> }) {
+export default async function PackagePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ dep?: string; reviewsPage?: string }> }) {
   const p = await getPackage((await params).slug);
   if (!p) notFound();
-  const { dep } = await searchParams;
+  const { dep, reviewsPage } = await searchParams;
+  const reviewPage = Math.max(1, Math.floor(Number(reviewsPage)) || 1);
+  const perPage = 10;
   const supabase = await createClient();
-  const [{ data: rating }, { data: reviews }, { data: coords }, { data: related }] = await Promise.all([
+  const [{ data: rating }, { data: reviews, count: reviewTotal }, { data: coords }, { data: related }] = await Promise.all([
     supabase.rpc("package_rating", { pid: p.id }),
-    supabase.from("reviews").select("id, name, rating, title, body, created_at").eq("package_id", p.id).eq("status", "approved").order("created_at", { ascending: false }).limit(20),
+    supabase.from("reviews").select("id, name, rating, title, body, created_at", { count: "exact" }).eq("package_id", p.id).eq("status", "approved").order("created_at", { ascending: false }).order("id").range((reviewPage - 1) * perPage, reviewPage * perPage - 1),
     p.location_id ? supabase.rpc("location_coords", { lid: p.location_id }) : Promise.resolve({ data: [] }),
     supabase.rpc("search_packages", { style: p.travel_style ?? null, lim: 5 }),
   ]);
@@ -284,6 +287,12 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
                 ))}
               </ul>
             )}
+            <PageLinks page={reviewPage} pages={Math.ceil((reviewTotal ?? 0) / perPage)} href={({ page }) => {
+              const params = new URLSearchParams();
+              if (dep) params.set("dep", dep);
+              if (page) params.set("reviewsPage", page);
+              return `/packages/${p.slug}${params.size ? `?${params}` : ""}#reviews`;
+            }} />
             {p.is_sample ? <p className="text-sm text-muted">Reviews are switched off on sample offers.</p> : <ReviewForm packageId={p.id} />}
           </Panel>
         </div>

@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { BedDouble, Building2, CarFront, Compass, Hourglass, List, MapPin, Search, Star } from "@/lib/icons";
+import { BedDouble, Building2, ChevronLeft, ChevronRight, CarFront, Compass, Hourglass, List, MapPin, Search, Star } from "@/lib/icons";
+import { categoryIcons } from "@/components/site/icons";
 import type { Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,34 @@ export function HeroSearch({ counties, categories }: { counties: County[]; categ
   const [county, setCounty] = useState("");
   const [q, setQ] = useState("");
   const [extra, setExtra] = useState("");
+  const rail = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const tabs = [...TABS, ...categories.map((c, i) => ({
+    id: "companies" as const, label: c.name, icon: categoryIcons[c.icon] ?? Compass,
+    path: "/companies", tone: TABS[i % TABS.length].tone, category: c.slug,
+  }))];
+  const selected = tab === "companies" && extra ? extra : tab;
+  useEffect(() => {
+    const el = rail.current!;
+    const update = () => setEdges({ left: el.scrollLeft > 1, right: el.scrollWidth - el.clientWidth - el.scrollLeft > 1 });
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    el.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => { observer.disconnect(); el.removeEventListener("scroll", update); };
+  }, [categories]);
+  useEffect(() => {
+    const el = rail.current!;
+    const active = el.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!active) return;
+    const a = active.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (a.left < r.left || a.right > r.right) el.scrollBy({ left: a.left + a.width / 2 - r.left - r.width / 2 });
+  }, [selected]);
+  const move = (direction: number) => {
+    const el = rail.current!;
+    el.scrollBy({ left: direction * el.clientWidth * 0.8 });
+  };
+  const arrow = "grid size-9 shrink-0 place-items-center rounded-full border border-line text-brand enabled:hover:bg-brand-mint disabled:opacity-30";
   const t = TABS.find((x) => x.id === tab)!;
 
   function submit(e: React.FormEvent) {
@@ -37,21 +66,26 @@ export function HeroSearch({ counties, categories }: { counties: County[]; categ
 
   return (
     <form onSubmit={submit} role="search" className="rounded-[24px] bg-white p-3 shadow-[0_24px_60px_-24px_#0b2a1c55] ring-1 ring-[#e9ece6] md:px-5 md:py-4">
-      <div className="mb-3 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-[#eef0ec] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="What to search">
-        {TABS.map((x) => (
-          <button
-            key={x.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === x.id}
-            onClick={() => { setTab(x.id); setExtra(""); }}
-            className={cn("relative flex shrink-0 items-center gap-2 rounded-xl px-3 pb-2.5 pt-0.5 text-sm font-bold transition", tab === x.id ? "text-ink" : "text-muted hover:text-ink")}
-          >
-            <span className={cn("grid size-7 place-items-center rounded-lg", x.tone)}><x.icon className="size-4" /></span>
-            {x.label}
-            {tab === x.id && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-full bg-brand" />}
-          </button>
-        ))}
+      <div className="mb-3 flex min-w-0 items-center gap-1 border-b border-[#eef0ec] pb-1">
+        <button type="button" aria-label="Previous categories" disabled={!edges.left} onClick={() => move(-1)} className={arrow}><ChevronLeft className="size-5" /></button>
+        <div ref={rail} role="group" aria-label="What to search" className="flex min-w-0 flex-1 gap-1 overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {tabs.map((x) => {
+            const category = "category" in x ? x.category : "";
+            const id = category || x.id;
+            const active = selected === id;
+            return (
+              <button key={id} type="button" aria-pressed={active}
+                onClick={() => { setTab(x.id); setExtra(category); }}
+                className={cn("relative flex shrink-0 items-center gap-2 rounded-xl px-3 pb-2.5 pt-1 text-sm font-bold transition focus-visible:outline-offset-[-2px]", active ? "text-ink" : "text-muted hover:text-ink")}
+              >
+                <span className={cn("grid size-7 place-items-center rounded-lg", x.tone)}><x.icon className="size-4" /></span>
+                {x.label}
+                {active && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-full bg-brand" />}
+              </button>
+            );
+          })}
+        </div>
+        <button type="button" aria-label="Next categories" disabled={!edges.right} onClick={() => move(1)} className={arrow}><ChevronRight className="size-5" /></button>
       </div>
       <div className={cn("grid gap-3 sm:grid-cols-2", tab === "cars" ? "lg:grid-cols-[1fr_1.3fr_auto]" : "lg:grid-cols-[1fr_1.3fr_1fr_auto]")}>
         <label className={field}>

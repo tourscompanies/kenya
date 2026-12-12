@@ -1,3 +1,4 @@
+import { PageLinks } from "@/components/site/page-links";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/site/page-hero";
@@ -10,26 +11,36 @@ import { cn, contactHref, canonicalAlt } from "@/lib/utils";
 
 export const revalidate = 120;
 
-type SP = Promise<{ county?: string }>;
+const PER = 12;
+type SP = Promise<{ county?: string; page?: string }>;
+
+function expertsHref(county?: string, page?: string) {
+  const params = new URLSearchParams();
+  if (county) params.set("county", county);
+  if (Number(page) > 1) params.set("page", String(page));
+  return params.size ? `/experts?${params}` : "/experts";
+}
 
 export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
-  const { county } = await searchParams;
+  const { county, page: raw } = await searchParams;
+  const page = Math.max(1, Math.floor(Number(raw)) || 1);
   const name = (await getCounties()).find((c) => c.slug === county)?.name;
   return {
-    title: `Popular Travel Experts${name ? ` in ${name}` : " in Kenya"}`,
+    title: `Popular Travel Experts${name ? ` in ${name}` : " in Kenya"}${page > 1 ? ` (Page ${page})` : ""}`,
     description: "Talk to local travel experts, safari planners and guides across Kenya by WhatsApp, phone or email.",
-    alternates: canonicalAlt(`/experts${county ? `?county=${county}` : ""}`),
+    alternates: canonicalAlt(expertsHref(county, String(page))),
   };
 }
 
 export default async function ExpertsPage({ searchParams }: { searchParams: SP }) {
-  const { county } = await searchParams;
+  const { county, page: raw } = await searchParams;
+  const page = Math.max(1, Math.floor(Number(raw)) || 1);
   const supabase = await createClient();
   const counties = await getCounties();
   const cid = counties.find((c) => c.slug === county)?.id;
-  let q = supabase.from("experts").select("*, county:counties(name, slug)").order("popular", { ascending: false }).order("sort").order("name");
+  let q = supabase.from("experts").select("*, county:counties(name, slug)", { count: "exact" }).order("popular", { ascending: false }).order("sort").order("name");
   if (cid) q = q.eq("county_id", cid);
-  const { data } = await q.limit(120);
+  const { data, count } = await q.order("id").range((page - 1) * PER, page * PER - 1);
   const experts = (data ?? []) as Expert[];
   const { data: all } = await supabase.from("experts").select("county_id");
   const withExperts = new Set((all ?? []).map((e) => e.county_id));
@@ -49,6 +60,7 @@ export default async function ExpertsPage({ searchParams }: { searchParams: SP }
         ) : (
           <p className="rounded-2xl border border-line bg-white p-10 text-center text-sm text-muted">No experts listed here yet.</p>
         )}
+        <PageLinks page={page} pages={Math.ceil((count ?? 0) / PER)} href={({ page }) => expertsHref(county, page)} />
         <div className="mt-12 rounded-2xl bg-brand-deep p-8 text-white md:flex md:items-center md:justify-between">
           <div>
             <h2 className="text-2xl font-extrabold">Are you a travel expert?</h2>

@@ -1,3 +1,4 @@
+import { PageLinks } from "@/components/site/page-links";
 import Link from "next/link";
 import { ArrowRight, Building2, MapPin, MessageCircle, ShieldCheck } from "@/lib/icons";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -12,7 +13,7 @@ import type { CompanyResult } from "@/lib/types";
 
 export type CategoryPage = { id: number; slug: string; name: string; description: string | null; icon: string; intro: string | null; meta_description: string | null };
 
-const SHOW = 24;
+const SHOW = 12; // Matches the filtered company directory.
 
 /** Load a category from a "/{slug}-in-kenya" path. */
 export async function loadCategoryPage(path: string): Promise<CategoryPage | null> {
@@ -118,11 +119,7 @@ export async function CategoryLanding({ cat }: { cat: CategoryPage }) {
               <Link href="/get-listed" className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-white">List your business <ArrowRight className="size-4" /></Link>
             </div>
           )}
-          {total > SHOW && (
-            <div className="mt-8 text-center">
-              <Link href={`/companies?cat=${cat.slug}`} className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white shadow-[0_10px_24px_-12px_#0d9482] hover:-translate-y-0.5">See all {total.toLocaleString()} {lower} <ArrowRight className="size-4" /></Link>
-            </div>
-          )}
+          <PageLinks page={1} pages={Math.ceil(total / SHOW)} href={({ page }) => page ? `/companies?cat=${cat.slug}&page=${page}` : categoryHref(cat.slug)} />
         </section>
 
         {counties.length > 1 && (
