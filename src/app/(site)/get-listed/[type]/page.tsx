@@ -17,14 +17,16 @@ export default async function ListPage({ params }: { params: Promise<{ type: str
   const t = LISTING_TYPES.find((x) => x.slug === type);
   if (!t) notFound();
   const supabase = await createClient();
-  const [counties, locations, v] = await Promise.all([
+  const [counties, locations, v, categories] = await Promise.all([
     supabase.from("counties").select("slug, name, id").order("name"),
     supabase.from("locations").select("id, name, kind, county_id").order("name"),
     getViewer(),
+    supabase.from("categories").select("slug, name").order("sort"),
   ]);
   return (
     <ListingWizard
       type={t}
+      categories={categories.data ?? []}
       counties={(counties.data ?? []) as { slug: string; name: string; id: number }[]}
       locations={(locations.data ?? []) as { id: number; name: string; kind: string; county_id: number | null }[]}
       hotelTypes={HOTEL_TYPES}
