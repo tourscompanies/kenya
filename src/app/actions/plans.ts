@@ -12,9 +12,11 @@ export type PlanState = { ok?: boolean; message?: string; needAuth?: boolean } |
 
 export async function requestPlan(_: PlanState, fd: FormData): Promise<PlanState> {
   const plan = String(fd.get("plan")) as PlanId;
-  const period = (plan === "lifetime" ? "lifetime" : String(fd.get("period"))) as Period | "lifetime";
-  if (!["standard", "gold", "platinum", "lifetime"].includes(plan)) return { message: "Choose a plan." };
-  if (plan !== "lifetime" && !PERIODS.some((p) => p.id === period)) return { message: "Choose a billing period." };
+  const period = String(fd.get("period")) as Period;
+  if (!["standard", "gold", "platinum", "enterprise"].includes(plan)) return { message: "Choose a plan." };
+  if (!PERIODS.some((p) => p.id === period)) return { message: "Choose a billing period." };
+  const amount = priceFor(plan, period);
+  if (Number(fd.get("quotedAmount")) !== amount || amount <= 0) return { message: "Pricing has changed. Reload the pricing page and review the current amount before continuing." };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { needAuth: true, message: "Sign in with your business account to upgrade." };
@@ -23,8 +25,9 @@ export async function requestPlan(_: PlanState, fd: FormData): Promise<PlanState
   const { data: open } = await supabase.from("memberships").select("id").eq("company_id", company.id).eq("status", "pending").maybeSingle();
   if (open) return { message: "You already have a plan request waiting. Contact us if you need help completing payment." };
   // the amount is set here from the price list, never from the browser
-  const { data: charge, error } = await supabase.from("memberships").insert({ company_id: company.id, plan, period, amount: priceFor(plan, period) }).select("id, amount").single();
-  if (error) return { message: "We couldn’t record your request. Please try again." };
+  const { data: charge, error } = await supabase.from("memberships").insert({ company_id: company.id, plan, period, amount }).select("id, amount").single();
+  if (error) return { message: "We couldn’t record your request. Reload the pricing page and try again." };
+  if (!charge || charge.amount !== amount) return { message: "The recorded amount differs from the price shown. No checkout was opened; contact our team." };
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard/company");
   if (charge && process.env.PAYSTACK_SECRET_KEY) {
