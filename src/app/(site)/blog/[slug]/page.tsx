@@ -7,7 +7,7 @@ import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { RichText } from "@/components/editor/rich-text";
 import { readingMinutes, toPlain } from "@/lib/rich-text";
 import { linkedHtml } from "@/lib/linking";
-import { SITE_NAME, breadcrumbLd, orgId, websiteId } from "@/lib/schema";
+import { SITE_NAME, breadcrumbLd, orgId, websiteId, schemaImage } from "@/lib/schema";
 import { formatDate, siteUrl, canonicalAlt } from "@/lib/utils";
 
 export const revalidate = 120;
@@ -39,9 +39,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const url = `${siteUrl()}/blog/${p.slug}`;
   const jsonLd = {
     "@context": "https://schema.org", "@type": "BlogPosting", "@id": `${url}#article`, headline: p.title, description: p.meta_description ?? p.excerpt ?? toPlain(p.content, 160),
-    image: p.cover_url ?? `${siteUrl()}/opengraph-image.png`, datePublished: p.published_at ?? undefined, dateModified: p.updated_at, inLanguage: "en-KE",
-    mainEntityOfPage: { "@type": "WebPage", "@id": url }, url,
-    articleSection: p.category ?? undefined, keywords: p.tags.length ? p.tags.join(", ") : undefined,
+    image: schemaImage(p.cover_url) ?? `${siteUrl()}/opengraph-image.png`, datePublished: p.published_at ?? undefined, dateModified: p.updated_at, inLanguage: "en-KE",
+    mainEntityOfPage: { "@type": "WebPage", "@id": url, isPartOf: { "@id": websiteId() } }, url,
+    articleSection: p.category ?? undefined, keywords: p.tags?.length ? p.tags.join(", ") : undefined,
     wordCount: toPlain(p.content, 1_000_000).split(/\s+/).filter(Boolean).length,
     author: { "@type": "Organization", "@id": orgId(), name: SITE_NAME, url: `${siteUrl()}/about-us` },
     publisher: { "@id": orgId() },
