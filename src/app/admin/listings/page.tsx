@@ -36,6 +36,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageTitle title="Featured listings" text="Featured items come first in search results, carry a ★ Featured label and appear in the homepage and category “Featured” sections. Select several to feature them at once." />
+      <Link href="/admin/listing-order?kind=featured" className="mb-4 inline-flex rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white">Arrange featured companies ↗</Link>
       <div className="mb-3 flex flex-wrap gap-2">
         {Object.entries(tabs).map(([k, [l]]) => (
           <Link key={k} href={link({ t: k, q: undefined })} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", table === k ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>
