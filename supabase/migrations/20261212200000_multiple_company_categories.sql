@@ -2,7 +2,7 @@
 alter table public.companies add column additional_category_ids smallint[] not null default '{}'::smallint[];
 alter table public.companies add column category_ids smallint[] generated always as (array_remove(array_prepend(category_id, additional_category_ids), null::smallint)) stored;
 create index companies_category_ids_gin on public.companies using gin (category_ids);
-create function public.validate_company_categories() returns trigger language plpgsql security invoker set search_path = '' as $$
+create function public.validate_company_categories() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   new.additional_category_ids := array(select distinct x from unnest(new.additional_category_ids) x where x is distinct from new.category_id and x is not null order by x);
   if cardinality(new.additional_category_ids) > 99 then raise exception 'Too many categories' using errcode = '23514'; end if;
@@ -14,6 +14,7 @@ begin
   return new;
 end;
 $$;
+revoke all on function public.validate_company_categories() from public, anon, authenticated;
 create trigger validate_company_categories before insert or update of category_id, additional_category_ids on public.companies for each row execute function public.validate_company_categories();
 create function public.guard_company_category_delete() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
