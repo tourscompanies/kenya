@@ -132,6 +132,8 @@ import {
   XClose as UXClose,
   Zap as UZap,
   Announcement01 as UAnnouncement01,
+  DotsGrid as UDotsGrid,
+  ChevronUp as UChevronUp,
 } from "@untitledui/icons";
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number; color?: string };
@@ -274,3 +276,5 @@ export const X = bold(UXClose, "X");
 export const XCircle = bold(UXCircle, "XCircle");
 export const Zap = bold(UZap, "Zap");
 export const Megaphone = bold(UAnnouncement01, "Megaphone");
+export const GripVertical = bold(UDotsGrid, "GripVertical");
+export const ChevronUp = bold(UChevronUp, "ChevronUp");

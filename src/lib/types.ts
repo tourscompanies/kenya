@@ -1,3 +1,9 @@
+/** One room type on a hotel or lodge listing. Fields after sleeps are optional details. */
+export type Room = {
+  name: string; price: number | null; sleeps: number | null;
+  beds?: string; meal_plan?: string; units?: number | null; description?: string; photos?: string[]; amenities?: string[];
+};
+
 export type Category = { id: number; slug: string; name: string; description: string | null; icon: string };
 export type Location = { id: number; slug: string; name: string; county: string | null; kind: "town" | "destination" | "sub_county"; sort?: number };
 
@@ -28,7 +34,7 @@ export type CountyStat = {
 
 export type Hotel = {
   id: string; slug: string; name: string; hotel_type: string; star_rating: number | null; summary: string | null; description: string | null;
-  price_from: number | null; currency: string; amenities: string[]; rooms: { name: string; price: number | null; sleeps: number | null }[];
+  price_from: number | null; currency: string; amenities: string[]; rooms: Room[];
   check_in: string | null; check_out: string | null; cover_url: string | null; gallery: string[]; phone: string | null; whatsapp: string | null; email: string | null;
   address: string | null; featured: boolean; is_sample: boolean; status: string; location_id: number | null;
   location?: { name: string; slug: string; county?: { name: string; slug: string } | null } | null;

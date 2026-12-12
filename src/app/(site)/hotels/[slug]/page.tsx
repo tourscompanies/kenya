@@ -1,4 +1,5 @@
 import { Track } from "@/components/site/track";
+import Image from "next/image";
 import { FavouriteButton } from "@/components/site/favourite-button";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -128,12 +129,32 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
             <Section id="rooms" eyebrow="Stay" title="Rooms & rates">
               <div className="grid gap-3 md:grid-cols-2">
                 {h.rooms.map((r) => (
-                  <div key={r.name} className="flex items-center justify-between gap-3 rounded-2xl border border-line p-4">
-                    <div className="flex items-center gap-3">
-                      <span className="grid size-11 place-items-center rounded-xl bg-brand-mint text-brand"><BedDouble className="size-5" /></span>
-                      <div><p className="font-bold">{r.name}</p><p className="text-xs text-muted">{r.sleeps ? `Sleeps ${r.sleeps}` : "Ask for capacity"}</p></div>
+                  <div key={r.name} className="overflow-hidden rounded-2xl border border-line">
+                    {r.photos?.[0] && (
+                      <div className="relative aspect-[16/9] bg-brand-mint">
+                        <Image src={r.photos[0]} alt={`${r.name} at ${name}`} fill sizes="(max-width:768px) 100vw, 420px" className="object-cover" />
+                        {r.photos.length > 1 && <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-semibold text-white">+{r.photos.length - 1} photos</span>}
+                      </div>
+                    )}
+                    <div className="p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-mint text-brand"><BedDouble className="size-5" /></span>
+                          <div>
+                            <p className="font-bold">{r.name}</p>
+                            <p className="text-xs text-muted">{[r.sleeps ? `Sleeps ${r.sleeps}` : "Ask for capacity", r.beds, r.units ? `${r.units} ${r.units === 1 ? "room" : "rooms"}` : null].filter(Boolean).join(" · ")}</p>
+                          </div>
+                        </div>
+                        <p className="text-right text-lg font-bold text-brand">{r.price ? formatKes(r.price, h.currency) : "Ask"}<span className="block text-[11px] font-medium text-muted">per night</span></p>
+                      </div>
+                      {r.meal_plan && <p className="mt-3 inline-flex rounded-full bg-[#ecfdf3] px-2.5 py-1 text-xs font-semibold text-brand">{r.meal_plan}</p>}
+                      {r.description && <p className="mt-2 text-sm leading-relaxed text-[#56645b]">{r.description}</p>}
+                      {!!r.amenities?.length && (
+                        <ul className="mt-3 flex flex-wrap gap-1.5">
+                          {r.amenities.map((a) => <li key={a} className="rounded-full bg-[#f2f5f0] px-2.5 py-1 text-[11.5px] text-[#4f6554]">{a}</li>)}
+                        </ul>
+                      )}
                     </div>
-                    <p className="text-right text-lg font-bold text-brand">{r.price ? formatKes(r.price, h.currency) : "Ask"}<span className="block text-[11px] font-medium text-muted">per night</span></p>
                   </div>
                 ))}
               </div>

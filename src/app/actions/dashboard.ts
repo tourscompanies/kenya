@@ -251,9 +251,13 @@ export async function saveHotel(_: FormState, fd: FormData): Promise<FormState> 
   const base = admin ? "/admin/hotels" : "/dashboard/company/hotels";
   const d = parsed.data;
   const id = String(fd.get("id") || "");
+  const rooms = parseRooms(d.rooms);
+  // No "from" price typed in? Use the cheapest room so price filters still work
+  const roomPrices = rooms.map((r) => r.price).filter((p): p is number => p != null);
+  const priceFrom = empty(d.priceFrom) ?? (roomPrices.length ? Math.min(...roomPrices) : null);
   const row = {
     name: d.name, hotel_type: d.hotelType, star_rating: empty(d.starRating), summary: empty(d.summary), description: cleanRich(d.description),
-    location_id: d.locationId, address: empty(d.address), price_from: empty(d.priceFrom), amenities: d.amenities, rooms: parseRooms(d.rooms),
+    location_id: d.locationId, address: empty(d.address), price_from: priceFrom, amenities: d.amenities, rooms,
     check_in: empty(d.checkIn), check_out: empty(d.checkOut), phone: empty(d.phone), whatsapp: empty(d.whatsapp), email: empty(d.email),
     cover_url: empty(d.coverUrl), gallery: d.gallery, status: d.status,
   };

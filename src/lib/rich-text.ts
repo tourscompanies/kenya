@@ -2,8 +2,8 @@ import sanitizeHtml from "sanitize-html";
 
 /** The only markup the editor produces; everything else is stripped before saving and again before showing. */
 const OPTIONS: sanitizeHtml.IOptions = {
-  allowedTags: ["p", "br", "h2", "h3", "h4", "strong", "b", "em", "i", "u", "s", "a", "ul", "ol", "li", "blockquote", "hr", "img", "code", "pre"],
-  allowedAttributes: { a: ["href", "target", "rel"], img: ["src", "alt", "title"] },
+  allowedTags: ["p", "br", "h2", "h3", "h4", "strong", "b", "em", "i", "u", "s", "a", "ul", "ol", "li", "blockquote", "hr", "img", "code", "pre", "table", "thead", "tbody", "tr", "th", "td"],
+  allowedAttributes: { a: ["href", "target", "rel"], img: ["src", "alt", "title"], th: ["colspan", "rowspan"], td: ["colspan", "rowspan"] },
   allowedSchemes: ["https", "http", "mailto", "tel"],
   allowedSchemesByTag: { img: ["https"] },
   transformTags: {
@@ -17,7 +17,7 @@ const OPTIONS: sanitizeHtml.IOptions = {
     (frame.tag === "img" && !/^https:\/\//.test(frame.attribs.src ?? "")) || (frame.tag === "p" && !frame.text.trim() && !frame.mediaChildren.length),
 };
 
-const isHtml = (s: string) => /<\/?(p|h[1-6]|ul|ol|li|strong|em|a|br|blockquote|img)\b/i.test(s);
+const isHtml = (s: string) => /<\/?(p|h[1-6]|ul|ol|li|strong|em|a|br|blockquote|img|table)\b/i.test(s);
 
 /** Clean editor HTML for storage. Plain text (older listings) is turned into paragraphs. Empty result → null. */
 export function cleanRich(input: string | null | undefined, maxChars = 60000): string | null {

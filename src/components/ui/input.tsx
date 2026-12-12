@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export const fieldClass =
-  "flex h-11 w-full rounded-lg border border-input bg-white px-3 text-sm text-ink placeholder:text-[#8a958e] focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50 aria-[invalid=true]:border-accent";
+  "flex h-12 w-full rounded-xl border border-[#e2e8f0] bg-white px-3.5 text-[15px] text-ink outline-none transition placeholder:text-[#98a2b3] focus-visible:border-brand focus-visible:shadow-[0_0_0_4px_#0d948222] disabled:opacity-50 aria-[invalid=true]:border-[#d02228]";
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(({ className, ...props }, ref) => (
   <input ref={ref} className={cn(fieldClass, className)} {...props} />

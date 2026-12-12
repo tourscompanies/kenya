@@ -3,10 +3,14 @@ import { useActionState } from "react";
 import { locationGroups } from "@/lib/locations";
 import { Button } from "@/components/ui/button";
 import { saveHotel } from "@/app/actions/dashboard";
-import { AreaField, FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
+import { FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
 import { HOTEL_TYPES } from "@/lib/constants";
 import type { Hotel, Location } from "@/lib/types";
 import { RichEditor } from "@/components/editor/rich-editor";
+import { RoomRepeater } from "./room-repeater";
+import { ChoicePicker } from "./choice-picker";
+import { HOTEL_AMENITY_GROUPS } from "@/lib/choices";
+import { Sparkles } from "@/lib/icons";
 
 export type AdminTarget = { companies: { id: string; name: string }[]; companyId?: string | null };
 
@@ -28,7 +32,7 @@ export function HotelForm({ h, locations, userId, admin }: { h: Hotel | null; lo
           <TextField name="name" label="Property name" required defaultValue={h?.name} state={state} className="md:col-span-3" />
           <SelectField name="hotelType" label="Type" defaultValue={h?.hotel_type ?? "Hotel"} state={state} options={HOTEL_TYPES.map((t) => [t, t] as [string, string])} />
           <SelectField name="starRating" label="Star rating" defaultValue={h?.star_rating ?? ""} state={state} options={[["", "Not rated"], ["1", "1 star"], ["2", "2 stars"], ["3", "3 stars"], ["4", "4 stars"], ["5", "5 stars"]]} />
-          <TextField name="priceFrom" type="number" min={0} label="From (KSh per night)" defaultValue={h?.price_from ?? ""} state={state} />
+          <TextField name="priceFrom" type="number" min={0} label="From (KSh per night)" placeholder="Cheapest room if blank" defaultValue={h?.price_from ?? ""} state={state} />
           <SelectField name="locationId" label="Location" defaultValue={h?.location_id ?? ""} state={state} options={[["", "Choose…"]]} groups={locationGroups(locations).map((g) => ({ label: g.label, options: g.options.map((o) => [o.id, o.label] as [number, string]) }))} />
           <TextField name="address" label="Address" defaultValue={h?.address ?? ""} state={state} className="md:col-span-2" />
           <TextField name="checkIn" label="Check-in" defaultValue={h?.check_in ?? ""} placeholder="14:00" state={state} />
@@ -36,10 +40,6 @@ export function HotelForm({ h, locations, userId, admin }: { h: Hotel | null; lo
         </div>
         <TextField name="summary" label="Short summary" defaultValue={h?.summary ?? ""} state={state} />
         <RichEditor name="description" label="Description" defaultValue={h?.description ?? ""} userId={userId} minHeight={240} error={state?.errors?.description?.[0]} />
-        <div className="grid gap-4 md:grid-cols-2">
-          <AreaField name="rooms" label="Rooms (one per line, “Name: price: sleeps”)" rows={4} defaultValue={(h?.rooms ?? []).map((r) => [r.name, r.price ?? "", r.sleeps ?? ""].join(": ")).join("\n")} state={state} placeholder={"Twin room: 12000: 2\nFamily room: 21000: 4"} />
-          <AreaField name="amenities" label="Amenities (one per line)" rows={4} defaultValue={(h?.amenities ?? []).join("\n")} state={state} placeholder={"Pool\nWi-Fi\nRestaurant"} />
-        </div>
         <h2 className="border-t border-line pt-5 font-extrabold">Booking contacts</h2>
         <p className="-mt-3 text-xs text-muted">Leave blank to use your company’s details. WhatsApp powers the “Book on WhatsApp” button.</p>
         <div className="grid gap-4 md:grid-cols-3">
@@ -55,6 +55,21 @@ export function HotelForm({ h, locations, userId, admin }: { h: Hotel | null; lo
           <SelectField name="status" label="Visibility" defaultValue={h?.status ?? "draft"} state={state} options={[["draft", "Draft (hidden)"], ["published", "Published"]]} />
         </div>
         <Button type="submit" className="w-full" disabled={pending}>{pending ? "Saving…" : h ? "Save property" : "Add property"}</Button>
+      </div>
+      <div className="space-y-6 xl:col-span-2">
+        <RoomRepeater defaultValue={h?.rooms ?? []} error={state?.errors?.rooms?.[0]} />
+        <ChoicePicker
+          name="amenities"
+          title="Property amenities"
+          subtitle="Tick everything guests can use. These power the amenity filters on the hotels page."
+          icon={Sparkles}
+          groups={HOTEL_AMENITY_GROUPS}
+          defaultValue={h?.amenities ?? []}
+          customLabel="Add custom amenity"
+          customPlaceholder="e.g. Rooftop terrace"
+          error={state?.errors?.amenities?.[0]}
+        />
+        <Button type="submit" className="w-full md:w-auto md:px-10" disabled={pending}>{pending ? "Saving…" : h ? "Save property" : "Add property"}</Button>
       </div>
     </form>
   );

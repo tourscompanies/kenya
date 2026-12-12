@@ -4,6 +4,9 @@ import { locationGroups } from "@/lib/locations";
 import { Button } from "@/components/ui/button";
 import { savePackage } from "@/app/actions/dashboard";
 import { AreaField, FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
+import { ChoicePicker } from "./choice-picker";
+import { LANGUAGE_CHOICES, PACKAGE_EXCLUSION_GROUPS, PACKAGE_INCLUSION_GROUPS } from "@/lib/choices";
+import { CheckCircle2, Languages, XCircle } from "@/lib/icons";
 import { TRAVEL_STYLES } from "@/lib/constants";
 import type { Extra, Faq, ItineraryDay, Location, Suit } from "@/lib/types";
 import { RichEditor } from "@/components/editor/rich-editor";
@@ -47,13 +50,13 @@ export function PackageForm({ p, locations, userId, companyApproved, admin }: { 
           <TextField name="youthPrice" type="number" min={0} label="Youth price, 13–17 (optional)" defaultValue={p?.youth_price ?? ""} state={state} />
           <TextField name="childPrice" type="number" min={0} label="Child price (optional)" defaultValue={p?.child_price ?? ""} state={state} />
           <TextField name="minAge" type="number" min={0} label="Minimum age" defaultValue={p?.min_age ?? ""} state={state} />
-          <AreaField name="languages" label="Languages (one per line)" rows={2} defaultValue={(p?.languages ?? []).join("\n")} state={state} className="md:col-span-2" placeholder={"English\nSwahili"} />
+          <div className="md:col-span-3"><ChoicePicker name="languages" title="Guide languages" icon={Languages} groups={LANGUAGE_CHOICES} defaultValue={p?.languages ?? []} compact customLabel="Add language" customPlaceholder="e.g. Russian" /></div>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <AreaField name="highlights" label="Highlights (one per line)" rows={4} defaultValue={(p?.highlights ?? []).join("\n")} state={state} />
           <AreaField name="goodToKnow" label="Good to know (one per line)" rows={4} defaultValue={(p?.good_to_know ?? []).join("\n")} state={state} />
-          <AreaField name="inclusions" label="What’s included (one per line)" rows={5} defaultValue={(p?.inclusions ?? []).join("\n")} state={state} />
-          <AreaField name="exclusions" label="Not included (one per line)" rows={5} defaultValue={(p?.exclusions ?? []).join("\n")} state={state} hint="Be clear about park fees, flights and tips." />
+          <div className="md:col-span-2"><ChoicePicker name="inclusions" title="What’s included" subtitle="Tick everything the price covers." icon={CheckCircle2} groups={PACKAGE_INCLUSION_GROUPS} defaultValue={p?.inclusions ?? []} customLabel="Add inclusion" customPlaceholder="e.g. Maasai Mara conservancy night" /></div>
+          <div className="md:col-span-2"><ChoicePicker name="exclusions" title="Not included" subtitle="Be clear about park fees, flights and tips." icon={XCircle} groups={PACKAGE_EXCLUSION_GROUPS} defaultValue={p?.exclusions ?? []} compact customLabel="Add exclusion" customPlaceholder="e.g. Camera fees" /></div>
         </div>
         <AreaField name="itinerary" label="Itinerary (one day per line, “Title: what happens”)" rows={5} defaultValue={(p?.itinerary ?? []).map((d) => `${d.title}: ${d.text}`).join("\n")} state={state} placeholder={"Nairobi to the Mara: Morning pick-up, arrive for lunch and an evening game drive.\nFull day in the reserve: …"} />
         <AreaField name="extras" label="Optional extras (one per line, “Name: price: person or booking”)" rows={3} defaultValue={(p?.extras ?? []).map((e) => `${e.name}: ${e.price}: ${e.per}`).join("\n")} state={state} placeholder={"Hot-air balloon safari: 55000: person\nPrivate vehicle upgrade: 15000: booking"} hint="Travellers can tick these in the booking box; the total updates automatically." />

@@ -4,8 +4,9 @@ import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/r
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
+import { TableKit } from "@tiptap/extension-table";
 import {
-  Bold, Code, Heading2, Heading3, ImagePlus, Italic, Link2, Link2Off, List, ListOrdered, Loader2, Minus, Pilcrow, Quote, Redo2, Strikethrough, Underline, Undo2,
+  Bold, Code, Columns3, Heading2, Heading3, ImagePlus, Italic, Link2, Link2Off, List, ListOrdered, Loader2, Minus, Pilcrow, Quote, Redo2, Strikethrough, Underline, Undo2,
 } from "@/lib/icons";
 import { Label } from "@/components/ui/label";
 import { uploadImage } from "@/lib/upload-image";
@@ -47,6 +48,7 @@ export function RichEditor({ name, label, hint, defaultValue, placeholder = "Sta
       }),
       Image.configure({ inline: false, allowBase64: false }),
       Placeholder.configure({ placeholder }),
+      ...(compact ? [] : [TableKit.configure({ table: { resizable: false } })]),
     ],
     content: html,
     editorProps: { attributes: { class: "rich-text", "aria-label": label ?? "Content" } },
@@ -126,7 +128,7 @@ function Toolbar({ editor, compact, busy, onImage }: { editor: Editor | null; co
       p: e?.isActive("paragraph") ?? false, h2: e?.isActive("heading", { level: 2 }) ?? false, h3: e?.isActive("heading", { level: 3 }) ?? false,
       b: e?.isActive("bold") ?? false, i: e?.isActive("italic") ?? false, u: e?.isActive("underline") ?? false, st: e?.isActive("strike") ?? false,
       ul: e?.isActive("bulletList") ?? false, ol: e?.isActive("orderedList") ?? false, q: e?.isActive("blockquote") ?? false, code: e?.isActive("codeBlock") ?? false,
-      link: e?.isActive("link") ?? false, undo: e?.can().undo() ?? false, redo: e?.can().redo() ?? false,
+      link: e?.isActive("link") ?? false, table: e?.isActive("table") ?? false, undo: e?.can().undo() ?? false, redo: e?.can().redo() ?? false,
     }),
   });
   if (!editor || !s) return <div className="h-11 border-b border-line bg-[#fafbf9]" />;
@@ -153,6 +155,16 @@ function Toolbar({ editor, compact, busy, onImage }: { editor: Editor | null; co
           <Btn label="Insert image" onClick={onImage} disabled={busy}>{busy ? <Loader2 className="animate-spin" /> : <ImagePlus />}</Btn>
           <Btn label="Divider" onClick={() => c().setHorizontalRule().run()}><Minus /></Btn>
           <Btn on={s.code} label="Code block" onClick={() => c().toggleCodeBlock().run()}><Code /></Btn>
+          <Btn on={s.table} label="Insert table" onClick={() => c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><Columns3 /></Btn>
+          {s.table && (
+            <span className="flex items-center gap-0.5 rounded-lg bg-white px-1 text-[11px] font-semibold text-[#3d4a42] ring-1 ring-line">
+              <button type="button" className="rounded px-1.5 py-1 hover:text-brand" onMouseDown={(e) => e.preventDefault()} onClick={() => c().addRowAfter().run()}>+ Row</button>
+              <button type="button" className="rounded px-1.5 py-1 hover:text-brand" onMouseDown={(e) => e.preventDefault()} onClick={() => c().addColumnAfter().run()}>+ Column</button>
+              <button type="button" className="rounded px-1.5 py-1 hover:text-brand" onMouseDown={(e) => e.preventDefault()} onClick={() => c().deleteRow().run()}>− Row</button>
+              <button type="button" className="rounded px-1.5 py-1 hover:text-brand" onMouseDown={(e) => e.preventDefault()} onClick={() => c().deleteColumn().run()}>− Column</button>
+              <button type="button" className="rounded px-1.5 py-1 text-accent" onMouseDown={(e) => e.preventDefault()} onClick={() => c().deleteTable().run()}>Delete table</button>
+            </span>
+          )}
         </>
       )}
       <span className="ml-auto flex">

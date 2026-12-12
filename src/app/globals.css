@@ -160,6 +160,14 @@
 .rich-text code { background: #f2f5f0; border-radius: 6px; padding: 0.1em 0.4em; font-size: 0.9em; }
 .rich-text pre { background: #14231a; color: #e3f4f1; border-radius: 12px; padding: 1em; overflow-x: auto; }
 .rich-text > :first-child { margin-top: 0; }
+.rich-text .rt-table { overflow-x: auto; border: 1px solid var(--color-line); border-radius: 14px; }
+.rich-text table { width: 100%; border-collapse: collapse; font-size: 0.92em; line-height: 1.5; }
+.ProseMirror table { border: 1px solid var(--color-line); }
+.rich-text th { background: #eef8f6; color: var(--color-ink); font-weight: 700; text-align: left; }
+.rich-text th, .rich-text td { padding: 0.65em 0.9em; border-bottom: 1px solid var(--color-line); vertical-align: top; min-width: 120px; }
+.rich-text tr:last-child > td { border-bottom: 0; }
+.rich-text td p, .rich-text th p { margin: 0; }
+.rich-text .selectedCell { background: #e3f4f1; }
 .rich-editor .ProseMirror { outline: none; min-height: var(--editor-min, 220px); }
 .rich-editor .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #9aa69e; float: left; height: 0; pointer-events: none; }
 .rich-editor .ProseMirror img.ProseMirror-selectednode { outline: 3px solid var(--color-brand); }

@@ -3,7 +3,10 @@ import { useActionState } from "react";
 import { locationGroups } from "@/lib/locations";
 import { Button } from "@/components/ui/button";
 import { saveVehicle } from "@/app/actions/dashboard";
-import { AreaField, CheckField, FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
+import { CheckField, FormNotice, ImageUpload, MultiImageUpload, SelectField, TextField } from "./fields";
+import { ChoicePicker } from "./choice-picker";
+import { VEHICLE_FEATURE_GROUPS } from "@/lib/choices";
+import { CarFront } from "@/lib/icons";
 import { VEHICLE_TYPES } from "@/lib/constants";
 import type { Location, Vehicle } from "@/lib/types";
 import { RichEditor } from "@/components/editor/rich-editor";
@@ -39,7 +42,7 @@ export function VehicleForm({ v, locations, userId, admin }: { v: Vehicle | null
           <CheckField name="popUpRoof" label="Pop-up roof" defaultChecked={v?.pop_up_roof ?? false} />
         </div>
         <RichEditor name="description" label="Description" defaultValue={v?.description ?? ""} userId={userId} minHeight={200} error={state?.errors?.description?.[0]} />
-        <AreaField name="features" label="Features (one per line)" rows={4} defaultValue={(v?.features ?? []).join("\n")} state={state} placeholder={"Fridge\nCharging points\nRadio call"} />
+        <ChoicePicker name="features" title="Vehicle features" subtitle="Tick what comes with this vehicle." icon={CarFront} groups={VEHICLE_FEATURE_GROUPS} defaultValue={v?.features ?? []} customLabel="Add feature" customPlaceholder="e.g. Roof rack" />
       </div>
       <div className="space-y-5">
         <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">

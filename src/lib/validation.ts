@@ -1,3 +1,4 @@
+import type { Room } from "@/lib/types";
 import { z } from "zod";
 
 const phone = z
@@ -136,7 +137,7 @@ export const hotelSchema = z.object({
   address: z.string().trim().max(240).optional().or(z.literal("")),
   priceFrom: z.coerce.number().int().min(0).optional().or(z.literal("")),
   amenities: list,
-  rooms: list,
+  rooms: z.string().max(60000).optional(),
   checkIn: z.string().trim().max(20).optional().or(z.literal("")),
   checkOut: z.string().trim().max(20).optional().or(z.literal("")),
   phone,
@@ -198,11 +199,40 @@ export const bidSchema = z.object({
 });
 
 /** "Name: price" or "Name: price: sleeps" lines → rooms */
-export function parseRooms(lines: string[]) {
-  return lines.map((l) => {
-    const [name, price, sleeps] = l.split(":").map((x) => x.trim());
-    return { name, price: price ? Number(price.replace(/\D/g, "")) || null : null, sleeps: sleeps ? Number(sleeps.replace(/\D/g, "")) || null : null };
-  });
+const MEALS = new Set(["Room only", "Bed & breakfast", "Half board", "Full board", "All inclusive"]);
+const int = (v: unknown, min: number, max: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= min && n <= max ? n : null; };
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+
+/** Rooms come from the room editor as JSON; older forms sent "Name: price: sleeps" lines. Both are cleaned here. */
+export function parseRooms(input: string | string[] | undefined): Room[] {
+  let raw: unknown[] = [];
+  const text = Array.isArray(input) ? input.join("\n") : (input ?? "").trim();
+  if (text.startsWith("[")) {
+    try { raw = JSON.parse(text); } catch { raw = []; }
+  } else {
+    raw = text.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+      const [name, price, sleeps] = l.split(":").map((x) => x.trim());
+      return { name, price: price?.replace(/\D/g, ""), sleeps: sleeps?.replace(/\D/g, "") };
+    });
+  }
+  const seen = new Set<string>();
+  return (Array.isArray(raw) ? raw : []).flatMap((r) => {
+    if (!r || typeof r !== "object") return [];
+    const o = r as Record<string, unknown>;
+    const name = str(o.name, 80);
+    if (!name || seen.has(name.toLowerCase())) return [];
+    seen.add(name.toLowerCase());
+    const room: Room = { name, price: int(o.price, 1, 10_000_000), sleeps: int(o.sleeps, 1, 50) };
+    const beds = str(o.beds, 60); if (beds) room.beds = beds;
+    const meal = str(o.meal_plan, 30); if (MEALS.has(meal)) room.meal_plan = meal;
+    const units = int(o.units, 1, 999); if (units) room.units = units;
+    const description = str(o.description, 600); if (description) room.description = description;
+    const photos = Array.isArray(o.photos) ? o.photos.filter((u): u is string => typeof u === "string" && /^https:\/\/[^\s"'<>]+$/.test(u)).slice(0, 6) : [];
+    if (photos.length) room.photos = photos;
+    const amenities = Array.isArray(o.amenities) ? [...new Set(o.amenities.map((a) => str(a, 60)).filter(Boolean))].slice(0, 20) : [];
+    if (amenities.length) room.amenities = amenities;
+    return [room];
+  }).slice(0, 30);
 }
 /** "Name: price: person|booking" lines → extras */
 export function parseExtras(lines: string[]) {
