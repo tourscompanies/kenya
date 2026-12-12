@@ -9,7 +9,7 @@ import { slugify } from "@/lib/utils";
 import { cleanRich } from "@/lib/rich-text";
 import { inPreview } from "@/lib/preview";
 
-export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string[] | undefined> } | undefined;
+export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string[] | undefined>; redirectTo?: string } | undefined;
 
 const obj = (fd: FormData) => Object.fromEntries(Array.from(fd.keys()).map((k) => [k, fd.get(k)]));
 const empty = <T,>(v: T | "" | undefined) => (v === "" || v === undefined ? null : v);
@@ -41,11 +41,13 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
   const d = parsed.data;
   const admin = fd.get("adminMode") === "1";
   if (!admin && !d.email) return { errors: { email: ["Enter the email where enquiries should go."] }, message: "Check the highlighted fields." };
-  if (admin && !(await hasPerm(supabase, "companies.manage"))) throw new Error("You don’t have permission to do that.");
+  if (admin && !(await hasPerm(supabase, "companies.manage"))) return { message: "You don’t have permission to edit companies." };
   const adminId = String(fd.get("adminCompanyId") || "");
-  const { data: existing } = admin
-    ? adminId ? await supabase.from("companies").select("id, slug, name, cover_url").eq("id", adminId).maybeSingle() : { data: null }
+  const lookup = admin
+    ? adminId ? await supabase.from("companies").select("id, slug, name, cover_url").eq("id", adminId).maybeSingle() : { data: null, error: null }
     : await supabase.from("companies").select("id, slug, name, cover_url").eq("owner_id", user.id).maybeSingle();
+  const existing = lookup.data;
+  if (lookup.error || (admin && adminId && !existing)) return { message: "We couldn’t load this company. Your changes have not been saved." };
   const row = {
     name: d.name,
     tagline: empty(d.tagline),
@@ -67,8 +69,11 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
   if (existing) {
     // A new photo from the owner or staff replaces an imported one, so its credit no longer applies.
     const coverChanged = (existing.cover_url ?? null) !== row.cover_url;
-    const { error } = await supabase.from("companies").update(coverChanged ? { ...row, cover_source: null } : row).eq("id", existing.id);
-    if (error) return { message: "We couldn’t save your profile. Please try again." };
+    const { data: saved, error } = await supabase.from("companies").update(coverChanged ? { ...row, cover_source: null } : row).eq("id", existing.id).select("id").maybeSingle();
+    if (error || !saved) {
+      console.error("Company profile update failed", error?.code ?? "no-row");
+      return { message: "We couldn’t save your profile. Your changes are still in the form. Please try again." };
+    }
     revalidateTag(PUBLIC_DATA);
     revalidatePath(`/companies/${existing.slug}`);
   } else {
@@ -79,7 +84,7 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
       if (error || !created) return { message: "We couldn’t create this company." };
       revalidateTag(PUBLIC_DATA);
       revalidatePath("/admin/companies");
-      redirect(`/admin/companies/${created.id}?created=1`);
+      return { ok: true, message: "Company created.", redirectTo: `/admin/companies/${created.id}?created=1` };
     }
     const { error } = await supabase.from("companies").insert({ ...row, slug, owner_id: user.id });
     if (error) return { message: "We couldn’t create your profile. Please try again." };
