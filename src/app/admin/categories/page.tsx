@@ -11,10 +11,10 @@ export default async function AdminCategories() {
   const supabase = await createClient();
   const [{ data: cats }, { data: used }] = await Promise.all([
     supabase.from("categories").select("id, slug, name, description, icon, sort, intro, meta_description").order("sort"),
-    supabase.from("companies").select("category_id"),
+    supabase.from("companies").select("category_ids"),
   ]);
   const counts = new Map<number, number>();
-  for (const r of used ?? []) if (r.category_id) counts.set(r.category_id, (counts.get(r.category_id) ?? 0) + 1);
+  for (const r of used ?? []) for (const id of (r.category_ids ?? []) as number[]) counts.set(id, (counts.get(id) ?? 0) + 1);
   const input = "h-9 rounded-lg border border-line bg-white px-2.5 text-sm";
   const icons = Object.keys(categoryIcons);
   const Row = ({ c }: { c?: { id: number; slug: string; name: string; description: string | null; icon: string; sort: number; intro: string | null; meta_description: string | null } }) => (
