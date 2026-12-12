@@ -17,7 +17,7 @@ type Props = {
   boards: [string, string][];
 };
 
-const PLANS: [string, string][] = [["gold:1", "Gold · 1 month"], ["gold:12", "Gold · 12 months"], ["platinum:1", "Platinum · 1 month"], ["platinum:6", "Platinum · 6 months"], ["platinum:12", "Platinum · 12 months"], ["standard:12", "Standard · 12 months"], ["lifetime:0", "Lifetime"]];
+const PLANS: [string, string][] = [["gold:1", "Gold · 1 month"], ["gold:12", "Gold · 12 months"], ["platinum:1", "Platinum · 1 month"], ["platinum:6", "Platinum · 6 months"], ["platinum:12", "Platinum · 12 months"], ["standard:12", "Standard · 12 months"], ["enterprise:1", "Enterprise · 1 month"], ["enterprise:6", "Enterprise · 6 months"], ["enterprise:12", "Enterprise · 12 months"]];
 
 /** Promote one company: free plan, Top 100 place, blue tick and badges. Same benefits as paid. */
 export function PromotePanel(p: Props) {
@@ -38,13 +38,13 @@ export function PromotePanel(p: Props) {
       <div className="grid gap-5 lg:grid-cols-2">
         {p.can.feature && (
           <div>
-            <p className="mb-1.5 flex items-center gap-1.5 text-sm font-bold"><Crown className="size-4 text-[#e0a100]" /> Featured plan <span className="font-normal text-muted">· now {PLAN_LEVEL_NAMES[Math.min(3, p.plan)]}</span></p>
+            <p className="mb-1.5 flex items-center gap-1.5 text-sm font-bold"><Crown className="size-4 text-[#e0a100]" /> Featured plan <span className="font-normal text-muted">· now {PLAN_LEVEL_NAMES[Math.min(4, p.plan)]}</span></p>
             <div className="flex gap-2">
               <select value={plan} onChange={(e) => setPlan(e.target.value)} className={sel} aria-label="Plan">{PLANS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               <button disabled={pending} onClick={() => run(`plan:${plan}`)} className={btn}>Give free</button>
               <button disabled={pending} onClick={() => run("unplan")} className="h-9 shrink-0 rounded-lg border border-line px-3 text-sm font-bold">Remove</button>
             </div>
-            <p className="mt-1 text-xs text-muted">Gold and Platinum get the plan badge, featured placement and higher ranking. “Remove” only cancels free plans.</p>
+            <p className="mt-1 text-xs text-muted">Gold, Platinum and Enterprise get plan badges, featured eligibility and higher directory ranking. “Remove” only cancels free plans.</p>
           </div>
         )}
         {p.can.feature && (
