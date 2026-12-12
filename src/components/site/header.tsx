@@ -42,7 +42,10 @@ export async function Header() {
       </div>
       <header className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="wrap relative flex h-[68px] items-center justify-between gap-4 lg:h-[76px]">
-          <Logo />
+          <span className="flex items-center gap-1">
+            <MobileNav categories={categories.map((c) => ({ slug: c.slug, name: c.name }))} counties={[...counties].sort((a, b) => b.companies - a.companies).slice(0, 8).map((c) => ({ slug: c.slug, name: c.name }))} />
+            <Logo />
+          </span>
 <MegaMenu categories={categories} counties={counties} styles={styles} />
           <div className="flex items-center gap-2 md:gap-3.5">
             <HeaderAccount />
@@ -51,7 +54,6 @@ export async function Header() {
               <Trophy className="relative size-4 text-[#7a4a00]" /> <span className="relative">Top 100</span>
             </Link>
             <LanguageSwitcher variant="icon" className="lg:hidden" />
-            <MobileNav categories={categories.map((c) => ({ slug: c.slug, name: c.name }))} counties={[...counties].sort((a, b) => b.companies - a.companies).slice(0, 8).map((c) => ({ slug: c.slug, name: c.name }))} />
           </div>
         </div>
       </header>

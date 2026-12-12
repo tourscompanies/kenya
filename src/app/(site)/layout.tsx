@@ -1,5 +1,6 @@
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
+import { BottomNav } from "@/components/site/bottom-nav";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -7,6 +8,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <Header />
       <main id="main">{children}</main>
       <Footer />
+      {/* Room for the phone bottom menu so it never covers the end of the page */}
+      <div className="h-24 bg-[#06493f] lg:hidden" aria-hidden />
+      <BottomNav />
     </>
   );
 }

@@ -51,7 +51,7 @@ export function DirectionsButton({ href }: { href: string }) {
 export function MobileActionBar({ price, priceNote, phone, whatsapp, message, enquireHref = "#enquire" }: { price?: string | null; priceNote?: string; phone?: string | null; whatsapp?: string | null; message: string; enquireHref?: string }) {
   const wa = whatsappFor(whatsapp, phone);
   return (
-    <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 pt-3 shadow-[0_-10px_30px_-18px_#0005] backdrop-blur lg:hidden">
+    <div data-bottom-cta className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 pt-3 shadow-[0_-10px_30px_-18px_#0005] backdrop-blur lg:hidden">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           {price ? <><p className="truncate text-base font-bold leading-tight">{price}</p><p className="text-[11px] text-muted">{priceNote}</p></> : <p className="text-sm font-bold">No booking fees</p>}

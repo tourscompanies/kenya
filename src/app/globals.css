@@ -180,3 +180,9 @@
 body { top: 0 !important; }
 .goog-text-highlight { background: none !important; box-shadow: none !important; }
 font[style] { background: transparent !important; box-shadow: none !important; }
+
+/* Phone bottom menu: a round cut-out in the bar for the raised middle button */
+.bottom-nav-notch {
+  -webkit-mask: radial-gradient(circle 38px at 50% 8px, transparent 37px, #000 38px);
+  mask: radial-gradient(circle 38px at 50% 8px, transparent 37px, #000 38px);
+}

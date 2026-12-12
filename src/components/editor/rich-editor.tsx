@@ -94,34 +94,37 @@ export function RichEditor({ name, label, hint, defaultValue, placeholder = "Sta
     <div>
       {label && <Label>{label}</Label>}
       <input type="hidden" name={name} value={html} />
-      <div className={cn("rich-editor overflow-hidden rounded-xl border bg-white transition focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15", error ? "border-accent" : "border-input")}>
-        <Toolbar editor={editor} compact={compact} busy={busy} onLink={openLink} onAlt={() => editor && setPop({ kind: "alt", value: (editor.getAttributes("image").alt as string) ?? "" })} onImage={() => (userId ? fileRef.current?.click() : setPop({ kind: "image", value: "https://", alt: "" }))} />
-        {pop && (
-          <div className="flex flex-wrap items-center gap-2 border-b border-line bg-[#f3faf8] px-3 py-2">
-            <span className="text-[12px] font-semibold text-[#344054]">{pop.kind === "link" ? "Link address" : pop.kind === "image" ? "Image link" : "Alt text"}</span>
-            <input
-              autoFocus
-              value={pop.value}
-              onChange={(e) => setPop({ ...pop, value: e.target.value })}
-              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyPop(); } if (e.key === "Escape") setPop(null); }}
-              placeholder={pop.kind === "link" ? "https://… or /blog/… for a page on this site" : pop.kind === "image" ? "https://…/photo.jpg" : "Describe the image for screen readers and Google"}
-              aria-label={pop.kind === "link" ? "Link address" : pop.kind === "image" ? "Image link" : "Image description"}
-              className="h-9 min-w-[200px] flex-1 rounded-lg border border-[#e2e8f0] bg-white px-3 text-sm outline-none focus:border-brand"
-            />
-            {pop.kind === "image" && (
-              <input value={pop.alt ?? ""} onChange={(e) => setPop({ ...pop, alt: e.target.value })} placeholder="Describe the image" aria-label="Image description" className="h-9 min-w-[180px] flex-1 rounded-lg border border-[#e2e8f0] bg-white px-3 text-sm outline-none focus:border-brand" />
-            )}
-            <button type="button" onClick={applyPop} className="inline-flex h-9 items-center gap-1 rounded-lg bg-brand px-3 text-xs font-bold text-white"><Check className="size-4" /> Apply</button>
-            {pop.kind === "link" && editor?.isActive("link") && (
-              <button type="button" onClick={() => { editor.chain().focus().extendMarkRange("link").unsetLink().run(); setPop(null); }} className="h-9 rounded-lg px-2 text-xs font-bold text-accent">Remove link</button>
-            )}
-            <button type="button" onClick={() => setPop(null)} aria-label="Cancel" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-white"><X className="size-4" /></button>
-          </div>
-        )}
-        <div className="max-h-[70vh] overflow-y-auto px-4 py-3" style={{ ["--editor-min" as string]: `${minHeight}px` }}>
+      <div className={cn("rich-editor rounded-xl border bg-white transition focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15", error ? "border-accent" : "border-input")}>
+        {/* Toolbar and link box stay pinned under the dashboard top bar while a long text scrolls */}
+        <div className="sticky top-[72px] z-10 rounded-t-xl bg-[#fafbf9] shadow-[0_2px_5px_#12353a12]">
+          <Toolbar editor={editor} compact={compact} busy={busy} onLink={openLink} onAlt={() => editor && setPop({ kind: "alt", value: (editor.getAttributes("image").alt as string) ?? "" })} onImage={() => (userId ? fileRef.current?.click() : setPop({ kind: "image", value: "https://", alt: "" }))} />
+          {pop && (
+            <div className="flex flex-wrap items-center gap-2 border-b border-line bg-[#f3faf8] px-3 py-2">
+              <span className="text-[12px] font-semibold text-[#344054]">{pop.kind === "link" ? "Link address" : pop.kind === "image" ? "Image link" : "Alt text"}</span>
+              <input
+                autoFocus
+                value={pop.value}
+                onChange={(e) => setPop({ ...pop, value: e.target.value })}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyPop(); } if (e.key === "Escape") setPop(null); }}
+                placeholder={pop.kind === "link" ? "https://… or /blog/… for a page on this site" : pop.kind === "image" ? "https://…/photo.jpg" : "Describe the image for screen readers and Google"}
+                aria-label={pop.kind === "link" ? "Link address" : pop.kind === "image" ? "Image link" : "Image description"}
+                className="h-9 min-w-[200px] flex-1 rounded-lg border border-[#e2e8f0] bg-white px-3 text-sm outline-none focus:border-brand"
+              />
+              {pop.kind === "image" && (
+                <input value={pop.alt ?? ""} onChange={(e) => setPop({ ...pop, alt: e.target.value })} placeholder="Describe the image" aria-label="Image description" className="h-9 min-w-[180px] flex-1 rounded-lg border border-[#e2e8f0] bg-white px-3 text-sm outline-none focus:border-brand" />
+              )}
+              <button type="button" onClick={applyPop} className="inline-flex h-9 items-center gap-1 rounded-lg bg-brand px-3 text-xs font-bold text-white"><Check className="size-4" /> Apply</button>
+              {pop.kind === "link" && editor?.isActive("link") && (
+                <button type="button" onClick={() => { editor.chain().focus().extendMarkRange("link").unsetLink().run(); setPop(null); }} className="h-9 rounded-lg px-2 text-xs font-bold text-accent">Remove link</button>
+              )}
+              <button type="button" onClick={() => setPop(null)} aria-label="Cancel" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-white"><X className="size-4" /></button>
+            </div>
+          )}
+        </div>
+        <div className="px-4 py-3" style={{ ["--editor-min" as string]: `${minHeight}px` }}>
           <EditorContent editor={editor} />
         </div>
-        <div className="flex items-center justify-between border-t border-line bg-[#fafbf9] px-3 py-1.5 text-[11px] text-muted">
+        <div className="flex items-center justify-between rounded-b-xl border-t border-line bg-[#fafbf9] px-3 py-1.5 text-[11px] text-muted">
           <span>{words} {words === 1 ? "word" : "words"}</span>
           <span className="hidden sm:inline">{h1s > 1 ? "This page’s title is already its Heading 1; use Heading 2 for sections." : "Tip: Ctrl+B bold · Ctrl+I italic · Ctrl+K link"}</span>
         </div>
@@ -164,7 +167,7 @@ function Toolbar({ editor, compact, busy, onImage, onLink, onAlt }: { editor: Ed
   if (!editor || !s) return <div className="h-11 border-b border-line bg-[#fafbf9]" />;
   const c = () => editor.chain().focus();
   return (
-    <div className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 border-b border-line bg-[#fafbf9] px-1.5 py-1.5" role="toolbar" aria-label="Formatting">
+    <div className="flex flex-wrap items-center gap-0.5 rounded-t-xl border-b border-line bg-[#fafbf9] px-1.5 py-1.5" role="toolbar" aria-label="Formatting">
       <select
         aria-label="Text style"
         value={s.style}

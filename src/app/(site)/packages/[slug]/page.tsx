@@ -307,7 +307,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
         </section>
       )}
 
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-white px-4 pt-3 shadow-[0_-8px_24px_-12px_#0003] lg:hidden">
+      <div data-bottom-cta className="pb-safe fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-white px-4 pt-3 shadow-[0_-8px_24px_-12px_#0003] lg:hidden">
         <div>
           <p className="text-[11px] text-muted">{p.price_from != null ? "From, per adult" : "Price"}</p>
           <p className="text-xl font-extrabold leading-tight text-accent">{formatKes(p.price_from, p.currency)}</p>

@@ -43,7 +43,7 @@ export function MobileNav({ categories = [], counties = [] }: Props) {
 
   return (
     <>
-      <button className="grid size-11 place-items-center rounded-xl text-brand hover:bg-brand-mint xl:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
+      <button className="-ml-2 grid size-11 place-items-center rounded-xl text-brand hover:bg-brand-mint xl:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
         <Menu className="size-6" />
       </button>
 
@@ -52,8 +52,8 @@ export function MobileNav({ categories = [], counties = [] }: Props) {
         <nav
           aria-label="Main menu"
           className={cn(
-            "absolute inset-y-0 right-0 flex w-[min(92vw,400px)] flex-col bg-white shadow-[-20px_0_40px_-20px_#0006] transition-transform duration-300 ease-out",
-            open ? "translate-x-0" : "translate-x-full",
+            "absolute inset-y-0 left-0 flex w-[min(92vw,400px)] flex-col bg-white shadow-[20px_0_40px_-20px_#0006] transition-transform duration-300 ease-out",
+            open ? "translate-x-0" : "-translate-x-full",
           )}
         >
           <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-line px-4">
