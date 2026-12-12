@@ -65,6 +65,9 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   if (!c) notFound();
 
   const supabase = await createClient();
+  const selectedIds: number[] = c.category_ids ?? (c.category_id ? [c.category_id] : []);
+  const { data: categoryRows } = selectedIds.length ? await supabase.from("categories").select("id, name, slug").in("id", selectedIds) : { data: [] };
+  const assignedCategories = selectedIds.flatMap((id) => (categoryRows ?? []).filter((cat) => cat.id === id));
   // One round trip for everything that only needs the company
   const [{ data: pk }, { data: pt }, { data: lvl }, own, { data: hotelRows }, { data: similarRows }] = await Promise.all([
     supabase.rpc("search_packages", { company: c.slug, lim: 50 }),
@@ -72,8 +75,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
     supabase.rpc("plan_level", { cid: c.id }),
     getBadges([c.id]),
     supabase.from("hotels").select(HOTEL_SELECT).eq("company_id", c.id).eq("status", "published").limit(6),
-    c.category_id
-      ? supabase.from("companies").select("id, slug, name, tagline, description, logo_url, cover_url, services, destinations, licence_verified, featured, is_sample, category:categories(name, slug), location:locations(name, slug)").eq("status", "approved").eq("category_id", c.category_id).neq("id", c.id).not("cover_url", "is", null).limit(3)
+    selectedIds.length
+      ? supabase.from("companies").select("id, slug, name, tagline, description, logo_url, cover_url, services, destinations, licence_verified, featured, is_sample, category:categories(name, slug), location:locations(name, slug)").eq("status", "approved").overlaps("category_ids", selectedIds).neq("id", c.id).not("cover_url", "is", null).limit(3)
       : Promise.resolve({ data: [] }),
   ]);
   const customBadges = own.get(c.id)?.custom ?? [];
@@ -128,7 +131,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                {c.category && <Link href={categoryHref(c.category.slug)} className="rounded-full bg-brand-mint px-3 py-1 text-xs font-bold text-brand hover:bg-brand hover:text-white">{c.category.name}</Link>}
+                {assignedCategories.map((cat) => <Link key={cat.id} href={categoryHref(cat.slug)} className="rounded-full bg-brand-mint px-3 py-1 text-xs font-bold text-brand hover:bg-brand hover:text-white">{cat.name}</Link>)}
                 {planLevel >= 2 && <PlanBadge level={planLevel} />}
                 {customBadges.map((b) => <CustomBadge key={b.slug} b={b} size="md" />)}
                 {c.licence_verified && <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f3fd] px-3 py-1 text-xs font-bold text-[#1677c4]"><BadgeCheck className="size-3.5" /> Licence checked</span>}
@@ -157,7 +160,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <div className="min-w-0 space-y-6">
           <Section id="about" eyebrow="About" title={`About ${name}`}>
             <div className="mb-6 grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-3">
-              <Fact icon={Building2} label="Type" value={c.category?.name} />
+              <Fact icon={Building2} label="Categories" value={assignedCategories.map((cat) => cat.name).join(", ") || c.category?.name} />
               <Fact icon={MapPin} label="Based in" value={c.location?.name} />
               <Fact icon={Compass} label="Tours listed" value={packages.length ? `${packages.length} ${packages.length === 1 ? "tour" : "tours"}` : null} />
               <Fact icon={BedDouble} label="Properties" value={hotels.length ? `${hotels.length} listed` : null} />
