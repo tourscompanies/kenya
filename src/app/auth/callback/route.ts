@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { siteUrl } from "@/lib/utils";
+import { requestOrigin } from "@/lib/site-origin";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -14,5 +14,6 @@ export async function GET(request: NextRequest) {
   let ok = false;
   if (code) ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
   else if (tokenHash && type) ok = !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type })).error;
-  return NextResponse.redirect(`${siteUrl()}${ok ? next : "/login?error=link"}`);
+  // Stay on the domain the link was opened on, so the new session cookie is the one the browser uses
+  return NextResponse.redirect(new URL(ok ? next : "/login?error=link", await requestOrigin()));
 }

@@ -1,5 +1,5 @@
 import { Link } from "react-email";
-import { brand, Code, CTA, Details, EmailLayout, Greeting, LinkFallback, Muted, Note, P, Quote, siteBase, Steps } from "./layout";
+import { brand, Code, CTA, Details, EmailLayout, Greeting, Muted, Note, P, Quote, siteBase, Steps } from "./layout";
 
 /* =========================================================
    Account emails (sent through the Supabase auth email hook)
@@ -43,7 +43,6 @@ export function AuthEmail({ kind, name, url, code }: { kind: AuthKind; name?: st
       ) : (
         <Muted>If you didn’t request this, you can ignore this email.</Muted>
       )}
-      {kind !== "reauthentication" && <LinkFallback href={url} />}
     </EmailLayout>
   );
 }

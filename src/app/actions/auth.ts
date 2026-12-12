@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { authSchema } from "@/lib/validation";
-import { siteUrl } from "@/lib/utils";
+import { requestOrigin } from "@/lib/site-origin";
 
 export type AuthState = { error?: string; message?: string } | undefined;
 
@@ -33,7 +33,7 @@ export async function signUp(_: AuthState, fd: FormData): Promise<AuthState> {
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: { data: { full_name: parsed.data.fullName, account_type: accountType }, emailRedirectTo: `${siteUrl()}/auth/callback?next=${landing}` },
+    options: { data: { full_name: parsed.data.fullName, account_type: accountType }, emailRedirectTo: `${await requestOrigin()}/auth/callback?next=${landing}` },
   });
   if (error) return { error: error.message };
   if (data.session) redirect(landing);
@@ -48,7 +48,7 @@ export async function requestPasswordReset(_: AuthState, fd: FormData): Promise<
   const email = String(fd.get("email") ?? "");
   if (!email.includes("@")) return { error: "Enter your email address first." };
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${siteUrl()}/auth/callback?next=/dashboard/account` });
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${await requestOrigin()}/auth/callback?next=/dashboard/account` });
   return { message: "If that email has an account, a reset link is on its way." };
 }
 
