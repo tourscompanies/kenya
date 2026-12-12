@@ -79,7 +79,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div className="flex min-w-0 items-center gap-4">
             <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white text-xl font-extrabold text-[#0d9482] ring-4 ring-white/20">
-              {company.logo_url ? <Image src={company.logo_url} alt="" fill sizes="64px" className="object-cover" /> : company.name.slice(0, 2).toUpperCase()}
+              {company.logo_url ? <Image src={company.logo_url} unoptimized alt="" fill sizes="64px" className="object-cover" /> : company.name.slice(0, 2).toUpperCase()}
             </span>
             <div className="min-w-0">
               <p className="text-sm text-white/75">Welcome back{first ? `, ${first}` : ""} 👋</p>
