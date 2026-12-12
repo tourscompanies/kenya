@@ -47,7 +47,7 @@ export function OrderEditor({ kind, board, candidates, initialIds, automaticIds,
         </div>
       </div>
       {notice && <p role={notice.ok ? "status" : "alert"} className={notice.ok ? "mb-3 rounded-lg bg-brand-mint p-3 text-sm text-brand" : "mb-3 rounded-lg bg-accent-soft p-3 text-sm text-accent"}>{notice.message}</p>}
-      <p className="mb-3 text-xs text-muted">{kind === "featured" ? "Ordered eligible companies appear first; other eligible listings follow automatically. Existing featured eligibility stays unchanged." : "This is a public, clearly labelled editorial order. Paid rankings, confirmed bids and sponsored placements are not changed."}</p>
+      <p className="mb-3 text-xs text-muted">{kind === "featured" ? "Add any approved company to this board, even without a paid plan. Saved companies appear first; other eligible businesses fill remaining public slots. Homepage shows the first 8." : "This is a public, clearly labelled editorial order. Paid rankings, confirmed bids and sponsored placements are not changed."}</p>
       <ol className="space-y-2">
         {ids.map((id, i) => <li key={id} draggable={!busy} onDragStart={(e) => { setDrag(id); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id); }} onDragEnd={() => setDrag(null)} onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }} onDrop={(e) => { e.preventDefault(); const from = drag ?? e.dataTransfer.getData("text/plain"); move(ids.indexOf(from), i); setDrag(null); }} className={"flex min-w-0 items-center gap-2 rounded-lg border border-line p-2.5 " + (drag === id ? "opacity-50" : "")}>
           <span title="Drag to reorder" className="cursor-grab select-none px-1 text-lg text-muted" aria-hidden="true">⠿</span>
@@ -62,7 +62,7 @@ export function OrderEditor({ kind, board, candidates, initialIds, automaticIds,
     </div>
     <aside className="min-w-0 rounded-xl bg-white p-4">
       <h2 className="font-extrabold">Available companies</h2>
-      <p className="mt-1 text-xs text-muted">Search and add eligible businesses to this board.</p>
+      <p className="mt-1 text-xs text-muted">Search and add approved businesses matching this board.</p>
       <input aria-label="Search companies" className="my-3 h-10 w-full rounded-lg border border-line px-3 text-sm" placeholder="Search by company name" value={search} onChange={(e) => setSearch(e.target.value)} />
       <div className="max-h-[600px] space-y-2 overflow-auto">
         {available.map((c) => <div key={c.id} className="flex items-center gap-2 border-b border-line py-2"><span className="min-w-0 flex-1 break-words text-sm">{c.name}</span><button type="button" className={btn} disabled={busy || ids.length >= 100} onClick={() => setIds((prev) => prev.length >= 100 || prev.includes(c.id) ? prev : [...prev, c.id])}>Add</button></div>)}

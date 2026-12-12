@@ -14,6 +14,7 @@ export type VerifyState = { ok?: boolean; message?: string } | undefined;
 /** Owner applies for the blue tick. The fee is set here from the price list, never from the browser. */
 export async function requestVerification(_: VerifyState, fd: FormData): Promise<VerifyState> {
   if (await inPreview()) return { message: "Preview mode is read-only: nothing is saved while you view another company’s dashboard." };
+  if (Number(fd.get("quotedAmount")) !== VERIFICATION_PRICE) return { message: "The verification fee has changed. Reload this page before applying." };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/dashboard/company/verification");
@@ -31,6 +32,7 @@ export async function requestVerification(_: VerifyState, fd: FormData): Promise
   if (error) return { message: error.code === "23505" ? "You already have a request being checked." : "We couldn’t send your request. Please try again." };
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard/company/verification");
+  if (!charge || charge.amount !== VERIFICATION_PRICE) return { message: "The recorded amount differs from the current fee. No checkout was opened; contact our team." };
   if (charge && process.env.PAYSTACK_SECRET_KEY) {
     await checkout("verification", charge.id, charge.amount, user.email);
     return { ok: true, message: "Request saved. Checkout could not open. Contact us before submitting another request." };

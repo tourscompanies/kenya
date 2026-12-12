@@ -15,7 +15,7 @@ import { PLAN_LEVEL_NAMES } from "@/lib/plans";
 const PLAN_OPTIONS: [string, string][] = [
   ["gold:1", "Gold · 1 month"], ["gold:12", "Gold · 12 months"],
   ["platinum:1", "Platinum · 1 month"], ["platinum:6", "Platinum · 6 months"], ["platinum:12", "Platinum · 12 months"],
-  ["standard:12", "Standard · 12 months"], ["lifetime:0", "Lifetime"],
+  ["standard:12", "Standard · 12 months"], ["enterprise:1", "Enterprise · 1 month"], ["enterprise:6", "Enterprise · 6 months"], ["enterprise:12", "Enterprise · 12 months"],
 ];
 
 export type CompanyRow = {
@@ -67,7 +67,7 @@ export function CompaniesTable({ rows, perms, lists }: { rows: CompanyRow[]; per
       id: "company", header: "Company",
       cell: ({ row: { original: c } }) => (
         <div>
-          <strong className="inline-flex items-center gap-1">{c.name}{c.verified && <VerifiedTick size={15} />}</strong> {c.is_sample && <Badge variant="sample">Sample</Badge>} {c.featured && <Badge variant="solid"><Star className="size-3" /> Featured</Badge>} {c.plan >= 1 && <Badge variant="warning">{PLAN_LEVEL_NAMES[Math.min(3, c.plan)]}</Badge>}
+          <strong className="inline-flex items-center gap-1">{c.name}{c.verified && <VerifiedTick size={15} />}</strong> {c.is_sample && <Badge variant="sample">Sample</Badge>} {c.featured && <Badge variant="solid"><Star className="size-3" /> Featured</Badge>} {c.plan >= 1 && <Badge variant="warning">{PLAN_LEVEL_NAMES[Math.min(4, c.plan)]}</Badge>}
           <span className="block text-xs text-muted">{c.category ?? "—"} · {c.location ?? "—"}</span>
           {c.badges.length > 0 && (
             <span className="mt-1 flex flex-wrap gap-1">
