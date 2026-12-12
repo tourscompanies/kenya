@@ -23,9 +23,9 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { post: p } = await load((await params).slug);
   if (!p) return { title: "Post not found" };
-  const description = p.meta_description ?? p.excerpt ?? toPlain(p.content, 160);
+  const description = p.meta_description?.trim() || p.excerpt?.trim() || toPlain(p.content, 160) || p.title;
   return {
-    title: p.meta_title ?? p.title,
+    title: p.meta_title?.trim() ? { absolute: p.meta_title } : p.title,
     description,
     alternates: canonicalAlt(`${siteUrl()}/blog/${p.slug}`),
     openGraph: { type: "article", title: p.meta_title ?? p.title, description, images: p.cover_url ? [p.cover_url] : undefined, publishedTime: p.published_at ?? undefined },
