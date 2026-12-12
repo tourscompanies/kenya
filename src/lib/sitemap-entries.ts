@@ -47,7 +47,7 @@ export async function sitemapEntries(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/blog`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/top-100-companies`, changeFrequency: "daily", priority: 0.8 },
     { url: `${base}/contact-us`, changeFrequency: "yearly", priority: 0.4 },
-    ...["/for-businesses", "/get-listed", "/pricing", "/partners"].map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" as const, priority: 0.5 })),
+    ...["/for-businesses", "/get-listed", "/pricing", "/partners", "/plan-safari"].map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" as const, priority: 0.5 })),
     // Category pages and their Top 100 boards
     ...(categories.data ?? []).map((c) => ({ url: `${base}/${c.slug}-in-kenya`, changeFrequency: "weekly" as const, priority: 0.85 })),
     ...(categories.data ?? []).map((c) => ({ url: `${base}/top-100-${c.slug}`, changeFrequency: "daily" as const, priority: 0.6 })),
