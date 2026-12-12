@@ -59,7 +59,7 @@ export function AdminListings({ kind, title, text, rows, total, page, perPage, p
               <li key={r.id} className="flex flex-wrap items-center gap-3 py-3 sm:flex-nowrap">
                 <RowCheck id={r.id} label={r.name} />
                 <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#eef2ec] text-muted">
-                  {r.cover_url ? <Image src={r.cover_url} unoptimized alt="" fill sizes="56px" className="object-cover" /> : <ImageOff className="size-5" />}
+                  {r.cover_url ? <Image src={r.cover_url} alt="" fill sizes="56px" className="object-cover" /> : <ImageOff className="size-5" />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <Link href={`${base}/${r.id}`} className="block truncate font-bold hover:text-brand">{r.name}</Link>

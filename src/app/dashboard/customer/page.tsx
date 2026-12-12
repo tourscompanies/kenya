@@ -176,7 +176,7 @@ export default async function CustomerHome() {
           {next ? (
             <div className="grid gap-5 p-6 md:grid-cols-[220px_1fr]">
               <Link href={href(next)} className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-[#e3f4f1] md:aspect-auto md:min-h-[200px]">
-                {nextImage ? <Image src={nextImage} unoptimized alt="" fill sizes="220px" className="object-cover" /> : <InitialsCover name={title(next)} size="sm" />}
+                {nextImage ? <Image src={nextImage} alt="" fill sizes="220px" className="object-cover" /> : <InitialsCover name={title(next)} size="sm" />}
                 {daysTo != null && <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-[#EF4300] shadow">{daysTo === 0 ? "Today!" : `In ${daysTo} day${daysTo === 1 ? "" : "s"}`}</span>}
               </Link>
               <div className="flex min-w-0 flex-col">
@@ -258,12 +258,12 @@ export default async function CustomerHome() {
               return (
                 <Link key={f.id} href={`/companies/${f.slug}`} className="group overflow-hidden rounded-[22px] bg-white ring-1 ring-[#f1d58a] shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-20px_#e0a100]">
                   <div className="relative h-32 bg-[linear-gradient(135deg,#064b43,#0d9482)]">
-                    {f.cover_url ? <Image src={f.cover_url} unoptimized alt="" fill sizes="(max-width:640px) 100vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={f.name} size="sm" />}
+                    {f.cover_url ? <Image src={f.cover_url} alt="" fill sizes="(max-width:640px) 100vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={f.name} size="sm" />}
                     <span className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider shadow ${f.plan_level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]"}`}><Crown className="size-3" /> {f.plan_level >= 3 ? "Platinum" : "Gold"}</span>
                   </div>
                   <div className="-mt-7 px-4 pb-4">
                     <span className="relative grid size-14 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-[#e3f4f1] text-lg font-extrabold text-[#0d9482] shadow">
-                      {f.logo_url ? <Image src={f.logo_url} unoptimized alt="" fill sizes="56px" className="object-cover" /> : f.name.slice(0, 1)}
+                      {f.logo_url ? <Image src={f.logo_url} alt="" fill sizes="56px" className="object-cover" /> : f.name.slice(0, 1)}
                     </span>
                     <strong className="mt-2 flex items-center gap-1 group-hover:text-[#0d9482]"><span className="line-clamp-1">{f.name}</span>{b?.verified && <VerifiedTick size={16} />}</strong>
                     <p className="line-clamp-1 text-xs text-[#7b887f]">{f.tagline ?? [f.category, f.location].filter(Boolean).join(" · ")}</p>
@@ -287,7 +287,7 @@ export default async function CustomerHome() {
             {savedCards.map((s) => (
               <Link key={s.key} href={s.href} className="group overflow-hidden rounded-2xl bg-white ring-1 ring-[#e7ece5] transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-20px_#0b2a1c59]">
                 <div className="relative aspect-[4/3] bg-[#e3f4f1]">
-                  {s.image ? <Image src={s.image} unoptimized alt="" fill sizes="(max-width:768px) 50vw, 16vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={s.title} size="sm" />}
+                  {s.image ? <Image src={s.image} alt="" fill sizes="(max-width:768px) 50vw, 16vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={s.title} size="sm" />}
                   <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white text-[#EF4300] shadow"><Heart className="size-3.5 fill-current" /></span>
                 </div>
                 <div className="p-3"><span className="text-[11px] font-extrabold uppercase tracking-wider text-[#9aa79e]">{s.type}</span><strong className="line-clamp-2 block text-sm leading-snug">{s.title}</strong></div>
