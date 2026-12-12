@@ -55,7 +55,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
               ))}
             </div>
           </div>
-          <Promo title="Run a tourism business?" text="List your company free and get enquiries straight from travellers." href="/get-listed" cta="List your company" />
+          <Promo title="Run a tourism business?" text="List your company free and get enquiries straight from travellers." href="/get-listed" cta="Get listed" />
         </div>
       ),
     },

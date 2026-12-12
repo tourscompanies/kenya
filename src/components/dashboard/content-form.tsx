@@ -46,7 +46,7 @@ export function ContentForm({ kind, row, userId, categories = [] }: { kind: "pag
           <TextField name="metaTitle" label={`SEO title (${metaTitle.length}/60)`} value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} maxLength={70} placeholder={title} state={fs} />
           <AreaField name="metaDescription" label={`Meta description (${metaDesc.length}/160)`} rows={2} value={metaDesc} onChange={(e) => setMetaDesc(e.target.value)} maxLength={170} state={fs} />
           <div className="rounded-xl border border-line bg-[#fafbf9] p-4">
-            <p className="truncate text-xs text-[#3c6e4e]">kenya.hcode.site{path}</p>
+            <p className="truncate text-xs text-[#3c6e4e]">tourcompaniesinkenya.co.ke{path}</p>
             <p className="truncate text-[17px] text-[#1a0dab]">{metaTitle || title || "Page title"} | Tour Companies Kenya</p>
             <p className="line-clamp-2 text-[13px] text-[#4d5156]">{metaDesc || row?.excerpt || "Add a meta description so Google shows a helpful summary."}</p>
           </div>

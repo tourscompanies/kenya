@@ -126,7 +126,7 @@ export function MobileNav({ categories = [], counties = [] }: Props) {
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 <Link href="/login" className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line font-bold text-ink"><UserRound className="size-4" /> Sign in</Link>
-                <Link href="/get-listed" className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-accent px-2 text-sm font-bold text-white">List your company</Link>
+                <Link href="/get-listed" className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-accent px-2 text-sm font-bold text-white">Get listed</Link>
               </div>
             )}
           </div>

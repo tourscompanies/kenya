@@ -56,7 +56,7 @@ export async function copyImportedPhotos(retryFailed = false): Promise<{ copied:
       if (u.protocol !== "https:" || !PHOTO_HOSTS.includes(u.hostname)) throw new Error("host");
       const res = await fetch(src, {
         signal: AbortSignal.timeout(20000), redirect: "follow", cache: "no-store",
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; TourCompaniesKenya/1.0; +https://kenya.hcode.site)", Accept: "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8" },
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; TourCompaniesKenya/1.0; +https://www.tourcompaniesinkenya.co.ke)", Accept: "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8" },
       });
       const type = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
       if (!res.ok) throw new Error(`download ${res.status}`);

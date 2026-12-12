@@ -45,7 +45,7 @@ export function formatRange(start: string, end: string) {
 }
 
 export function siteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://kenya.hcode.site").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://www.tourcompaniesinkenya.co.ke").replace(/\/$/, "");
 }
 
 export function seatsLabel(left: number) {

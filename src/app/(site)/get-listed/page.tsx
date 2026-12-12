@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, BadgeCheck, BedDouble, Car, ChevronRight, Compass, Eye, Home, LayoutDashboard, MapPin, MessageSquare, PartyPopper, Plane, Search, ShieldCheck, Star, UserCheck, Users } from "lucide-react";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { LISTING_TYPES } from "@/lib/get-listed";
@@ -25,18 +26,20 @@ export default async function GetListed() {
   ];
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#064b43,#0f5b33_55%,#0d9482)] pb-28 pt-10 text-white md:pt-14">
-        <svg aria-hidden viewBox="0 0 400 400" className="absolute -right-24 -top-24 -z-10 w-[520px] text-white/5"><circle cx="200" cy="200" r="200" fill="currentColor" /></svg>
-        <svg aria-hidden viewBox="0 0 400 400" className="absolute -bottom-40 -left-24 -z-10 w-[420px] text-[#ef4300]/20"><circle cx="200" cy="200" r="200" fill="currentColor" /></svg>
+      <section className="relative isolate overflow-hidden bg-[#04302a] pb-28 pt-10 text-white md:pt-14">
+        {/* Safari photo, softly blurred and tinted so the headline stays easy to read */}
+        <Image src="/hero/hero-safari-2000.webp" alt="" fill priority sizes="100vw" className="-z-20 scale-110 object-cover blur-[5px]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#04302ad9_0%,#04302abf_45%,#04302ae6_100%)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,#04302a00_0%,#04302a80_75%)]" />
         <div className="wrap text-center">
           <div className="mb-6 flex flex-wrap items-center justify-center gap-2 text-[13px] font-semibold">
             <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 backdrop-blur"><Home className="size-3.5" /><Link href="/" className="hover:underline">Home</Link><ChevronRight className="size-3.5 opacity-60" />Get Listed</span>
             <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20"><PartyPopper className="size-3.5 text-[#f4b400]" /> Free to list · approval in 1–2 business days</span>
           </div>
-          <h1 className="mx-auto max-w-[900px] text-[clamp(34px,5vw,60px)] font-extrabold leading-[1.06] tracking-[-0.035em]">
-            Get your travel business found by people <span className="text-[#fbd1bd]">planning a trip in Kenya</span>
+          <h1 className="mx-auto max-w-[900px] text-[clamp(34px,5vw,60px)] font-extrabold leading-[1.06] tracking-[-0.035em] [text-shadow:0_2px_24px_#0000004d]">
+            Get your travel business found by people <span className="text-accent [text-shadow:0_2px_18px_#00000066]">planning a trip in Kenya</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-[640px] text-[16px] text-white/85 md:text-lg">A Kenya-wide tourism directory. Choose the option that matches your business. The rest takes about four minutes.</p>
+          <p className="mx-auto mt-5 max-w-[640px] text-[16px] text-white/90 md:text-lg">A Kenya-wide tourism directory. Choose the option that matches your business. The rest takes about four minutes.</p>
           <div className="mx-auto mt-8 grid max-w-[760px] grid-cols-3 gap-3">
             {stats.map(([v, l]) => (
               <div key={l} className="rounded-2xl bg-white/10 px-3 py-4 ring-1 ring-white/15 backdrop-blur">

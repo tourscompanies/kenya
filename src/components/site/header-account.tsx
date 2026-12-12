@@ -33,7 +33,7 @@ export function HeaderAccount() {
     <>
       <Link href="/login" aria-label="Sign in" className="hidden size-10 place-items-center rounded-full border border-line hover:border-brand hover:text-brand xl:grid 2xl:hidden"><UserRound className="size-5" /></Link>
       <Button asChild variant="outline" className="hidden 2xl:inline-flex"><Link href="/login">Sign in</Link></Button>
-      <Button asChild size="sm" className="hidden h-10 px-4 sm:inline-flex"><Link href="/get-listed">List your company <ArrowRight /></Link></Button>
+      <Button asChild size="sm" className="hidden h-10 px-4 sm:inline-flex"><Link href="/get-listed">Get listed <ArrowRight /></Link></Button>
     </>
   );
 }

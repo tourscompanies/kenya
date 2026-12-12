@@ -19,7 +19,7 @@ export const brand = {
 const font = "Poppins, 'Segoe UI', Helvetica, Arial, sans-serif";
 
 export function siteBase() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://kenya.hcode.site").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://www.tourcompaniesinkenya.co.ke").replace(/\/$/, "");
 }
 
 type LayoutProps = {
