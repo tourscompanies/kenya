@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   deploymentId,
   poweredByHeader: false,
+  experimental: {
+    // AVIF conversion is the heaviest work the server does: convert one image at a time so memory stays flat
+    // on a small server, and allow up to 15 seconds for a large photo while the server is busy.
+    imgOptConcurrency: 1,
+    imgOptTimeoutInSeconds: 15,
+  },
   images: {
     // Browsers that support it get AVIF (about half the size of WebP at the same visual quality), the rest WebP.
     // Quality 75 is Next's scale: for AVIF it becomes 47, which looks the same as the original to the eye.
