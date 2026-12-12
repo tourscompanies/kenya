@@ -8,7 +8,7 @@ import {
   Bold, Code, Heading2, Heading3, ImagePlus, Italic, Link2, Link2Off, List, ListOrdered, Loader2, Minus, Pilcrow, Quote, Redo2, Strikethrough, Underline, Undo2,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import { createClient } from "@/lib/supabase/client";
+import { uploadImage } from "@/lib/upload-image";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -58,17 +58,13 @@ export function RichEditor({ name, label, hint, defaultValue, placeholder = "Sta
   async function upload(file: File) {
     if (!editor) return;
     if (!userId) return;
-    if (file.size > 5 * 1024 * 1024) return setMsg("That image is over 5 MB.");
     setBusy(true);
     setMsg(null);
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const path = `${userId}/content-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const sb = createClient();
-    const { error: upErr } = await sb.storage.from("media").upload(path, file, { contentType: file.type, upsert: false });
+    const r = await uploadImage(file, "content");
     setBusy(false);
-    if (upErr) return setMsg("Upload failed. Please try again.");
+    if ("error" in r) return setMsg(r.error);
     const alt = window.prompt("Describe the image for screen readers and Google (alt text):", "") ?? "";
-    editor.chain().focus().setImage({ src: sb.storage.from("media").getPublicUrl(path).data.publicUrl, alt }).run();
+    editor.chain().focus().setImage({ src: r.url, alt }).run();
   }
 
   return (

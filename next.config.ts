@@ -13,6 +13,13 @@ const nextConfig: NextConfig = {
   deploymentId,
   poweredByHeader: false,
   images: {
+    // Browsers that support it get AVIF (about half the size of WebP at the same visual quality), the rest WebP.
+    // Quality 75 is Next's scale: for AVIF it becomes 47, which looks the same as the original to the eye.
+    formats: ["image/avif", "image/webp"],
+    qualities: [75],
+    // Each size is encoded once, then served from cache for a month.
+    minimumCacheTTL: 2678400,
+    deviceSizes: [640, 750, 828, 1080, 1200, 1600, 1920, 2560],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       // Imported cover photos (Google Maps listings, Wikimedia Commons and a few business websites)

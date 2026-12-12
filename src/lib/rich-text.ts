@@ -36,6 +36,31 @@ export function richHtml(input: string | null | undefined): string {
   return sanitizeHtml(isHtml(raw) ? raw : plainToHtml(raw), OPTIONS);
 }
 
+/** Hosts the image optimizer may fetch from (keep in step with images.remotePatterns in next.config.ts). */
+function optimizable(src: string) {
+  try {
+    const u = new URL(src);
+    const own = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : "";
+    return (u.hostname === own && u.pathname.startsWith("/storage/v1/object/public/")) || ["images.unsplash.com", "upload.wikimedia.org", "lh3.googleusercontent.com"].includes(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Article images: sends them through the image optimizer so readers get small AVIF/WebP copies sized to their
+ * screen, loaded lazily. Runs on already-sanitised HTML only.
+ */
+export function optimizeImages(safeHtml: string): string {
+  return safeHtml.replace(/<img\b([^>]*?)\ssrc="(https:\/\/[^"]+)"([^>]*)>/g, (tag, before: string, rawSrc: string, after: string) => {
+    const src = rawSrc.replace(/&amp;/g, "&");
+    if (!optimizable(src)) return tag.replace("<img", '<img loading="lazy" decoding="async"');
+    const at = (w: number) => `/_next/image?url=${encodeURIComponent(src)}&amp;w=${w}&amp;q=75`;
+    const srcset = [640, 1080, 1600].map((w) => `${at(w)} ${w}w`).join(", ");
+    return `<img${before} src="${at(1080)}" srcset="${srcset}" sizes="(max-width: 820px) 100vw, 780px" loading="lazy" decoding="async"${after}>`;
+  });
+}
+
 /** Plain text for meta descriptions, cards and JSON-LD. */
 export function toPlain(input: string | null | undefined, max?: number): string {
   const text = sanitizeHtml((input ?? "").replace(/<\/(p|h[2-4]|li|blockquote)>/gi, " "), { allowedTags: [], allowedAttributes: {} })

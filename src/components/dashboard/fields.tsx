@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ImageUp, Loader2, Trash2 } from "lucide-react";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createClient } from "@/lib/supabase/client";
+import { uploadImage } from "@/lib/upload-image";
 import type { FormState } from "@/app/actions/dashboard";
 
 type Base = { name: string; label: string; hint?: string; state?: FormState; className?: string };
@@ -62,7 +62,7 @@ export function FormNotice({ state }: { state: FormState }) {
 }
 
 /** Uploads an image to Supabase Storage (media/<user id>/…) and keeps its public URL in a hidden input. */
-export function ImageUpload({ name, label, userId, defaultValue, aspect = "aspect-video" }: { name: string; label: string; userId: string; defaultValue?: string | null; aspect?: string }) {
+export function ImageUpload({ name, label, defaultValue, aspect = "aspect-video" }: { name: string; label: string; /** Kept for callers; the server now picks the storage folder. */ userId?: string; defaultValue?: string | null; aspect?: string }) {
   const [url, setUrl] = useState(defaultValue ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -80,7 +80,7 @@ export function ImageUpload({ name, label, userId, defaultValue, aspect = "aspec
           <label className="absolute inset-0 grid cursor-pointer place-items-center text-center text-xs text-muted">
             <span>
               {busy ? <Loader2 className="mx-auto mb-1 size-6 animate-spin" /> : <ImageUp className="mx-auto mb-1 size-6" />}
-              {busy ? "Uploading…" : "Choose an image (JPG, PNG or WebP, up to 5 MB)"}
+              {busy ? "Uploading…" : "Choose an image (JPG, PNG or WebP, up to 15 MB)"}
             </span>
             <input
               type="file"
@@ -90,16 +90,13 @@ export function ImageUpload({ name, label, userId, defaultValue, aspect = "aspec
               onChange={async (e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
-                if (file.size > 5 * 1024 * 1024) return setError("That image is over 5 MB.");
                 setBusy(true);
                 setError(null);
-                const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-                const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-                const sb = createClient();
-                const { error: upErr } = await sb.storage.from("media").upload(path, file, { contentType: file.type, upsert: false });
+                const r = await uploadImage(file);
                 setBusy(false);
-                if (upErr) return setError("Upload failed. Please try again.");
-                setUrl(sb.storage.from("media").getPublicUrl(path).data.publicUrl);
+                e.target.value = "";
+                if ("error" in r) return setError(r.error);
+                setUrl(r.url);
               }}
             />
           </label>
@@ -111,7 +108,7 @@ export function ImageUpload({ name, label, userId, defaultValue, aspect = "aspec
 }
 
 /** Several photos uploaded to Supabase Storage; URLs are kept one per line in a hidden field. */
-export function MultiImageUpload({ name, label, userId, defaultValue = [], max = 12 }: { name: string; label: string; userId: string; defaultValue?: string[]; max?: number }) {
+export function MultiImageUpload({ name, label, defaultValue = [], max = 12 }: { name: string; label: string; userId?: string; defaultValue?: string[]; max?: number }) {
   const [urls, setUrls] = useState<string[]>(defaultValue.filter(Boolean));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -140,15 +137,11 @@ export function MultiImageUpload({ name, label, userId, defaultValue = [], max =
                 if (!files.length) return;
                 setBusy(true);
                 setError(null);
-                const sb = createClient();
                 const added: string[] = [];
                 for (const file of files) {
-                  if (file.size > 5 * 1024 * 1024) { setError(`${file.name} is over 5 MB and was skipped.`); continue; }
-                  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-                  const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-                  const { error: upErr } = await sb.storage.from("media").upload(path, file, { contentType: file.type });
-                  if (upErr) { setError("Some photos failed to upload."); continue; }
-                  added.push(sb.storage.from("media").getPublicUrl(path).data.publicUrl);
+                  const r = await uploadImage(file);
+                  if ("error" in r) { setError(r.error); continue; }
+                  added.push(r.url);
                 }
                 setUrls((x) => [...x, ...added]);
                 setBusy(false);
