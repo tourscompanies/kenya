@@ -3,6 +3,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Crown, Loader2, Trophy, X } from "@/lib/icons";
 import { applyCompanyOp } from "@/app/actions/admin";
+import { Top100CreditEditor } from "@/components/dashboard/top100-credit-editor";
 import { VerifiedTick } from "@/components/site/verified-tick";
 import { PLAN_LEVEL_NAMES } from "@/lib/plans";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,7 @@ type Props = {
   plan: number;
   verifiedUntil: string | null;
   places: { board: string; label: string; complimentary: boolean }[];
+  credits: { id: string; amount: number; board: string }[];
   badges: { id: string; name: string; color: string; has: boolean }[];
   boards: [string, string][];
 };
@@ -54,6 +56,7 @@ export function PromotePanel(p: Props) {
               <select value={board} onChange={(e) => setBoard(e.target.value)} className={sel} aria-label="Board">{p.boards.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               <button disabled={pending} onClick={() => run(`top100:${board}`)} className={btn}>Put at #1</button>
             </div>
+            {p.credits.map(c => <div key={`${c.id}-${c.amount}`} className="mt-3 rounded-lg border border-line p-3"><p className="text-xs font-bold">{c.board} · KSh {c.amount.toLocaleString("en-KE")} ranking credit</p><Top100CreditEditor id={c.id} amount={c.amount} /></div>)}
             {p.places.length > 0 && (
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {p.places.map((x) => (
