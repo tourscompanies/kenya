@@ -15,6 +15,7 @@ const schema = z.object({
   tagline: z.string().trim().max(160),
   description: z.string().trim().max(5000),
   categorySlug: z.string().min(1, "Choose what kind of business you run."),
+  additionalCategorySlugs: z.array(z.string().min(1).max(120)).max(99).optional().default([]),
   locationId: z.coerce.number().int().positive("Choose your town or area."),
   address: z.string().trim().max(240),
   phone: z.string().trim().min(7, "Enter a phone number.").max(30),
@@ -49,7 +50,10 @@ export async function submitListing(input: unknown): Promise<ListingResult> {
   const { data: existing } = await supabase.from("companies").select("id").eq("owner_id", user.id).maybeSingle();
   if (existing) return { ok: false, hasCompany: true, error: "Your account already manages a business. You can edit it from your dashboard." };
 
-  const { data: cat } = await supabase.from("categories").select("id").eq("slug", d.categorySlug).single();
+  const slugs = [...new Set([d.categorySlug, ...d.additionalCategorySlugs])];
+  const { data: catRows, error: categoryError } = await supabase.from("categories").select("id, slug").in("slug", slugs);
+  const cat = catRows?.find((c) => c.slug === d.categorySlug);
+  if (categoryError || !cat || catRows?.length !== slugs.length) return { ok: false, error: "Choose valid business categories." };
   const root = slugify(d.name) || "listing";
   let slug = root;
   for (let i = 0; i < 6; i++) {
@@ -60,7 +64,7 @@ export async function submitListing(input: unknown): Promise<ListingResult> {
   const hours = Object.fromEntries(DAYS.map((day) => [day, d.hours[day] ?? null]));
   const { data: company, error } = await supabase.from("companies").insert({
     owner_id: user.id, slug, name: d.name, tagline: d.tagline || null, description: d.description || null,
-    category_id: cat?.id ?? null, location_id: d.locationId, address: d.address || null,
+    category_id: cat.id, additional_category_ids: (catRows ?? []).filter((c) => c.id !== cat.id).map((c) => c.id), location_id: d.locationId, address: d.address || null,
     phone: d.phone, whatsapp: d.whatsapp || null, email: d.email || null, website: d.website || null,
     services: d.services, destinations: t.destinations ? d.destinations : [], amenities: d.amenities,
     licence_number: d.licenceNumber || null, opening_hours: hours,
