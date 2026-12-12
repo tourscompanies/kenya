@@ -3,11 +3,12 @@ import { CompanyForm } from "@/components/dashboard/company-form";
 import { Badge } from "@/components/ui/badge";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { getCategories, getLocations } from "@/lib/queries";
+import { companyKey } from "@/lib/preview";
 
 export default async function CompanyPage() {
   const { supabase, user } = await getSessionProfile();
   const [{ data: c }, categories, locations] = await Promise.all([
-    supabase.from("companies").select("*").eq("owner_id", user!.id).maybeSingle(),
+    supabase.from("companies").select("*").eq(...(await companyKey(user!.id))).maybeSingle(),
     getCategories(),
     getLocations(),
   ]);

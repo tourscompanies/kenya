@@ -12,7 +12,8 @@ export default async function CompanyAnalytics({ searchParams }: { searchParams:
   const v = (await getViewer())!;
   const sp = await searchParams;
   const r = resolveRange(sp.range, sp.from, sp.to);
-  if (!v.company)
+  const company = v.previewCompany ?? v.company;
+  if (!company)
     return (
       <>
         <PageTitle title="Business analytics" />
@@ -21,9 +22,9 @@ export default async function CompanyAnalytics({ searchParams }: { searchParams:
     );
   const supabase = await createClient();
   const [stats, listings, enq] = await Promise.all([
-    supabase.rpc("company_stats", { cid: v.company.id, from_day: r.fromDay, to_day: r.toDay }),
-    supabase.rpc("company_listing_stats", { cid: v.company.id, from_day: r.fromDay, to_day: r.toDay }),
-    supabase.from("enquiries").select("created_at, kind").eq("company_id", v.company.id).gte("created_at", r.fromTs).lte("created_at", r.toTs),
+    supabase.rpc("company_stats", { cid: company.id, from_day: r.fromDay, to_day: r.toDay }),
+    supabase.rpc("company_listing_stats", { cid: company.id, from_day: r.fromDay, to_day: r.toDay }),
+    supabase.from("enquiries").select("created_at, kind").eq("company_id", company.id).gte("created_at", r.fromTs).lte("created_at", r.toTs),
   ]);
   const ev = (stats.data ?? []) as { day: string; event: string; n: number }[];
   const sum = (pred: (e: string) => boolean) => ev.filter((x) => pred(x.event)).reduce((s, x) => s + Number(x.n), 0);

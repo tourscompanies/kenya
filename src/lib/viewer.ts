@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { createClient, getAuthUser } from "./supabase/server";
 
 export type Viewer = {
@@ -11,6 +12,8 @@ export type Viewer = {
   adminRole: string | null;
   permissions: Set<string>;
   company: { id: string; name: string; slug: string; status: string } | null;
+  /** Set when an admin is previewing another company's dashboard (read-only). */
+  previewCompany: { id: string; name: string; slug: string; status: string } | null;
 };
 
 /** The signed-in user, their account type, staff permissions and company (if they own one). Cached per request. */
@@ -24,6 +27,13 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     supabase.rpc("my_permissions"),
   ]);
   const permissions = new Set<string>(profile?.role === "admin" ? ((perms ?? []) as { permission: string }[]).map((r) => r.permission) : []);
+  // Admin preview (cookie only sent to /dashboard/company pages; ignored for anyone without companies.view)
+  let previewCompany: Viewer["previewCompany"] = null;
+  const previewId = (await cookies()).get("tck_preview_company")?.value;
+  if (previewId && /^[0-9a-f-]{36}$/i.test(previewId) && permissions.has("companies.view")) {
+    const { data } = await supabase.from("companies").select("id, name, slug, status").eq("id", previewId).maybeSingle();
+    previewCompany = data;
+  }
   return {
     id: user.id,
     email: user.email ?? "",
@@ -32,6 +42,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     adminRole: profile?.admin_role ?? null,
     permissions,
     company,
+    previewCompany,
   };
 });
 
@@ -39,7 +50,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 export function dashboardsFor(v: Viewer) {
   const list: { href: string; label: string }[] = [];
   if (v.role === "admin" && v.permissions.has("dashboard.view")) list.push({ href: "/admin", label: "Super Admin" });
-  if (v.role === "company" || v.company) list.push({ href: "/dashboard/company", label: "Company" });
+  if (v.role === "company" || v.company || v.permissions.has("companies.view")) list.push({ href: "/dashboard/company", label: "Company" });
   list.push({ href: "/dashboard/customer", label: "Customer" });
   return list;
 }

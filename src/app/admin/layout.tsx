@@ -28,6 +28,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       { href: "/admin", label: "Dashboard", icon: "gauge", exact: true },
       can("audit.view") && { href: "/admin/audit", label: "Activity logs", icon: "history" },
     ]),
+    g("Preview dashboards", [
+      can("companies.view") && { href: "/dashboard/company", label: "Company dashboard", icon: "building" },
+      { href: "/dashboard/customer", label: "Traveller dashboard", icon: "heart" },
+    ]),
     g("Business directory", [
       can("companies.view") && { href: "/admin/companies", label: "All companies", icon: "building", exact: true },
       can("companies.view") && { href: "/admin/companies?status=pending", label: "Pending registrations", icon: "inbox", badge: pending ?? 0 },

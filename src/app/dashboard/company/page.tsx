@@ -10,6 +10,7 @@ import { VerifiedTick } from "@/components/site/verified-tick";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
 import { PLAN_LEVEL_NAMES } from "@/lib/plans";
+import { companyKey } from "@/lib/preview";
 
 const statusText = { pending: "Waiting for review", approved: "Live on the site", rejected: "Changes needed" } as const;
 
@@ -18,7 +19,7 @@ export default async function DashboardHome() {
   const { data: company } = await supabase
     .from("companies")
     .select("id, name, slug, status, logo_url, cover_url, description, phone, email, whatsapp, website, verified_until, location_id, category_id")
-    .eq("owner_id", user!.id)
+    .eq(...(await companyKey(user!.id)))
     .maybeSingle();
   const first = profile?.full_name?.split(" ")[0];
 

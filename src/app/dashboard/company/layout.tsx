@@ -4,6 +4,7 @@ import { DashboardShell } from "@/components/dashboard/shell";
 import type { NavGroup } from "@/components/dashboard/sidebar";
 import { createClient } from "@/lib/supabase/server";
 import { dashboardsFor, getViewer } from "@/lib/viewer";
+import { PreviewBanner } from "@/components/dashboard/preview-banner";
 
 export const metadata: Metadata = { title: "Company dashboard", robots: { index: false } };
 
@@ -11,9 +12,11 @@ export default async function CompanyLayout({ children }: { children: React.Reac
   const v = await getViewer();
   if (!v) redirect("/login?next=/dashboard/company");
   if (v.role === "customer" && !v.company) redirect("/dashboard/customer");
+  const company = v.previewCompany ?? v.company;
+  const isStaff = v.permissions.has("companies.view");
   const supabase = await createClient();
-  const { count } = v.company
-    ? await supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("company_id", v.company.id).eq("status", "new")
+  const { count } = company
+    ? await supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("company_id", company.id).eq("status", "new")
     : { count: 0 };
   const groups: NavGroup[] = [
     { label: "Overview", items: [
@@ -31,7 +34,8 @@ export default async function CompanyLayout({ children }: { children: React.Reac
     { label: "Account", items: [{ href: "/dashboard/company/account", label: "Account settings", icon: "user" }] },
   ];
   return (
-    <DashboardShell groups={groups} name={v.fullName} email={v.email} roleLabel={`Company · ${v.company?.name ?? "no profile yet"}`} dashboards={dashboardsFor(v)}>
+    <DashboardShell groups={groups} name={v.fullName} email={v.email} roleLabel={v.previewCompany ? `Preview · ${v.previewCompany.name}` : `Company · ${v.company?.name ?? "no profile yet"}`} dashboards={dashboardsFor(v)}>
+      {isStaff && (v.previewCompany || !v.company) && <PreviewBanner company={v.previewCompany} />}
       {children}
     </DashboardShell>
   );

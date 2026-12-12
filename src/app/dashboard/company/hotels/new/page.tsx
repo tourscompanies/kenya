@@ -3,10 +3,11 @@ import { PageTitle } from "@/components/dashboard/shell";
 import { HotelForm } from "@/components/dashboard/hotel-form";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { getLocations } from "@/lib/queries";
+import { companyKey } from "@/lib/preview";
 
 export default async function NewPage() {
   const { supabase, user } = await getSessionProfile();
-  const { data: company } = await supabase.from("companies").select("id").eq("owner_id", user!.id).maybeSingle();
+  const { data: company } = await supabase.from("companies").select("id").eq(...(await companyKey(user!.id))).maybeSingle();
   if (!company) redirect("/dashboard/company/profile");
   return (
     <>

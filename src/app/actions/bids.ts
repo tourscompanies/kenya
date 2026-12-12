@@ -3,10 +3,12 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { bidSchema } from "@/lib/validation";
+import { inPreview } from "@/lib/preview";
 
 export type BidState = { ok?: boolean; message?: string } | undefined;
 
 export async function placeBid(_: BidState, fd: FormData): Promise<BidState> {
+  if (await inPreview()) return { message: "Preview mode is read-only: nothing is saved while you view another company’s dashboard." };
   const parsed = bidSchema.safeParse({ scope: fd.get("scope"), scopeSlug: fd.get("scopeSlug") ?? "", amount: fd.get("amount") });
   if (!parsed.success) return { message: parsed.error.issues[0]?.message };
   const d = parsed.data;

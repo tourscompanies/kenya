@@ -6,10 +6,11 @@ import { Badge } from "@/components/ui/badge";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { formatKes } from "@/lib/utils";
+import { companyKey } from "@/lib/preview";
 
 export default async function ListPage() {
   const { supabase, user } = await getSessionProfile();
-  const { data: company } = await supabase.from("companies").select("id").eq("owner_id", user!.id).maybeSingle();
+  const { data: company } = await supabase.from("companies").select("id").eq(...(await companyKey(user!.id))).maybeSingle();
   if (!company) return (<><PageTitle title="Car hire" /><Panel><p className="text-sm text-muted">Create your <Link href="/dashboard/company/profile" className="font-bold text-brand underline">company profile</Link> first.</p></Panel></>);
   const { data } = await supabase.from("vehicles").select("id, slug, name, status, featured, cover_url, daily_rate, currency").eq("company_id", company.id).order("created_at", { ascending: false });
   return (

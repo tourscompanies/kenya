@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { companySchema, departureSchema, hotelSchema, packageSchema, parseExtras, parseFaqs, parseItinerary, parseRooms, parseSuits, vehicleSchema } from "@/lib/validation";
 import { slugify } from "@/lib/utils";
 import { cleanRich } from "@/lib/rich-text";
+import { inPreview } from "@/lib/preview";
 
 export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string[] | undefined> } | undefined;
 
@@ -33,6 +34,7 @@ async function uniqueSlug(supabase: Awaited<ReturnType<typeof createClient>>, ta
 }
 
 export async function saveCompany(_: FormState, fd: FormData): Promise<FormState> {
+  if (await inPreview()) return { message: "Preview mode is read-only: nothing is saved while you view another company’s dashboard." };
   const parsed = companySchema.safeParse(obj(fd));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, message: "Check the highlighted fields." };
   const { supabase, user } = await requireUser();
@@ -94,6 +96,7 @@ export async function saveCompany(_: FormState, fd: FormData): Promise<FormState
 }
 
 export async function savePackage(_: FormState, fd: FormData): Promise<FormState> {
+  if (await inPreview()) return { message: "Preview mode is read-only: nothing is saved while you view another company’s dashboard." };
   const parsed = packageSchema.safeParse(obj(fd));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, message: "Check the highlighted fields." };
   const { supabase, company, admin } = await targetCompany(fd);
@@ -147,6 +150,7 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
 }
 
 export async function deletePackage(fd: FormData) {
+  if (await inPreview()) return;
   const { supabase } = await requireUser();
   const admin = fd.get("adminMode") === "1";
   if (admin && !(await hasPerm(supabase, "listings.moderate"))) throw new Error("You don’t have permission to do that.");
@@ -158,6 +162,7 @@ export async function deletePackage(fd: FormData) {
 }
 
 export async function addDeparture(_: FormState, fd: FormData): Promise<FormState> {
+  if (await inPreview()) return { message: "Preview mode is read-only: nothing is saved while you view another company’s dashboard." };
   const parsed = departureSchema.safeParse(obj(fd));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, message: parsed.error.issues[0]?.message };
   const { supabase } = await requireUser();
@@ -178,6 +183,7 @@ export async function addDeparture(_: FormState, fd: FormData): Promise<FormStat
 }
 
 export async function updateSeats(fd: FormData) {
+  if (await inPreview()) return;
   const { supabase } = await requireUser();
   const left = Math.max(0, Number(fd.get("seatsLeft")) || 0);
   await supabase.from("departures").update({ seats_left: left }).eq("id", String(fd.get("id")));
@@ -186,6 +192,7 @@ export async function updateSeats(fd: FormData) {
 }
 
 export async function deleteDeparture(fd: FormData) {
+  if (await inPreview()) return;
   const { supabase } = await requireUser();
   await supabase.from("departures").delete().eq("id", String(fd.get("id")));
   revalidateTag(PUBLIC_DATA);
@@ -193,6 +200,7 @@ export async function deleteDeparture(fd: FormData) {
 }
 
 export async function setEnquiryStatus(fd: FormData) {
+  if (await inPreview()) return;
   const { supabase } = await requireUser();
   const status = String(fd.get("status"));
   if (!["new", "replied", "closed"].includes(status)) return;
@@ -202,6 +210,7 @@ export async function setEnquiryStatus(fd: FormData) {
 }
 
 export async function updateProfile(_: FormState, fd: FormData): Promise<FormState> {
+  if (await inPreview()) return { message: "Preview mode is read-only: nothing is saved while you view another company’s dashboard." };
   const { supabase, user } = await requireUser();
   const full_name = String(fd.get("fullName") ?? "").trim().slice(0, 120) || null;
   const phone = String(fd.get("phone") ?? "").trim().slice(0, 40) || null;
@@ -234,6 +243,7 @@ async function targetCompany(fd: FormData) {
 
 
 export async function saveHotel(_: FormState, fd: FormData): Promise<FormState> {
+  if (await inPreview()) return { message: "Preview mode is read-only: nothing is saved while you view another company’s dashboard." };
   const parsed = hotelSchema.safeParse(obj(fd));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, message: "Check the highlighted fields." };
   const { supabase, company, admin } = await targetCompany(fd);
@@ -265,6 +275,7 @@ export async function saveHotel(_: FormState, fd: FormData): Promise<FormState> 
 }
 
 export async function saveVehicle(_: FormState, fd: FormData): Promise<FormState> {
+  if (await inPreview()) return { message: "Preview mode is read-only: nothing is saved while you view another company’s dashboard." };
   const parsed = vehicleSchema.safeParse(obj(fd));
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, message: "Check the highlighted fields." };
   const { supabase, company, admin } = await targetCompany(fd);
@@ -295,6 +306,7 @@ export async function saveVehicle(_: FormState, fd: FormData): Promise<FormState
 }
 
 export async function deleteListing(fd: FormData) {
+  if (await inPreview()) return;
   const { supabase } = await requireUser();
   const table = String(fd.get("table"));
   if (table !== "hotels" && table !== "vehicles") return;

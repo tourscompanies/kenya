@@ -3,10 +3,11 @@ import Link from "next/link";
 import { useTransition } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Ban, BadgeCheck, Check, ExternalLink, Loader2, MoreHorizontal, Pencil, Star } from "lucide-react";
+import { Ban, BadgeCheck, Check, ExternalLink, Eye, Loader2, MoreHorizontal, Pencil, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type BulkAction } from "@/components/dashboard/data-table";
 import { applyCompanyOp } from "@/app/actions/admin";
+import { startPreview } from "@/app/actions/preview";
 import { formatDate } from "@/lib/utils";
 import { VerifiedTick } from "@/components/site/verified-tick";
 import { PLAN_LEVEL_NAMES } from "@/lib/plans";
@@ -46,6 +47,7 @@ function RowActions({ c, perms }: { c: CompanyRow; perms: string[] }) {
           <Dropdown.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-xl border border-line bg-white p-1.5 text-ink shadow-[0_12px_32px_-12px_#0b2a1c40]">
             {approve && can("companies.manage") && <Dropdown.Item asChild className={item}><Link href={`/admin/companies/${c.id}`}><Pencil className="size-4 text-muted" /> Edit</Link></Dropdown.Item>}
             {c.status === "approved" && <Dropdown.Item asChild className={item}><Link href={`/companies/${c.slug}`} target="_blank"><ExternalLink className="size-4 text-muted" /> View on site</Link></Dropdown.Item>}
+            <Dropdown.Item onSelect={() => start(async () => { await startPreview(c.id); })} className={item}><Eye className="size-4 text-muted" /> Preview dashboard</Dropdown.Item>
             {can("listings.feature") && c.status === "approved" && <Dropdown.Item onSelect={() => run(c.featured ? "unfeature" : "feature")} className={item}><Star className="size-4 text-muted" /> {c.featured ? "Unfeature" : "Feature"}</Dropdown.Item>}
             {can("companies.verify") && c.licence_number && <Dropdown.Item onSelect={() => run(c.licence_verified ? "unverify" : "verify")} className={item}><BadgeCheck className="size-4 text-muted" /> {c.licence_verified ? "Unmark licence" : "Mark licence checked"}</Dropdown.Item>}
             {can("companies.manage") && c.status !== "rejected" && <>

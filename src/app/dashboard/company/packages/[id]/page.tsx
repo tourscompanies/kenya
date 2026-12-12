@@ -9,12 +9,13 @@ import { deleteDeparture, deletePackage, updateSeats } from "@/app/actions/dashb
 import { getSessionProfile } from "@/lib/supabase/server";
 import { getLocations } from "@/lib/queries";
 import { formatKes, formatRange, seatsLabel } from "@/lib/utils";
+import { companyKey } from "@/lib/preview";
 
 export default async function EditPackage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
   const { id } = await params;
   const { created } = await searchParams;
   const { supabase, user } = await getSessionProfile();
-  const { data: company } = await supabase.from("companies").select("id, status").eq("owner_id", user!.id).maybeSingle();
+  const { data: company } = await supabase.from("companies").select("id, status").eq(...(await companyKey(user!.id))).maybeSingle();
   if (!company) notFound();
   const { data: p } = await supabase.from("packages").select("*, departures(*)").eq("id", id).eq("company_id", company.id).maybeSingle();
   if (!p) notFound();

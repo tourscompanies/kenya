@@ -5,10 +5,11 @@ import { getSessionProfile } from "@/lib/supabase/server";
 import { VERIFICATION_DOCS, VERIFICATION_PRICE } from "@/lib/plans";
 import { formatDate, formatKes } from "@/lib/utils";
 import { VerificationForm } from "./form";
+import { companyKey } from "@/lib/preview";
 
 export default async function VerificationPage() {
   const { supabase, user, profile } = await getSessionProfile();
-  const { data: c } = await supabase.from("companies").select("id, name, verified_until").eq("owner_id", user!.id).maybeSingle();
+  const { data: c } = await supabase.from("companies").select("id, name, verified_until").eq(...(await companyKey(user!.id))).maybeSingle();
   const { data: reqs } = c ? await supabase.from("verifications").select("id, status, amount, created_at, review_note, valid_until").eq("company_id", c.id).order("created_at", { ascending: false }).limit(5) : { data: [] };
   const live = !!c?.verified_until && new Date(c.verified_until) > new Date();
   const pending = reqs?.find((r) => r.status === "pending");
