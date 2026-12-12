@@ -8,17 +8,30 @@ import { boardPath } from "@/lib/board-url";
  * Every indexable page, at its canonical address only (no filter or search addresses), with its main photo
  * for Google Images. Sample listings and drafts are left out.
  */
+// Supabase limits the number of rows in one response. Fetch each stable page until exhausted.
+async function allRows<T>(fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { code: string } | null }>) {
+  const data: T[] = [];
+  const size = 500;
+  for (let from = 0; ; from += size) {
+    const result = await fetchPage(from, from + size - 1);
+    if (result.error) return { data: null, error: result.error };
+    const batch = result.data ?? [];
+    data.push(...batch);
+    if (batch.length < size) return { data, error: null };
+  }
+}
+
 export async function sitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const sb = createSb(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
   const [companies, packages, hotels, vehicles, categories, pages, posts, counties] = await Promise.all([
-    sb.from("companies").select("slug, updated_at, cover_url, logo_url").eq("status", "approved").eq("is_sample", false),
-    sb.from("packages").select("slug, updated_at, cover_url, company:companies!inner(status)").eq("status", "published").eq("is_sample", false).eq("company.status", "approved"),
-    sb.from("hotels").select("slug, updated_at, cover_url, company:companies!inner(status)").eq("status", "published").eq("is_sample", false).eq("company.status", "approved"),
-    sb.from("vehicles").select("slug, updated_at, cover_url, company:companies!inner(status)").eq("status", "published").eq("is_sample", false).eq("company.status", "approved"),
+    allRows((from, to) => sb.from("companies").select("slug, updated_at, cover_url, logo_url").eq("status", "approved").eq("is_sample", false).order("slug").range(from, to)),
+    allRows((from, to) => sb.from("packages").select("slug, updated_at, cover_url, company:companies!inner(status)").eq("status", "published").eq("is_sample", false).eq("company.status", "approved").order("slug").range(from, to)),
+    allRows((from, to) => sb.from("hotels").select("slug, updated_at, cover_url, company:companies!inner(status)").eq("status", "published").eq("is_sample", false).eq("company.status", "approved").order("slug").range(from, to)),
+    allRows((from, to) => sb.from("vehicles").select("slug, updated_at, cover_url, company:companies!inner(status)").eq("status", "published").eq("is_sample", false).eq("company.status", "approved").order("slug").range(from, to)),
     sb.from("categories").select("slug"),
-    sb.from("pages").select("slug, updated_at, cover_url").eq("status", "published"),
-    sb.from("posts").select("slug, updated_at, published_at, cover_url").eq("status", "published"),
+    allRows((from, to) => sb.from("pages").select("slug, updated_at, cover_url").eq("status", "published").order("slug").range(from, to)),
+    allRows((from, to) => sb.from("posts").select("slug, updated_at, published_at, cover_url").eq("status", "published").order("slug").range(from, to)),
     sb.rpc("county_stats", { only_featured: false }),
   ]);
   type CS = { slug: string; image_url: string | null; tours: number; hotels: number; vehicles: number; companies: number };
@@ -47,7 +60,7 @@ export async function sitemapEntries(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/blog`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/top-100-companies`, changeFrequency: "daily", priority: 0.8 },
     { url: `${base}/contact-us`, changeFrequency: "yearly", priority: 0.4 },
-    ...["/for-businesses", "/get-listed", "/pricing", "/partners"].map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" as const, priority: 0.5 })),
+    ...["/for-businesses", "/get-listed", "/pricing", "/partners", "/plan-safari"].map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" as const, priority: 0.5 })),
     // Category pages and their Top 100 boards
     ...(categories.data ?? []).map((c) => ({ url: `${base}/${c.slug}-in-kenya`, changeFrequency: "weekly" as const, priority: 0.85 })),
     ...(categories.data ?? []).map((c) => ({ url: `${base}/top-100-${c.slug}`, changeFrequency: "daily" as const, priority: 0.6 })),

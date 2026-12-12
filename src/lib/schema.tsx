@@ -10,6 +10,12 @@ export const orgId = () => `${siteUrl()}/#organization`;
 export const websiteId = () => `${siteUrl()}/#website`;
 export const abs = (path: string) => (/^https?:\/\//.test(path) ? path : `${siteUrl()}${path.startsWith("/") ? "" : "/"}${path}`);
 
+/** Return an absolute public image URL; never emit data URLs or empty strings. */
+export function schemaImage(path?: string | null): string | undefined {
+  if (!path || !/^(https?:\/\/|\/(?!\/))/i.test(path)) return undefined;
+  try { const url = new URL(path, siteUrl()); return /^https?:$/.test(url.protocol) ? url.href : undefined; } catch { return undefined; }
+}
+
 export function organizationLd() {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   return {
@@ -34,12 +40,11 @@ export function websiteLd() {
     name: SITE_NAME,
     inLanguage: "en-KE",
     publisher: { "@id": orgId() },
-    potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${siteUrl()}/companies?q={search_term_string}` }, "query-input": "required name=search_term_string" },
   };
 }
 
 export function breadcrumbLd(items: { href?: string; label: string }[]) {
-  const list = [{ href: "/", label: "Home" }, ...items];
+  const list = [{ href: "/", label: "Home" }, ...items.filter((c, i) => !!c.href || i === items.length - 1)];
   return {
     "@type": "BreadcrumbList",
     itemListElement: list.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, ...(c.href && i < list.length - 1 ? { item: abs(c.href) } : {}) })),
@@ -51,8 +56,8 @@ export function itemListLd(name: string, items: { url: string; name: string; ima
   return {
     "@type": "ItemList",
     name,
-    numberOfItems: items.length,
-    itemListElement: items.slice(0, 20).map((it, i) => ({ "@type": "ListItem", position: i + 1, url: abs(it.url), name: it.name, ...(it.image ? { image: it.image } : {}) })),
+    numberOfItems: Math.min(items.length, 20),
+    itemListElement: items.slice(0, 20).map((it, i) => ({ "@type": "ListItem", position: i + 1, url: abs(it.url), name: it.name, ...(schemaImage(it.image) ? { image: schemaImage(it.image) } : {}) })),
   };
 }
 

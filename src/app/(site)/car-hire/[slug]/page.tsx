@@ -14,7 +14,7 @@ import { siteUrl, canonicalAlt } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 import { linkedHtml } from "@/lib/linking";
-import { JsonLd, abs } from "@/lib/schema";
+import { JsonLd, abs, schemaImage } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
 export const revalidate = 120;
@@ -49,14 +49,14 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
   ];
   return (
     <div className="bg-cream">
-      <JsonLd
+      {!v.is_sample && <JsonLd
         data={{
           "@type": "Car",
           "@id": `${abs(`/car-hire/${v.slug}`)}#vehicle`,
           name: v.name,
           url: abs(`/car-hire/${v.slug}`),
           description: toPlain(v.description, 300) || `${v.vehicle_type} for hire in ${v.location?.name ?? "Kenya"}.`,
-          image: [v.cover_url, ...v.gallery].filter(Boolean).slice(0, 6),
+          image: [v.cover_url, ...(v.gallery ?? [])].map(schemaImage).filter(Boolean).slice(0, 6),
           vehicleSeatingCapacity: v.seats ?? undefined,
           vehicleTransmission: v.transmission ?? undefined,
           fuelType: v.fuel ?? undefined,
@@ -69,14 +69,13 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
                   price: v.daily_rate,
                   priceCurrency: v.currency || "KES",
                   priceSpecification: { "@type": "UnitPriceSpecification", price: v.daily_rate, priceCurrency: v.currency || "KES", unitCode: "DAY", referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "DAY" } },
-                  availability: "https://schema.org/InStock",
                   areaServed: v.location?.name ?? "Kenya",
                   seller: { "@type": "Organization", name: v.company.name, url: abs(`/companies/${v.company.slug}`) },
                 },
               }
             : {}),
         }}
-      />
+      />}
       <Track view="vehicle_view" vehicle={v.id} />
       <div className="wrap pt-6">
         <Breadcrumbs className="mb-4" items={[{ href: "/car-hire", label: "Car hire" }, ...(v.vehicle_type ? [{ label: v.vehicle_type }] : []), { label: v.name }]} />

@@ -36,8 +36,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
     title: cat || loc ? title : { absolute: "All Tour Companies in Kenya: Safari Operators, Travel Agencies & More" },
     description: `Compare ${(cat ?? "tour companies, safari operators and travel agencies").toLowerCase()} in ${loc ?? "Kenya"}. View profiles, packages and send enquiries directly.`,
     // A category on its own has a dedicated page (/safari-operators-in-kenya): that page is the canonical one
-    alternates: canonicalAlt(cat && !sp.loc ? categoryHref(sp.cat!) : `/companies${sp.cat || sp.loc ? `?${new URLSearchParams(Object.entries({ cat: sp.cat, loc: sp.loc }).filter(([, v]) => v) as [string, string][])}` : ""}`),
-    robots: sp.q || sp.lat || sp.page ? { index: false, follow: true } : undefined,
+    alternates: canonicalAlt(cat && !sp.loc && !sp.page ? categoryHref(sp.cat!) : `/companies${sp.cat || sp.loc || Number(sp.page) > 1 ? `?${new URLSearchParams(Object.entries({ cat: sp.cat, loc: sp.loc, page: Number(sp.page) > 1 ? sp.page : undefined }).filter(([, v]) => v) as [string, string][])}` : ""}`),
+    robots: sp.q || sp.lat || sp.lng || sp.sort || sp.loc || (sp.cat && !cat) ? { index: false, follow: true } : undefined,
   };
 }
 
