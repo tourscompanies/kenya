@@ -58,7 +58,7 @@ export default async function Pricing() {
         </div>
       </section>
       <section className="wrap pb-16 pt-4 text-center text-sm text-muted">
-        <p>Payment is confirmed by our team for now: after you choose a plan we send M-Pesa or bank details, and switch your plan on once paid. Online card and M-Pesa checkout through Paystack is coming soon.</p>
+        <p>Paid plans open Paystack checkout when available. Our team activates your plan after confirming payment.</p>
       </section>
     </div>
   );
