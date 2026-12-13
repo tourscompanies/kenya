@@ -42,7 +42,7 @@ export function CompanyCard({ c, icon, badges }: { c: CompanyResult; icon?: stri
           <Link prefetch={false} href={`/companies/${c.slug}`} className="after:absolute after:inset-0">{niceName(c.name)}</Link>
           {badges?.verified && <VerifiedTick size={17} className="relative z-10 ml-1 -mt-0.5" />}
         </h3>
-        {badges && (badges.plan >= 2 || badges.custom.length > 0) && (
+        {badges && (badges.plan >= 1 || badges.custom.length > 0) && (
           <div className="relative z-10 mt-1.5 flex flex-wrap gap-1 compact:hidden">
             {badges.plan >= 1 && <PlanBadge level={badges.plan} />}
             {badges.custom.slice(0, 3).map((b) => <CustomBadge key={b.slug} b={b} />)}
