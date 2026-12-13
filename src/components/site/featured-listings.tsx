@@ -39,7 +39,7 @@ export async function FeaturedListings({ county, countyName, category, categoryN
       </div>
       <div className={isHomepage ? "grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4" : "phone-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4"}>
         {rows.map((r) => (
-          <Link key={r.id} href={`/companies/${r.slug}`} className="@container/card group min-w-0 overflow-hidden rounded-[20px] border border-[#f1d58a] bg-white shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-18px_#e0a100]">
+          <Link prefetch={false} key={r.id} href={`/companies/${r.slug}`} className="@container/card group min-w-0 overflow-hidden rounded-[20px] border border-[#f1d58a] bg-white shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-18px_#e0a100]">
             <div className="relative h-28 bg-[linear-gradient(135deg,#064b43,#0d9482)] compact:h-20">
               {r.cover_url ? <Image src={r.cover_url} unoptimized={isPrebuiltImage(r.cover_url)} alt={r.name} fill sizes={isHomepage ? "(max-width: 767px) 50vw, 25vw" : "(max-width:767px) 50vw, (max-width:1279px) 50vw, 25vw"} className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={r.name} size="sm" />}
               <span className={cn("absolute right-3 top-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider compact:right-2 compact:top-2 compact:px-2 compact:py-0.5", r.plan_level >= 3 ? "bg-[#f4b400] text-[#3d2600]" : "bg-white text-[#8a5a15]")}><Crown className="size-3" /> Featured</span>
