@@ -41,19 +41,19 @@ export async function Header() {
         </div>
       </div>
       <header className="sticky top-0 z-40 border-b border-line bg-white">
-        <div className="wrap relative flex h-[68px] items-center justify-between gap-4 lg:h-[76px]">
-          <span className="flex items-center gap-1">
+        <div className="relative mx-auto flex h-[68px] w-full max-w-[1240px] items-center justify-between gap-1 px-2 sm:gap-3 sm:px-4 md:w-[calc(100%_-_64px)] md:px-0 lg:h-[76px]">
+          <span className="flex shrink-0 items-center gap-0.5 sm:gap-1">
             <MobileNav categories={categories.map((c) => ({ slug: c.slug, name: c.name }))} counties={[...counties].sort((a, b) => b.companies - a.companies).slice(0, 8).map((c) => ({ slug: c.slug, name: c.name }))} />
-            <Logo />
+            <Logo size="header" />
           </span>
 <MegaMenu categories={categories} counties={counties} styles={styles} />
-          <div className="flex items-center gap-2 md:gap-3.5">
-            <HeaderAccount />
-            <Link href="/top-100-companies" className="relative flex h-9 items-center gap-1 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] px-3 text-xs font-extrabold text-[#3d2600] ring-2 ring-[#ffe9a8] xl:hidden">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 md:gap-3.5">
+            <Link href="/top-100-companies" className="relative flex h-9 shrink-0 items-center gap-0.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] px-1.5 text-[10px] font-extrabold sm:px-3 sm:text-xs text-[#3d2600] ring-2 ring-[#ffe9a8] xl:hidden">
               <span className="top100-ping pointer-events-none absolute inset-0 rounded-full" aria-hidden />
-              <Trophy className="relative size-4 text-[#7a4a00]" /> <span className="relative">Top 100</span>
+              <Trophy className="relative size-3.5 shrink-0 text-[#7a4a00] sm:size-4" /> <span className="relative whitespace-nowrap">Top 100</span>
             </Link>
-            <LanguageSwitcher variant="icon" className="lg:hidden" />
+            <LanguageSwitcher variant="icon" className="size-8 shrink-0 sm:size-9 lg:hidden" />
+            <HeaderAccount />
           </div>
         </div>
       </header>
