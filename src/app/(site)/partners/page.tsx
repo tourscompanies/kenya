@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Handshake } from "@/lib/icons";
+import Link from "next/link";
+import { ArrowRight, Handshake } from "@/lib/icons";
 import { PageHero } from "@/components/site/page-hero";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { Partner } from "@/lib/types";
-import { contactHref, canonicalAlt } from "@/lib/utils";
+import { canonicalAlt } from "@/lib/utils";
 
 export const revalidate = 120;
 
@@ -59,7 +60,7 @@ export default async function PartnersPage() {
             <h2 className="text-2xl font-extrabold">Become a partner</h2>
             <p className="mt-1 text-[#665e50]">Tourism associations, hotels, airlines and service providers: let’s work together.</p>
           </div>
-          <a href={contactHref("Partnership")} className="mt-4 inline-flex h-11 items-center rounded-[9px] bg-brand px-5 text-sm font-bold text-white md:mt-0">Get in touch</a>
+          <Link href="/contact-us?topic=partnership#message" className="mt-4 inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-white transition hover:bg-brand-deep focus-visible:outline-offset-4 md:mt-0 md:w-auto">Get in touch <ArrowRight className="size-4" /></Link>
         </div>
       </div>
     </>
