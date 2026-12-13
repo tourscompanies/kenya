@@ -22,7 +22,7 @@ export function PackageCard({ p }: { p: PackageResult }) {
           {[p.destination, p.travel_style].filter(Boolean).join(" · ")}
         </div>
         <h3 className="mb-2 text-[21px] font-extrabold compact:mb-1 compact:line-clamp-2 compact:text-[15px] compact:leading-snug">
-          <Link href={`/packages/${p.slug}`} className="after:absolute after:inset-0">
+          <Link prefetch={false} href={`/packages/${p.slug}`} className="after:absolute after:inset-0">
             {p.title}
           </Link>
         </h3>
