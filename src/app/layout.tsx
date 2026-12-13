@@ -38,20 +38,17 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0d9482", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const ga = process.env.NEXT_PUBLIC_GA_ID;
   return (
     <html lang="en-KE" className={poppins.variable}>
+      <head>
+        <Script id="google-tag-manager" strategy="beforeInteractive">
+          {`window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});var tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtm.js?id=GTM-WV33MV99';document.head.appendChild(tag);`}
+        </Script>
+      </head>
       <body className="font-sans text-[15px] leading-relaxed antialiased">
+        <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WV33MV99" height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="Google Tag Manager" /></noscript>
         {children}
         <TranslateLoader />
-        {ga && (
-          <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga}`} strategy="afterInteractive" />
-            <Script id="ga4" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${ga}');`}
-            </Script>
-          </>
-        )}
       </body>
     </html>
   );
