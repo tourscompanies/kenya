@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { isPrebuiltImage } from "@/lib/image-delivery";
 import { ArrowRight, CalendarDays } from "@/lib/icons";
 import { durationLabel, formatDate, formatKes } from "@/lib/utils";
 import type { PackageResult } from "@/lib/types";
@@ -10,7 +11,7 @@ export function PackageCard({ p }: { p: PackageResult }) {
     <article className="@container/card group relative flex flex-col overflow-hidden rounded-[15px] border border-line bg-white shadow-[0_4px_18px_#075e5309]">
       <div className="relative h-[210px] bg-[#54735f] compact:h-[112px]">
         {!p.cover_url ? <InitialsCover name={p.title} /> : (
-          <Image src={p.cover_url} alt={p.title} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+          <Image src={p.cover_url} unoptimized={isPrebuiltImage(p.cover_url)} alt={p.title} fill sizes="(max-width:639px) 50vw, (max-width:1023px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
         )}
         {p.featured && <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#f4b400] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#3d2600] shadow compact:right-2 compact:top-2 compact:px-2 compact:py-0.5">★ Featured</span>}
         {p.is_sample && <span className="absolute left-3 top-3 rounded-[5px] bg-white px-2 py-0.5 text-[11px] font-bold text-[#b83300]">Sample offer</span>}
