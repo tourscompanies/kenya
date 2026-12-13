@@ -6,7 +6,7 @@ import { PageHero } from "@/components/site/page-hero";
 import { RichText } from "@/components/editor/rich-text";
 import { ContactForm } from "@/components/site/contact-form";
 import { JsonLd, webPageLd } from "@/lib/schema";
-import { siteUrl, waLink, canonicalAlt } from "@/lib/utils";
+import { CONTACT_EMAIL, siteUrl, waLink, canonicalAlt } from "@/lib/utils";
 
 export const revalidate = 120;
 
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Contact page: the text is edited in Admin › Pages ("contact-us"); the form below saves to Admin › Messages. */
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
   const [p, sp] = await Promise.all([load(), searchParams]);
-  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+  const email = CONTACT_EMAIL;
   const wa = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ? waLink(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, "Hello Tour Companies in Kenya") : null;
   const card = "flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-line";
   const icon = "grid size-10 shrink-0 place-items-center rounded-xl";
