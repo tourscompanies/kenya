@@ -39,7 +39,7 @@ export function CompanyCard({ c, icon, badges }: { c: CompanyResult; icon?: stri
           {c.licence_verified && <span className="compact:hidden mb-1 flex items-center gap-1 rounded-full bg-brand-mint px-2 py-0.5 text-[11px] font-bold text-brand"><BadgeCheck className="size-3.5" /> Licence checked</span>}
         </div>
         <h3 className="text-[17px] font-bold leading-snug text-ink group-hover:text-brand compact:line-clamp-2 compact:text-[14.5px]">
-          <Link href={`/companies/${c.slug}`} className="after:absolute after:inset-0">{niceName(c.name)}</Link>
+          <Link prefetch={false} href={`/companies/${c.slug}`} className="after:absolute after:inset-0">{niceName(c.name)}</Link>
           {badges?.verified && <VerifiedTick size={17} className="relative z-10 ml-1 -mt-0.5" />}
         </h3>
         {badges && (badges.plan >= 2 || badges.custom.length > 0) && (
@@ -64,7 +64,7 @@ export function CompanyCard({ c, icon, badges }: { c: CompanyResult; icon?: stri
               <span className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[linear-gradient(135deg,#0b7b6c,#0d9482)] compact:h-9 px-2 text-[13px] font-bold text-white shadow-[0_8px_18px_-10px_#0d9482] transition group-hover:shadow-[0_10px_22px_-10px_#0d9482]">
                 View profile <ArrowRight className="hidden size-3.5 shrink-0 transition group-hover:translate-x-0.5 @[17rem]:block" />
               </span>
-              <Link
+              <Link prefetch={false}
                 href={`/companies/${c.slug}#enquire`}
                 className="relative z-10 inline-flex h-10 min-w-0 compact:hidden items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-[1.5px] border-[#EF4300]/30 bg-[#fdeee6] px-2 text-[13px] font-bold text-[#EF4300] transition hover:border-[#EF4300] hover:bg-[#EF4300] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4300] focus-visible:ring-offset-2"
               >
