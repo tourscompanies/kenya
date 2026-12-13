@@ -104,6 +104,12 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
   if (!company) return { message: admin ? "Choose the company this listing belongs to." : "Create your company profile first." };
   const base = admin ? "/admin/packages" : "/dashboard/company/packages";
   const d = parsed.data;
+  if (d.status === "published") {
+    const errors: Record<string, string[]> = {};
+    if (!d.travelStyle) errors.travelStyle = ["Choose a travel style so travellers can filter your package."];
+    if (!d.locationId) errors.locationId = ["Choose the main destination so your package appears under the correct county."];
+    if (Object.keys(errors).length) return { errors, message: "Choose a travel style and destination before publishing. You can save an unfinished package as a draft." };
+  }
   const id = String(fd.get("id") || "");
   const row = {
     title: d.title,
@@ -140,6 +146,7 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
     revalidateTag(PUBLIC_DATA);
     revalidatePath(`/packages/${data.slug}`);
     revalidatePath(base);
+    revalidatePath("/packages", "layout");
     return { ok: true, message: d.status === "published" ? "Saved and published." : "Saved as a draft." };
   }
   const slug = await uniqueSlug(supabase, "packages", d.title);
@@ -147,6 +154,7 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
   if (error || !data) return { message: "We couldn’t create this package." };
   revalidateTag(PUBLIC_DATA);
   revalidatePath(base);
+  revalidatePath("/packages", "layout");
   redirect(`${base}/${data.id}?created=1`);
 }
 
