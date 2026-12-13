@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import localFont from "next/font/local";
 import { siteUrl } from "@/lib/utils";
 import "./globals.css";
@@ -41,9 +40,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-KE" className={poppins.variable}>
       <head>
-        <Script id="google-tag-manager" strategy="beforeInteractive">
-          {`window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});var tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtm.js?id=GTM-WV33MV99';document.head.appendChild(tag);`}
-        </Script>
+        <script id="google-tag-manager-init" dangerouslySetInnerHTML={{ __html: "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});" }} />
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WV33MV99" />
       </head>
       <body className="font-sans text-[15px] leading-relaxed antialiased">
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WV33MV99" height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="Google Tag Manager" /></noscript>
