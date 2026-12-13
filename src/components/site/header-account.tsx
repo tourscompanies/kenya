@@ -22,12 +22,12 @@ export function useSignedIn() {
 
 export function HeaderAccount() {
   const signedIn = useSignedIn();
-  if (signedIn === null) return <span className="hidden h-10 w-[150px] sm:block" aria-hidden />;
+  if (signedIn === null) return <span className="h-10 w-[82px] shrink-0 sm:w-[150px]" aria-hidden />;
   return signedIn ? (
     <>
       <Link href="/dashboard/customer/saved" aria-label="Saved" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint sm:grid"><Heart className="size-5" /></Link>
       <Link href="/dashboard" aria-label="My account" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint sm:grid"><UserRound className="size-5" /></Link>
-      <Button asChild size="sm" className="h-10 px-4"><Link href="/dashboard">Dashboard <ArrowRight /></Link></Button>
+      <Button asChild size="sm" className="h-9 shrink-0 whitespace-nowrap px-1.5 text-[10px] sm:h-10 sm:px-4 sm:text-sm"><Link href="/dashboard">Dashboard <ArrowRight className="hidden sm:inline" /></Link></Button>
     </>
   ) : (
     <>

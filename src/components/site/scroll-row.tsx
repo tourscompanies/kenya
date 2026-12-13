@@ -11,8 +11,17 @@ export function ScrollRow({ children, className, fade = "#f6f6ee", label }: { ch
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const update = () => setEdge({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
-    el.querySelector<HTMLElement>("[aria-current='page']")?.scrollIntoView({ block: "nearest", inline: "center" });
+    const update = () => {
+      const left = el.scrollLeft > 4;
+      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+      setEdge(prev => prev.left === left && prev.right === right ? prev : { left, right });
+    };
+    const active = el.querySelector<HTMLElement>("[aria-current='page']");
+    if (active) {
+      const row = el.getBoundingClientRect();
+      const item = active.getBoundingClientRect();
+      if (item.left < row.left || item.right > row.right) el.scrollLeft += item.left - row.left - (row.width - item.width) / 2;
+    }
     update();
     el.addEventListener("scroll", update, { passive: true });
     const ro = new ResizeObserver(update);

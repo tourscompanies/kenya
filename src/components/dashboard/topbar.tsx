@@ -6,6 +6,7 @@ import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import { Bell, ChevronRight, LayoutDashboard, LogOut, Menu, Search, UserRound } from "@/lib/icons";
 import { getMyNotifications, markNotificationsRead, type NotificationRow } from "@/app/actions/notifications";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/site/logo";
 
 function ago(iso: string) {
   const s = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -93,9 +94,10 @@ export function Topbar({ name, email, roleLabel, dashboards, searchAction, onMen
     <header className="sticky top-0 z-20 border-b border-[#e7ece5] bg-white/80 backdrop-blur-md">
       <div className="mx-auto flex h-[72px] max-w-[1500px] items-center gap-3 px-4 md:px-7">
         <button className="grid size-10 place-items-center rounded-lg hover:bg-[#f2f4f2] lg:hidden" onClick={onMenu} aria-label="Open menu"><Menu className="size-5" /></button>
+        <Logo size="header" className="lg:hidden" />
         {searchAction ? (
           <form
-            className="flex flex-1 items-center gap-2"
+            className="flex min-w-0 flex-1 items-center gap-2"
             role="search"
             onSubmit={(e) => {
               e.preventDefault();
@@ -103,9 +105,9 @@ export function Topbar({ name, email, roleLabel, dashboards, searchAction, onMen
               router.push(`${searchAction}?q=${encodeURIComponent(String(q ?? ""))}`);
             }}
           >
-            <label className="flex h-11 w-full max-w-md items-center gap-2.5 rounded-xl bg-[#f3f5f1] px-3.5 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-[#0d9482]/40">
+            <label className="flex h-11 min-w-0 w-full max-w-md items-center gap-2.5 rounded-xl bg-[#f3f5f1] px-3.5 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-[#0d9482]/40">
               <Search className="size-[18px] text-[#8a978e]" />
-              <input name="q" placeholder="Search companies, listings, people…" aria-label="Search" className="w-full bg-transparent text-sm outline-none placeholder:text-[#9aa79e]" />
+              <input name="q" placeholder="Search companies, listings, people…" aria-label="Search" className="min-w-0 w-full bg-transparent text-sm outline-none placeholder:text-[#9aa79e]" />
               <kbd className="hidden rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#9aa79e] ring-1 ring-[#e7ece5] md:block">Enter</kbd>
             </label>
           </form>

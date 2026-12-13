@@ -53,7 +53,7 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
       <div className="lg:pl-[248px]">
         <header className="sticky top-0 z-20 border-b border-[#e7ece5] bg-white/80 backdrop-blur-md">
           <div className="mx-auto flex h-[68px] max-w-[1400px] items-center gap-3 px-4 md:px-7">
-            <Logo size="sm" className="lg:hidden" />
+            <Logo size="header" className="mr-auto lg:hidden" />
             <form
               role="search"
               className="hidden flex-1 md:block"
@@ -73,12 +73,12 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
             <AccountMenu name={name} email={email} roleLabel="Traveller" dashboards={dashboards} />
           </div>
         </header>
-        <main className="mx-auto max-w-[1400px] px-4 pb-28 pt-6 md:px-7 lg:pb-12">{children}</main>
+        <main className="mx-auto max-w-[1400px] px-4 pb-[calc(92px+env(safe-area-inset-bottom))] pt-6 md:px-7 lg:pb-12">{children}</main>
       </div>
 
-      <nav className="fixed inset-x-3 bottom-3 z-30 flex justify-around rounded-[22px] bg-white/95 p-1.5 shadow-[0_12px_32px_-12px_#0b2a1c66] ring-1 ring-[#e7ece5] backdrop-blur lg:hidden" aria-label="Traveller menu">
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-line bg-white px-1.5 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_#0b2a1c14] lg:hidden" aria-label="Traveller menu">
         {NAV.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} className={cn("flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-bold transition", active(n) ? "bg-[#0d9482] text-white" : "text-[#56645b]")}>
+          <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-2 text-[11px] font-bold transition", active(n) ? "bg-[#0d9482] text-white" : "text-[#56645b]")}>
             <n.icon className="size-5" />
             {n.short ?? n.label}
           </Link>

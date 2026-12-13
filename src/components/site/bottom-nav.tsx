@@ -19,16 +19,14 @@ const QUICK: { href: string; label: string; icon: LucideIcon }[] = [
 
 /**
  * Phone-only bottom bar: Home, Companies, a raised Search button, Saved and Account.
- * It slides away while scrolling down and steps aside on pages that have their own enquiry bar.
+ * It stays fixed across the full viewport and steps aside on pages with their own enquiry bar.
  */
 export function BottomNav() {
   const path = usePathname();
   const router = useRouter();
   const signedIn = useSignedIn();
   const [search, setSearch] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [ctaPage, setCtaPage] = useState(false);
-  const lastY = useRef(0);
   const input = useRef<HTMLInputElement>(null);
 
   // Pages with their own sticky bar (a hotel, package or company) keep that bar instead
@@ -37,17 +35,6 @@ export function BottomNav() {
     const t = setTimeout(() => setCtaPage(!!document.querySelector("[data-bottom-cta]")), 50);
     return () => clearTimeout(t);
   }, [path]);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - lastY.current) < 8) return;
-      setHidden(y > lastY.current && y > 160);
-      lastY.current = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     if (!search) return;
@@ -73,7 +60,7 @@ export function BottomNav() {
   return (
     <>
       {/* Search sheet opened by the middle button */}
-      <div className={cn("fixed inset-0 z-[55] lg:hidden", search ? "visible" : "invisible delay-200")} aria-hidden={!search}>
+      {search && <div className={cn("fixed inset-0 z-[55] lg:hidden", search ? "visible" : "invisible delay-200")} aria-hidden={!search}>
         <div className={cn("absolute inset-0 bg-[#04302a]/45 backdrop-blur-[2px] transition-opacity duration-200", search ? "opacity-100" : "opacity-0")} onClick={() => setSearch(false)} />
         <div role="dialog" aria-label="Search" className={cn("pb-safe absolute inset-x-0 bottom-0 rounded-t-[28px] bg-white px-4 pt-4 shadow-[0_-20px_50px_-20px_#0007] transition-transform duration-300 ease-out", search ? "translate-y-0" : "translate-y-full")}>
           <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" aria-hidden />
@@ -105,17 +92,14 @@ export function BottomNav() {
             ))}
           </div>
         </div>
-      </div>
+      </div>}
 
       <nav
         aria-label="Quick menu"
-        className={cn(
-          "fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[35] transition-transform duration-300 lg:hidden",
-          hidden && !search ? "translate-y-[140%]" : "translate-y-0",
-        )}
+        className="fixed inset-x-0 bottom-0 z-[35] border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_#0b2a1c14] lg:hidden"
       >
-        <div className="drop-shadow-[0_10px_24px_#0b2a1c33]">
-          <div className="bottom-nav-notch grid h-16 grid-cols-5 items-center rounded-[22px] bg-white">
+        <div className="">
+          <div className="grid h-16 grid-cols-5 items-center bg-white">
             {left.map((it) => <Tab key={it.label} item={it} active={!search && it.match(path)} />)}
             <span aria-hidden />
             {right.map((it) => <Tab key={it.label} item={it} active={!search && it.match(path)} />)}
@@ -126,7 +110,7 @@ export function BottomNav() {
           onClick={() => setSearch((s) => !s)}
           aria-label={search ? "Close search" : "Search"}
           aria-expanded={search}
-          className="absolute left-1/2 top-0 grid size-[60px] -translate-x-1/2 -translate-y-[38%] place-items-center rounded-full bg-[linear-gradient(145deg,#12a892,#0b7b6c)] text-white shadow-[0_10px_22px_-8px_#0d9482cc] transition active:scale-95"
+          className="absolute left-1/2 top-0 grid size-[54px] -translate-x-1/2 -translate-y-[28%] place-items-center rounded-full bg-[linear-gradient(145deg,#12a892,#0b7b6c)] text-white shadow-[0_10px_22px_-8px_#0d9482cc] transition active:scale-95"
         >
           {search ? <X className="size-6" /> : <Search className="size-6" />}
         </button>

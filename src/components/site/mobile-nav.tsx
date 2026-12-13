@@ -43,11 +43,11 @@ export function MobileNav({ categories = [], counties = [] }: Props) {
 
   return (
     <>
-      <button className="-ml-2 grid size-11 place-items-center rounded-xl text-brand hover:bg-brand-mint xl:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
+      <button className="grid size-8 shrink-0 place-items-center sm:-ml-2 sm:size-11 rounded-xl text-brand hover:bg-brand-mint xl:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
         <Menu className="size-6" />
       </button>
 
-      <div className={cn("fixed inset-0 z-[60] xl:hidden", open ? "pointer-events-auto visible" : "pointer-events-none invisible delay-300")} aria-hidden={!open}>
+      {open && <div className={cn("fixed inset-0 z-[60] xl:hidden", open ? "pointer-events-auto visible" : "pointer-events-none invisible delay-300")} aria-hidden={!open}>
         <div className={cn("absolute inset-0 bg-[#04302a]/50 backdrop-blur-[2px] transition-opacity duration-300", open ? "opacity-100" : "opacity-0")} onClick={() => setOpen(false)} />
         <nav
           aria-label="Main menu"
@@ -133,7 +133,7 @@ export function MobileNav({ categories = [], counties = [] }: Props) {
             )}
           </div>
         </nav>
-      </div>
+      </div>}
     </>
   );
 }
