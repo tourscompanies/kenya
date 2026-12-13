@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { Check, Clock, Compass, Languages, MapPin, ShieldCheck, Sparkles, Star, UserRound, Users, X } from "@/lib/icons";
+import { ArrowRight, CalendarDays, Check, Clock, Compass, Languages, MapPin, ShieldCheck, Sparkles, Star, UserRound, Users, X } from "@/lib/icons";
 import { PackageHero } from "@/components/site/package-hero";
 import { JumpNav } from "@/components/site/jump-nav";
 import { BookTourCard } from "@/components/site/book-tour-card";
@@ -16,7 +16,7 @@ import { PackageCard } from "@/components/site/package-card";
 import { DirectoryMap } from "@/components/site/map";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { Departure, Extra, Faq, ItineraryDay, PackageResult, Suit } from "@/lib/types";
-import { cn, durationLabel, formatDate, formatKes, formatRange, seatsLabel, siteUrl, whatsappFor, canonicalAlt } from "@/lib/utils";
+import { cn, durationLabel, formatDate, formatKes, formatRange, siteUrl, whatsappFor, canonicalAlt } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
 import { linkedHtml } from "@/lib/linking";
@@ -64,7 +64,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
   ]);
   const departures = (p.departures ?? []) as Departure[];
   const today = new Date().toISOString().slice(0, 10);
-  const upcoming = departures.filter((d) => d.end_date >= today).sort((a, b) => a.start_date.localeCompare(b.start_date));
+  const upcoming = departures.filter((d) => d.start_date >= today).sort((a, b) => a.start_date.localeCompare(b.start_date));
   const suits = (p.suits ?? []) as Suit[];
   const itinerary = (p.itinerary ?? []) as ItineraryDay[];
   const faqs = (p.faqs ?? []) as Faq[];
@@ -104,12 +104,12 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
   };
 
   const sectionList: [string, string][] = [
-    ["overview", "Overview"], ["included", "Included"],
+    ["overview", "Highlights"],
     ...(itinerary.length ? [["itinerary", "Itinerary"] as [string, string]] : []),
-    ["dates", "Dates & prices"],
+    ["included", "What’s included"],
     ...(point ? [["map", "Map"] as [string, string]] : []),
     ...(faqs.length || p.good_to_know.length ? [["faq", "FAQ"] as [string, string]] : []),
-    ["reviews", "Reviews"], ["book", "Book"],
+    ["reviews", "Reviews"], ["dates", "Dates & prices"],
   ];
   let n = 0;
   const num = () => String(++n).padStart(2, "0");
@@ -117,7 +117,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
   const highlightIcons = [MapPin, Compass, Sparkles, Users, Star, Clock];
 
   return (
-    <div className="bg-[#f3f6f3] pb-24 lg:pb-0">
+    <div className="bg-[#f7f7ef] pb-24 lg:pb-0">
       {!p.is_sample && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
       <Track view="package_view" package={p.id} />
 
@@ -179,63 +179,29 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
             )}
           </Panel>
 
-          <Panel id="included" num={num()} kicker="Inclusions" title="What’s included">
-            <div className="rounded-2xl border border-line bg-white p-5 md:p-6"><div className="grid gap-6 sm:grid-cols-2">
-              <div>
-                <h3 className="mb-3 text-sm font-extrabold">Included in the package</h3>
-                <ul className="space-y-2.5">{p.inclusions.map((x: string) => <li key={x} className="flex gap-3 text-sm"><span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#e4f1e8] text-brand"><Check className="size-3.5" /></span>{x}</li>)}</ul>
-              </div>
-              {p.exclusions.length > 0 && (
-                <div>
-                  <h3 className="mb-3 text-sm font-extrabold">Not included</h3>
-                  <ul className="space-y-2.5">{p.exclusions.map((x: string) => <li key={x} className="flex gap-3 text-sm"><span className="grid size-[22px] shrink-0 place-items-center rounded-full bg-[#fdeee6] text-accent"><X className="size-3.5" /></span>{x}</li>)}</ul>
-                </div>
-              )}
-            </div></div>
-            {suits.length > 0 && (
-              <div className="mt-7 rounded-2xl bg-[linear-gradient(135deg,#123d27,#1a5a37)] p-6 text-white">
-                <h3 className="mb-4 text-lg font-extrabold">Who this trip is perfect for</h3>
-                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                  {suits.map((s) => <div key={s.title}><p className="flex items-center gap-2 text-sm font-bold"><span className="size-1.5 rounded-full bg-[#f4b400]" />{s.title}</p>{s.text && <p className="mt-1 text-[13px] leading-relaxed text-white/75">{s.text}</p>}</div>)}
-                </div>
-              </div>
-            )}
-          </Panel>
-
           {itinerary.length > 0 && (
             <Panel id="itinerary" num={num()} kicker="Day by day" title="Your itinerary">
               <Itinerary days={itinerary} />
             </Panel>
           )}
 
-          <Panel id="dates" num={num()} kicker="Availability" title="Dates & prices">
-            {upcoming.length ? (
-              <>
-                <p className="mb-4 text-sm text-muted">Pick a departure to estimate your trip cost. The company confirms availability before you pay.</p>
-                <div className="overflow-x-auto rounded-2xl border border-line">
-                  <table className="w-full whitespace-nowrap text-sm">
-                    <thead className="bg-[#e9f6f3] text-left text-[11px] uppercase tracking-wider text-muted"><tr><th className="px-4 py-3">Departure</th><th className="px-4 py-3">Availability</th><th className="px-4 py-3">Price</th><th className="px-4 py-3"><span className="sr-only">Select</span></th></tr></thead>
-                    <tbody>
-                      {upcoming.slice(0, 12).map((d) => {
-                        const sold = d.seats_left <= 0;
-                        const few = !sold && d.seats_left <= 3;
-                        return (
-                          <tr key={d.id} className={cn("border-t border-line", dep === d.id && "bg-[#e9f6f3]")}>
-                            <td className={cn("px-4 py-3.5 font-bold", sold && "text-[#9aa39d]")}>{formatRange(d.start_date, d.end_date)}</td>
-                            <td className="px-4 py-3.5"><span className={cn("rounded-full px-2.5 py-1 text-[11px] font-bold", sold ? "bg-[#f1eeee] text-[#777]" : few ? "bg-[#fff0d8] text-[#8a5a15]" : "bg-[#e4f2e9] text-[#166e3d]")}>{seatsLabel(d.seats_left)}</span></td>
-                            <td className={cn("px-4 py-3.5 font-extrabold", sold && "text-[#9aa39d]")}>{formatKes(d.price ?? p.price_from, p.currency)}</td>
-                            <td className="px-4 py-3.5 text-right">
-                              {sold ? <span className="text-xs text-muted">Sold out</span> : <Link href={`?dep=${d.id}#book`} scroll={false} className={cn("rounded-lg px-3.5 py-1.5 text-xs font-bold", dep === d.id ? "bg-brand text-white" : "border border-line bg-white text-brand hover:border-brand")}>{dep === d.id ? "Selected" : "Select"}</Link>}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+          <Panel id="included" num={num()} kicker="Inclusions" title="What’s included">
+            <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_4px_18px_#075e5308] sm:p-6">
+              {p.inclusions?.length > 0 ? <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                {p.inclusions.map((x: string, i: number) => <li key={i} className="flex items-start gap-2.5 text-sm font-medium leading-relaxed"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-mint text-brand-deep"><Check className="size-3.5" /></span>{x}</li>)}
+              </ul> : <p className="text-sm text-muted">Ask the tour operator what is included in the price.</p>}
+              {p.exclusions?.length > 0 && <div className="mt-6 border-t border-dashed border-line pt-5">
+                <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-muted">Not included</h3>
+                <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2">{p.exclusions.map((x: string, i: number) => <li key={i} className="flex items-start gap-2.5 text-sm leading-relaxed"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#fceee7] text-accent"><X className="size-3.5" /></span>{x}</li>)}</ul>
+              </div>}
+            </div>
+            {suits.length > 0 && (
+              <div className="mt-5 rounded-2xl bg-brand-deep p-5 text-white sm:p-7">
+                <h3 className="mb-5 text-xl font-extrabold">Who this trip is perfect for</h3>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {suits.map((s, i) => <div key={i}><p className="flex items-start gap-2 text-sm font-bold"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#ffb18d]" />{s.title}</p>{s.text && <p className="ml-3.5 mt-1 text-[13px] leading-relaxed text-white/85">{s.text}</p>}</div>)}
                 </div>
-              </>
-            ) : (
-              <p className="rounded-2xl bg-[#e9f6f3] p-5 text-sm text-[#3f5146]">This tour runs on request. Choose your preferred date in the booking box and the company will confirm.</p>
+              </div>
             )}
           </Panel>
 
@@ -298,15 +264,31 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
           </Panel>
         </div>
 
-        <aside className="lg:sticky lg:top-[136px] lg:max-h-[calc(100dvh-150px)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-[22px] [scrollbar-width:thin]">
-          <BookTourCard
-            packageId={p.id} title={p.title} url={url} companyId={p.company.id} companyName={p.company.name} isSample={p.is_sample}
+        <aside className="hidden min-w-0 lg:sticky lg:top-[calc(var(--site-header-height)+68px)] lg:block">
+          <div className="rounded-[22px] border border-line bg-white p-6 shadow-[0_14px_36px_#075e5314]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">{p.price_from != null ? "From" : "Price"}</p>
+            <p className="mt-1 text-[32px] font-extrabold leading-tight tracking-tight text-brand-deep">{formatKes(p.price_from, p.currency)} {p.price_from != null && <span className="text-xs font-medium tracking-normal text-muted">/ person</span>}</p>
+            <div className="mt-5 space-y-3 border-t border-line pt-5 text-sm font-medium">
+              <p className="flex items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-mint text-brand"><Clock className="size-4" /></span>{durationLabel(p.duration_days, p.duration_nights)}</p>
+              {p.destination && <p className="flex items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-mint text-brand"><MapPin className="size-4" /></span>{p.destination}</p>}
+              {firstDate && <p className="flex items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-mint text-brand"><CalendarDays className="size-4" /></span>{formatRange(firstDate.start_date, firstDate.end_date)}</p>}
+            </div>
+            <a href="#book" className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-deep px-4 text-sm font-bold text-white hover:bg-brand">Choose dates <ArrowRight className="size-4" /></a>
+            <Link href={`/companies/${p.company.slug}#enquire`} className="mt-2.5 flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm font-semibold hover:border-brand">Enquire about this trip</Link>
+            <p className="mt-4 text-center text-xs text-muted">Operated by <Link href={`/companies/${p.company.slug}`} className="font-bold text-brand hover:underline">{p.company.name}</Link></p>
+          </div>
+        </aside>
+      </div>
+      <section id="dates" className="wrap scroll-mt-40 pb-12">
+        <SectionTitle kicker="Availability" title="Dates & booking" />
+        <BookTourCard
+            coverUrl={p.cover_url} destination={p.destination} duration={durationLabel(p.duration_days, p.duration_nights)} packageId={p.id} title={p.title} url={url} companyId={p.company.id} companyName={p.company.name} isSample={p.is_sample}
             whatsapp={whatsappFor(p.company.whatsapp, p.company.phone)} currency={p.currency} adultPrice={p.price_from} youthPrice={p.youth_price} childPrice={p.child_price}
             minAge={p.min_age} groupSizeMax={p.group_size_max} extras={extras} departures={departures} initialDeparture={dep}
             operator={{ name: p.company.name, slug: p.company.slug, tagline: p.company.tagline, logo: p.company.logo_url }}
           />
-        </aside>
-      </div>
+      </section>
+
 
       {others.length > 0 && (
         <section className="border-t border-line bg-white py-12">
@@ -330,7 +312,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
 
 function Panel({ id, num, kicker, title, children }: { id: string; num: string; kicker: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-40 rounded-[22px] border border-line bg-white p-6 shadow-[0_4px_16px_#064b4306] md:p-8">
+    <section id={id} className="scroll-mt-40 rounded-[22px] border border-line bg-white p-4 shadow-[0_4px_16px_#064b4306] sm:p-6 md:p-8">
       <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">{num} / {kicker}</p>
       <h2 className="mb-5 mt-1.5 text-[clamp(24px,2.4vw,30px)] font-extrabold tracking-[-0.03em]">{title}</h2>
       {children}
