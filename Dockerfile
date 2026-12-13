@@ -36,6 +36,7 @@ RUN addgroup -S app && adduser -S app -G app
 COPY --from=build /app/public ./public
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static
+RUN mkdir -p /app/.next/cache/images && chown -R app:app /app/.next/cache
 USER app
 EXPOSE 3000
 CMD ["node", "server.js"]
