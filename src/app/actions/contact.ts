@@ -36,6 +36,28 @@ export async function sendContactMessage(_: ContactState, fd: FormData): Promise
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
   if (limited(ip)) return { error: "You’ve sent several messages in a short time. Please wait a few minutes and try again.", fields: raw };
 
+  const captchaSiteKey = process.env.RECAPTCHA_SITE_KEY?.trim();
+  const captchaSecret = process.env.RECAPTCHA_SECRET_KEY?.trim();
+  if (captchaSiteKey || captchaSecret) {
+    if (!captchaSiteKey || !captchaSecret) return { error: "Message verification is temporarily unavailable. Please contact us by email.", fields: raw };
+    const token = String(fd.get("recaptchaToken") ?? "").trim();
+    if (!token || token.length > 4096) return { error: "Please complete the reCAPTCHA verification.", fields: raw };
+    try {
+      const response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+        method: "POST",
+        body: new URLSearchParams({ secret: captchaSecret, response: token }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
+      const result = await response.json() as { success?: boolean; hostname?: string; "error-codes"?: string[] };
+      if (!response.ok || result.success !== true || (result["error-codes"]?.length ?? 0) > 0 || !["tourcompaniesinkenya.co.ke", "www.tourcompaniesinkenya.co.ke"].includes(result.hostname ?? "")) {
+        return { error: "Verification failed or expired. Please complete reCAPTCHA again.", fields: raw };
+      }
+    } catch {
+      return { error: "Verification is temporarily unavailable. Please try again.", fields: raw };
+    }
+  }
+
   const d = parsed.data;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
