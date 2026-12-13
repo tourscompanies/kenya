@@ -398,16 +398,15 @@ export async function assignCompanyOwner(fd: FormData) {
   const supabase = await requireAdmin("companies.manage");
   await requireAdmin("users.manage");
   const id = String(fd.get("id") ?? "");
-  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const targetId = String(fd.get("targetId") ?? "");
   if (!z.uuid().safeParse(id).success) redirect("/admin/companies");
   const back = (message: string) => "/admin/companies/" + id + "?ownership=" + encodeURIComponent(message);
-  if (!z.email().safeParse(email).success || fd.get("confirm") !== "on") redirect(back("Enter the registered email and confirm the assignment."));
+  if (!z.uuid().safeParse(targetId).success || fd.get("confirm") !== "on") redirect(back("Select a registered account and confirm the assignment."));
   const { data: c } = await supabase.from("companies").select("id, owner_id, is_sample").eq("id", id).maybeSingle();
   if (!c || c.is_sample || c.owner_id) redirect(back("Only unassigned real businesses can be assigned here."));
-  // Exact match only. Never grant access to staff accounts or overwrite an existing owner.
-  const { data: matches, error: lookupError } = await supabase.from("profiles").select("id, role").ilike("email", email.replace(/[%_\\]/g, "\\$&")).limit(2);
-  if (lookupError || matches?.length !== 1 || matches[0].role === "admin") redirect(back("Choose a registered non-staff user with that exact email."));
-  const target = matches[0];
+  // Recheck the selected account by ID, rather than trusting client-submitted names or email.
+  const { data: target, error: lookupError } = await supabase.from("profiles").select("id, role, email").eq("id", targetId).maybeSingle();
+  if (lookupError || !target || !target.email || target.role === "admin") redirect(back("Choose a registered non-staff user."));
   const { data: existing, error: checkError } = await supabase.from("companies").select("id").eq("owner_id", target.id).limit(1);
   if (checkError || existing?.length) redirect(back("This user already manages a business, or ownership could not be checked."));
   const { data: assigned, error } = await supabase.from("companies").update({ owner_id: target.id }).eq("id", id).is("owner_id", null).eq("is_sample", false).select("id, owner_id, slug").maybeSingle();
@@ -421,4 +420,19 @@ export async function assignCompanyOwner(fd: FormData) {
   revalidatePath("/pricing");
   revalidatePath("/companies/" + assigned.slug);
   redirect(back("Business successfully assigned to the registered user."));
+}
+
+export async function searchAssignableUsers(input: string): Promise<{ users: { id: string; full_name: string | null; email: string | null; role: string }[]; error?: string }> {
+  const supabase = await requireAdmin("companies.manage");
+  await requireAdmin("users.manage");
+  const term = String(input ?? "").trim().replace(/[^\p{L}\p{N}@.+' -]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  if (term.length < 2) return { users: [] };
+  const { data, error } = await supabase.from("profiles").select("id, full_name, email, role").in("role", ["customer", "company"]).not("email", "is", null).or(`full_name.ilike.%${term}%,email.ilike.%${term}%`).order("full_name").order("id").limit(20);
+  if (error) return { users: [], error: "Could not search accounts. Try again." };
+  const candidates = data ?? [];
+  if (!candidates.length) return { users: [] };
+  const { data: owned, error: ownershipError } = await supabase.from("companies").select("owner_id").in("owner_id", candidates.map(u => u.id));
+  if (ownershipError) return { users: [], error: "Could not verify account eligibility." };
+  const assigned = new Set((owned ?? []).map(c => c.owner_id));
+  return { users: candidates.filter(u => !assigned.has(u.id)) };
 }
