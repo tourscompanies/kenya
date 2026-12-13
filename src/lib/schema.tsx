@@ -1,4 +1,4 @@
-import { siteUrl } from "@/lib/utils";
+import { CONTACT_EMAIL, siteUrl } from "@/lib/utils";
 
 /**
  * Schema.org helpers. Every page gets the site's Organization and WebSite (from the site layout) and a
@@ -17,7 +17,7 @@ export function schemaImage(path?: string | null): string | undefined {
 }
 
 export function organizationLd() {
-  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+  const email = CONTACT_EMAIL;
   return {
     "@type": "Organization",
     "@id": orgId(),
