@@ -47,6 +47,11 @@
     overflow-x: clip; /* safety net: nothing can push the page sideways on phones */
   }
   @media (width < 380px) { html { --site-header-height: 104px; } }
+  @media (380px <= width < 420px) {
+    html:has(.site-header-row .header-dashboard) { --site-header-height: 104px; }
+    .site-header-row:has(.header-dashboard) { flex-wrap: wrap; align-content: center; row-gap: 6px; }
+    .site-header-row:has(.header-dashboard) .site-header-actions { width: 100%; justify-content: flex-end; }
+  }
   @media (width >= 48rem) { html { --page-gutter: 24px; } }
   @media (width >= 64rem) { html { --page-gutter: 32px; --site-header-height: 76px; } }
   body {
