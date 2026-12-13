@@ -88,7 +88,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
       <PageHero crumb={countyName ? [{ href: "/packages", label: "Travel packages" }, { label: `${countyName} County` }] : [{ label: "Travel packages" }]} title={`Travel packages ${locName ? `in ${locName}` : "in Kenya"}`} text="Browse itineraries from different tour companies and travel agencies. Compare destinations, prices and inclusions before making an enquiry." />
       <div className="wrap mt-5 flex flex-col items-start justify-between gap-3 rounded-2xl border border-brand/15 bg-brand-mint px-5 py-4 sm:flex-row sm:items-center"><div><p className="font-extrabold">Need help shaping your trip?</p><p className="text-sm text-muted">Share your dates, interests and budget to get help finding a suitable tour company.</p></div><Link href="/plan-safari" className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-[#0b7b6c]">Plan a safari <span aria-hidden>→</span></Link></div>
 
-      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className="wrap grid section-gap section-space lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
           <FilterPanel active={[sp.q, sp.loc, sp.style, sp.max_days, sp.max_price].filter(Boolean).length}>
           <CleanGetForm base="/packages" className="space-y-5 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3] lg:sticky lg:top-24">
@@ -144,7 +144,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
               <Button asChild variant="outline" className="mt-4"><Link href="/packages">Clear filters</Link></Button>
             </div>
           ) : (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid section-gap md:grid-cols-2 xl:grid-cols-3">
               {packages.map((p) => <PackageCard key={p.id} p={p} />)}
             </div>
           )}

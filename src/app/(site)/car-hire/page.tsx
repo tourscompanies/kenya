@@ -58,7 +58,7 @@ export default async function CarHirePage({ searchParams }: { searchParams: SP }
     <>
       <JsonLd data={[webPageLd("CollectionPage", listHref("/car-hire", { county: sp.county }), `Car hire${countyName ? ` in ${countyName} County` : " in Kenya"}`), itemListLd(`Car hire${countyName ? ` in ${countyName} County` : " in Kenya"}`, vehicles.filter((v) => !v.is_sample).map((v) => ({ url: `/car-hire/${v.slug}`, name: v.name, image: v.cover_url })))]} />
       <PageHero crumb={countyName ? [{ href: "/car-hire", label: "Car hire" }, { label: `${countyName} County` }] : [{ label: "Car hire" }]} title={`Car hire${countyName ? ` in ${countyName} County` : " in Kenya"}`} text="Safari Land Cruisers with pop-up roofs, vans for groups and self-drive cars for the city." image="https://images.unsplash.com/photo-1791718499505-de8dadeff884?auto=format&fit=crop&w=1600&q=70" />
-      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className="wrap grid section-gap section-space lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
           <ListingFilters
             action="/car-hire"
@@ -74,7 +74,7 @@ export default async function CarHirePage({ searchParams }: { searchParams: SP }
         <div>
           <p className="mb-5 text-sm text-muted"><strong className="text-ink">{total}</strong> {total === 1 ? "vehicle" : "vehicles"} found</p>
           {vehicles.length ? (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{vehicles.map((v) => <VehicleCard key={v.id} v={v} />)}</div>
+            <div className="grid section-gap md:grid-cols-2 xl:grid-cols-3">{vehicles.map((v) => <VehicleCard key={v.id} v={v} />)}</div>
           ) : (
             <p className="rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted">No individual vehicles listed{countyName ? ` in ${countyName}` : ""} yet. Contact the car hire companies below for what they have available.</p>
           )}
@@ -85,7 +85,7 @@ export default async function CarHirePage({ searchParams }: { searchParams: SP }
                 <h2 className="text-2xl font-extrabold">Car hire &amp; transfer companies{countyName ? ` in ${countyName}` : ""}</h2>
                 <Link href={`/companies?cat=car-hire-transfers${sp.county ? `&county=${sp.county}` : ""}`} className="tap whitespace-nowrap text-sm font-bold text-brand hover:underline">All {firmTotal} →</Link>
               </div>
-              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{firms.map((c) => <CompanyCard key={c.id} c={c} badges={badges.get(c.id)} icon="car" />)}</div>
+              <div className="grid section-gap md:grid-cols-2 xl:grid-cols-3">{firms.map((c) => <CompanyCard key={c.id} c={c} badges={badges.get(c.id)} icon="car" />)}</div>
             </section>
           )}
         </div>

@@ -53,7 +53,7 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ c
     <>
       <JsonLd data={[webPageLd("CollectionPage", "/blog", sp.cat ? `${sp.cat} guides` : "Kenya travel guides"), itemListLd(sp.cat ? `${sp.cat} guides` : "Kenya travel guides", posts.map((p) => ({ url: `/blog/${p.slug}`, name: p.title, image: p.cover_url })))]} />
       <PageHero crumb={[{ label: "Blog" }]} title={sp.cat ? `${sp.cat}` : "Kenya travel blog"} text="Safari tips, destination guides and news from the people who run trips across Kenya." />
-      <div className="wrap py-8">
+      <div className="wrap section-space">
         {categories.length > 0 && (
           <div className="mb-7 flex flex-wrap gap-2">
             <Link href="/blog" className={chip(!sp.cat)}>All</Link>

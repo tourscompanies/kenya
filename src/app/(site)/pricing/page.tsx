@@ -44,7 +44,7 @@ export default async function Pricing() {
         <p className="mx-auto mt-3 max-w-2xl text-sm text-muted">Start with a free business listing, or invest in wider visibility and dedicated marketing support.</p>
       </div>
       <PricingPlans signedIn={!!v} hasCompany={!!v?.company} current={v?.company ? current : null} />
-      <section className="border-y border-line bg-white py-12 sm:py-16">
+      <section className="border-y border-line bg-white section-space">
         <div className="wrap">
           <p className="text-center text-[11px] font-extrabold uppercase tracking-[0.18em] text-accent-dark">Build confidence & visibility</p>
           <h2 className="mt-2 text-center text-[clamp(25px,3.2vw,38px)] font-extrabold text-brand-deep">Make your business stand out</h2>
@@ -73,7 +73,7 @@ export default async function Pricing() {
           </div>
         </div>
       </section>
-      <section className="wrap py-12 sm:py-16">
+      <section className="wrap section-space">
         <div className="mx-auto max-w-[1080px] overflow-hidden rounded-[28px] border border-line bg-white shadow-soft">
           <div className="flex flex-wrap items-center justify-between gap-6 bg-brand-deep p-6 text-white sm:p-9">
             <div className="max-w-[650px]">

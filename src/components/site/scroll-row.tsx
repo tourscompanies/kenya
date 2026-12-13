@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 /** Horizontal tab row with left/right chevrons that appear only when there is more to scroll. Keeps the active tab in view. */
-export function ScrollRow({ children, className, fade = "#f6f6ee", label }: { children: React.ReactNode; className?: string; fade?: string; label?: string }) {
+export function ScrollRow({ children, className, fade = "#f6f6ee", label, separateControls = false }: { children: React.ReactNode; className?: string; fade?: string; label?: string; separateControls?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ left: false, right: false });
 
@@ -31,6 +31,16 @@ export function ScrollRow({ children, className, fade = "#f6f6ee", label }: { ch
 
   const move = (dir: number) => ref.current?.scrollBy({ left: dir * Math.max(200, ref.current.clientWidth * 0.7), behavior: "smooth" });
   const btn = "absolute top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white text-ink shadow-[0_4px_14px_#0b2a1c26] ring-1 ring-line transition hover:bg-brand hover:text-white";
+  if (separateControls) {
+    const arrow = "grid size-9 shrink-0 place-items-center rounded-full border border-line bg-white text-ink shadow-sm transition enabled:hover:bg-brand enabled:hover:text-white disabled:opacity-35";
+    return (
+      <div className={cn("flex min-w-0 items-center gap-2", className)}>
+        <button type="button" onClick={() => move(-1)} disabled={!edge.left} aria-label="Scroll left" className={arrow}><ChevronLeft className="size-4" /></button>
+        <div ref={ref} role={label ? "group" : undefined} aria-label={label} className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto overscroll-x-contain scroll-smooth py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{children}</div>
+        <button type="button" onClick={() => move(1)} disabled={!edge.right} aria-label="Scroll right" className={arrow}><ChevronRight className="size-4" /></button>
+      </div>
+    );
+  }
   return (
     <div className={cn("relative min-w-0", className)}>
       {edge.left && (

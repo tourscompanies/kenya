@@ -31,7 +31,7 @@ function setLang(code: string) {
  * Language picker. "compact" is a flag button for the header, "full" shows the language name (footer, menus).
  * "dark" is for dark backgrounds.
  */
-export function LanguageSwitcher({ variant = "compact", dark = false, className, align = "end" }: { variant?: "compact" | "full" | "icon"; dark?: boolean; className?: string; align?: "start" | "end" }) {
+export function LanguageSwitcher({ variant = "compact", dark = false, className, align = "end" }: { variant?: "compact" | "full" | "icon" | "header"; dark?: boolean; className?: string; align?: "start" | "end" }) {
   const [lang, setCurrent] = useState("en");
   useEffect(() => setCurrent(currentLang()), []);
   const cur = LANGUAGES.find((l) => l.code === lang) ?? LANGUAGES[0];
@@ -42,16 +42,16 @@ export function LanguageSwitcher({ variant = "compact", dark = false, className,
         aria-label={`Language: ${cur.name}. Change language`}
         className={cn(
           "notranslate inline-flex items-center gap-1.5 rounded-full font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-brand",
-          variant === "icon" ? "size-9 justify-center ring-1" : "h-9 px-2.5 text-[13px] ring-1",
+          variant === "icon" ? "size-9 justify-center ring-1" : variant === "header" ? "h-9 shrink-0 gap-1 whitespace-nowrap px-1.5 text-[10.5px] ring-1 sm:gap-1.5 sm:px-3 sm:text-[13px]" : "h-9 whitespace-nowrap px-2.5 text-[13px] ring-1",
           dark ? "text-white ring-white/25 hover:bg-white/10 data-[state=open]:bg-white/10" : "bg-white text-ink ring-line hover:ring-brand data-[state=open]:ring-brand",
           className,
         )}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG flag */}
-        <img src={`/flags/lang/${cur.flag}.svg`} alt="" width={20} height={15} className="h-[15px] w-5 rounded-[3px] object-cover ring-1 ring-black/10" />
-        {variant === "full" && <span>{cur.native}</span>}
+        <img src={`/flags/lang/${cur.flag}.svg`} alt="" width={20} height={15} className="h-[15px] w-5 shrink-0 rounded-[3px] object-cover ring-1 ring-black/10" />
+        {(variant === "full" || variant === "header") && <span>{cur.native}</span>}
         {variant === "compact" && <span className="uppercase">{cur.code.slice(0, 2)}</span>}
-        {variant !== "icon" && <ChevronDown className="size-3.5 opacity-70" />}
+        {variant !== "icon" && <ChevronDown className="size-3 shrink-0 opacity-70 sm:size-3.5" />}
       </Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content

@@ -124,29 +124,29 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
 
   return (
     <div className="bg-[#f6f6ee]">
-      <div className="sticky top-[68px] z-30 w-full border-b border-line bg-[#f6f6ee] shadow-sm lg:top-[76px]">
-        <nav className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 md:flex-nowrap md:px-4" aria-label="Boards">
-          <ScrollRow className="w-full min-w-0 md:w-auto md:flex-1">
-          <Link prefetch={false} href={boardHref()} aria-current={b.scope === "overall" ? "page" : undefined} className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition", b.scope === "overall" ? "bg-accent text-white" : "text-[#3d4a40] hover:bg-white")}><Trophy className="size-4" /> All</Link>
+      <div className="sticky top-[var(--site-header-height)] z-30 w-full border-b border-line bg-cream shadow-sm">
+        <nav className="wrap flex flex-col items-stretch gap-3 py-3 lg:flex-row lg:items-center lg:gap-4" aria-label="Boards">
+          <ScrollRow separateControls label="Ranking categories" className="w-full min-w-0 lg:w-auto lg:flex-1">
+          <Link prefetch={false} href={boardHref()} aria-current={b.scope === "overall" ? "page" : undefined} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition", b.scope === "overall" ? "bg-accent text-white" : "text-[#3d4a40] hover:bg-white")}><Trophy className="size-4" /> All</Link>
           {categories.map((c) => (
-            <Link prefetch={false} key={c.slug} href={boardHref(`category:${c.slug}`)} aria-current={b.scope === "category" && b.slug === c.slug ? "page" : undefined} className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition", b.scope === "category" && b.slug === c.slug ? "bg-accent text-white" : "text-[#3d4a40] hover:bg-white")}>
+            <Link prefetch={false} key={c.slug} href={boardHref(`category:${c.slug}`)} aria-current={b.scope === "category" && b.slug === c.slug ? "page" : undefined} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition", b.scope === "category" && b.slug === c.slug ? "bg-accent text-white" : "text-[#3d4a40] hover:bg-white")}>
               <CategoryIcon name={c.icon} className="size-4" /> {c.name}
             </Link>
           ))}
           </ScrollRow>
-          <form action="/top-companies" className="flex w-full min-w-0 items-center gap-2 md:w-auto md:shrink-0 md:pl-1">
+          <form action="/top-companies" className="flex w-full min-w-0 items-center gap-2.5 border-t border-line pt-3 lg:w-auto lg:shrink-0 lg:border-t-0 lg:pt-0">
             {today && <input type="hidden" name="period" value="today" />}
             <MapPin className="size-4 shrink-0 text-accent" />
-            <select name="board" defaultValue={b.scope === "county" ? boardParam : ""} className={cn("h-10 min-w-0 flex-1 rounded-xl border px-2 text-sm font-bold md:h-9 md:w-auto", b.scope === "county" ? "border-accent bg-accent text-white" : "border-line bg-white")} aria-label="County board">
+            <select name="board" defaultValue={b.scope === "county" ? boardParam : ""} className={cn("h-11 min-w-0 flex-1 rounded-xl border px-3 text-sm font-bold lg:w-48", b.scope === "county" ? "border-accent bg-accent text-white" : "border-line bg-white")} aria-label="County board">
               <option value="">County boards…</option>
               {counties.map((c) => <option key={c.slug} value={`county:${c.slug}`}>{c.name}</option>)}
             </select>
-            <button className="h-10 shrink-0 rounded-xl bg-[#14231a] px-4 text-xs font-bold text-white md:h-9">Go</button>
+            <button className="h-11 shrink-0 rounded-xl bg-[#14231a] px-5 text-sm font-bold text-white">Go</button>
           </form>
         </nav>
       </div>
 
-      <section className="pb-10 pt-8">
+      <section className="section-space">
         <div className="wrap">
           <h1 className="mb-4 text-center text-[13px] font-extrabold uppercase tracking-[0.14em] text-accent">{heading.title}</h1>
           <div className="mb-7 flex justify-center">

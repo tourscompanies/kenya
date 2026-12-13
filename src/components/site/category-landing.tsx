@@ -75,7 +75,7 @@ export async function CategoryLanding({ cat }: { cat: CategoryPage }) {
         </div>
       </PageHero>
 
-      <div className="wrap py-10">
+      <div className="wrap section-space">
         <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div>
             <span className="eyebrow">About this category</span>
@@ -111,7 +111,7 @@ export async function CategoryLanding({ cat }: { cat: CategoryPage }) {
             {total > SHOW && <Link href={`/companies?cat=${cat.slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline">View all {total.toLocaleString()} <ArrowRight className="size-4" /></Link>}
           </div>
           {companies.length ? (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{companies.map((c) => <CompanyCard key={c.id} c={c} badges={badges.get(c.id)} icon={cat.icon} />)}</div>
+            <div className="grid section-gap sm:grid-cols-2 xl:grid-cols-3">{companies.map((c) => <CompanyCard key={c.id} c={c} badges={badges.get(c.id)} icon={cat.icon} />)}</div>
           ) : (
             <div className="rounded-[22px] bg-white p-10 text-center ring-1 ring-[#e6ebe3]">
               <h3 className="text-xl font-bold">No {lower} listed yet</h3>
