@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Heart, UserRound } from "@/lib/icons";
+import { ArrowRight, UserRound } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 
@@ -25,8 +25,6 @@ export function HeaderAccount() {
   if (signedIn === null) return <span className="hidden h-10 w-[72px] shrink-0 sm:block sm:w-[150px]" aria-hidden />;
   return signedIn ? (
     <>
-      <Link href="/dashboard/customer/saved" aria-label="Saved" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint md:grid"><Heart className="size-5" /></Link>
-      <Link href="/dashboard" aria-label="My account" className="hidden size-10 place-items-center rounded-full hover:bg-brand-mint md:grid"><UserRound className="size-5" /></Link>
       <Button asChild size="sm" className="header-dashboard h-9 shrink-0 whitespace-nowrap px-1.5 text-[10px] sm:h-10 sm:px-4 sm:text-sm"><Link href="/dashboard">Dashboard <ArrowRight className="hidden sm:inline" /></Link></Button>
     </>
   ) : (
