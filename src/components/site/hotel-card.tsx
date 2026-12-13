@@ -27,7 +27,7 @@ export function HotelCard({ h }: { h: Hotel }) {
       <div className="flex flex-1 flex-col p-5 compact:p-3">
         <Stars n={h.star_rating} />
         <h3 className="mb-1 mt-1.5 text-lg font-extrabold compact:mt-1 compact:line-clamp-2 compact:text-[15px] compact:leading-snug">
-          <Link href={`/hotels/${h.slug}`} className="after:absolute after:inset-0">{niceName(h.name)}</Link>
+          <Link prefetch={false} href={`/hotels/${h.slug}`} className="after:absolute after:inset-0">{niceName(h.name)}</Link>
         </h3>
         <p className="flex items-center gap-1 text-xs text-muted compact:text-[11px]"><MapPin className="size-3.5 shrink-0" /> <span className="truncate">{h.location?.name ?? "Kenya"}<span className="compact:hidden">{h.location?.county ? `, ${h.location.county.name} County` : ""}</span></span></p>
         <p className="mt-2 line-clamp-2 text-[13px] text-muted compact:hidden">{h.summary}</p>
@@ -41,7 +41,7 @@ export function HotelCard({ h }: { h: Hotel }) {
               <span className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[linear-gradient(135deg,#0b7b6c,#0d9482)] compact:h-9 px-2 text-[13px] font-bold text-white shadow-[0_8px_18px_-10px_#0d9482] transition group-hover:shadow-[0_10px_22px_-10px_#0d9482]">
                 View hotel <ArrowRight className="hidden size-3.5 shrink-0 transition group-hover:translate-x-0.5 @[17rem]:block" />
               </span>
-              <Link
+              <Link prefetch={false}
                 href={`/hotels/${h.slug}#enquire`}
                 className="relative z-10 inline-flex h-10 min-w-0 compact:hidden items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-[1.5px] border-[#EF4300]/30 bg-[#fdeee6] px-2 text-[13px] font-bold text-[#EF4300] transition hover:border-[#EF4300] hover:bg-[#EF4300] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4300] focus-visible:ring-offset-2"
               >
