@@ -49,15 +49,15 @@ function saveDraft(key: string, values: EnquiryInput, defaultTravellers: number)
   } catch { return "unavailable"; }
 }
 
-const inputStyle = "min-w-0 min-h-[52px] rounded-xl border-[#dce5e0] bg-[#fbfcfa] pl-11 pr-3 text-base focus-visible:bg-white";
+const inputStyle = "box-border w-full max-w-full min-w-0 min-h-[52px] rounded-xl border-[#dce5e0] bg-[#fbfcfa] pl-11 pr-3 text-base focus-visible:bg-white";
 
 function Field({ id, label, icon: Icon, optional, error, children }: { id: string; label: string; icon: LucideIcon; optional?: boolean; error?: string; children: ReactNode }) {
   return (
-    <div className="min-w-0">
+    <div className="w-full max-w-full min-w-0">
       <Label htmlFor={id} className="mb-2 flex flex-wrap items-baseline gap-x-1.5 text-[13px] font-semibold text-ink">
         {label}{optional ? <span className="text-[11px] font-normal text-muted">(optional)</span> : <span className="text-accent" aria-hidden="true">*</span>}
       </Label>
-      <div className="relative min-w-0">
+      <div className="relative w-full max-w-full min-w-0">
         <Icon className="pointer-events-none absolute left-3.5 top-[17px] size-[18px] text-brand/75" aria-hidden="true" />
         {children}
       </div>
@@ -175,7 +175,7 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
           }
         }),
       )}
-      className="@container min-w-0 space-y-5"
+      className="@container w-full max-w-full min-w-0 space-y-5"
       aria-busy={pending}
     >
       {isSample && <p className="rounded-lg bg-accent-soft p-3 text-xs text-[#b83300]">This is a sample listing. The form shows how enquiries work, but nothing will be sent.</p>}
@@ -203,7 +203,7 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
         <Field id={id("name")} label="Full name" icon={UserRound} error={errors.name?.message}>
           <Input id={id("name")} className={inputStyle} autoComplete="name" placeholder="Your full name" required maxLength={120} aria-invalid={!!errors.name} aria-describedby={described("name", errors.name)} {...register("name")} />
         </Field>
-        <div className="grid min-w-0 gap-3.5 @md:grid-cols-2">
+        <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5 @lg:grid-cols-2">
           <Field id={id("email")} label="Email address" icon={Mail} error={errors.email?.message}>
             <Input id={id("email")} className={inputStyle} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="you@example.com" required maxLength={200} aria-invalid={!!errors.email} aria-describedby={described("email", errors.email)} {...register("email")} />
           </Field>
@@ -212,15 +212,15 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
           </Field>
         </div>
       </fieldset>
-      <fieldset className="min-w-0 space-y-3.5 border-t border-line pt-3">
+      <fieldset className="w-full max-w-full min-w-0 space-y-3.5 border-t border-line pt-3">
         <legend className="mb-1 flex items-center gap-2 pr-3 text-sm font-bold text-ink"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-mint text-xs text-brand">2</span>Your trip details</legend>
-        <div className="grid min-w-0 gap-3.5 @md:grid-cols-2">
+        <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5 @lg:grid-cols-2">
           <Field id={id("travellers")} label={hotelId ? "Guests" : vehicleId ? "Passengers" : "Travellers"} icon={Users} error={errors.travellers?.message}>
             <Input id={id("travellers")} className={inputStyle} type="number" inputMode="numeric" min={1} max={100} step={1} required aria-invalid={!!errors.travellers} aria-describedby={described("travellers", errors.travellers)} {...register("travellers")} />
           </Field>
           {!departureId && (
             <Field id={id("date")} label={dateLabel} icon={CalendarDays} optional error={errors.travelDate?.message}>
-              <Input id={id("date")} className={inputStyle + " max-w-full [color-scheme:light] [&::-webkit-date-and-time-value]:text-left"} type="date" aria-invalid={!!errors.travelDate} aria-describedby={described("date", errors.travelDate)} {...register("travelDate")} />
+              <Input id={id("date")} className={inputStyle + " block appearance-none overflow-hidden pl-10 pr-2 [color-scheme:light] [&::-webkit-date-and-time-value]:min-w-0 [&::-webkit-date-and-time-value]:text-left [&::-webkit-datetime-edit]:min-w-0 [&::-webkit-datetime-edit]:p-0 [&::-webkit-calendar-picker-indicator]:m-0 [&::-webkit-calendar-picker-indicator]:p-0"} type="date" aria-invalid={!!errors.travelDate} aria-describedby={described("date", errors.travelDate)} {...register("travelDate")} />
             </Field>
           )}
         </div>
