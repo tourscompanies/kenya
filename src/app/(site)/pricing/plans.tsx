@@ -1,8 +1,7 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { Check, Crown, Loader2, Sparkles, X } from "@/lib/icons";
-import { requestPlan } from "@/app/actions/plans";
+import { Check, Crown, Sparkles, X } from "@/lib/icons";
 import { PERIODS, PLANS, priceFor, type Period } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
@@ -17,8 +16,6 @@ const styles = {
 
 export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: boolean; hasCompany: boolean; current: string | null }) {
   const [period, setPeriod] = useState<Period>("monthly");
-  const [state, action, pending] = useActionState(requestPlan, undefined);
-  const [chosen, setChosen] = useState<string | null>(null);
   const per = PERIODS.find((p) => p.id === period)!;
   return (
     <section id="plans" className="wrap relative z-10 scroll-mt-24 pb-14">
@@ -29,11 +26,6 @@ export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: bool
           </button>
         ))}
       </div>
-      {state?.message && (
-        <p className={cn("mx-auto mb-6 max-w-2xl rounded-xl p-4 text-center text-sm font-semibold", state.ok ? "bg-brand-mint text-brand-deep" : "bg-accent-soft text-[#b83300]")} role="status">
-          {state.message} {state.needAuth && <Link href="/login?next=/pricing" className="underline">Sign in</Link>}
-        </p>
-      )}
       <div className="grid auto-rows-fr gap-x-4 gap-y-7 sm:grid-cols-2 xl:grid-cols-5">
         {PLANS.map((p) => {
           const total = p.id === "free" ? 0 : priceFor(p.id, period);
@@ -56,15 +48,10 @@ export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: bool
                 <p className={cn("mt-2 min-h-[42px] text-[11px] leading-relaxed", dark ? "text-brand-mint" : "text-muted")}>{p.id === "free" ? "Free forever" : period === "monthly" ? "per month · billed monthly" : `per month · KES ${total.toLocaleString("en-KE")} billed every ${per.months} months`}</p>
                 {p.id !== "free" && per.discount > 0 && <p className={cn("text-[11px] font-bold", dark ? "text-[#ffc8b2]" : "text-brand-deep")}>Save KES {((p.monthly ?? 0) * per.months - total).toLocaleString("en-KE")}</p>}
               </div>
-              <form action={action} className="mt-4" onSubmit={() => setChosen(p.id)}>
-                <input type="hidden" name="plan" value={p.id} />
-                <input type="hidden" name="period" value={period} />
-                <input type="hidden" name="quotedAmount" value={total} />
+              <div className="mt-4">
                 {p.id === "free" ? <Link href={hasCompany ? "/dashboard/company" : "/get-listed"} className={cta}>{isCurrent ? "Current plan" : hasCompany ? "Your dashboard" : "Get listed free"}</Link>
-                : !signedIn ? <Link href="/login?next=/pricing" className={cta}>Choose {p.name}</Link>
-                : !hasCompany ? <Link href="/get-listed" className={cta}>List your business first</Link>
-                : <button disabled={pending || isCurrent} className={cta}>{pending && chosen === p.id && <Loader2 className="size-4 animate-spin" />}{isCurrent ? "Current plan" : `Choose ${p.name}`}</button>}
-              </form>
+                : <Link href={signedIn ? `/pricing/checkout?plan=${p.id}&period=${period}` : `/login?next=${encodeURIComponent(`/pricing/checkout?plan=${p.id}&period=${period}`)}`} className={cta}>{isCurrent ? `Renew ${p.name}` : `Choose ${p.name}`}</Link>}
+              </div>
               <div className={cn("my-5 border-t", dark ? "border-white/15" : "border-line")} />
               <p className={cn("mb-3 text-[11px] font-extrabold uppercase tracking-wider", dark ? "text-[#ffc8b2]" : "text-brand-deep")}>What’s included</p>
               <ul className="space-y-3 text-xs leading-relaxed">
