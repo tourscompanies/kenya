@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "icons": "node scripts/build-icon-sprite.mjs",
-    "prebuild": "node scripts/build-icon-sprite.mjs && node scripts/build-company-image-assets.mjs"
+    "predev": "node scripts/build-social-cover.mjs",
+    "prebuild": "node scripts/build-icon-sprite.mjs && node scripts/build-company-image-assets.mjs && node scripts/build-social-cover.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",
