@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/site/icons";
 import { PackageCard } from "@/components/site/package-card";
-import { DirectoryMap } from "@/components/site/map";
+import { ExpandableLocationMap } from "@/components/site/expandable-location-map";
 import { EnquiryForm } from "@/components/site/enquiry-form";
 import { CallWhatsApp } from "@/components/site/call-whatsapp";
 import { ClaimCard } from "@/components/site/claim-card";
@@ -197,7 +197,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           <Section id="location" title="Location" className="p-4 sm:p-6" action={<DirectionsButton href={directions} />}>
             {c.address && <p className="mb-3 text-sm leading-relaxed text-muted">{c.address}</p>}
             {point?.lat != null && point.lng != null ? (
-              <div className="overflow-hidden rounded-2xl ring-1 ring-line"><DirectoryMap height={320} points={[{ id: c.id, lat: point.lat, lng: point.lng, title: name, subtitle: c.address ?? c.location?.name }]} /></div>
+              <ExpandableLocationMap points={[{ id: c.id, lat: point.lat, lng: point.lng, title: name, subtitle: c.address ?? c.location?.name }]} />
             ) : (
               <a href={directions} target="_blank" rel="noopener" className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline">View on Google Maps →</a>
             )}
