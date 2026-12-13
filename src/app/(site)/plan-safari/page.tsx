@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { PlanSafariWizard } from "@/components/site/plan-safari-wizard";
 import { PageHero } from "@/components/site/page-hero";
-import { canonicalAlt, siteUrl } from "@/lib/utils";
+import { canonicalAlt, siteUrl, niceName } from "@/lib/utils";
+import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
   title: "Plan a Safari in Kenya | Get a Tailored Travel Plan",
@@ -9,12 +10,15 @@ export const metadata: Metadata = {
   alternates: canonicalAlt(`${siteUrl()}/plan-safari`),
 };
 
-export default function PlanSafariPage() {
+export default async function PlanSafariPage({ searchParams }: { searchParams: Promise<{ company?: string }> }) {
+  const slug = (await searchParams).company;
+  const { data } = typeof slug === "string" && slug.length <= 200 ? await createPublicClient().from("companies").select("name, slug").eq("slug", slug).eq("status", "approved").eq("is_sample", false).maybeSingle() : { data: null };
+  const preferred = data ? { name: niceName(data.name), slug: data.slug } : undefined;
   return (
     <>
       <PageHero crumb={[{ href: "/packages", label: "Packages" }, { label: "Plan a safari" }]} title="Let’s plan your safari" text="Tell us what you enjoy, where you want to go and when you hope to travel. Our team will help you find a suitable Kenyan tour company. This is a free enquiry; you will not be charged." />
       <section className="wrap py-8 sm:py-12">
-        <PlanSafariWizard />
+        <PlanSafariWizard preferred={preferred} />
       </section>
     </>
   );
