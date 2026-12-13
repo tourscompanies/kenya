@@ -3,7 +3,8 @@ import { canonicalAlt } from "@/lib/utils";
 import { listHref } from "@/lib/county-slugs";
 import { CleanGetForm } from "@/components/site/clean-get-form";
 import Link from "next/link";
-import { SearchX } from "@/lib/icons";
+import { TRAVEL_STYLES } from "@/lib/constants";
+import { SearchX, Plus, Compass } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { FilterPanel } from "@/components/site/filter-panel";
 import { Input } from "@/components/ui/input";
@@ -40,8 +41,8 @@ const durations = [
   ["", "Any length"],
   ["1", "Day trips"],
   ["3", "Up to 3 days"],
-  ["5", "Up to 5 days"],
-  ["8", "Up to 8 days"],
+  ["7", "Up to a week"],
+  ["14", "Up to 2 weeks"],
 ];
 const prices = [
   ["", "Any price"],
@@ -73,6 +74,8 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
   ]);
   const packages = (res.data ?? []) as PackageResult[];
   const total = packages[0]?.total ?? 0;
+  const styleCounts = new Map(((styles.data ?? []) as { travel_style: string; n: number }[]).map(s => [s.travel_style, s.n]));
+  const allStyles = [...new Set([...TRAVEL_STYLES, ...styleCounts.keys()])];
   const pages = Math.ceil(total / PER_PAGE);
   const countyName = counties.find((c) => c.slug === sp.county)?.name;
   const locName = locations.find((l) => l.slug === sp.loc)?.name ?? (countyName ? `${countyName} County` : undefined);
@@ -88,13 +91,16 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
       <PageHero crumb={countyName ? [{ href: "/packages", label: "Travel packages" }, { label: `${countyName} County` }] : [{ label: "Travel packages" }]} title={`Travel packages ${locName ? `in ${locName}` : "in Kenya"}`} text="Browse itineraries from different tour companies and travel agencies. Compare destinations, prices and inclusions before making an enquiry." />
       <div className="wrap mt-5 flex flex-col items-start justify-between gap-3 rounded-2xl border border-brand/15 bg-brand-mint px-5 py-4 sm:flex-row sm:items-center"><div><p className="font-extrabold">Need help shaping your trip?</p><p className="text-sm text-muted">Share your dates, interests and budget to get help finding a suitable tour company.</p></div><Link href="/plan-safari" className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-[#0b7b6c]">Plan a safari <span aria-hidden>→</span></Link></div>
 
+      <div className="wrap mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-4"><div className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-mint text-brand"><Compass className="size-5" /></span><div><p className="font-bold">Run a travel business?</p><p className="text-sm text-muted">Publish your own tours and reach travellers directly.</p></div></div><Link href="/dashboard/company/packages/new" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-brand px-4 text-sm font-bold text-brand hover:bg-brand-mint"><Plus className="size-4" /> List a package</Link></div>
       <div className="wrap grid section-gap section-space lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
-          <FilterPanel active={[sp.q, sp.loc, sp.style, sp.max_days, sp.max_price].filter(Boolean).length}>
+          <FilterPanel active={[sp.q, sp.county, sp.loc, sp.style, sp.max_days, sp.max_price].filter(Boolean).length}>
           <CleanGetForm base="/packages" className="space-y-5 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3] lg:sticky lg:top-24">
             {sp.sort && <input type="hidden" name="sort" value={sp.sort} />}
-            {sp.county && <input type="hidden" name="county" value={sp.county} />}
             <Input name="q" defaultValue={sp.q} placeholder="Search packages" aria-label="Search packages" />
+            <Filter label="County">
+              <select name="county" defaultValue={sp.county ?? ""} className="h-10 w-full rounded-lg border border-input bg-white px-2 text-sm" aria-label="County"><option value="">All counties</option>{counties.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select>
+            </Filter>
             <Filter label="Destination">
               <select name="loc" defaultValue={sp.loc ?? ""} className="h-10 w-full rounded-lg border border-input bg-white px-2 text-sm" aria-label="Destination">
                 <option value="">All destinations</option>
@@ -108,8 +114,8 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
             </Filter>
             <Filter label="Type">
               <Radio name="style" value="" label="All types" checked={!sp.style} />
-              {((styles.data ?? []) as { travel_style: string; n: number }[]).map((s) => (
-                <Radio key={s.travel_style} name="style" value={s.travel_style} label={`${s.travel_style} (${s.n})`} checked={sp.style === s.travel_style} />
+              {allStyles.map((s) => (
+                <Radio key={s} name="style" value={s} label={`${s} (${styleCounts.get(s) ?? 0})`} checked={sp.style === s} />
               ))}
             </Filter>
             <Filter label="Price per person">
@@ -118,7 +124,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
               ))}
             </Filter>
             <Button type="submit" className="w-full">Apply filters</Button>
-            {(sp.q || sp.loc || sp.style || sp.max_days || sp.max_price) && (
+            {(sp.q || sp.county || sp.loc || sp.style || sp.max_days || sp.max_price) && (
               <Link href="/packages" className="block text-center text-xs font-bold text-brand hover:underline">Clear all filters</Link>
             )}
           </CleanGetForm>
@@ -140,7 +146,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
             <div className="rounded-2xl border border-line bg-white p-10 text-center">
               <SearchX className="mx-auto mb-3 size-8 text-muted" />
               <h2 className="text-xl font-extrabold">No matching packages</h2>
-              <p className="mt-1 text-sm text-muted">Try a different destination or a wider price range.</p>
+              <p className="mt-1 text-sm text-muted">No published tours match these filters yet. Try a different destination or wider price range.</p>
               <Button asChild variant="outline" className="mt-4"><Link href="/packages">Clear filters</Link></Button>
             </div>
           ) : (
