@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /** Sticky section tabs that underline the section in view. */
-export function JumpNav({ sections, label = "Page sections", className }: { sections: [string, string][]; label?: string; className?: string }) {
+export function JumpNav({ sections, label = "Page sections", className, pills = false }: { sections: [string, string][]; label?: string; className?: string; pills?: boolean }) {
   const [active, setActive] = useState(sections[0]?.[0]);
   useEffect(() => {
     const els = sections.map(([id]) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
@@ -12,10 +12,10 @@ export function JumpNav({ sections, label = "Page sections", className }: { sect
     return () => io.disconnect();
   }, [sections]);
   return (
-    <div className={cn("sticky top-[68px] z-30 mt-6 border-y border-line bg-white/95 backdrop-blur lg:top-[76px]", className)}>
-      <nav className="wrap flex items-center gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={label}>
+    <div className={cn("sticky top-[var(--site-header-height)] z-30 mt-6 border-y border-line bg-white/95 backdrop-blur", className)}>
+      <nav className={cn("wrap flex items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", pills ? "gap-1.5 py-2" : "gap-7")} aria-label={label}>
         {sections.map(([id, label]) => (
-          <a key={id} href={`#${id}`} className={cn("whitespace-nowrap border-b-[3px] pb-3 pt-4 text-sm font-bold transition", active === id ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink")}>{label}</a>
+          <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} onClick={() => setActive(id)} className={cn("whitespace-nowrap text-sm font-bold transition", pills ? cn("rounded-full px-4 py-2.5", active === id ? "bg-brand-deep text-white" : "text-muted hover:bg-brand-mint hover:text-brand") : cn("border-b-[3px] pb-3 pt-4", active === id ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink"))}>{label}</a>
         ))}
       </nav>
     </div>
