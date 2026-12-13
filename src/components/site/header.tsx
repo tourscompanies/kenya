@@ -41,10 +41,10 @@ export async function Header() {
         </div>
       </div>
       <header className="sticky top-0 z-40 border-b border-line bg-white">
-        <div className="site-header-row relative mx-auto flex h-[var(--site-header-height)] w-full max-w-[1240px] items-center justify-between gap-1.5 px-3 max-[380px]:flex-wrap max-[380px]:content-center max-[380px]:gap-y-1.5 sm:gap-3 md:w-[calc(100%_-_2*var(--page-gutter))] md:px-0">
-          <span className="flex min-w-0 items-center gap-0.5 sm:gap-1">
+        <div className="site-header-row relative mx-auto flex h-[var(--site-header-height)] w-full max-w-[1240px] items-center justify-between gap-2 px-4 max-[380px]:flex-wrap max-[380px]:content-center max-[380px]:gap-y-1.5 sm:gap-3 md:w-[calc(100%_-_2*var(--page-gutter))] md:px-0">
+          <span className="flex min-w-0 shrink-0 items-center gap-3 sm:gap-4">
             <MobileNav categories={categories.map((c) => ({ slug: c.slug, name: c.name }))} counties={[...counties].sort((a, b) => b.companies - a.companies).slice(0, 8).map((c) => ({ slug: c.slug, name: c.name }))} />
-            <Logo size="header" className="max-[419px]:[&_img]:h-6" />
+            <Logo size="header" className="min-h-11 py-1 max-[419px]:[&_img]:h-6" />
           </span>
 <MegaMenu categories={categories} counties={counties} styles={styles} />
           <div className="site-header-actions ml-auto flex shrink-0 items-center gap-1.5 max-[380px]:w-full max-[380px]:justify-end sm:gap-2 md:gap-3.5">
