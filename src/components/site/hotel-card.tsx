@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { isPrebuiltImage } from "@/lib/image-delivery";
 import { ArrowRight, CalendarCheck, MapPin, Star } from "@/lib/icons";
 import type { Hotel } from "@/lib/types";
 import { formatKes, niceName } from "@/lib/utils";
@@ -18,7 +19,7 @@ export function HotelCard({ h }: { h: Hotel }) {
   return (
     <article className="@container/card group relative flex flex-col overflow-hidden rounded-[15px] border border-line bg-white shadow-[0_4px_18px_#075e5309]">
       <div className="relative h-[200px] bg-[#54735f] compact:h-[112px]">
-        {h.cover_url ? <Image src={h.cover_url} alt={h.name} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" /> : <InitialsCover name={h.name} />}
+        {h.cover_url ? <Image src={h.cover_url} unoptimized={isPrebuiltImage(h.cover_url)} alt={h.name} fill sizes="(max-width:639px) 50vw, (max-width:1023px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" /> : <InitialsCover name={h.name} />}
         {h.featured && <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#f4b400] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#3d2600] shadow compact:right-2 compact:top-2 compact:px-2 compact:py-0.5">★ Featured</span>}
         {h.is_sample && <span className="absolute left-3 top-3 rounded-[5px] bg-white px-2 py-0.5 text-[11px] font-bold text-[#b83300]">Sample</span>}
         <span className="absolute bottom-3 left-3 rounded-[7px] bg-white px-2.5 py-1 text-xs font-bold compact:bottom-2 compact:left-2 compact:px-2 compact:py-0.5 compact:text-[11px]">{h.hotel_type}</span>
