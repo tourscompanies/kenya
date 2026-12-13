@@ -23,7 +23,7 @@ async function allRows<T>(fetchPage: (from: number, to: number) => PromiseLike<{
   }
 }
 
-async function loadSitemapGroups(): Promise<Record<SitemapGroup, MetadataRoute.Sitemap>> {
+export async function loadSitemapGroups(): Promise<Record<SitemapGroup, MetadataRoute.Sitemap>> {
   const base = siteUrl();
   const sb = createSb(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
   const [companies, packages, hotels, vehicles, categories, pages, posts, counties] = await Promise.all([
