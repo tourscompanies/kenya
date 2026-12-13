@@ -44,7 +44,7 @@ export async function GET() {
     ...(cats ?? []).map((c) => line(`${c.name} in Kenya`, `/${c.slug}-in-kenya`, c.description)),
     "",
     "## Counties with listings",
-    ...withListings.slice(0, 25).map((c) => line(`${c.name} County`, `/counties/${c.slug}`)),
+    ...withListings.map((c) => line(`${c.name} County`, `/counties/${c.slug}`)),
     "",
     "## Guides",
     ...(posts ?? []).map((p) => line(p.title, `/blog/${p.slug}`, p.excerpt)),
@@ -59,7 +59,10 @@ export async function GET() {
     "",
     "## Optional",
     ...(pages ?? []).filter((p) => policy.has(p.slug)).map((p) => line(p.title, `/${p.slug}`)),
-    line("Sitemap", "/sitemap.xml"),
+    line("Sitemap index", "/sitemap.xml", "canonical public pages and image locations"),
+    line("Company profiles sitemap", "/sitemap-companies.xml", "approved non-sample profiles and their cover images and logos"),
+    line("Brand logo", "/brand/logo.webp", "official directory logo"),
+    line("Favicon", "/icon.png", "square 512 by 512 brand icon"),
     "",
   ].join("\n");
 
