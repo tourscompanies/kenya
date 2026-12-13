@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "@/lib/icons";
+import { assignCompanyOwner } from "@/app/actions/admin";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
@@ -10,9 +11,9 @@ import { getCategories, getLocations } from "@/lib/queries";
 import { requirePerm } from "@/lib/viewer";
 import { PromotePanel } from "../promote-panel";
 
-export default async function AdminEditCompany({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
+export default async function AdminEditCompany({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string; ownership?: string }> }) {
   const v = await requirePerm("companies.manage");
-  const [{ id }, { created }] = await Promise.all([params, searchParams]);
+  const [{ id }, { created, ownership }] = await Promise.all([params, searchParams]);
   const { supabase, user } = await getSessionProfile();
   const [{ data: c }, categories, locations] = await Promise.all([
     supabase.from("companies").select("*, owner:profiles!companies_owner_id_fkey(email, full_name)").eq("id", id).maybeSingle(),
@@ -49,6 +50,23 @@ export default async function AdminEditCompany({ params, searchParams }: { param
           {c.status === "approved" && <Button asChild variant="outline" size="sm"><Link href={`/companies/${c.slug}`} target="_blank">View <ExternalLink /></Link></Button>}
         </div>
       </PageTitle>
+      {v.permissions.has("users.manage") && (
+        <Panel className="mb-5">
+          <h2 className="text-base font-bold">Business ownership</h2>
+          {ownership && <p role="status" className="mt-3 rounded-lg bg-brand-mint p-3 text-sm text-brand-deep">{ownership}</p>}
+          {c.owner_id ? <p className="mt-2 break-all text-sm text-muted">Assigned to {owner?.email || owner?.full_name || "a registered account"}.</p> : c.is_sample ? <p className="mt-2 text-sm text-muted">Sample listings cannot be assigned.</p> : (
+            <form action={assignCompanyOwner} className="mt-3 max-w-xl space-y-3">
+              <input type="hidden" name="id" value={c.id} />
+              <p className="text-sm text-muted">Link this business to an existing registered account. The user will be able to manage the business and choose a paid plan.</p>
+              <label className="block text-sm font-semibold">Registered user's email
+                <input name="email" type="email" required autoComplete="off" maxLength={200} placeholder="user@example.com" className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base" />
+              </label>
+              <label className="flex items-start gap-2 text-xs text-muted"><input name="confirm" type="checkbox" required className="mt-0.5 accent-brand" /> I confirm this account is authorised to manage this business.</label>
+              <button className="min-h-11 rounded-xl bg-brand px-5 py-2 text-sm font-bold text-white">Assign business</button>
+            </form>
+          )}
+        </Panel>
+      )}
       <Panel className="mb-5">
         <div className="flex flex-wrap gap-2 text-sm">
           <Link href={`/admin/packages?company=${c.id}`} className="rounded-lg bg-[#f2f5f0] px-3 py-1.5 font-semibold hover:text-brand">{pk.count ?? 0} packages</Link>
