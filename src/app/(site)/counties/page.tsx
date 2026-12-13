@@ -21,7 +21,7 @@ export default async function CountiesPage() {
     <>
       <JsonLd data={[webPageLd("CollectionPage", "/counties", "Explore Kenya by county"), itemListLd("Explore Kenya by county", counties.map((c) => ({ url: `/counties/${c.slug}`, name: `${c.name} County`, image: c.image_url })))]} />
       <PageHero crumb={[{ label: "Counties" }]} title="Explore Kenya by county" text="All 47 counties, from the Maasai Mara in Narok to the beaches of Kwale. Find tours, companies, hotels and car hire in each." />
-      <div className="wrap py-10">
+      <div className="wrap section-space">
         <h2 className="mb-5 text-2xl font-extrabold">Featured counties</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((c, i) => <CountyCard key={c.slug} c={c} i={i} />)}
