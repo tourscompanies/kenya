@@ -35,6 +35,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
   const leave = () => { timer.current = setTimeout(() => setOpen(null), 150); };
 
   const popular = [...counties].sort((a, b) => b.tours + b.companies - (a.tours + a.companies)).slice(0, 12);
+  const byTours = [...counties].sort((a, b) => b.tours - a.tours || b.companies - a.companies).slice(0, 6);
   const byHotels = [...counties].sort((a, b) => b.hotels - a.hotels).slice(0, 8);
   const byCars = [...counties].sort((a, b) => b.vehicles - a.vehicles || b.companies - a.companies).slice(0, 8);
   const flag = (c: County) => c.flag_url ? <Image src={c.flag_url} alt="" width={24} height={16} className="h-4 w-6 shrink-0 rounded-[3px] object-cover ring-1 ring-line" /> : <MapPin className="size-4 text-brand" />;
@@ -74,7 +75,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
           </div>
           <div>
             <p className={head}>Tours by county</p>
-            {popular.slice(0, 6).map((c) => <Link key={c.slug} href={`/packages/${c.slug}`} className={linkCls}>{flag(c)}{c.name}</Link>)}
+            {byTours.map((c) => <Link key={c.slug} href={`/packages/${c.slug}`} className={linkCls}>{flag(c)}{c.name}</Link>)}
           </div>
           <Promo title="Need a custom safari?" text="Tell us where you want to go, when you can travel and your budget." href="/plan-safari" cta="Plan a safari" />
         </div>
