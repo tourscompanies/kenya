@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { isPrebuiltImage } from "@/lib/image-delivery";
 import { Crown, MapPin, Trophy } from "@/lib/icons";
 import { ClaimBar } from "@/components/site/claim-bar";
 import { CategoryIcon } from "@/components/site/icons";
@@ -163,7 +164,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
               <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {editorial.map((r) => <li key={r.id} className="flex min-w-0 items-center gap-3 rounded-xl border border-line p-3">
                   <span className="w-9 shrink-0 text-center text-lg font-extrabold text-brand">#{r.place}</span>
-                  <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-brand-mint font-bold text-brand">{r.logo_url ? <Image src={r.logo_url} alt="" fill sizes="40px" className="object-contain" /> : r.name.slice(0,1)}</span>
+                  <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-brand-mint font-bold text-brand">{r.logo_url ? <Image src={r.logo_url} unoptimized={isPrebuiltImage(r.logo_url)} alt="" fill sizes="40px" className="object-contain" /> : r.name.slice(0,1)}</span>
                   <Link href={`/companies/${r.slug}`} className="min-w-0 break-words text-sm font-bold hover:underline">{r.name}</Link>
                 </li>)}
               </ol>
@@ -283,7 +284,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
 function Logo({ r, big = false }: { r: BoardRow; big?: boolean }) {
   return (
     <span className={cn("relative grid shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-mint font-extrabold text-brand", big ? "size-14 text-xl" : "size-11")}>
-      {r.logo_url ? <Image src={r.logo_url} alt={`${r.name} logo`} fill sizes="56px" className="object-cover" /> : r.name.slice(0, 1)}
+      {r.logo_url ? <Image src={r.logo_url} unoptimized={isPrebuiltImage(r.logo_url)} alt={`${r.name} logo`} fill sizes="56px" className="object-cover" /> : r.name.slice(0, 1)}
     </span>
   );
 }
