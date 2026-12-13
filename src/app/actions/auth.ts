@@ -61,24 +61,28 @@ export async function signInWithGoogle(_: AuthState, fd: FormData): Promise<Auth
   redirect(data.url);
 }
 
-async function sendMagicLink(fd: FormData, createAccount: boolean): Promise<AuthState> {
+async function sendMagicLink(fd: FormData, explicitSignup: boolean): Promise<AuthState> {
   const parsed = z.email("Enter a valid email address.").max(200).safeParse(String(fd.get("email") ?? "").trim().toLowerCase());
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Enter a valid email address." };
-  const accountType = fd.get("accountType") === "customer" ? "customer" : "company";
+  // Login supports new travellers as well as existing users. Only explicit
+  // business registration requests get the business role on account creation.
+  const accountType = explicitSignup && fd.get("accountType") === "company" ? "company" : "customer";
   const origin = await requestOrigin();
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
     email: parsed.data,
     options: {
-      shouldCreateUser: createAccount,
+      shouldCreateUser: true,
       emailRedirectTo: origin + "/auth/callback",
-      ...(createAccount ? { data: { account_type: accountType, full_name: String(fd.get("fullName") ?? "").trim().slice(0, 120) } } : {}),
+      data: { account_type: accountType, full_name: String(fd.get("fullName") ?? "").trim().slice(0, 120) },
     },
   });
-  if (error && (error.status === 429 || error.code === "over_email_send_rate_limit")) return { error: "Too many requests. Please try again shortly." };
-  if (error && createAccount) return { error: "We couldn’t send a sign-in link. Try again or use your password." };
-  if (error && !["otp_disabled", "user_not_found", "signup_disabled"].includes(error.code ?? "")) return { error: "We couldn’t send a sign-in link. Please try again." };
-  return { message: createAccount ? "Check your email for a secure link to finish creating your account." : "If an account exists for this email, a secure sign-in link is on its way. Check your inbox and spam folder." };
+  if (error) {
+    console.warn("[auth] magic link request failed", { code: error.code, status: error.status });
+    if (error.status === 429 || error.code === "over_email_send_rate_limit") return { error: "Too many requests. Please try again shortly." };
+    return { error: "We couldn’t send a secure link right now. Please try again or use another sign-in method." };
+  }
+  return { message: "Check your inbox and spam folder for your secure link. Open it to sign in or finish creating your account." };
 }
 
 export async function requestMagicLink(_: AuthState, fd: FormData): Promise<AuthState> {
