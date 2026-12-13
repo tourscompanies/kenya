@@ -43,7 +43,7 @@ export function MobileNav({ categories = [], counties = [] }: Props) {
 
   return (
     <>
-      <button type="button" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-1 text-[11px] font-bold text-brand transition hover:bg-brand-mint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:-ml-2 sm:gap-1.5 sm:px-2 sm:text-sm xl:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
+      <button type="button" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 text-[11px] font-bold text-brand transition hover:bg-brand-mint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-1.5 sm:px-3 sm:text-sm xl:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
         <Menu className="size-5 shrink-0 sm:size-6" aria-hidden="true" />
         <span>Menu</span>
       </button>
