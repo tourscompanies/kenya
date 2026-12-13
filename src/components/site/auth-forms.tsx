@@ -3,8 +3,8 @@ import { useActionState, useState } from "react";
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "@/lib/icons";
 import { requestPasswordReset, signIn, signUp, signInWithGoogle, requestMagicLink, signupMagicLink, type AuthState } from "@/app/actions/auth";
 
-const field = "box-border h-12 w-full min-w-0 rounded-xl border border-line bg-white pl-11 pr-4 text-base outline-none transition placeholder:text-[#9aa79e] focus:border-brand focus:ring-4 focus:ring-brand/10";
-const primary = "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-[15px] font-bold text-white transition hover:bg-brand-deep disabled:opacity-60";
+const field = "box-border h-12 w-full min-w-0 rounded-lg border border-line bg-[#f8faf9] pl-11 pr-4 text-base outline-none transition placeholder:text-[#9aa79e] focus:border-brand focus:ring-4 focus:ring-brand/10";
+const primary = "flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3 text-[15px] font-bold text-white transition hover:bg-brand-deep disabled:opacity-60";
 
 function Notice({ state }: { state: AuthState }) {
   if (state?.error) return <p className="rounded-xl bg-accent-soft p-3 text-sm text-[#b83300]" role="alert">{state.error}</p>;
@@ -18,7 +18,7 @@ function GoogleButton({ next }: { next?: string }) {
     <form action={action} className="space-y-2">
       {next && <input type="hidden" name="next" value={next} />}
       <Notice state={state} />
-      <button type="submit" disabled={pending} className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#dadce0] bg-white px-3 py-3 text-[15px] font-semibold text-[#202124] transition hover:bg-[#f8f9fa] hover:border-[#bdc1c6] focus-visible:outline-brand disabled:opacity-60">
+      <button type="submit" disabled={pending} className="flex min-h-12 w-full items-center justify-center gap-3 rounded-lg border border-[#dadce0] bg-white px-3 py-3 text-[15px] font-semibold text-[#202124] transition hover:bg-[#f8f9fa] hover:border-[#bdc1c6] focus-visible:outline-brand disabled:opacity-60">
         {pending ? <Loader2 className="size-5 animate-spin" /> : <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" className="shrink-0"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.61l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.27 5.48-4.8 7.18l7.73 6c4.51-4.18 7.11-10.34 7.11-17.65Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.28-3.13.78-4.59l-7.98-6.19A23.87 23.87 0 0 0 0 24c0 3.88.93 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.87-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.14 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.5 42.62 14.62 48 24 48Z"/></svg>}
         {pending ? "Connecting to Google…" : "Continue with Google"}
       </button>
@@ -56,7 +56,7 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: bool
       {linkError && <Notice state={{ error: "That link has expired or was already used. Request a new link or sign in again." }} />}
       <GoogleButton next={next} />
       <Divider />
-      <form action={mode === "magic" ? magicAction : action} className="space-y-3.5">
+      <form action={mode === "magic" ? magicAction : action} className="space-y-3">
         {next && <input type="hidden" name="next" value={next} />}
         <Notice state={mode === "magic" ? magicState : state} />
         {mode === "password" && <Notice state={resetState} />}
@@ -74,7 +74,7 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: bool
         <button type="submit" disabled={busy} className={primary}>
           {busy ? <><Loader2 className="size-4 animate-spin" /> {magicPending ? "Sending link…" : resetPending ? "Sending…" : "Signing in…"}</> : mode === "magic" ? <><Mail className="size-4" /> Send me a magic link</> : <>Sign in <ArrowRight className="size-4" /></>}
         </button>
-        <button type="button" disabled={busy} onClick={() => setMode(m => m === "magic" ? "password" : "magic")} className="min-h-10 w-full text-center text-sm font-bold text-brand hover:underline">{mode === "magic" ? "Sign in with password instead" : "Sign in with a magic link instead"}</button>
+        <button type="button" disabled={busy} onClick={() => setMode(m => m === "magic" ? "password" : "magic")} className="min-h-10 w-full text-center text-xs font-semibold text-brand hover:underline">{mode === "magic" ? "Sign in with password instead" : "Sign in with a magic link instead"}</button>
       </form>
     </div>
   );
@@ -94,7 +94,7 @@ export function SignupForm({ defaultType = "company", next }: { defaultType?: "c
       <GoogleButton next={next} />
       <p className="text-xs text-muted">New Google accounts can access both traveller and business dashboards. To choose an account type at registration, continue with email below.</p>
       <Divider />
-      <form action={mode === "magic" ? magicAction : action} className="space-y-3.5">
+      <form action={mode === "magic" ? magicAction : action} className="space-y-3">
         <Notice state={activeState} />
         {next && <input type="hidden" name="next" value={next} />}
         <fieldset className="min-w-0">
