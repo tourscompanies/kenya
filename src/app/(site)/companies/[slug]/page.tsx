@@ -15,7 +15,6 @@ import { PackageCard } from "@/components/site/package-card";
 import { ExpandableLocationMap } from "@/components/site/expandable-location-map";
 import { EnquiryForm } from "@/components/site/enquiry-form";
 import { CallWhatsApp } from "@/components/site/call-whatsapp";
-import { ClaimCard } from "@/components/site/claim-card";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { CompanyResult, Hotel, PackageResult } from "@/lib/types";
 import { formatDate, niceName, siteUrl, categoryHref, whatsappFor, canonicalAlt } from "@/lib/utils";
@@ -152,7 +151,6 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             </div>
             <div className="hidden w-[225px] shrink-0 flex-col gap-2 lg:flex">
               {!c.is_sample && <CallWhatsApp className="flex-col [&>a]:w-full [&>a]:flex-none" phone={c.phone} whatsapp={c.whatsapp} message={waMessage} />}
-              <a href="#enquire" className="inline-flex h-11 items-center justify-center rounded-xl border border-line text-sm font-bold hover:border-brand hover:text-brand">Send an enquiry</a>
             </div>
           </div>
           {hasExtraDetails && <details className="mt-3 border-t border-line pt-3">
@@ -170,7 +168,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       <JumpNav sections={sections} label="Company sections" className="mt-5 hidden bg-[#f6f7f2] lg:block" />
 
       <div className="wrap grid grid-cols-1 gap-4 pt-5 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-start lg:gap-7 lg:pt-7">
-        <div className="order-2 min-w-0 space-y-4 lg:order-none lg:space-y-6">
+        <div className="order-4 min-w-0 space-y-4 lg:order-none lg:space-y-6">
           <Section id="about" title={`About ${name}`} className="p-4 sm:p-6">
             {c.description ? <RichText html={await linkedHtml(c.description, { self: `/companies/${c.slug}`, avoid: [c.name], exclude: [c.category ? categoryHref(c.category.slug) : null], max: 3 })} className="text-[15.5px]" /> : (
               <p className="text-[15px] text-[#56645b]">{name} is a {(c.category?.name ?? "travel business").toLowerCase()} based in {c.location?.name ?? "Kenya"}. Contact them directly for trips, prices and availability.</p>
@@ -225,12 +223,11 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                   {c.email && <li><a className="flex min-w-0 items-center gap-2.5 hover:text-brand" href={`mailto:${c.email}`}><Mail className="size-4 shrink-0 text-brand" /> <span className="min-w-0 [overflow-wrap:anywhere]">{c.email}</span></a></li>}
                   {c.website && <li><a className="flex min-w-0 items-center gap-2.5 hover:text-brand" href={c.website} data-track="website" target="_blank" rel="noopener nofollow"><Globe className="size-4 shrink-0 text-brand" /> <span className="min-w-0 [overflow-wrap:anywhere]">{c.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span></a></li>}
                 </ul>
-                <Link href={`/plan-safari?company=${encodeURIComponent(c.slug)}`} className="group mt-5 flex min-h-[70px] items-center gap-3 rounded-2xl bg-gradient-to-br from-brand to-brand-deep px-4 py-3 text-white shadow-[0_10px_25px_-12px_#075e53] transition hover:brightness-110 focus-visible:outline-offset-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/15"><Compass className="size-6" /></span>
-                  <span className="min-w-0 flex-1"><strong className="block text-[15px] font-extrabold">Plan a safari</strong><span className="mt-0.5 block text-[11px] leading-snug text-white/85">Tailor your trip · Free enquiry</span></span>
+                <Link href={`/plan-safari?company=${encodeURIComponent(c.slug)}`} className="group relative mt-5 flex min-h-[70px] items-center gap-3 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] px-4 py-3 text-[#3d2600] shadow-[0_10px_25px_-12px_#b66b00] ring-2 ring-[#ffe9a8] transition hover:brightness-105 focus-visible:outline-offset-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/30 text-[#7a4a00]"><Compass className="size-6" /></span>
+                  <span className="min-w-0 flex-1"><strong className="block text-[15px] font-extrabold">Plan a safari</strong><span className="mt-0.5 block text-[11px] font-medium leading-snug text-[#593600]">Tailor your trip · Free enquiry</span></span>
                   <ArrowRight className="size-5 shrink-0 transition group-hover:translate-x-0.5" />
                 </Link>
-                <a href="#enquire" className="mt-3 flex h-11 items-center justify-center rounded-xl border border-brand/30 text-sm font-bold text-brand hover:bg-brand-mint lg:hidden">Send an enquiry</a>
                 {socials.length > 0 && <details className="mt-4 border-t border-line pt-3"><summary className="cursor-pointer text-xs font-semibold text-brand">Social media</summary><SocialLinks items={socials} /></details>}
                 {hasHours && <details className="mt-4 border-t border-line pt-3">
                   <summary className="cursor-pointer text-xs font-semibold text-brand">Opening hours</summary>
@@ -241,12 +238,16 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 </details>}
               </Card>
             )}
+            {!c.is_sample && !c.owner_id && (
+              <Link href={`/claim/${c.slug}`} className="order-2 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-brand/40 bg-white px-4 py-3 text-sm font-bold text-brand transition hover:bg-brand-mint focus-visible:outline-offset-4 lg:order-none">
+                <BadgeCheck className="size-5 shrink-0" /> Claim this listing <ArrowRight className="size-4 shrink-0" />
+              </Link>
+            )}
             <Card className="order-3 scroll-mt-28 p-4 sm:p-5 lg:order-none" id="enquire">
               <h2 className="text-lg font-extrabold">Send an enquiry</h2>
               <p className="mb-4 mt-1 text-sm text-muted">Ask {name} about a trip, dates or prices.</p>
               <EnquiryForm companyId={c.id} companyName={name} isSample={c.is_sample} whatsapp={whatsappFor(c.whatsapp, c.phone)} />
             </Card>
-            {!c.is_sample && !c.owner_id && <details className="order-4 rounded-xl border border-line bg-white p-4 lg:order-none"><summary className="cursor-pointer text-sm font-semibold text-brand">Own this business?</summary><div className="mt-3"><ClaimCard slug={c.slug} name={name} /></div></details>}
           </div>
         </aside>
       </div>
