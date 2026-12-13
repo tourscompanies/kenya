@@ -42,7 +42,7 @@ export default async function AdminBadges({ searchParams }: { searchParams: Prom
       <Panel title="Built-in badges" className="mb-5">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
           <span className="flex items-center gap-1.5"><VerifiedTick size={18} /> Verified: from <Link href="/admin/verifications" className="font-bold text-brand hover:underline">Verified badges</Link> or “Give blue tick” on a company</span>
-          <span className="flex items-center gap-1.5"><PlanBadge level={2} /> <PlanBadge level={3} /> from a paid or free plan (<Link href="/admin/memberships" className="font-bold text-brand hover:underline">Memberships</Link>)</span>
+          <span className="flex flex-wrap items-center gap-1.5"><PlanBadge level={1} /> <PlanBadge level={2} /> <PlanBadge level={3} /> <PlanBadge level={4} /> from a paid or free plan (<Link href="/admin/memberships" className="font-bold text-brand hover:underline">Memberships</Link>)</span>
         </div>
       </Panel>
       <Panel title="Add a badge" className="mb-5"><Form /></Panel>
