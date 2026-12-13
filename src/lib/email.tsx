@@ -12,11 +12,11 @@ import {
 /**
  * All outgoing email goes through sendMail. Configuration (server environment only, never NEXT_PUBLIC):
  *   RESEND_API_KEY   sending key from Resend
- *   EMAIL_FROM       e.g. "Tour Companies in Kenya <hello@tourcompaniesinkenya.co.ke>"
+ *   EMAIL_FROM       e.g. "Tour Companies in Kenya <sales@tourcompaniesinkenya.co.ke>"
  *   EMAIL_REPLY_TO   optional inbox for replies to system emails
  * When email isn't configured, nothing is sent and callers carry on.
  */
-export const DEFAULT_FROM = "Tour Companies in Kenya <hello@tourcompaniesinkenya.co.ke>";
+export const DEFAULT_FROM = "Tour Companies in Kenya <sales@tourcompaniesinkenya.co.ke>";
 
 export function emailConfigured() {
   return !!process.env.RESEND_API_KEY;
