@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { preload } from "react-dom";
 import Image from "next/image";
+import { isPrebuiltImage } from "@/lib/image-delivery";
 import {
   ArrowRight,
   BadgeCheck,
@@ -415,10 +416,10 @@ export default async function HomePage() {
                 <div className="relative h-[150px] bg-brand-mint compact:h-[104px]">
                   {!p.cover_url ? <InitialsCover name={p.title} size="sm" /> : (
                     <Image
-                      src={p.cover_url}
+                      src={p.cover_url} unoptimized={isPrebuiltImage(p.cover_url)}
                       alt={p.title}
                       fill
-                      sizes="(max-width:640px) 100vw, 22vw"
+                      sizes="(max-width:639px) 50vw, 25vw"
                       className="object-cover transition duration-500 group-hover:scale-105"
                     />
                   )}
@@ -635,7 +636,7 @@ export default async function HomePage() {
                 >
                   <div className="relative aspect-[16/9] bg-brand-mint">
                     {p.cover_url ? (
-                      <Image src={p.cover_url} alt={p.title} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                      <Image src={p.cover_url} unoptimized={isPrebuiltImage(p.cover_url)} alt={p.title} fill sizes="(max-width:639px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" />
                     ) : (
                       <InitialsCover name={p.title} size="sm" />
                     )}
