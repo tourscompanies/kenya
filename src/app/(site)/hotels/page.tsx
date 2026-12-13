@@ -49,7 +49,7 @@ export default async function HotelsPage({ searchParams }: { searchParams: SP })
     <>
       <JsonLd data={[webPageLd("CollectionPage", listHref("/hotels", { county: sp.county }), `Hotels & lodges${countyName ? ` in ${countyName} County` : " in Kenya"}`), itemListLd(`Hotels & lodges${countyName ? ` in ${countyName} County` : " in Kenya"}`, hotels.filter((h) => !h.is_sample).map((h) => ({ url: `/hotels/${h.slug}`, name: h.name, image: h.cover_url })))]} />
       <PageHero crumb={countyName ? [{ href: "/hotels", label: "Hotels & lodges" }, { label: `${countyName} County` }] : [{ label: "Hotels & lodges" }]} title={`Hotels & lodges${countyName ? ` in ${countyName} County` : " in Kenya"}`} text="Safari lodges, tented camps, beach resorts and city hotels, listed by the businesses that run them." image="https://images.unsplash.com/photo-1691161510065-298039a5b51b?auto=format&fit=crop&w=1600&q=70" />
-      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className="wrap grid section-gap section-space lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
           <ListingFilters
             action="/hotels"
@@ -66,7 +66,7 @@ export default async function HotelsPage({ searchParams }: { searchParams: SP })
         <div>
           <p className="mb-5 text-sm text-muted"><strong className="text-ink">{total}</strong> {total === 1 ? "property" : "properties"} found</p>
           {hotels.length ? (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{hotels.map((h) => <HotelCard key={h.id} h={h} />)}</div>
+            <div className="grid section-gap md:grid-cols-2 xl:grid-cols-3">{hotels.map((h) => <HotelCard key={h.id} h={h} />)}</div>
           ) : (
             <p className="rounded-2xl border border-line bg-white p-10 text-center text-sm text-muted">No properties match these filters yet.</p>
           )}
