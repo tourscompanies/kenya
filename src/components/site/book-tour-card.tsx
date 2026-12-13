@@ -54,6 +54,10 @@ export function BookTourCard(p: Props) {
   const [children, setChildren] = useState(0);
   const [chosen, setChosen] = useState<string[]>([]);
   const [step, setStep] = useState<"tickets" | "details" | "done">("tickets");
+  function changeStep(next: "tickets" | "details") {
+    setStep(next);
+    document.getElementById("book")?.scrollIntoView({ block: "start", behavior: "auto" });
+  }
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -109,7 +113,7 @@ export function BookTourCard(p: Props) {
           <p className="mb-5 text-sm text-muted">Select a date and the number of travellers to calculate your estimate.</p>
           {upcoming.length ? (
             <div>
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <Label>Departure calendar</Label>
                 <span className="text-[11px] text-muted">Coloured dots show availability</span>
               </div>
@@ -178,7 +182,6 @@ export function BookTourCard(p: Props) {
             </fieldset>
           )}
 
-          <Button type="button" className="mt-6 h-12 w-full rounded-full lg:hidden" disabled={!ready} onClick={() => setStep("details")}>Continue to your details <ArrowRight /></Button>
 
         </div>
       ) : (
@@ -198,7 +201,7 @@ export function BookTourCard(p: Props) {
             }),
           )}
         >
-          <button type="button" onClick={() => setStep("tickets")} className="text-sm font-bold text-brand hover:underline">← Change dates & travellers</button>
+          <button type="button" onClick={() => changeStep("tickets")} className="text-sm font-bold text-brand hover:underline">← Change dates & travellers</button>
           <div className="rounded-xl bg-[#e9f6f3] p-3 text-sm">
             <p className="font-bold">{dateText}</p>
             <p className="text-muted">{people} traveller{people === 1 ? "" : "s"}{chosen.length ? ` · ${chosen.length} extra${chosen.length === 1 ? "" : "s"}` : ""} · {formatKes(total, p.currency)}</p>
@@ -254,8 +257,9 @@ export function BookTourCard(p: Props) {
             <div className="flex justify-between gap-3"><dt className="text-muted">Travellers</dt><dd className="text-right font-semibold">{people}</dd></div>
             {chosen.length > 0 && <div className="flex justify-between gap-3"><dt className="text-muted">Extras</dt><dd className="font-semibold">{formatKes(extrasTotal, p.currency)}</dd></div>}
           </dl>
+          {dep && people > cap && <p role="alert" className="mt-3 rounded-xl bg-accent-soft p-3 text-xs text-accent-dark">Only {cap} places are available for this departure. Reduce the number of travellers to continue.</p>}
           <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2" aria-live="polite"><span className="text-sm font-bold">Total estimate</span><strong className="text-2xl font-extrabold tracking-tight text-brand-deep">{formatKes(total, p.currency)}</strong></div>
-          {step === "tickets" && <Button type="button" className="mt-5 hidden h-12 w-full rounded-full lg:flex" disabled={!ready} onClick={() => setStep("details")}>Continue to your details <ArrowRight /></Button>}
+          {step === "tickets" && <Button type="button" className="mt-5 h-12 w-full rounded-full" disabled={!ready} onClick={() => changeStep("details")}>Continue to your details <ArrowRight /></Button>}
           {step !== "done" && wa && <a href={ready ? wa : undefined} target="_blank" rel="noopener" aria-disabled={!ready} className={cn("mt-3 flex min-h-11 items-center justify-center gap-2 rounded-full border border-brand text-sm font-bold text-brand", !ready && "pointer-events-none opacity-50")}><WhatsAppIcon className="size-5" /> Enquire via WhatsApp</a>}
           <p className="mt-3 text-xs leading-relaxed text-muted">{p.isSample ? "Sample offer. Booking is unavailable." : "No payment is taken here. The tour operator confirms availability and the final price before payment."}</p>
         </div>
