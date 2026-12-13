@@ -1,8 +1,8 @@
 "use client";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, useTransition } from "react";
-import { ArrowRight, CheckCircle2, Loader2, Send } from "@/lib/icons";
+import { useId, useState, useTransition, type ReactNode } from "react";
+import { ArrowRight, CalendarDays, CheckCircle2, Loader2, Mail, MessageSquare, Phone, Send, ShieldCheck, UserRound, Users, type LucideIcon } from "@/lib/icons";
 import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { enquirySchema, type EnquiryInput } from "@/lib/validation";
@@ -28,7 +28,27 @@ type Props = {
   about?: string;
 };
 
+const inputStyle = "min-w-0 min-h-[52px] rounded-xl border-[#dce5e0] bg-[#fbfcfa] pl-11 pr-3 text-base focus-visible:bg-white";
+
+function Field({ id, label, icon: Icon, optional, error, children }: { id: string; label: string; icon: LucideIcon; optional?: boolean; error?: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <Label htmlFor={id} className="mb-2 flex flex-wrap items-baseline gap-x-1.5 text-[13px] font-semibold text-ink">
+        {label}{optional ? <span className="text-[11px] font-normal text-muted">(optional)</span> : <span className="text-accent" aria-hidden="true">*</span>}
+      </Label>
+      <div className="relative min-w-0">
+        <Icon className="pointer-events-none absolute left-3.5 top-[17px] size-[18px] text-brand/75" aria-hidden="true" />
+        {children}
+      </div>
+      {error && <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-[#b42318]" role="alert">{error}</p>}
+    </div>
+  );
+}
+
 export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLabel = "Preferred date", messagePlaceholder, packageId, departureId, departureLabel, travellers = 2, isSample, whatsapp, about }: Props) {
+  const uid = useId();
+  const id = (field: string) => `${uid}-${field}`;
+  const described = (field: string, error: unknown) => error ? `${id(field)}-error` : undefined;
   const [pending, start] = useTransition();
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -43,8 +63,8 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
 
   if (done)
     return (
-      <div className="rounded-xl bg-brand-mint p-5 text-center" role="status">
-        <CheckCircle2 className="mx-auto mb-2 size-8 text-brand" />
+      <div className="rounded-2xl border border-brand/20 bg-brand-mint p-6 text-center" role="status">
+        <span className="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-white text-brand shadow-sm"><CheckCircle2 className="size-8" /></span>
         <p className="font-extrabold">Enquiry sent to {companyName}</p>
         <p className="mt-1 text-sm text-muted">They’ll reply to the email address you gave. No payment has been taken.</p>
       </div>
@@ -56,12 +76,17 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
       onSubmit={handleSubmit((v) =>
         start(async () => {
           setServerError(null);
-          const r = await submitEnquiry(v);
-          if (r.ok) setDone(true);
-          else setServerError(r.error);
+          try {
+            const r = await submitEnquiry(v);
+            if (r.ok) setDone(true);
+            else setServerError(r.error);
+          } catch {
+            setServerError("We couldn’t send your enquiry. Please try again.");
+          }
         }),
       )}
-      className="space-y-3.5"
+      className="@container min-w-0 space-y-5"
+      aria-busy={pending}
     >
       {isSample && <p className="rounded-lg bg-accent-soft p-3 text-xs text-[#b83300]">This is a sample listing. The form shows how enquiries work, but nothing will be sent.</p>}
       {departureLabel && (
@@ -72,52 +97,51 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
       <div className="hidden" aria-hidden>
         <label>Website<input tabIndex={-1} autoComplete="off" {...register("website")} /></label>
       </div>
-      <div>
-        <Label htmlFor="enq-name">Your name</Label>
-        <Input id="enq-name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
-        {errors.name && <p className="mt-1 text-xs text-accent">{errors.name.message}</p>}
+      <div className="flex items-center gap-2 rounded-xl border border-brand/15 bg-brand-mint/50 px-3 py-2.5 text-xs font-semibold text-brand-deep">
+        <CheckCircle2 className="size-4 shrink-0 text-brand" aria-hidden="true" /> Free enquiry · No payment required
       </div>
-      <div className="grid gap-3.5 sm:grid-cols-2">
-        <div>
-          <Label htmlFor="enq-email">Email</Label>
-          <Input id="enq-email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
-          {errors.email && <p className="mt-1 text-xs text-accent">{errors.email.message}</p>}
+      <fieldset className="min-w-0 space-y-3.5">
+        <legend className="mb-3 flex w-full items-center gap-2 text-sm font-bold text-ink"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-mint text-xs text-brand">1</span>Your contact details</legend>
+        <Field id={id("name")} label="Full name" icon={UserRound} error={errors.name?.message}>
+          <Input id={id("name")} className={inputStyle} autoComplete="name" placeholder="Your full name" required maxLength={120} aria-invalid={!!errors.name} aria-describedby={described("name", errors.name)} {...register("name")} />
+        </Field>
+        <div className="grid min-w-0 gap-3.5 @md:grid-cols-2">
+          <Field id={id("email")} label="Email address" icon={Mail} error={errors.email?.message}>
+            <Input id={id("email")} className={inputStyle} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="you@example.com" required maxLength={200} aria-invalid={!!errors.email} aria-describedby={described("email", errors.email)} {...register("email")} />
+          </Field>
+          <Field id={id("phone")} label="Phone number" icon={Phone} optional error={errors.phone?.message}>
+            <Input id={id("phone")} className={inputStyle} type="tel" inputMode="tel" autoComplete="tel" placeholder="+254…" aria-invalid={!!errors.phone} aria-describedby={described("phone", errors.phone)} {...register("phone")} />
+          </Field>
         </div>
-        <div>
-          <Label htmlFor="enq-phone">Phone (optional)</Label>
-          <Input id="enq-phone" type="tel" autoComplete="tel" placeholder="+254…" aria-invalid={!!errors.phone} {...register("phone")} />
-          {errors.phone && <p className="mt-1 text-xs text-accent">{errors.phone.message}</p>}
+      </fieldset>
+      <fieldset className="min-w-0 space-y-3.5 border-t border-line pt-3">
+        <legend className="mb-1 flex items-center gap-2 pr-3 text-sm font-bold text-ink"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-mint text-xs text-brand">2</span>Your trip details</legend>
+        <div className="grid min-w-0 gap-3.5 @md:grid-cols-2">
+          <Field id={id("travellers")} label={hotelId ? "Guests" : vehicleId ? "Passengers" : "Travellers"} icon={Users} error={errors.travellers?.message}>
+            <Input id={id("travellers")} className={inputStyle} type="number" inputMode="numeric" min={1} max={100} step={1} required aria-invalid={!!errors.travellers} aria-describedby={described("travellers", errors.travellers)} {...register("travellers")} />
+          </Field>
+          {!departureId && (
+            <Field id={id("date")} label={dateLabel} icon={CalendarDays} optional error={errors.travelDate?.message}>
+              <Input id={id("date")} className={inputStyle + " max-w-full [color-scheme:light] [&::-webkit-date-and-time-value]:text-left"} type="date" aria-invalid={!!errors.travelDate} aria-describedby={described("date", errors.travelDate)} {...register("travelDate")} />
+            </Field>
+          )}
         </div>
-      </div>
-      <div className="grid gap-3.5 sm:grid-cols-2">
-        <div>
-          <Label htmlFor="enq-trav">{hotelId ? "Guests" : vehicleId ? "Passengers" : "Travellers"}</Label>
-          <Input id="enq-trav" type="number" min={1} max={100} aria-invalid={!!errors.travellers} {...register("travellers")} />
-          {errors.travellers && <p className="mt-1 text-xs text-accent">{errors.travellers.message}</p>}
-        </div>
-        {!departureId && (
-          <div>
-            <Label htmlFor="enq-date">{dateLabel}</Label>
-            <Input id="enq-date" type="date" {...register("travelDate")} />
-          </div>
-        )}
-      </div>
-      <div>
-        <Label htmlFor="enq-msg">Message</Label>
-        <Textarea id="enq-msg" rows={4} placeholder={messagePlaceholder ?? "Tell them about your trip: interests, budget, accommodation level…"} {...register("message")} />
-      </div>
+        <Field id={id("message")} label="How can we help?" icon={MessageSquare} optional error={errors.message?.message}>
+          <Textarea id={id("message")} className={inputStyle + " h-auto min-h-[128px] resize-y py-3.5"} rows={4} maxLength={4000} placeholder={messagePlaceholder ?? "Tell us about your trip, destinations, budget or any special requests…"} aria-invalid={!!errors.message} aria-describedby={described("message", errors.message)} {...register("message")} />
+        </Field>
+      </fieldset>
       {serverError && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#b83300]" role="alert">{serverError}</p>}
       <button
         type="submit"
         disabled={pending}
-        className="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#0b7b6c,#0d9482_55%,#14b8a0)] px-4 py-3 text-left text-white shadow-[0_12px_28px_-14px_#0d9482] ring-1 ring-inset ring-white/10 transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-14px_#0d9482] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4300] focus-visible:ring-offset-2 active:translate-y-0 disabled:pointer-events-none disabled:opacity-70"
+        className="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#0b7b6c,#0d9482_55%,#14b8a0)] min-h-[60px] px-3.5 py-3 text-left text-white shadow-[0_12px_28px_-14px_#0d9482] ring-1 ring-inset ring-white/10 transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-14px_#0d9482] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4300] focus-visible:ring-offset-2 active:translate-y-0 disabled:pointer-events-none disabled:opacity-70"
       >
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15 transition group-hover:bg-[#EF4300]">
           {pending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5 transition group-hover:-rotate-12 group-hover:translate-x-0.5" />}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-extrabold leading-tight">{pending ? "Sending your enquiry…" : "Send enquiry"}</span>
-          <span className="block truncate text-xs font-medium text-white/80">to {companyName}</span>
+          <span className="block break-words text-xs font-medium text-white/80">to {companyName}</span>
         </span>
         <ArrowRight className="size-5 shrink-0 opacity-70 transition group-hover:translate-x-1 group-hover:opacity-100" />
       </button>
@@ -144,7 +168,7 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
           }}
         />
       )}
-      <p className="text-center text-[11px] text-muted">Your details go only to this company. No payment is taken.</p>
+      <p className="flex items-start justify-center gap-1.5 text-center text-xs leading-relaxed text-muted"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" /><span>Your details are used to respond to your enquiry. No payment is taken.</span></p>
     </form>
   );
 }
