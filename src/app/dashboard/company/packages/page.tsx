@@ -26,9 +26,10 @@ export default async function PackagesDashboard() {
     .order("created_at", { ascending: false });
   return (
     <>
-      <PageTitle title="Packages & dates" text="Create itineraries and add departure dates with places left.">
-        <Button asChild><Link href="/dashboard/company/packages/new"><Plus /> New package</Link></Button>
+      <PageTitle title="Packages & dates" text="Create itineraries, publish tours to the public directory and manage departure dates.">
+        <div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link href="/packages">View public packages</Link></Button><Button asChild><Link href="/dashboard/company/packages/new"><Plus /> New package</Link></Button></div>
       </PageTitle>
+      <Panel className="mb-5"><p className="text-sm text-muted">{company.status === "approved" ? "Published packages appear automatically in the public directory, including travel style, county and trip length filters. Drafts remain private." : "You can create packages now. Published packages become publicly visible once your company is approved."}</p></Panel>
       {packages?.length ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {packages.map((p) => {
