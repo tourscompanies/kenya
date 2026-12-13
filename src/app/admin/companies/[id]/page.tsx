@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink } from "@/lib/icons";
+import { ExternalLink, Plus, BedDouble, Package } from "@/lib/icons";
 import { assignCompanyOwner } from "@/app/actions/admin";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { getSessionProfile } from "@/lib/supabase/server";
 import { getCategories, getLocations } from "@/lib/queries";
 import { requirePerm } from "@/lib/viewer";
 import { PromotePanel } from "../promote-panel";
+import { OwnerPicker } from "../owner-picker";
 
 export default async function AdminEditCompany({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string; ownership?: string }> }) {
   const v = await requirePerm("companies.manage");
@@ -40,6 +41,12 @@ export default async function AdminEditCompany({ params, searchParams }: { param
     const prev = placeMap.get(key);
     placeMap.set(key, { board: key, label: boardName.get(key) ?? key, complimentary: (prev?.complimentary ?? false) || r.complimentary });
   }
+  const categoryIds = new Set<number>([c.category_id, ...(c.category_ids ?? []), ...(c.additional_category_ids ?? [])]);
+  const categorySlugs = categories.filter(cat => categoryIds.has(cat.id)).map(cat => cat.slug);
+  const canManageListings = v.permissions.has("listings.moderate");
+  const packageEligible = (pk.count ?? 0) > 0 || categorySlugs.some(slug => ["safari-operators", "travel-agencies", "tour-guides", "adventure-tours", "holiday-specialists", "corporate-travel"].includes(slug));
+  const hotelEligible = (ho.count ?? 0) > 0 || categorySlugs.includes("hotels-lodges");
+  const properties = canManageListings && hotelEligible ? await supabase.from("hotels").select("id, name, status, rooms").eq("company_id", c.id).order("name") : { data: [], error: null };
   const have = new Set((mine.data ?? []).map((r) => r.badge_id));
   const owner = c.owner as { email: string | null; full_name: string | null } | null;
   return (
@@ -58,9 +65,7 @@ export default async function AdminEditCompany({ params, searchParams }: { param
             <form action={assignCompanyOwner} className="mt-3 max-w-xl space-y-3">
               <input type="hidden" name="id" value={c.id} />
               <p className="text-sm text-muted">Link this business to an existing registered account. The user will be able to manage the business and choose a paid plan.</p>
-              <label className="block text-sm font-semibold">Registered user&apos;s email
-                <input name="email" type="email" required autoComplete="off" maxLength={200} placeholder="user@example.com" className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base" />
-              </label>
+              <OwnerPicker />
               <label className="flex items-start gap-2 text-xs text-muted"><input name="confirm" type="checkbox" required className="mt-0.5 accent-brand" /> I confirm this account is authorised to manage this business.</label>
               <button className="min-h-11 rounded-xl bg-brand px-5 py-2 text-sm font-bold text-white">Assign business</button>
             </form>
@@ -75,6 +80,34 @@ export default async function AdminEditCompany({ params, searchParams }: { param
           <span className="ml-auto text-xs text-muted">Approve, reject or delete from the Companies list.</span>
         </div>
       </Panel>
+      {canManageListings && (packageEligible || hotelEligible) && (
+        <Panel title="Packages and accommodation" className="mb-5">
+          <div className="grid gap-4 lg:grid-cols-2">
+            {packageEligible && <section className="rounded-xl border border-line p-4">
+              <h3 className="flex items-center gap-2 font-bold"><Package className="size-5 text-brand" /> Tour packages</h3>
+              <p className="mt-2 text-sm text-muted">Create safari itineraries, prices and departures for this business.</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link href={`/admin/packages/new?company=${c.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white"><Plus className="size-4" /> Add package</Link>
+                <Link href={`/admin/packages?company=${c.id}`} className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 text-sm font-semibold">Manage {pk.count ?? 0} packages</Link>
+              </div>
+            </section>}
+            {hotelEligible && <section className="rounded-xl border border-line p-4">
+              <h3 className="flex items-center gap-2 font-bold"><BedDouble className="size-5 text-brand" /> Hotel rooms</h3>
+              <p className="mt-2 text-sm text-muted">Add room types, nightly rates, photos and guest capacity.</p>
+              {properties.error ? <p role="alert" className="mt-3 text-sm text-accent-dark">Could not load properties. Use the hotel list to manage rooms.</p> : (properties.data ?? []).map(h => (
+                <div key={h.id} className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-paper p-3">
+                  <div className="min-w-0"><p className="break-words text-sm font-semibold">{h.name}</p><p className="text-xs text-muted">{Array.isArray(h.rooms) ? h.rooms.length : 0} room types · {h.status}</p></div>
+                  <Link href={`/admin/hotels/${h.id}#rooms`} className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-brand px-3 text-xs font-bold text-white"><Plus className="size-4" /> Add / edit rooms</Link>
+                </div>
+              ))}
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link href={`/admin/hotels/new?company=${c.id}#rooms`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-brand"><Plus className="size-4" /> Add property with rooms</Link>
+                <Link href={`/admin/hotels?company=${c.id}`} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand">Manage properties</Link>
+              </div>
+            </section>}
+          </div>
+        </Panel>
+      )}
       {(can.feature || can.badges || can.verify) && (
         <PromotePanel id={c.id} can={can} plan={Number(lvl.data ?? 0)} verifiedUntil={c.verified_until ?? null} boards={boards} places={[...placeMap.values()]} credits={(places.data ?? []).filter(r => r.complimentary && r.payment_provider === "complimentary").map(r => ({ id: r.id, amount: Number(r.amount), board: r.scope === "overall" ? "Overall" : boardName.get(`${r.scope}:${r.scope_slug}`) ?? `${r.scope}:${r.scope_slug}` }))}
           badges={(allBadges.data ?? []).map((b) => ({ ...b, has: have.has(b.id) }))} />
