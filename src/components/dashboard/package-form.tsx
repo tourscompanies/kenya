@@ -36,13 +36,14 @@ export function PackageForm({ p, locations, userId, companyApproved, admin }: { 
       )}
       <div className="space-y-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">
         <FormNotice state={state} />
+        <div className="rounded-xl border border-brand/20 bg-brand-mint/40 p-4 text-sm"><p className="font-bold text-brand-deep">Publish your tour on the public directory</p><p className="mt-1 text-muted">Add a travel style, main destination, itinerary and a clear cover photo. Save as a draft or select Published when ready.</p></div>
         <TextField name="title" label="Package title" required defaultValue={p?.title} placeholder="3-Day Maasai Mara Safari" state={state} />
         <TextField name="summary" label="Short summary" defaultValue={p?.summary ?? ""} placeholder="One sentence shown on listing cards" state={state} />
         <RichEditor name="description" label="Description" defaultValue={p?.description ?? ""} userId={userId} minHeight={260} error={state?.errors?.description?.[0]} />
         <div className="grid gap-4 md:grid-cols-3">
           <TextField name="destination" label="Destination" defaultValue={p?.destination ?? ""} placeholder="Maasai Mara" state={state} />
-          <SelectField name="locationId" label="Destination on map" defaultValue={p?.location_id ?? ""} state={state} options={[["", "None"]]} groups={locationGroups(locations).map((g) => ({ label: g.label, options: g.options.map((o) => [o.id, o.label] as [number, string]) }))} />
-          <SelectField name="travelStyle" label="Type of trip" defaultValue={p?.travel_style ?? ""} state={state} options={[["", "Choose…"], ...TRAVEL_STYLES.map((s) => [s, s] as [string, string])]} />
+          <SelectField name="locationId" label="Destination and county" hint="Choose the main tour destination so your package appears in the correct county." defaultValue={p?.location_id ?? ""} state={state} options={[["", "None"]]} groups={locationGroups(locations).map((g) => ({ label: g.label, options: g.options.map((o) => [o.id, o.label] as [number, string]) }))} />
+          <SelectField name="travelStyle" label="Travel style" hint="Used by the public travel style filter." defaultValue={p?.travel_style ?? ""} state={state} options={[["", "Choose…"], ...TRAVEL_STYLES.map((s) => [s, s] as [string, string])]} />
           <TextField name="durationDays" type="number" min={1} label="Days" required defaultValue={p?.duration_days ?? 3} state={state} />
           <TextField name="durationNights" type="number" min={0} label="Nights" required defaultValue={p?.duration_nights ?? 2} state={state} />
           <TextField name="groupSizeMax" type="number" min={1} label="Max group size" defaultValue={p?.group_size_max ?? ""} state={state} />
@@ -68,7 +69,7 @@ export function PackageForm({ p, locations, userId, companyApproved, admin }: { 
           <ImageUpload name="coverUrl" label="Cover photo" userId={userId} defaultValue={p?.cover_url} />
           <MultiImageUpload name="gallery" label="Gallery photos" userId={userId} defaultValue={p?.gallery ?? []} />
           <TextField name="videoUrl" type="url" label="Video link (optional)" defaultValue={p?.video_url ?? ""} placeholder="https://youtube.com/…" state={state} />
-          <SelectField name="status" label="Visibility" defaultValue={p?.status ?? "draft"} state={state} options={[["draft", "Draft (hidden)"], ["published", "Published"]]} hint={companyApproved ? undefined : "Published packages appear once your company is approved."} />
+          <SelectField name="status" label="Visibility" defaultValue={p?.status ?? "draft"} state={state} options={[["draft", "Draft (hidden)"], ["published", "Published"]]} hint={companyApproved ? "Choose Published to display your package in the public directory." : "Published packages appear once your company is approved."} />
         </div>
         <Button type="submit" className="w-full" disabled={pending}>{pending ? "Saving…" : p ? "Save package" : "Create package"}</Button>
       </div>
