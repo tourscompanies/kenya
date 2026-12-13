@@ -80,7 +80,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
       <JsonLd data={[webPageLd("CollectionPage", `/companies`, `${catName ?? "Tour companies"} in ${locName ?? "Kenya"}`), itemListLd(`${catName ?? "Tour companies"} in ${locName ?? "Kenya"}`, companies.filter((c) => !c.is_sample).map((c) => ({ url: `/companies/${c.slug}`, name: c.name, image: c.cover_url })))]} />
       <PageHero crumb={[{ label: "Tour companies" }]} title={`${catName ?? "Tour companies"} in ${locName ?? "Kenya"}`} text="Find travel specialists by location, service and the type of trip you want to take." />
 
-      <div className="wrap grid gap-7 py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className="wrap grid section-gap section-space lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
           <FilterPanel active={[sp.q, sp.cat, sp.loc, sp.lat].filter(Boolean).length}>
           <form action="/companies" className="space-y-5 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3] lg:sticky lg:top-24">
@@ -156,7 +156,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
             </div>
           ) : (
             <>
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid section-gap sm:grid-cols-2 xl:grid-cols-3">
                 {companies.map((c) => (
                   <CompanyCard key={c.id} c={c} badges={badges.get(c.id)} icon={categories.find((x) => x.slug === c.category_slug)?.icon} />
                 ))}
