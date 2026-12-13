@@ -40,10 +40,15 @@
 
 @layer base {
   html {
+    --page-gutter: 16px;
+    --site-header-height: 68px;
     scroll-behavior: smooth;
-    scroll-padding-top: 96px;
+    scroll-padding-top: calc(var(--site-header-height) + 24px);
     overflow-x: clip; /* safety net: nothing can push the page sideways on phones */
   }
+  @media (width < 380px) { html { --site-header-height: 104px; } }
+  @media (width >= 48rem) { html { --page-gutter: 24px; } }
+  @media (width >= 64rem) { html { --page-gutter: 32px; --site-header-height: 76px; } }
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -75,11 +80,20 @@
 }
 
 @utility wrap {
-  width: min(1240px, calc(100% - 32px));
+  width: min(1240px, calc(100% - 2 * var(--page-gutter)));
   margin-inline: auto;
-  @media (width >= 48rem) {
-    width: min(1240px, calc(100% - 64px));
-  }
+}
+
+/* Common responsive section rhythm and aligned page edges. */
+@utility section-space {
+  padding-block: 32px;
+  @media (width >= 48rem) { padding-block: 48px; }
+  @media (width >= 64rem) { padding-block: 64px; }
+}
+
+@utility section-gap {
+  gap: 16px;
+  @media (width >= 48rem) { gap: 24px; }
 }
 
 /*
