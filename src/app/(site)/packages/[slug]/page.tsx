@@ -160,7 +160,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
         />
       </div>
 
-      <JumpNav sections={sectionList} />
+      <JumpNav sections={sectionList} pills />
 
       <div className="wrap grid items-start gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_370px]">
         <div className="min-w-0 space-y-5">
@@ -273,7 +273,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
               {p.destination && <p className="flex items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-mint text-brand"><MapPin className="size-4" /></span>{p.destination}</p>}
               {firstDate && <p className="flex items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-mint text-brand"><CalendarDays className="size-4" /></span>{formatRange(firstDate.start_date, firstDate.end_date)}</p>}
             </div>
-            <a href="#book" className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-deep px-4 text-sm font-bold text-white hover:bg-brand">Choose dates <ArrowRight className="size-4" /></a>
+            <a href="#dates" className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-deep px-4 text-sm font-bold text-white hover:bg-brand">Choose dates <ArrowRight className="size-4" /></a>
             <Link href={`/companies/${p.company.slug}#enquire`} className="mt-2.5 flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm font-semibold hover:border-brand">Enquire about this trip</Link>
             <p className="mt-4 text-center text-xs text-muted">Operated by <Link href={`/companies/${p.company.slug}`} className="font-bold text-brand hover:underline">{p.company.name}</Link></p>
           </div>
@@ -304,7 +304,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
           <p className="text-[11px] text-muted">{p.price_from != null ? "From, per adult" : "Price"}</p>
           <p className="text-xl font-extrabold leading-tight text-accent">{formatKes(p.price_from, p.currency)}</p>
         </div>
-        <a href="#book" className="rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white">{firstDate ? "View dates & book" : "Request to book"}</a>
+        <a href="#dates" className="rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white">{firstDate ? "View dates & book" : "Request to book"}</a>
       </div>
     </div>
   );
