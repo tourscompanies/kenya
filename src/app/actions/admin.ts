@@ -393,3 +393,32 @@ export async function bulkUserRole(ids: string[], op: string) {
   const skipped = ids.length - (count ?? 0);
   return { ok: true, message: `${count ?? 0} accounts set to ${role}.${skipped ? ` ${skipped} skipped (staff or your own account).` : ""}` };
 }
+
+export async function assignCompanyOwner(fd: FormData) {
+  const supabase = await requireAdmin("companies.manage");
+  await requireAdmin("users.manage");
+  const id = String(fd.get("id") ?? "");
+  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  if (!z.uuid().safeParse(id).success) redirect("/admin/companies");
+  const back = (message: string) => "/admin/companies/" + id + "?ownership=" + encodeURIComponent(message);
+  if (!z.email().safeParse(email).success || fd.get("confirm") !== "on") redirect(back("Enter the registered email and confirm the assignment."));
+  const { data: c } = await supabase.from("companies").select("id, owner_id, is_sample").eq("id", id).maybeSingle();
+  if (!c || c.is_sample || c.owner_id) redirect(back("Only unassigned real businesses can be assigned here."));
+  // Exact match only. Never grant access to staff accounts or overwrite an existing owner.
+  const { data: matches, error: lookupError } = await supabase.from("profiles").select("id, role").ilike("email", email.replace(/[%_\\]/g, "\\$&")).limit(2);
+  if (lookupError || matches?.length !== 1 || matches[0].role === "admin") redirect(back("Choose a registered non-staff user with that exact email."));
+  const target = matches[0];
+  const { data: existing, error: checkError } = await supabase.from("companies").select("id").eq("owner_id", target.id).limit(1);
+  if (checkError || existing?.length) redirect(back("This user already manages a business, or ownership could not be checked."));
+  const { data: assigned, error } = await supabase.from("companies").update({ owner_id: target.id }).eq("id", id).is("owner_id", null).eq("is_sample", false).select("id, owner_id, slug").maybeSingle();
+  if (error || !assigned || assigned.owner_id !== target.id) redirect(back("Assignment failed. Reload and check the current owner."));
+  await audit("company.owner.assign", "companies", id, { userId: target.id });
+  revalidateTag(PUBLIC_DATA);
+  revalidatePath("/admin/companies");
+  revalidatePath("/admin/companies/" + id);
+  revalidatePath("/admin/users");
+  revalidatePath("/dashboard", "layout");
+  revalidatePath("/pricing");
+  revalidatePath("/companies/" + assigned.slug);
+  redirect(back("Business successfully assigned to the registered user."));
+}
