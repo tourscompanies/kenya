@@ -15,7 +15,7 @@ const field = "h-12 w-full rounded-xl border border-line bg-[#f8faf9] px-4 text-
 type State = { journey: string[]; destinations: string[]; styles: string[]; dateMode: "exact" | "flexible"; startDate: string; endDate: string; months: string[]; duration: string; party: string; adults: number; children: number; budget: string; name: string; email: string; phone: string; country: string; notes: string };
 const initial: State = { journey: [], destinations: [], styles: [], dateMode: "flexible", startDate: "", endDate: "", months: [], duration: "", party: "Couple", adults: 2, children: 0, budget: "", name: "", email: "", phone: "", country: "", notes: "" };
 
-export function PlanSafariWizard() {
+export function PlanSafariWizard({ preferred }: { preferred?: { name: string; slug: string } }) {
   const [data, setData] = useState<State>(initial);
   const [step, setStep] = useState(0);
   const [sent, setSent] = useState(false);
@@ -25,6 +25,7 @@ export function PlanSafariWizard() {
   const toggle = (key: "journey" | "destinations" | "styles" | "months", value: string) => update(key, data[key].includes(value) ? data[key].filter((x) => x !== value) : [...data[key], value]);
   const message = [
     "Custom safari plan request",
+    preferred ? `Preferred business: ${preferred.name} (profile: /companies/${preferred.slug})` : "",
     `Trip interests: ${data.journey.join(", ") || "Not selected"}`,
     `Destinations: ${data.destinations.join(", ") || "Not selected"}`,
     `Safari styles: ${data.styles.join(", ") || "Not selected"}`,
@@ -58,6 +59,7 @@ export function PlanSafariWizard() {
 
   return <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl bg-white shadow-[0_20px_60px_-36px_#0b2a1c59] ring-1 ring-line">
     <div className="border-b border-line px-5 py-5 sm:px-8">
+      {preferred && <div className="mb-4 rounded-xl bg-brand-mint px-4 py-3 text-sm text-brand-deep"><strong>Preferred business: {preferred.name}</strong><p className="mt-1 text-xs">Our directory team will receive your request and help you with next steps.</p></div>}
       <div className="mb-3 flex items-center justify-between gap-3 text-xs font-bold text-muted"><span>STEP {step + 1} OF {steps.length}</span><span>{steps[step]}</span></div>
       <div className="h-2 overflow-hidden rounded-full bg-[#edf2ef]"><div className="h-full rounded-full bg-brand transition-all" style={{ width: `${((step + 1) / steps.length) * 100}%` }} /></div>
     </div>
