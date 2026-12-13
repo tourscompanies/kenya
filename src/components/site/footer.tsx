@@ -118,7 +118,7 @@ export async function Footer() {
       <div className="wrap pt-8 md:pt-10">
         <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 xl:grid-cols-[1.4fr_1.15fr_1fr_1.05fr_1.1fr_1fr] xl:gap-6">
           <div className="col-span-2 md:col-span-3 xl:col-span-1">
-            <Logo light size="lg" />
+            <Logo size="lg" className="w-fit max-w-full [&_img]:max-w-full [&_img]:object-contain [&_img]:brightness-0 [&_img]:invert" />
             <p className="mt-4 max-w-[300px] text-[13px] leading-relaxed text-[#b9d0ca]">
               An independent directory connecting travellers with tour companies, safari operators and travel agencies across Kenya.
             </p>
