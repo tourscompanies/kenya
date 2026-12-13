@@ -5,12 +5,7 @@ import { NewsletterForm } from "./newsletter-form";
 import { categoryHref } from "@/lib/utils";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
-import { CategoryIcon } from "./icons";
-import {
-  Award, BadgeCheck, BedDouble, BookOpen, Building2, CarFront, ClipboardCheck, Compass, ExternalLink, FileCheck2, Handshake, Heart,
-  LayoutGrid, Leaf, LogIn, Mail, MapPin, Megaphone, MessageCircle, Package, Rocket, Search, ShieldCheck, Sparkles, Store, Tag, Trophy,
-  Users, type LucideIcon,
-} from "@/lib/icons";
+import { BadgeCheck, Mail, MessageCircle, ShieldCheck, type LucideIcon } from "@/lib/icons";
 
 const LEGAL = [
   ["/terms-and-conditions", "Terms and conditions"],
@@ -25,42 +20,42 @@ const LEGAL = [
 ] as const;
 const FIXED = new Set(["about-us", "how-it-works", "faq", "contact-us", "partner-with-us", "responsible-tourism", "list-your-business", "advertise", "listing-policy", "verification-policy", ...LEGAL.map(([h]) => h.slice(1))]);
 
-type L = [href: string, label: string, Icon: LucideIcon, external?: boolean];
+type L = [href: string, label: string, external?: boolean];
 const COLUMNS: { title: string; links: L[] }[] = [
   { title: "Explore", links: [
-    ["/companies", "All tour companies", Building2],
-    ["/packages", "Travel packages", Package],
-    ["/hotels", "Hotels & lodges", BedDouble],
-    ["/car-hire", "Car hire", CarFront],
-    ["/counties", "Counties", MapPin],
+    ["/companies", "All tour companies"],
+    ["/packages", "Travel packages"],
+    ["/hotels", "Hotels & lodges"],
+    ["/car-hire", "Car hire"],
+    ["/counties", "Counties"],
   ] },
   { title: "For travellers", links: [
-    ["/companies", "Find a company", Search],
-    ["/packages", "Compare packages", LayoutGrid],
-    ["/experts", "Travel experts", Users],
-    ["/top-100-companies", "Top 100 companies", Trophy],
-    ["https://www.tra.go.ke/", "Licence information", ShieldCheck, true],
+    ["/companies", "Find a company"],
+    ["/packages", "Compare packages"],
+    ["/experts", "Travel experts"],
+    ["/top-100-companies", "Top 100 companies"],
+    ["https://www.tra.go.ke/", "Licence information", true],
   ] },
   { title: "For businesses", links: [
-    ["/get-listed", "Get listed", Rocket],
-    ["/for-businesses", "How listings work", Store],
-    ["/pricing", "Pricing & featured plans", Tag],
-    ["/top-100-companies", "Claim a top rank", Award],
-    ["/list-your-business", "Why list with us", Sparkles],
-    ["/advertise", "Advertise with us", Megaphone],
-    ["/listing-policy", "Listing policy", ClipboardCheck],
-    ["/verification-policy", "Verification policy", FileCheck2],
-    ["/login", "Sign in", LogIn],
+    ["/get-listed", "Get listed"],
+    ["/for-businesses", "How listings work"],
+    ["/pricing", "Pricing & featured plans"],
+    ["/top-100-companies", "Claim a top rank"],
+    ["/list-your-business", "Why list with us"],
+    ["/advertise", "Advertise with us"],
+    ["/listing-policy", "Listing policy"],
+    ["/verification-policy", "Verification policy"],
+    ["/login", "Sign in"],
   ] },
   { title: "Company", links: [
-    ["/about-us", "About us", Heart],
-    ["/how-it-works", "How it works", Compass],
-    ["/faq", "FAQ", MessageCircle],
-    ["/contact-us", "Contact us", Mail],
-    ["/partner-with-us", "Partner with us", Handshake],
-    ["/partners", "Our partners", Users],
-    ["/responsible-tourism", "Responsible tourism", Leaf],
-    ["/blog", "Travel guides", BookOpen],
+    ["/about-us", "About us"],
+    ["/how-it-works", "How it works"],
+    ["/faq", "FAQ"],
+    ["/contact-us", "Contact us"],
+    ["/partner-with-us", "Partner with us"],
+    ["/partners", "Our partners"],
+    ["/responsible-tourism", "Responsible tourism"],
+    ["/blog", "Travel guides"],
   ] },
 ];
 
@@ -70,15 +65,15 @@ const TRUST: [LucideIcon, string, ReactNode][] = [
   [ShieldCheck, "Check the licence first", <>A listing is not proof of licensing. Confirm with the <a href="https://www.tra.go.ke/" target="_blank" rel="noopener" className="font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-current hover:text-accent focus-visible:text-accent">Tourism Regulatory Authority</a> before booking.</>],
 ];
 
-const linkCls = "group flex items-start gap-2.5 py-[6px] text-[13px] leading-snug text-[#cfe2dd] transition hover:text-accent focus-visible:text-accent";
-const iconCls = "mt-px size-[15px] shrink-0 text-[#6fd0bf] transition group-hover:text-accent group-focus-visible:text-accent";
+const linkCls = "group flex items-start gap-2 py-1.5 text-[13px] leading-relaxed text-[#cfe2dd] transition hover:text-accent focus-visible:text-accent";
+const dashCls = "mt-[0.62em] h-px w-3 shrink-0 bg-[#6fd0bf] transition-colors group-hover:bg-accent group-focus-visible:bg-accent";
 
-function FooterLink({ href, label, Icon, external }: { href: string; label: string; Icon: LucideIcon; external?: boolean }) {
+function FooterLink({ href, label, external }: { href: string; label: string; external?: boolean }) {
   const body = (
     <>
-      <Icon className={iconCls} aria-hidden />
+      <span className={dashCls} aria-hidden="true" />
       <span className="transition group-hover:translate-x-0.5">{label}</span>
-      {external && <ExternalLink className="mt-0.5 size-3 shrink-0 opacity-60" aria-hidden />}
+      
     </>
   );
   return external
@@ -99,7 +94,7 @@ export async function Footer() {
   const supabase = await createClient();
   const [{ data: extra }, { data: cats }] = await Promise.all([
     supabase.from("pages").select("slug, title").eq("status", "published").eq("show_in_footer", true).order("sort").order("title").limit(8),
-    supabase.from("categories").select("slug, name, icon").order("sort"),
+    supabase.from("categories").select("slug, name").order("sort"),
   ]);
   // Pages ticked "show in footer" in Admin, other than the ones already linked below
   const pages = (extra ?? []).filter((p) => !FIXED.has(p.slug));
@@ -120,14 +115,14 @@ export async function Footer() {
         </div>
       </div>
 
-      <div className="wrap pt-11">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-3 lg:grid-cols-[1.25fr_1.2fr_1fr_1.05fr_1.1fr_1fr] lg:gap-7">
-          <div className="col-span-2 md:col-span-3 lg:col-span-1">
+      <div className="wrap pt-8 md:pt-10">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 xl:grid-cols-[1.4fr_1.15fr_1fr_1.05fr_1.1fr_1fr] xl:gap-6">
+          <div className="col-span-2 md:col-span-3 xl:col-span-1">
             <Logo light size="lg" />
             <p className="mt-4 max-w-[300px] text-[13px] leading-relaxed text-[#b9d0ca]">
               An independent directory connecting travellers with tour companies, safari operators and travel agencies across Kenya.
             </p>
-            <div className="mt-6 max-w-[380px] rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
+            <div className="mt-5 max-w-[380px] rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
               <h3 className="mb-2.5 flex items-center gap-2 text-sm font-bold text-white"><Mail className="size-4 text-[#6fd0bf]" aria-hidden /> Travel ideas in your inbox</h3>
               <NewsletterForm />
             </div>
@@ -136,7 +131,7 @@ export async function Footer() {
             <ColTitle>Categories</ColTitle>
             {(cats ?? []).map((c) => (
               <Link key={c.slug} className={linkCls} href={categoryHref(c.slug)}>
-                <CategoryIcon name={c.icon ?? ""} className={iconCls} />
+                <span className={dashCls} aria-hidden="true" />
                 <span className="transition group-hover:translate-x-0.5">{c.name} in Kenya</span>
               </Link>
             ))}
@@ -144,7 +139,7 @@ export async function Footer() {
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
               <ColTitle>{col.title}</ColTitle>
-              {col.links.map(([href, label, Icon, external]) => <FooterLink key={label} href={href} label={label} Icon={Icon} external={external} />)}
+              {col.links.map(([href, label, external]) => <FooterLink key={label} href={href} label={label} external={external} />)}
             </nav>
           ))}
         </div>
