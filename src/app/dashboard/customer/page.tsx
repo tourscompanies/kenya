@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Image from "next/image";
+import { isPrebuiltImage } from "@/lib/image-delivery";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BedDouble, Crown, CalendarDays, CarFront, Compass, Heart, Inbox, MapPin, MessageCircle, Plane, Search, Send, Sparkles, Star, Sun, Trophy, Users,
@@ -101,7 +102,7 @@ export default async function CustomerHome() {
     <div className="min-w-0 space-y-6">
       {/* Hero */}
       <section className="relative isolate overflow-hidden rounded-[32px] bg-[#064b43] text-white shadow-[0_30px_60px_-36px_#064b43]">
-        {hero && <Image src={hero.image} alt={`${hero.name} County`} fill priority sizes="(max-width:1024px) 100vw, 1150px" className="-z-20 object-cover" />}
+        {hero && <Image src={hero.image} unoptimized={isPrebuiltImage(hero.image)} alt={`${hero.name} County`} fill priority sizes="(max-width:1024px) 100vw, 1150px" className="-z-20 object-cover" />}
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,#04302af2_0%,#064b43cc_40%,#064b4340_75%,#064b4310_100%)]" />
         <div className="grid grid-cols-1 gap-6 p-5 sm:p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0 max-w-xl">
@@ -176,7 +177,7 @@ export default async function CustomerHome() {
           {next ? (
             <div className="grid gap-5 p-6 md:grid-cols-[220px_1fr]">
               <Link href={href(next)} className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-[#e3f4f1] md:aspect-auto md:min-h-[200px]">
-                {nextImage ? <Image src={nextImage} alt="" fill sizes="220px" className="object-cover" /> : <InitialsCover name={title(next)} size="sm" />}
+                {nextImage ? <Image src={nextImage} unoptimized={isPrebuiltImage(nextImage)} alt="" fill sizes="220px" className="object-cover" /> : <InitialsCover name={title(next)} size="sm" />}
                 {daysTo != null && <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-[#EF4300] shadow">{daysTo === 0 ? "Today!" : `In ${daysTo} day${daysTo === 1 ? "" : "s"}`}</span>}
               </Link>
               <div className="flex min-w-0 flex-col">
@@ -258,12 +259,12 @@ export default async function CustomerHome() {
               return (
                 <Link key={f.id} href={`/companies/${f.slug}`} className="group overflow-hidden rounded-[22px] bg-white ring-1 ring-[#f1d58a] shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-20px_#e0a100]">
                   <div className="relative h-32 bg-[linear-gradient(135deg,#064b43,#0d9482)]">
-                    {f.cover_url ? <Image src={f.cover_url} alt="" fill sizes="(max-width:640px) 100vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={f.name} size="sm" />}
+                    {f.cover_url ? <Image src={f.cover_url} unoptimized={isPrebuiltImage(f.cover_url)} alt="" fill sizes="(max-width:639px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={f.name} size="sm" />}
                     <span className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider shadow ${f.plan_level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]"}`}><Crown className="size-3" /> {f.plan_level >= 3 ? "Platinum" : "Gold"}</span>
                   </div>
                   <div className="-mt-7 px-4 pb-4">
                     <span className="relative grid size-14 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-[#e3f4f1] text-lg font-extrabold text-[#0d9482] shadow">
-                      {f.logo_url ? <Image src={f.logo_url} alt="" fill sizes="56px" className="object-cover" /> : f.name.slice(0, 1)}
+                      {f.logo_url ? <Image src={f.logo_url} unoptimized={isPrebuiltImage(f.logo_url)} alt="" fill sizes="56px" className="object-cover" /> : f.name.slice(0, 1)}
                     </span>
                     <strong className="mt-2 flex items-center gap-1 group-hover:text-[#0d9482]"><span className="line-clamp-1">{f.name}</span>{b?.verified && <VerifiedTick size={16} />}</strong>
                     <p className="line-clamp-1 text-xs text-[#7b887f]">{f.tagline ?? [f.category, f.location].filter(Boolean).join(" · ")}</p>
@@ -287,7 +288,7 @@ export default async function CustomerHome() {
             {savedCards.map((s) => (
               <Link key={s.key} href={s.href} className="group overflow-hidden rounded-2xl bg-white ring-1 ring-[#e7ece5] transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-20px_#0b2a1c59]">
                 <div className="relative aspect-[4/3] bg-[#e3f4f1]">
-                  {s.image ? <Image src={s.image} alt="" fill sizes="(max-width:768px) 50vw, 16vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={s.title} size="sm" />}
+                  {s.image ? <Image src={s.image} unoptimized={isPrebuiltImage(s.image)} alt="" fill sizes="(max-width:768px) 50vw, 16vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={s.title} size="sm" />}
                   <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white text-[#EF4300] shadow"><Heart className="size-3.5 fill-current" /></span>
                 </div>
                 <div className="p-3"><span className="text-[11px] font-extrabold uppercase tracking-wider text-[#9aa79e]">{s.type}</span><strong className="line-clamp-2 block text-sm leading-snug">{s.title}</strong></div>
@@ -311,7 +312,7 @@ export default async function CustomerHome() {
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {places.slice(1, 8).map((c, i) => (
             <Link key={c.slug} href={`/counties/${c.slug}`} className={`group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[24px] p-4 text-white ${i === 0 ? "md:col-span-2 md:aspect-auto" : ""}`}>
-              <Image src={c.image} alt={`${c.name} County`} fill sizes="(max-width:768px) 50vw, 25vw" className="-z-20 object-cover transition duration-700 group-hover:scale-105" />
+              <Image src={c.image} unoptimized={isPrebuiltImage(c.image)} alt={`${c.name} County`} fill sizes="(max-width:768px) 50vw, 25vw" className="-z-20 object-cover transition duration-700 group-hover:scale-105" />
               <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_35%,#061d0fdd_100%)]" />
               <span className="mb-auto inline-flex w-fit items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[#14231a]"><MapPin className="size-3 text-[#EF4300]" /> {c.capital ?? c.name}</span>
               <strong className="text-lg font-extrabold leading-tight">{c.name}</strong>
