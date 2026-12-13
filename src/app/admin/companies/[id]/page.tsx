@@ -58,7 +58,7 @@ export default async function AdminEditCompany({ params, searchParams }: { param
             <form action={assignCompanyOwner} className="mt-3 max-w-xl space-y-3">
               <input type="hidden" name="id" value={c.id} />
               <p className="text-sm text-muted">Link this business to an existing registered account. The user will be able to manage the business and choose a paid plan.</p>
-              <label className="block text-sm font-semibold">Registered user's email
+              <label className="block text-sm font-semibold">Registered user&apos;s email
                 <input name="email" type="email" required autoComplete="off" maxLength={200} placeholder="user@example.com" className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base" />
               </label>
               <label className="flex items-start gap-2 text-xs text-muted"><input name="confirm" type="checkbox" required className="mt-0.5 accent-brand" /> I confirm this account is authorised to manage this business.</label>
