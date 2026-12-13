@@ -56,7 +56,7 @@ export function HotelForm({ h, locations, userId, admin }: { h: Hotel | null; lo
         </div>
         <Button type="submit" className="w-full" disabled={pending}>{pending ? "Saving…" : h ? "Save property" : "Add property"}</Button>
       </div>
-      <div className="space-y-6 xl:col-span-2">
+      <div id="rooms" className="scroll-mt-24 space-y-6 xl:col-span-2">
         <RoomRepeater defaultValue={h?.rooms ?? []} error={state?.errors?.rooms?.[0]} />
         <ChoicePicker
           name="amenities"
