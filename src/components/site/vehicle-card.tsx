@@ -17,7 +17,7 @@ export function VehicleCard({ v }: { v: Vehicle }) {
       </div>
       <div className="flex flex-1 flex-col p-5 compact:p-3">
         <h3 className="mb-1 text-lg font-extrabold compact:line-clamp-2 compact:text-[15px] compact:leading-snug">
-          <Link href={`/car-hire/${v.slug}`} className="after:absolute after:inset-0">{v.name}</Link>
+          <Link prefetch={false} href={`/car-hire/${v.slug}`} className="after:absolute after:inset-0">{v.name}</Link>
         </h3>
         <p className="flex items-center gap-1 text-xs text-muted compact:text-[11px]"><MapPin className="size-3.5 shrink-0" /> <span className="truncate">{v.location?.name ?? "Kenya"}<span className="compact:hidden"> · {v.company?.name}</span></span></p>
         <div className="my-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[#46564d] compact:my-2 compact:gap-x-2.5 compact:text-[11px]">
