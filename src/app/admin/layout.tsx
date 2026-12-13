@@ -61,6 +61,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     g("Website", [
       can("content.manage") && { href: "/admin/pages", label: "Pages", icon: "page" },
       can("content.manage") && { href: "/admin/posts", label: "Blog posts", icon: "news" },
+      can("content.manage") && { href: "/admin/exports", label: "CSV exports", icon: "page" },
       can("content.manage") && { href: "/admin/experts", label: "Experts", icon: "users" },
       can("content.manage") && { href: "/admin/partners", label: "Partners", icon: "partners" },
       can("marketing.manage") && { href: "/admin/newsletter", label: "Newsletter", icon: "mail" },
