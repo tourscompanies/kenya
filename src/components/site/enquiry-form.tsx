@@ -1,7 +1,7 @@
 "use client";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { ArrowRight, CalendarDays, CheckCircle2, Loader2, Mail, MessageSquare, Phone, Send, ShieldCheck, UserRound, Users, type LucideIcon } from "@/lib/icons";
 import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,6 +28,27 @@ type Props = {
   about?: string;
 };
 
+const DRAFT_TTL = 7 * 24 * 60 * 60 * 1000;
+const DRAFT_PREFERENCE = "tck:enquiry:remember:v1";
+const draftFields = ["name", "email", "phone", "travelDate", "message"] as const;
+
+function removeDraft(key: string) {
+  try { window.localStorage.removeItem(key); } catch { /* browser storage may be unavailable */ }
+}
+
+function saveDraft(key: string, values: EnquiryInput, defaultTravellers: number): "saved" | "empty" | "unavailable" {
+  try {
+    const fields = Object.fromEntries(draftFields.map(field => [field, typeof values[field] === "string" ? values[field] : ""]));
+    const count = typeof values.travellers === "number" || typeof values.travellers === "string" ? values.travellers : defaultTravellers;
+    if (!Object.values(fields).some(Boolean) && String(count) === String(defaultTravellers)) {
+      window.localStorage.removeItem(key);
+      return "empty";
+    }
+    window.localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), fields: { ...fields, travellers: count } }));
+    return "saved";
+  } catch { return "unavailable"; }
+}
+
 const inputStyle = "min-w-0 min-h-[52px] rounded-xl border-[#dce5e0] bg-[#fbfcfa] pl-11 pr-3 text-base focus-visible:bg-white";
 
 function Field({ id, label, icon: Icon, optional, error, children }: { id: string; label: string; icon: LucideIcon; optional?: boolean; error?: string; children: ReactNode }) {
@@ -52,11 +73,76 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
   const [pending, start] = useTransition();
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const { register, handleSubmit, getValues, formState: { errors } } = useForm<EnquiryInput>({
+  const { register, handleSubmit, getValues, reset, watch, formState: { errors } } = useForm<EnquiryInput>({
     resolver: zodResolver(enquirySchema),
     values: { companyId, hotelId: hotelId ?? "", vehicleId: vehicleId ?? "", packageId: packageId ?? "", departureId: departureId ?? "", name: "", email: "", phone: "", travellers, travelDate: "", message: "", website: "" },
     resetOptions: { keepDirtyValues: true },
   });
+
+  const draftKey = `tck:enquiry:draft:v1:${[companyId, hotelId, vehicleId, packageId, departureId].map(value => encodeURIComponent(value ?? "")).join(":")}`;
+  const rememberRef = useRef(false);
+  const [remember, setRemember] = useState(false);
+  const [draftStatus, setDraftStatus] = useState<"empty" | "saved" | "restored" | "unavailable">("empty");
+  useEffect(() => {
+    if (isSample) return;
+    rememberRef.current = false;
+    try {
+      const enabled = window.localStorage.getItem(DRAFT_PREFERENCE) !== "off";
+      setRemember(enabled);
+      rememberRef.current = enabled;
+      setDraftStatus("empty");
+      if (!enabled) removeDraft(draftKey);
+      else {
+        const raw = window.localStorage.getItem(draftKey);
+        if (raw) {
+          try {
+            const saved = JSON.parse(raw);
+            if (typeof saved.savedAt !== "number" || Date.now() - saved.savedAt > DRAFT_TTL || saved.savedAt > Date.now() || !saved.fields || typeof saved.fields !== "object") removeDraft(draftKey);
+            else {
+              const restored = { ...getValues() };
+              for (const field of draftFields) {
+                const value = saved.fields[field];
+                if (typeof value === "string") restored[field] = value.slice(0, field === "message" ? 4000 : 200);
+              }
+              const count = saved.fields.travellers;
+              if ((typeof count === "number" || typeof count === "string") && String(count).length <= 8) restored.travellers = count;
+              reset(restored);
+              setDraftStatus("restored");
+            }
+          } catch { removeDraft(draftKey); }
+        }
+      }
+    } catch { rememberRef.current = false; setRemember(false); setDraftStatus("unavailable"); }
+    const subscription = watch((_values, event) => {
+      if (!rememberRef.current || !event.name || ![...draftFields, "travellers"].includes(event.name as typeof draftFields[number] | "travellers")) return;
+      setDraftStatus(saveDraft(draftKey, getValues(), travellers));
+    });
+    return () => subscription.unsubscribe();
+  }, [draftKey, isSample, getValues, reset, watch, travellers]);
+
+  function changeRemember(enabled: boolean) {
+    rememberRef.current = enabled;
+    setRemember(enabled);
+    try {
+      if (!enabled) {
+        window.localStorage.setItem(DRAFT_PREFERENCE, "off");
+        for (let i = window.localStorage.length - 1; i >= 0; i--) {
+          const key = window.localStorage.key(i);
+          if (key?.startsWith("tck:enquiry:draft:v1:")) window.localStorage.removeItem(key);
+        }
+        setDraftStatus("empty");
+      } else {
+        window.localStorage.removeItem(DRAFT_PREFERENCE);
+        setDraftStatus(saveDraft(draftKey, getValues(), travellers));
+      }
+    } catch { rememberRef.current = false; setRemember(false); setDraftStatus("unavailable"); }
+  }
+
+  function clearDraft() {
+    reset({ ...getValues(), name: "", email: "", phone: "", travelDate: "", message: "", travellers });
+    removeDraft(draftKey);
+    setDraftStatus("empty");
+  }
 
   const ownWa = whatsapp || null;
   const waTo = ownWa ?? waNumber(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER);
@@ -78,7 +164,11 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
           setServerError(null);
           try {
             const r = await submitEnquiry(v);
-            if (r.ok) setDone(true);
+            if (r.ok) {
+              rememberRef.current = false;
+              removeDraft(draftKey);
+              setDone(true);
+            }
             else setServerError(r.error);
           } catch {
             setServerError("We couldn’t send your enquiry. Please try again.");
@@ -100,6 +190,14 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
       <div className="flex items-center gap-2 rounded-xl border border-brand/15 bg-brand-mint/50 px-3 py-2.5 text-xs font-semibold text-brand-deep">
         <CheckCircle2 className="size-4 shrink-0 text-brand" aria-hidden="true" /> Free enquiry · No payment required
       </div>
+      {!isSample && <div className="space-y-1.5 rounded-xl border border-line bg-[#f8faf8] px-3 py-2.5 text-xs text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label className="flex min-h-8 cursor-pointer items-center gap-2 font-medium text-ink"><input type="checkbox" checked={remember} onChange={event => changeRemember(event.target.checked)} className="size-4 shrink-0 accent-[#0d9482]" /> Remember on this device</label>
+          {(draftStatus === "saved" || draftStatus === "restored") && <button type="button" onClick={clearDraft} className="min-h-8 font-semibold text-brand underline underline-offset-2">Clear draft</button>}
+        </div>
+        <p role="status">{draftStatus === "unavailable" ? "Draft storage is unavailable in this browser." : draftStatus === "restored" ? "Your saved draft has been restored." : draftStatus === "saved" ? "Draft saved on this device." : remember ? "Your draft will be saved here for up to 7 days." : "Draft saving is off."}</p>
+        {remember && <p>Turn off on shared devices. Nothing is sent until you choose to send.</p>}
+      </div>}
       <fieldset className="min-w-0 space-y-3.5">
         <legend className="mb-3 flex w-full items-center gap-2 text-sm font-bold text-ink"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-mint text-xs text-brand">1</span>Your contact details</legend>
         <Field id={id("name")} label="Full name" icon={UserRound} error={errors.name?.message}>
