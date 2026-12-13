@@ -167,7 +167,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
 
       <JumpNav sections={sections} label="Company sections" className="mt-5 hidden bg-[#f6f7f2] lg:block" />
 
-      <div className="wrap grid grid-cols-1 gap-4 pt-5 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-start lg:gap-7 lg:pt-7">
+      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-start lg:gap-7 lg:pt-7">
         <div className="order-4 min-w-0 space-y-4 lg:order-none lg:space-y-6">
           <Section id="about" title={`About ${name}`} className="p-4 sm:p-6">
             {c.description ? <RichText html={await linkedHtml(c.description, { self: `/companies/${c.slug}`, avoid: [c.name], exclude: [c.category ? categoryHref(c.category.slug) : null], max: 3 })} className="text-[15.5px]" /> : (
@@ -213,7 +213,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         </div>
 
         <aside className="contents lg:block">
-          <div className="contents lg:block lg:space-y-4">
+          <div className="contents lg:block lg:min-w-0 lg:space-y-4">
             {showContact && (
               <Card id="contact" className="order-1 scroll-mt-28 p-4 sm:p-5 lg:order-none">
                 <h2 className="mb-4 text-lg font-extrabold">Contact {name}</h2>
@@ -243,7 +243,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 <BadgeCheck className="size-5 shrink-0" /> Claim this listing <ArrowRight className="size-4 shrink-0" />
               </Link>
             )}
-            <Card className="order-3 scroll-mt-28 p-4 sm:p-5 lg:order-none" id="enquire">
+            <Card className="order-3 w-full min-w-0 max-w-full scroll-mt-28 p-4 sm:p-5 lg:order-none" id="enquire">
               <h2 className="text-lg font-extrabold">Send an enquiry</h2>
               <p className="mb-4 mt-1 text-sm text-muted">Ask {name} about a trip, dates or prices.</p>
               <EnquiryForm companyId={c.id} companyName={name} isSample={c.is_sample} whatsapp={whatsappFor(c.whatsapp, c.phone)} />
