@@ -70,7 +70,7 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: bool
         {mode === "password" ? <>
           <PasswordField />
           <button type="submit" formAction={resetAction} formNoValidate disabled={busy} className="block min-h-8 text-sm font-semibold text-brand hover:underline">{resetPending ? "Sending…" : "Forgot password?"}</button>
-        </> : <p className="text-xs leading-relaxed text-muted">We’ll email you a secure, one-time sign-in link. No password needed.</p>}
+        </> : <p className="text-xs leading-relaxed text-muted">We’ll email you a secure, one-time link to sign in or create a traveller account. No password needed.</p>}
         <button type="submit" disabled={busy} className={primary}>
           {busy ? <><Loader2 className="size-4 animate-spin" /> {magicPending ? "Sending link…" : resetPending ? "Sending…" : "Signing in…"}</> : mode === "magic" ? <><Mail className="size-4" /> Send me a magic link</> : <>Sign in <ArrowRight className="size-4" /></>}
         </button>
