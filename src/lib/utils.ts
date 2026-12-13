@@ -76,8 +76,10 @@ export function plural(n: number, one: string, many = one + "s") {
 }
 
 /** Contact link for "get in touch" buttons: the site's email when configured, otherwise the business sign-up page. */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "sales@tourcompaniesinkenya.co.ke";
+
 export function contactHref(subject: string) {
-  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+  const email = CONTACT_EMAIL;
   return email ? `mailto:${email}?subject=${encodeURIComponent(subject)}` : "/for-businesses";
 }
 
