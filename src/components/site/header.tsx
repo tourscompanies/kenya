@@ -6,6 +6,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { HeaderAccount } from "./header-account";
 import { getCategories, getCountyStats } from "@/lib/queries";
 import { MegaMenu } from "./mega-menu";
+import { TRAVEL_STYLES } from "@/lib/constants";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
 
 export const navLinks = [
@@ -20,7 +21,7 @@ export const navLinks = [
 
 export async function Header() {
   const [categories, counties, { data: styleRows }] = await Promise.all([getCategories(), getCountyStats(), createPublicClient().rpc("package_styles")]);
-  const styles = ((styleRows ?? []) as { travel_style: string }[]).map((r) => r.travel_style).filter(Boolean);
+  const styles = [...new Set([...TRAVEL_STYLES, ...((styleRows ?? []) as { travel_style: string }[]).map(r => r.travel_style).filter(Boolean)])];
   return (
     <>
       <div className="hidden bg-brand-deep text-[12px] font-medium text-[#dbe6dc] lg:block">
