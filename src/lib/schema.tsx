@@ -24,7 +24,7 @@ export function organizationLd() {
     name: SITE_NAME,
     alternateName: "Tour Companies Kenya",
     url: `${siteUrl()}/`,
-    logo: { "@type": "ImageObject", url: abs("/brand/logo.png"), width: 754, height: 282 },
+    logo: { "@type": "ImageObject", "@id": `${siteUrl()}/#logo`, url: abs("/brand/logo.webp"), contentUrl: abs("/brand/logo.webp"), width: 754, height: 282, caption: SITE_NAME },
     description: "An independent directory connecting travellers with tour companies, safari operators, travel agencies, hotels and car hire across Kenya.",
     areaServed: { "@type": "Country", name: "Kenya" },
     knowsLanguage: ["en-KE", "sw"],
