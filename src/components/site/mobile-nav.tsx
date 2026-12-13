@@ -43,8 +43,9 @@ export function MobileNav({ categories = [], counties = [] }: Props) {
 
   return (
     <>
-      <button className="grid size-8 shrink-0 place-items-center sm:-ml-2 sm:size-11 rounded-xl text-brand hover:bg-brand-mint xl:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
-        <Menu className="size-6" />
+      <button type="button" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-1 text-[11px] font-bold text-brand transition hover:bg-brand-mint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:-ml-2 sm:gap-1.5 sm:px-2 sm:text-sm xl:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
+        <Menu className="size-5 shrink-0 sm:size-6" aria-hidden="true" />
+        <span>Menu</span>
       </button>
 
       {open && <div className={cn("fixed inset-0 z-[60] xl:hidden", open ? "pointer-events-auto visible" : "pointer-events-none invisible delay-300")} aria-hidden={!open}>
