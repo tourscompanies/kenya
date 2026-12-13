@@ -52,7 +52,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         <div id="message" className="scroll-mt-28 self-start rounded-[24px] bg-white p-6 shadow-[0_24px_60px_-34px_#0b2a1c59] ring-1 ring-[#e6ebe3] md:p-8">
           <h2 className="text-2xl font-extrabold tracking-[-0.01em]">Send us a message</h2>
           <p className="mb-6 mt-1 flex items-center gap-1.5 text-sm text-muted"><Clock className="size-4" /> We read every message and reply by email.</p>
-          <ContactForm topic={sp.topic} />
+          <ContactForm topic={sp.topic} captchaSiteKey={process.env.RECAPTCHA_SITE_KEY?.trim()} />
         </div>
       </section>
     </>
