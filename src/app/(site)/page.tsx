@@ -208,7 +208,7 @@ export default async function HomePage() {
               all 47 counties. Compare options and enquire directly, with no
               booking fees.
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <Link
                 href="/counties"
                 className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white shadow-[0_10px_24px_-10px_#0d9482] transition hover:bg-[#0b7b6c]"
@@ -318,7 +318,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="py-12 md:py-16" id="categories">
+      <section className="section-space" id="categories">
         <div className="wrap">
           <SectionHeading
             eyebrow="Start here"
@@ -349,14 +349,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="bg-white py-12 md:py-16" id="featured">
+      <section className="bg-white section-space" id="featured">
         <div className="wrap space-y-10">
           <FeaturedListings />
           <SponsoredTop scope="overall" where="tour companies in Kenya" />
         </div>
       </section>
 
-      <section className="py-12 md:py-16" id="destinations">
+      <section className="section-space" id="destinations">
         <div className="wrap">
           <SectionHeading
             eyebrow="Where to go"
@@ -368,7 +368,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="pb-12 md:pb-16" id="deals">
+      <section className="pb-8 md:pb-12 lg:pb-16" id="deals">
         <div className="wrap grid gap-4 lg:grid-cols-[1.15fr_2fr]">
           <Link
             href="/packages"
@@ -459,7 +459,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="bg-white py-12 md:py-16" id="experiences">
+      <section className="bg-white section-space" id="experiences">
         <div className="wrap">
           <SectionHeading
             eyebrow="Handpicked across Kenya"
@@ -540,7 +540,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="py-12 md:py-16" id="quote">
+      <section className="section-space" id="quote">
         <div className="wrap">
           <div className="relative grid items-center gap-8 overflow-hidden rounded-[20px] bg-brand p-7 text-white md:p-11 lg:grid-cols-[1.2fr_.8fr]">
             <div>
@@ -596,7 +596,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="pb-12 md:pb-16" id="towns">
+      <section className="pb-8 md:pb-12 lg:pb-16" id="towns">
         <div className="wrap">
           <SectionHeading
             eyebrow="Find local expertise"
@@ -619,7 +619,7 @@ export default async function HomePage() {
       </section>
 
       {posts.length > 0 && (
-        <section className="bg-white py-12 md:py-16" id="blog">
+        <section className="bg-white section-space" id="blog">
           <div className="wrap">
             <SectionHeading
               eyebrow="From the blog"
@@ -654,7 +654,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="py-12 md:py-16" id="guide">
+      <section className="section-space" id="guide">
         <div className="wrap grid gap-4 lg:grid-cols-[.8fr_1.2fr] lg:gap-12">
           <div>
             <span className="eyebrow">Before you book</span>
