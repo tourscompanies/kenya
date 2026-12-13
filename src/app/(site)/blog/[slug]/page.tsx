@@ -39,7 +39,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const url = `${siteUrl()}/blog/${p.slug}`;
   const jsonLd = {
     "@context": "https://schema.org", "@type": "BlogPosting", "@id": `${url}#article`, headline: p.title, description: p.meta_description ?? p.excerpt ?? toPlain(p.content, 160),
-    image: schemaImage(p.cover_url) ?? `${siteUrl()}/opengraph-image.png`, datePublished: p.published_at ?? undefined, dateModified: p.updated_at, inLanguage: "en-KE",
+    image: schemaImage(p.cover_url) ?? `${siteUrl()}/opengraph-image.jpg`, datePublished: p.published_at ?? undefined, dateModified: p.updated_at, inLanguage: "en-KE",
     mainEntityOfPage: { "@type": "WebPage", "@id": url, isPartOf: { "@id": websiteId() } }, url,
     articleSection: p.category ?? undefined, keywords: p.tags?.length ? p.tags.join(", ") : undefined,
     wordCount: toPlain(p.content, 1_000_000).split(/\s+/).filter(Boolean).length,
