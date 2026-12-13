@@ -11,7 +11,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <main id="main">{children}</main>
       <Footer />
       {/* Room for the phone bottom menu so it never covers the end of the page */}
-      <div className="h-24 bg-[#06493f] lg:hidden" aria-hidden />
+      <div className="h-[calc(96px+env(safe-area-inset-bottom))] bg-[#06493f] lg:hidden" aria-hidden />
       <BottomNav />
     </>
   );
