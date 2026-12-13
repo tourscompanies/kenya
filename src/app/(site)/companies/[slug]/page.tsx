@@ -80,6 +80,9 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   ]);
   const assignedCategories = selectedIds.flatMap((id) => (categoryRows ?? []).filter((cat) => cat.id === id));
   const customBadges = own.get(c.id)?.custom ?? [];
+  // Keep the main profile badge row compact; staff-configured sort order determines priority.
+  const primaryBadges = customBadges.slice(0, 3);
+  const remainingBadges = customBadges.slice(3);
   const planLevel = own.get(c.id)?.plan ?? 0;
   const verified = !!c.verified_until && new Date(c.verified_until) > new Date();
   const packages = (pk ?? []) as PackageResult[];
@@ -115,7 +118,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const waMessage = `Hello ${name}, I found you on Tour Companies in Kenya (${siteUrl()}/companies/${c.slug}). `;
   const hasHours = !!c.opening_hours && Object.values(c.opening_hours).some(Boolean);
   const showContact = !c.is_sample;
-  const hasExtraDetails = assignedCategories.length > 1 || customBadges.length > 0 || c.licence_verified || c.licence_number;
+  const hasExtraDetails = assignedCategories.some(cat => cat.slug !== c.category?.slug) || remainingBadges.length > 0 || c.licence_verified || c.licence_number;
 
   return (
     <div className="bg-[#f6f7f2] pb-20 lg:pb-12">
@@ -144,6 +147,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 {c.category && <Link href={categoryHref(c.category.slug)} className="rounded-full bg-brand-mint px-2.5 py-1 text-[11px] font-bold text-brand-deep hover:text-brand">{c.category.name}</Link>}
                 {planLevel >= 1 && <PlanBadge level={planLevel} />}
+                {primaryBadges.map(b => <CustomBadge key={b.slug} b={b} size="md" className="max-w-full whitespace-normal break-words" />)}
                 {c.is_sample && <Badge variant="sample">Sample listing</Badge>}
               </div>
               {c.tagline && <p className="mt-2 text-sm leading-relaxed text-muted sm:text-[15px]">{c.tagline}</p>}
@@ -157,7 +161,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             <summary className="cursor-pointer text-xs font-semibold text-brand">More business details</summary>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {assignedCategories.filter(cat => cat.slug !== c.category?.slug).map(cat => <Link key={cat.id} href={categoryHref(cat.slug)} className="rounded-full bg-brand-mint px-3 py-1 text-xs font-bold text-brand">{cat.name}</Link>)}
-              {customBadges.map(b => <CustomBadge key={b.slug} b={b} size="md" />)}
+              {remainingBadges.map(b => <CustomBadge key={b.slug} b={b} size="md" />)}
               {c.licence_verified && <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f3fd] px-3 py-1 text-xs font-bold text-[#1677c4]"><BadgeCheck className="size-3.5" /> Licence checked</span>}
               {c.licence_number && <span className="text-xs text-muted">Licence no. {c.licence_number}</span>}
             </div>
