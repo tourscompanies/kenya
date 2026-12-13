@@ -14,7 +14,7 @@ const TABS = [
   { id: "cars", label: "Car hire", icon: CarFront, path: "/car-hire", tone: "bg-[#ece9fb] text-[#5b45c9]" },
 ] as const;
 
-const field = "flex h-[52px] items-center gap-2.5 rounded-xl border border-[#e3e7e1] bg-white px-3.5 focus-within:border-brand";
+const field = "flex min-w-0 h-[52px] items-center gap-2.5 rounded-xl border border-[#e3e7e1] bg-white px-3.5 focus-within:border-brand";
 const ctrl = "w-full min-w-0 border-0 bg-transparent text-sm font-semibold text-ink outline-none";
 const lbl = "block text-[11px] font-semibold text-muted";
 
@@ -65,10 +65,10 @@ export function HeroSearch({ counties, categories }: { counties: County[]; categ
   }
 
   return (
-    <form onSubmit={submit} role="search" className="rounded-[24px] bg-white p-3 shadow-[0_24px_60px_-24px_#0b2a1c55] ring-1 ring-[#e9ece6] md:px-5 md:py-4">
-      <div className="mb-3 flex min-w-0 items-center gap-1 border-b border-[#eef0ec] pb-1">
+    <form onSubmit={submit} role="search" className="rounded-[24px] bg-white p-3.5 shadow-[0_24px_60px_-24px_#0b2a1c55] ring-1 ring-[#e9ece6] md:px-5 md:py-4">
+      <div className="mb-3 flex min-w-0 items-center gap-2 border-b border-[#eef0ec] pb-2">
         <button type="button" aria-label="Previous categories" disabled={!edges.left} onClick={() => move(-1)} className={arrow}><ChevronLeft className="size-5" /></button>
-        <div ref={rail} role="group" aria-label="What to search" className="flex min-w-0 flex-1 gap-1 overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div ref={rail} role="group" aria-label="What to search" className="flex min-w-0 flex-1 gap-2 overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map((x) => {
             const category = "category" in x ? x.category : "";
             const id = category || x.id;
