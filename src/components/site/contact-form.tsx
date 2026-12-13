@@ -1,5 +1,6 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import Script from "next/script";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Send } from "@/lib/icons";
 import { sendContactMessage, type ContactState } from "@/app/actions/contact";
@@ -7,8 +8,39 @@ import { CONTACT_TOPICS } from "@/lib/contact-topics";
 
 const field = "h-12 w-full rounded-xl border border-line bg-[#f8faf9] px-4 text-[15px] outline-none transition placeholder:text-[#9aa79e] focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/10";
 
-export function ContactForm({ topic, name, email }: { topic?: string; name?: string; email?: string }) {
+type CaptchaApi = {
+  render: (element: HTMLElement, options: { sitekey: string; size: "compact" | "normal"; callback: (token: string) => void; "expired-callback": () => void; "error-callback": () => void }) => number;
+  reset: (id: number) => void;
+};
+function captchaApi() {
+  return (window as Window & { grecaptcha?: CaptchaApi }).grecaptcha;
+}
+
+export function ContactForm({ topic, name, email, captchaSiteKey }: { topic?: string; name?: string; email?: string; captchaSiteKey?: string }) {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendContactMessage, undefined);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReady, setCaptchaReady] = useState(false);
+  const [captchaError, setCaptchaError] = useState(false);
+  const captchaHost = useRef<HTMLDivElement>(null);
+  const captchaId = useRef<number | null>(null);
+  useEffect(() => {
+    if (!captchaSiteKey || !captchaReady || !captchaHost.current || captchaId.current !== null) return;
+    const api = captchaApi();
+    if (!api?.render) { setCaptchaError(true); return; }
+    try {
+      captchaId.current = api.render(captchaHost.current, {
+        sitekey: captchaSiteKey, size: "compact",
+        callback: token => { setCaptchaToken(token); setCaptchaError(false); },
+        "expired-callback": () => setCaptchaToken(""),
+        "error-callback": () => { setCaptchaToken(""); setCaptchaError(true); },
+      });
+    } catch { setCaptchaError(true); }
+  }, [captchaSiteKey, captchaReady]);
+  useEffect(() => {
+    if (!state || state.ok || !captchaSiteKey) return;
+    setCaptchaToken("");
+    if (captchaId.current !== null) captchaApi()?.reset(captchaId.current);
+  }, [state, captchaSiteKey]);
   if (state?.ok)
     return (
       <div className="py-8 text-center" role="status">
@@ -54,7 +86,15 @@ export function ContactForm({ topic, name, email }: { topic?: string; name?: str
         <textarea name="message" required minLength={10} maxLength={5000} rows={6} defaultValue={f.message ?? ""} placeholder="How can we help?" className={field + " h-auto min-h-[150px] py-3 leading-relaxed"} />
       </label>
       <p className="text-xs text-muted">Please don’t include passwords, card details or identity documents. By sending, you agree we may use your details to reply, as described in our <Link href="/privacy-policy" className="font-semibold text-brand hover:underline">Privacy Policy</Link>.</p>
-      <button disabled={pending} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#0b7b6c,#0d9482)] text-[15px] font-bold text-white shadow-[0_12px_24px_-12px_#0d9482] transition hover:shadow-[0_14px_28px_-12px_#0d9482] disabled:opacity-70 sm:w-auto sm:px-8">
+      {captchaSiteKey && (
+        <div className="min-w-0 space-y-2">
+          <Script src="https://www.google.com/recaptcha/api.js?render=explicit" strategy="afterInteractive" onReady={() => setCaptchaReady(true)} onError={() => setCaptchaError(true)} />
+          <div ref={captchaHost} className="min-h-[144px] w-full" />
+          <input type="hidden" name="recaptchaToken" value={captchaToken} />
+          {captchaError && <p role="alert" className="text-xs text-accent-dark">Verification could not load. Refresh the page or contact us by email.</p>}
+        </div>
+      )}
+      <button disabled={pending || (!!captchaSiteKey && !captchaToken)} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#0b7b6c,#0d9482)] text-[15px] font-bold text-white shadow-[0_12px_24px_-12px_#0d9482] transition hover:shadow-[0_14px_28px_-12px_#0d9482] disabled:opacity-70 sm:w-auto sm:px-8">
         {pending ? <><Loader2 className="size-4 animate-spin" /> Sending…</> : <><Send className="size-4" /> Send message</>}
       </button>
     </form>
