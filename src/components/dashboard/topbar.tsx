@@ -97,7 +97,7 @@ export function Topbar({ name, email, roleLabel, dashboards, searchAction, onMen
         <Logo size="header" className="lg:hidden" />
         {searchAction ? (
           <form
-            className="hidden min-w-0 flex-1 items-center gap-2 sm:flex"
+            className="flex min-w-0 flex-1 items-center gap-2"
             role="search"
             onSubmit={(e) => {
               e.preventDefault();
@@ -105,16 +105,15 @@ export function Topbar({ name, email, roleLabel, dashboards, searchAction, onMen
               router.push(`${searchAction}?q=${encodeURIComponent(String(q ?? ""))}`);
             }}
           >
-            <label className="flex h-11 w-full max-w-md items-center gap-2.5 rounded-xl bg-[#f3f5f1] px-3.5 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-[#0d9482]/40">
+            <label className="flex h-11 min-w-0 w-full max-w-md items-center gap-2.5 rounded-xl bg-[#f3f5f1] px-3.5 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-[#0d9482]/40">
               <Search className="size-[18px] text-[#8a978e]" />
-              <input name="q" placeholder="Search companies, listings, people…" aria-label="Search" className="w-full bg-transparent text-sm outline-none placeholder:text-[#9aa79e]" />
+              <input name="q" placeholder="Search companies, listings, people…" aria-label="Search" className="min-w-0 w-full bg-transparent text-sm outline-none placeholder:text-[#9aa79e]" />
               <kbd className="hidden rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#9aa79e] ring-1 ring-[#e7ece5] md:block">Enter</kbd>
             </label>
           </form>
         ) : (
           <span className="flex-1" />
         )}
-        <span className="flex-1 sm:hidden" />
         <NotificationsBell />
         <AccountMenu name={name} email={email} roleLabel={roleLabel} dashboards={dashboards} />
       </div>
