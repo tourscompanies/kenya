@@ -21,7 +21,7 @@ import type { Hotel } from "@/lib/types";
 import { capacityFrom, formatKes, niceName, siteUrl, canonicalAlt } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
-import { linkedHtml } from "@/lib/linking";
+import { linkedHtml, loadLinkTargets } from "@/lib/linking";
 import { schemaImage } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
@@ -49,6 +49,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function HotelPage({ params }: { params: Promise<{ slug: string }> }) {
   const h = await getHotel((await params).slug);
   if (!h || !h.company) notFound();
+  if (h.description || h.summary) void loadLinkTargets(); // Overlap link lookup with related content.
   const supabase = await createClient();
   const name = niceName(h.name);
   const county = h.location?.county;
