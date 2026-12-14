@@ -1,3 +1,4 @@
+import Form from "next/form";
 import { createClient } from "@/lib/supabase/server";
 import { requirePerm } from "@/lib/viewer";
 import { PageTitle } from "@/components/dashboard/shell";
@@ -28,11 +29,11 @@ export default async function ListingOrderPage({ searchParams }: { searchParams:
   const ids = ((saved.data?.company_ids ?? autoIds) as string[]).filter((id) => available.has(id));
   return <>
     <PageTitle title="Arrange listings" text="Drag companies to change their public display position. Each homepage, category and county board has its own order." />
-    <form className="mb-4 flex flex-wrap items-end gap-3 rounded-xl bg-white p-4">
+    <Form action="/admin/listing-order" prefetch={false} className="mb-4 flex flex-wrap items-end gap-3 rounded-xl bg-white p-4">
       <label className="grid gap-1 text-sm font-semibold">Section<select name="kind" defaultValue={kind} className="h-10 rounded-lg border border-line px-3"><option value="featured">Featured companies</option><option value="top100">Top 100 (editorial)</option></select></label>
       <label className="grid gap-1 text-sm font-semibold">Board<select name="board" defaultValue={board} className="h-10 max-w-full rounded-lg border border-line px-3">{boards.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}</select></label>
       <button className="h-10 rounded-lg bg-brand px-4 text-sm font-bold text-white">Open board</button>
-    </form>
+    </Form>
     {saved.error || candidates.error || automatic.error ? <p role="alert" className="rounded-xl bg-white p-4 text-sm text-accent">Unable to load the board. Reload before making changes.</p> :
       <OrderEditor key={kind + ":" + board} kind={kind} board={board} candidates={all} initialIds={ids} automaticIds={autoIds} hasSaved={!!saved.data} />}
   </>;

@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
@@ -34,10 +35,10 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
       <PageTitle title={role === "customer" && !canAll ? "Customers" : "Users"} text="Accounts registered on the site. Only a super administrator can change account types or staff roles." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {tabs.map(([val, l]) => <Link key={val} href={val ? `?role=${val}` : "?"} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", (role ?? "") === val ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>)}
-        <form className="ml-auto flex gap-2">
+        <Form action="/admin/users" prefetch={false} className="ml-auto flex gap-2">
           {role && <input type="hidden" name="role" value={role} />}
           <input name="q" defaultValue={sp.q} placeholder="Name, email or phone" className="h-9 rounded-lg border border-line bg-white px-3 text-sm" aria-label="Search users" />
-        </form>
+        </Form>
       </div>
       <Bulk run={bulkUserRole} ops={canStaff ? [{ op: "role", label: "Set account type", options: [["customer", "Customer"], ["company", "Company owner"]], confirm: "Change {n} accounts? Staff accounts and your own are skipped." }] : []}>
       <Panel>

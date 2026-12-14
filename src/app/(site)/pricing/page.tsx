@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Sparkles } from "@/lib/icons";
 import { PricingPlans } from "./plans";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   alternates: canonicalAlt("/pricing"),
 };
 
-export default async function Pricing() {
+async function AccountPlans() {
   const v = await getViewer();
   let current = "Free";
   if (v?.company) {
@@ -23,6 +24,10 @@ export default async function Pricing() {
     const { data } = await supabase.rpc("plan_level", { cid: v.company.id });
     current = PLAN_LEVEL_NAMES[Number(data ?? 0)] ?? "Free";
   }
+  return <PricingPlans signedIn={!!v} hasCompany={!!v?.company} current={v?.company ? current : null} />;
+}
+
+export default function Pricing() {
   return (
     <div className="bg-paper">
       <section className="relative isolate overflow-hidden bg-brand-deep text-white">
@@ -43,7 +48,9 @@ export default async function Pricing() {
         <h2 className="mt-2 text-[clamp(27px,3.5vw,40px)] font-extrabold text-brand-deep">A plan for every ambition</h2>
         <p className="mx-auto mt-3 max-w-2xl text-sm text-muted">Start with a free business listing, or invest in wider visibility and dedicated marketing support.</p>
       </div>
-      <PricingPlans signedIn={!!v} hasCompany={!!v?.company} current={v?.company ? current : null} />
+      <Suspense fallback={<div className="wrap min-h-96 text-center text-muted" role="status">Loading membership options…</div>}>
+        <AccountPlans />
+      </Suspense>
       <section className="border-y border-line bg-white section-space">
         <div className="wrap">
           <p className="text-center text-[11px] font-extrabold uppercase tracking-[0.18em] text-accent-dark">Build confidence & visibility</p>

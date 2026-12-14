@@ -4,16 +4,17 @@ import { BookOpen, Building2, Clock, Mail, MessageCircle } from "@/lib/icons";
 import { createPublicClient } from "@/lib/supabase/public";
 import { PageHero } from "@/components/site/page-hero";
 import { RichText } from "@/components/editor/rich-text";
+import { Suspense, cache } from "react";
 import { ContactForm } from "@/components/site/contact-form";
 import { JsonLd, webPageLd } from "@/lib/schema";
 import { CONTACT_EMAIL, siteUrl, waLink, canonicalAlt } from "@/lib/utils";
 
 export const revalidate = 120;
 
-async function load() {
+const load = cache(async () => {
   const { data } = await createPublicClient().from("pages").select("title, excerpt, content, meta_title, meta_description, cover_url").eq("slug", "contact-us").eq("status", "published").maybeSingle();
   return data as { title: string; excerpt: string | null; content: string; meta_title: string | null; meta_description: string | null; cover_url: string | null } | null;
-}
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = await load();
@@ -24,9 +25,17 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+type ContactProps = { searchParams: Promise<{ topic?: string }> };
+
+// Resolve the topic and runtime site key together, independently of the public content.
+async function MessageForm({ searchParams }: ContactProps) {
+  const { topic } = await searchParams;
+  return <ContactForm topic={topic} captchaSiteKey={process.env.RECAPTCHA_SITE_KEY?.trim()} />;
+}
+
 /** Contact page: the text is edited in Admin › Pages ("contact-us"); the form below saves to Admin › Messages. */
-export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
-  const [p, sp] = await Promise.all([load(), searchParams]);
+export default async function ContactPage({ searchParams }: ContactProps) {
+  const p = await load();
   const email = CONTACT_EMAIL;
   const wa = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ? waLink(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, "Hello Tour Companies in Kenya") : null;
   const card = "flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-line";
@@ -52,7 +61,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         <div id="message" className="scroll-mt-28 self-start rounded-[24px] bg-white p-6 shadow-[0_24px_60px_-34px_#0b2a1c59] ring-1 ring-[#e6ebe3] md:p-8">
           <h2 className="text-2xl font-extrabold tracking-[-0.01em]">Send us a message</h2>
           <p className="mb-6 mt-1 flex items-center gap-1.5 text-sm text-muted"><Clock className="size-4" /> We read every message and reply by email.</p>
-          <ContactForm topic={sp.topic} captchaSiteKey={process.env.RECAPTCHA_SITE_KEY?.trim()} />
+          <Suspense fallback={<div className="min-h-96" role="status">Loading message form…</div>}>
+            <MessageForm searchParams={searchParams} />
+          </Suspense>
         </div>
       </section>
     </>
