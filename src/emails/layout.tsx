@@ -1,5 +1,6 @@
-import { Body, Button, Column, Container, Font, Head, Heading, Hr, Html, Img, Link, Preview, Row, Section, Text } from "react-email";
+import { Body, Button, Column, Container, Head, Heading, Hr, Html, Img, Link, Preview, Row, Section, Text } from "react-email";
 import type { CSSProperties, ReactNode } from "react";
+import { EMAIL_SITE_URL } from "@/lib/email-origin";
 
 /** Brand kit for every email. Inline styles only: email clients ignore most stylesheets. */
 export const brand = {
@@ -16,10 +17,10 @@ export const brand = {
   gold: "#F4B400",
 };
 
-const font = "Poppins, 'Segoe UI', Helvetica, Arial, sans-serif";
+const font = "'Segoe UI', Helvetica, Arial, sans-serif";
 
 export function siteBase() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://www.tourcompaniesinkenya.co.ke").replace(/\/$/, "");
+  return EMAIL_SITE_URL;
 }
 
 type LayoutProps = {
@@ -40,8 +41,6 @@ export function EmailLayout({ preview, eyebrow, heading, tone = "teal", children
   return (
     <Html lang="en">
       <Head>
-        <Font fontFamily="Poppins" fallbackFontFamily={["Helvetica", "Arial"] as never} webFont={{ url: "https://fonts.gstatic.com/s/poppins/v22/pxiEyp8kv8JHgFVrJJfecg.woff2", format: "woff2" }} fontWeight={400} fontStyle="normal" />
-        <Font fontFamily="Poppins" fallbackFontFamily={["Helvetica", "Arial"] as never} webFont={{ url: "https://fonts.gstatic.com/s/poppins/v22/pxiByp8kv8JHgFVrLCz7Z1xlFQ.woff2", format: "woff2" }} fontWeight={700} fontStyle="normal" />
         <meta name="color-scheme" content="light" />
         <meta name="supported-color-schemes" content="light" />
       </Head>

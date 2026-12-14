@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { AuthEmail, authSubject, SecurityNotice, securityNoticeSubject, type AuthKind } from "@/emails/templates";
 import { sendMail } from "@/lib/email";
 import { isOwnOrigin } from "@/lib/site-origin";
-import { siteUrl as fallbackSite } from "@/lib/utils";
+import { EMAIL_SITE_URL } from "@/lib/email-origin";
 
 /**
  * Supabase "Send Email" auth hook: Supabase calls this instead of sending its own plain emails, and we send
@@ -25,22 +25,19 @@ const LINK_TYPES = new Set(["signup", "invite", "magiclink", "recovery", "email_
 /**
  * The button link. It goes straight to our own /auth/callback with the one-time token hash, which the callback
  * checks with Supabase (verifyOtp). Unlike Supabase's default PKCE link, this works whichever browser or device
- * opens the email. The domain and the "next" page come from the redirect address the site asked for.
+ * opens the email. Email links always use the branded origin; only a safe "next" path comes from the redirect address.
  */
-function verifyLink(tokenHash: string, type: string, redirectTo: string, siteUrl: string) {
-  let origin = siteUrl.replace(/\/$/, "");
+function verifyLink(tokenHash: string, type: string, redirectTo: string) {
   let next = type === "recovery" ? "/dashboard/account" : "/dashboard";
   try {
     const r = new URL(redirectTo);
-    if (isOwnOrigin(r.origin)) origin = r.origin;
-    const n = r.searchParams.get("next");
-    if (n && n.startsWith("/") && !n.startsWith("//")) next = n;
+    const n = isOwnOrigin(r.origin) ? r.searchParams.get("next") : null;
+    if (n && n.startsWith("/") && !n.startsWith("//") && !n.includes("\\") && !/[\u0000-\u001f\u007f]/.test(n)) next = n;
   } catch {
     // keep the defaults
   }
-  if (!isOwnOrigin(origin)) origin = fallbackSite();
   const q = new URLSearchParams({ token_hash: tokenHash, type, next });
-  return `${origin}/auth/callback?${q}`;
+  return `${EMAIL_SITE_URL}/auth/callback?${q}`;
 }
 
 export async function POST(request: NextRequest) {
@@ -65,15 +62,15 @@ export async function POST(request: NextRequest) {
     // and token_hash to the NEW one (Supabase keeps the old names for backward compatibility).
     const newAddress = user.new_email || user.email;
     if (d.token_hash && d.token_hash_new) {
-      sends.push(mail(user.email, "email_change_current", name, verifyLink(d.token_hash_new, type, redirectTo, d.site_url)));
-      sends.push(mail(newAddress, "email_change", name, verifyLink(d.token_hash, type, redirectTo, d.site_url)));
+      sends.push(mail(user.email, "email_change_current", name, verifyLink(d.token_hash_new, type, redirectTo)));
+      sends.push(mail(newAddress, "email_change", name, verifyLink(d.token_hash, type, redirectTo)));
     } else {
-      sends.push(mail(newAddress, "email_change", name, verifyLink(d.token_hash || d.token_hash_new, type, redirectTo, d.site_url)));
+      sends.push(mail(newAddress, "email_change", name, verifyLink(d.token_hash || d.token_hash_new, type, redirectTo)));
     }
   } else if (type === "reauthentication") {
     sends.push(sendMail({ to: user.email, subject: authSubject("reauthentication"), react: createElement(AuthEmail, { kind: "reauthentication", name, url: "", code: d.token }), tag: "auth_reauthentication" }));
   } else if (LINK_TYPES.has(type)) {
-    sends.push(mail(user.email, type as AuthKind, name, verifyLink(d.token_hash, type, redirectTo, d.site_url)));
+    sends.push(mail(user.email, type as AuthKind, name, verifyLink(d.token_hash, type, redirectTo)));
   } else if (type.endsWith("_notification")) {
     sends.push(sendMail({ to: user.email, subject: securityNoticeSubject(type), react: createElement(SecurityNotice, { type, name }), tag: "auth_notice" }));
   } else {

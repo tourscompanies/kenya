@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { ReactElement } from "react";
 import { Resend } from "resend";
 import { render } from "react-email";
-import { siteUrl } from "@/lib/utils";
+import { EMAIL_SITE_URL, emailSiteLink } from "@/lib/email-origin";
 import {
   BidConfirmedEmail, CompanyStatusEmail, ContactReceipt, ContactToStaff, EnquiryReceipt, EnquiryToCompany, NewsletterWelcome, PlanActivatedEmail, VerificationEmail,
   type EnquiryData,
@@ -132,7 +132,7 @@ export async function sendBidConfirmed(owner: Owner, b: { id: string; companyNam
   return sendMail({
     to: owner.email,
     subject: `Your Top 100 rank on the ${b.board} is confirmed`,
-    react: <BidConfirmedEmail name={owner.full_name} companyName={b.companyName} board={b.board} amount={b.amount} boardUrl={b.boardUrl} />,
+    react: <BidConfirmedEmail name={owner.full_name} companyName={b.companyName} board={b.board} amount={b.amount} boardUrl={emailSiteLink(b.boardUrl)} />,
     tag: "bid_confirmed",
     idempotencyKey: `bid/${b.id}`,
   });
@@ -156,12 +156,12 @@ export function checkUnsubscribeToken(email: string, token: string) {
 }
 
 export function unsubscribeUrl(email: string) {
-  return `${siteUrl()}/newsletter/unsubscribe?e=${encodeURIComponent(email)}&t=${unsubscribeToken(email)}`;
+  return `${EMAIL_SITE_URL}/newsletter/unsubscribe?e=${encodeURIComponent(email)}&t=${unsubscribeToken(email)}`;
 }
 
 export async function sendNewsletterWelcome(email: string) {
   const url = unsubscribeUrl(email);
-  const oneClick = `${siteUrl()}/api/newsletter/unsubscribe?e=${encodeURIComponent(email)}&t=${unsubscribeToken(email)}`;
+  const oneClick = `${EMAIL_SITE_URL}/api/newsletter/unsubscribe?e=${encodeURIComponent(email)}&t=${unsubscribeToken(email)}`;
   return sendMail({
     to: email,
     subject: "Karibu! You’re on the Tour Companies in Kenya list",
