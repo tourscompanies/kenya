@@ -159,14 +159,14 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
   ];
 
   return (
-    <nav className="hidden items-center gap-1 whitespace-nowrap text-[13px] font-semibold xl:flex" aria-label="Main navigation" onMouseLeave={leave}>
+    <nav className="hidden items-center gap-1 whitespace-nowrap text-[13px] font-semibold xl:flex xl:flex-1 xl:justify-between 2xl:gap-2" aria-label="Main navigation" onMouseLeave={leave}>
       {menus.map((m) => (
         <div key={m.id} onMouseEnter={() => enter(m.id)}>
           <button
             type="button"
             aria-expanded={open === m.id}
             onClick={() => setOpen(open === m.id ? null : m.id)}
-            className={cn("group flex items-center gap-1 rounded-lg px-1.5 py-2 2xl:px-2.5 transition hover:text-accent", open === m.id && "text-accent")}
+            className={cn("group flex items-center gap-1 rounded-lg px-1.5 py-2 2xl:px-2 transition hover:text-accent", open === m.id && "text-accent")}
           >
             <MenuIcon icon={MENU_ICONS[m.id]} size={17} className={cn("shrink-0 text-brand transition", open === m.id && "text-accent")} />
             {m.label}
@@ -187,7 +187,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
       <Link
         href="/top-100-companies"
         className={cn(
-          "top100-btn group relative ml-1 flex items-center gap-1.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] py-2 pl-2.5 pr-3 text-[13px] font-extrabold text-[#3d2600] shadow-[0_6px_18px_-6px_#e0a100] ring-2 ring-[#ffe9a8] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-6px_#e0a100]",
+          "top100-btn group relative ml-1 flex shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] py-2 pl-2.5 pr-3 text-[13px] font-extrabold text-[#3d2600] shadow-[0_6px_18px_-6px_#e0a100] ring-2 ring-[#ffe9a8] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-6px_#e0a100]",
           path.startsWith("/top-100-companies") && "ring-[#14231a]",
         )}
       >
