@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { Pagination } from "@/components/dashboard/pagination";
@@ -43,12 +44,12 @@ export default async function AdminEnquiries({ searchParams }: { searchParams: P
         {tab("status", undefined, "All")}{tab("status", "new", "New")}{tab("status", "replied", "Replied")}{tab("status", "closed", "Closed")}
         <span className="mx-2 w-px bg-line" />
         {tab("kind", undefined, "Any type")}{tab("kind", "enquiry", "Enquiries")}{tab("kind", "booking", "Booking requests")}
-        <form className="ml-auto flex gap-2" action="/admin/enquiries">
+        <Form className="ml-auto flex gap-2" action="/admin/enquiries">
           {sp.status && <input type="hidden" name="status" value={sp.status} />}
           {sp.kind && <input type="hidden" name="kind" value={sp.kind} />}
           <input name="q" defaultValue={sp.q ?? ""} placeholder="Search name, email or phone" aria-label="Search enquiries" className="h-9 w-60 rounded-lg border border-line bg-white px-3 text-sm" />
           <Button size="sm" variant="outline" className="h-9">Search</Button>
-        </form>
+        </Form>
       </div>
       <Bulk table="enquiries" ops={canManage ? [
         { op: "set:status", label: "Set status", options: [["new", "New"], ["replied", "Replied"], ["closed", "Closed"]] },
