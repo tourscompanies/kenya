@@ -1,3 +1,4 @@
+import Form from "next/form";
 import { Suspense } from "react";
 import Image from "next/image";
 import { isPrebuiltImage } from "@/lib/image-delivery";
@@ -53,7 +54,7 @@ function greeting() {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
-const STATUS = { new: { label: "Sent, waiting for reply", cls: "bg-[#fff4d9] text-[#8a5a00]", step: 1 }, replied: { label: "Company replied", cls: "bg-[#e3f4f1] text-[#0d9482]", step: 2 }, closed: { label: "Closed", cls: "bg-[#f1f3f0] text-[#7b887f]", step: 3 } } as const;
+const STATUS = { new: { label: "Sent, waiting for reply", cls: "bg-[#fff4d9] text-[#8a5a00]", step: 1 }, replied: { label: "Company replied", cls: "bg-[#e3f4f1] text-[#0d9482]", step: 2 }, closed: { label: "Closed", cls: "bg-[#f1f3f0] text-[#54665d]", step: 3 } } as const;
 
 export default async function CustomerHome() {
   // The user id is read from the sign-in token (no database trip), so every query below starts at once,
@@ -99,48 +100,33 @@ export default async function CustomerHome() {
   }));
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-5 [overflow-wrap:anywhere]">
       {/* Hero */}
-      <section className="relative isolate overflow-hidden rounded-[32px] bg-[#064b43] text-white shadow-[0_30px_60px_-36px_#064b43]">
+      <section className="relative isolate overflow-hidden rounded-3xl bg-[#064b43] text-white shadow-[0_12px_28px_-20px_#064b43]">
+        {!hero && <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[url('/hero/hero-safari-1024.avif')] bg-cover bg-center" />}
         {hero && <Image src={hero.image} unoptimized={isPrebuiltImage(hero.image)} alt={`${hero.name} County`} fill priority sizes="(max-width:1024px) 100vw, 1150px" className="-z-20 object-cover" />}
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,#04302af2_0%,#064b43cc_40%,#064b4340_75%,#064b4310_100%)]" />
-        <div className="grid grid-cols-1 gap-6 p-5 sm:p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#043e36]/95 via-[#043e36]/70 to-[#043e36]/30 md:to-transparent" />
+        <div className="grid grid-cols-1 gap-4 p-4 sm:p-7 xl:p-9 md:grid-cols-[minmax(0,1fr)_minmax(180px,30%)]">
           <div className="min-w-0 max-w-xl">
-            <p className="text-sm font-semibold text-[#b9ece3]">{greeting()}, {first} 👋</p>
+            <p className="text-sm font-semibold text-[#b9ece3]">{greeting()}, {first}</p>
             <h1 className="mt-1 text-[clamp(30px,4vw,48px)] font-extrabold leading-[1.05] tracking-[-0.03em]">Where to next?</h1>
-            <p className="mt-2 text-white/80">Compare tours, stays and car hire from Kenyan businesses, and enquire for free.</p>
-            <form action="/companies" className="mt-6 flex w-full max-w-lg items-center gap-2 rounded-2xl bg-white p-1.5 shadow-[0_16px_32px_-16px_#000]">
+            <p className="mt-2 text-sm text-white/90">Find a tour, a place to stay or a car for your trip.</p>
+            <Form action="/companies" className="mt-4 flex w-full max-w-lg items-center gap-2 rounded-2xl bg-white p-1.5 shadow-[0_16px_32px_-16px_#000]">
               <Search className="ml-2.5 size-5 shrink-0 text-[#8a978e]" />
-              <input name="q" placeholder="Maasai Mara, Diani, a company…" aria-label="Search" className="min-w-0 flex-1 bg-transparent px-1 text-sm text-[#14231a] outline-none placeholder:text-[#9aa79e]" />
+              <input name="q" placeholder="Search…" aria-label="Search" className="min-w-0 flex-1 bg-transparent px-1 text-base text-[#14231a] outline-none placeholder:text-[#9aa79e]" />
               <button className="h-11 shrink-0 rounded-xl bg-[#EF4300] px-4 text-sm font-bold text-white transition hover:bg-[#d23b00] sm:px-5">Search</button>
-            </form>
-            <div className="mt-4 flex flex-wrap gap-2">
+            </Form>
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               {([["/packages", "Tours", Compass], ["/hotels", "Hotels", BedDouble], ["/car-hire", "Car hire", CarFront], [categoryHref("air-charter"), "Flights", Plane]] as const).map(([h, l, Icon]) => (
-                <Link key={h} href={h} className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold ring-1 ring-white/25 backdrop-blur transition hover:bg-white hover:text-[#0d9482]">
+                <Link key={h} href={h} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#083c35]/65 px-3 py-2 text-xs font-semibold ring-1 ring-white/25 backdrop-blur transition hover:bg-white hover:text-[#0d9482]">
                   <Icon className="size-4" /> {l}
                 </Link>
               ))}
             </div>
           </div>
-          <div className="flex min-w-0 flex-col items-stretch justify-between gap-4 lg:w-[460px] lg:items-end">
+          <div className="flex min-w-0 flex-col items-stretch justify-between gap-4 md:items-end empty:hidden">
             {/* Weather comes from an outside service: the page shows straight away and this pops in when ready */}
             <Suspense fallback={null}><WeatherChip town={hero?.capital ?? "Nairobi"} /></Suspense>
-            <div className="grid w-full grid-cols-2 gap-2.5 sm:gap-3">
-              <HeroRotator
-                label="Featured"
-                icon={<Sparkles className="size-3.5" />}
-                items={featured.map((f) => ({ key: f.id, href: `/companies/${f.slug}`, title: f.name, sub: f.tagline ?? f.category, meta: [f.category, f.location].filter(Boolean).join(" · "), image: f.cover_url, logo: f.logo_url, tag: PLAN_LEVEL_NAMES[Math.min(3, f.plan_level)] }))}
-                empty={{ title: "Get featured here", text: "Gold, Platinum and Lifetime businesses rotate in this spot.", href: "/pricing", cta: "See plans" }}
-              />
-              <HeroRotator
-                label="Top 100 bids"
-                accent="gold"
-                interval={6000}
-                icon={<Trophy className="size-3.5" />}
-                items={leaders.map((r) => ({ key: r.company_id, href: `/companies/${r.slug}`, title: r.name, sub: r.tagline ?? r.category, meta: `${formatKes(r.amount)} bid · overall board`, logo: r.logo_url, tag: `#${r.place} overall` }))}
-                empty={{ title: "#1 is free to take", text: "Bid to appear here and at the top of the listings.", href: "/top-100-companies#claim", cta: "Claim #1" }}
-              />
-            </div>
             {hero && (
               <Link href={`/counties/${hero.slug}`} className="group rounded-2xl bg-[#04302a]/55 p-3 pr-4 ring-1 ring-white/20 backdrop-blur-md transition hover:bg-[#04302a]/70">
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#b9ece3]">Featured destination</p>
@@ -153,29 +139,29 @@ export default async function CustomerHome() {
       </section>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {([
           ["/dashboard/customer/enquiries", "Trips & enquiries", enquiries.length, Inbox, "bg-[#e3f4f1] text-[#0d9482]"],
           ["/dashboard/customer/enquiries", "Replies received", replied, MessageCircle, "bg-[#e8f1fe] text-[#2f6fd6]"],
           ["/dashboard/customer/saved", "Saved places", saved.length, Heart, "bg-[#fdeee6] text-[#EF4300]"],
           ["/dashboard/customer/reviews", "Reviews written", reviews.count ?? 0, Star, "bg-[#fff4d9] text-[#b26b00]"],
         ] as const).map(([h, l, val, Icon, tone]) => (
-          <Link key={l} href={h} className="group flex items-center gap-3 rounded-2xl bg-white p-3.5 ring-1 sm:p-4 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40] transition hover:-translate-y-0.5">
-            <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}><Icon className="size-5" /></span>
-            <span className="min-w-0"><span className="block text-2xl font-extrabold leading-none">{val}</span><span className="block text-xs font-semibold leading-tight text-[#7b887f]">{l}</span></span>
+          <Link key={l} href={h} className="group flex flex-col items-start gap-2 xl:flex-row xl:items-center xl:gap-3 rounded-2xl bg-white p-3 ring-1 sm:p-4 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40] transition hover:-translate-y-0.5">
+            <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${tone}`}><Icon className="size-5" /></span>
+            <span className="min-w-0"><span className="block text-2xl font-extrabold leading-none">{val}</span><span className="block mt-1 text-xs font-semibold leading-tight text-[#54665d]">{l}</span></span>
           </Link>
         ))}
       </div>
 
       {/* Next trip + recent */}
-      <div className="grid gap-6 xl:grid-cols-[1.25fr_1fr]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <section className="min-w-0 overflow-hidden rounded-[28px] bg-white ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]">
-          <div className="flex items-center justify-between px-6 pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-5 sm:px-6">
             <h2 className="text-lg font-extrabold">{upcoming.length ? "Your next trip" : "Latest request"}</h2>
             <Link href="/dashboard/customer/enquiries" className="inline-flex items-center gap-1 rounded-full bg-[#f1f5f0] px-3 py-1 text-xs font-bold text-[#0d9482] hover:bg-[#0d9482] hover:text-white">All trips <ArrowUpRight className="size-3.5" /></Link>
           </div>
           {next ? (
-            <div className="grid gap-5 p-6 md:grid-cols-[220px_1fr]">
+            <div className="grid gap-4 p-4 sm:p-6 md:grid-cols-[minmax(140px,32%)_minmax(0,1fr)]">
               <Link href={href(next)} className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-[#e3f4f1] md:aspect-auto md:min-h-[200px]">
                 {nextImage ? <Image src={nextImage} unoptimized={isPrebuiltImage(nextImage)} alt="" fill sizes="220px" className="object-cover" /> : <InitialsCover name={title(next)} size="sm" />}
                 {daysTo != null && <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-[#EF4300] shadow">{daysTo === 0 ? "Today!" : `In ${daysTo} day${daysTo === 1 ? "" : "s"}`}</span>}
@@ -189,7 +175,7 @@ export default async function CustomerHome() {
                 </div>
                 {/* Progress: sent → replied → closed */}
                 <ol className="mt-5 grid grid-cols-3 gap-2 text-[11px] font-bold">
-                  {["Request sent", "Company replied", "Trip settled"].map((s, i) => {
+                  {["Request sent", "Company replied", "Closed"].map((s, i) => {
                     const step = STATUS[next.status as keyof typeof STATUS]?.step ?? 1;
                     return (
                       <li key={s} className={i < step ? "text-[#0d9482]" : "text-[#a3afa6]"}>
@@ -211,7 +197,7 @@ export default async function CustomerHome() {
             <div className="m-6 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[#dbe3d8] bg-[#fafbf9] px-6 py-10 text-center">
               <span className="grid size-14 place-items-center rounded-full bg-[#e3f4f1] text-[#0d9482]"><Send className="size-6" /></span>
               <p className="text-lg font-extrabold">Plan your first trip</p>
-              <p className="max-w-sm text-sm text-[#7b887f]">Send an enquiry from any tour, hotel or car while signed in and it will show up here with its status.</p>
+              <p className="max-w-sm text-sm text-[#54665d]">Send an enquiry from any tour, hotel or car while signed in and it will show up here with its status.</p>
               <Link href="/packages" className="mt-1 inline-flex h-11 items-center gap-2 rounded-xl bg-[#0d9482] px-5 text-sm font-bold text-white hover:bg-[#0b7b6c]">Browse tours <ArrowRight className="size-4" /></Link>
             </div>
           )}
@@ -229,7 +215,8 @@ export default async function CustomerHome() {
                       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f4f6f1] text-[#0d9482]">{e.hotel ? <BedDouble className="size-5" /> : e.vehicle ? <CarFront className="size-5" /> : <Compass className="size-5" />}</span>
                       <span className="min-w-0 flex-1">
                         <strong className="block truncate text-sm">{title(e)}</strong>
-                        <span className="block truncate text-xs text-[#7b887f]">{e.company?.name} · {formatDate(e.created_at.slice(0, 10))}</span>
+                        <span className="block truncate text-xs text-[#54665d]">{e.company?.name} · {formatDate(e.created_at.slice(0, 10))}</span>
+                        <span className={`mt-1 inline-block rounded-full px-2 py-1 text-[11px] font-semibold sm:hidden ${st.cls}`}>{st.label}</span>
                       </span>
                       <span className={`hidden shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold sm:block ${st.cls}`}>{st.label}</span>
                     </Link>
@@ -238,9 +225,26 @@ export default async function CustomerHome() {
               })}
             </ul>
           ) : (
-            <p className="rounded-2xl bg-[#fafbf9] p-6 text-center text-sm text-[#7b887f]">Nothing yet. Your enquiries and booking requests will appear here.</p>
+            <p className="rounded-2xl bg-[#fafbf9] p-6 text-center text-sm text-[#54665d]">Nothing yet. Your enquiries and booking requests will appear here.</p>
           )}
         </section>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 rounded-3xl bg-[#073e36] p-4 text-white sm:grid-cols-2 sm:p-6">
+        <HeroRotator
+          label="Featured"
+          icon={<Sparkles className="size-3.5" />}
+          items={featured.map((f) => ({ key: f.id, href: `/companies/${f.slug}`, title: f.name, sub: f.tagline ?? f.category, meta: [f.category, f.location].filter(Boolean).join(" · "), image: f.cover_url, logo: f.logo_url, tag: PLAN_LEVEL_NAMES[Math.min(3, f.plan_level)] }))}
+          empty={{ title: "Get featured here", text: "Gold, Platinum and Lifetime businesses rotate in this spot.", href: "/pricing", cta: "See plans" }}
+        />
+        <HeroRotator
+          label="Top 100 bids"
+          accent="gold"
+          interval={6000}
+          icon={<Trophy className="size-3.5" />}
+          items={leaders.map((r) => ({ key: r.company_id, href: `/companies/${r.slug}`, title: r.name, sub: r.tagline ?? r.category, meta: `${formatKes(r.amount)} bid · overall board`, logo: r.logo_url, tag: `#${r.place} overall` }))}
+          empty={{ title: "#1 is free to take", text: "Bid to appear here and at the top of the listings.", href: "/top-100-companies#claim", cta: "Claim #1" }}
+        />
       </div>
 
       {/* Featured businesses (paid placement, clearly labelled) */}
@@ -249,7 +253,7 @@ export default async function CustomerHome() {
           <div className="mb-3 flex items-end justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 text-xl font-extrabold"><Crown className="size-5 text-[#e0a100]" /> Featured businesses</h2>
-              <p className="text-sm text-[#7b887f]">Gold and Platinum members, picked for travellers planning a trip.</p>
+              <p className="text-sm text-[#54665d]">Gold and Platinum members, picked for travellers planning a trip.</p>
             </div>
             <span className="shrink-0 rounded-full bg-[#fff4d9] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#8a5a00]">Sponsored</span>
           </div>
@@ -267,8 +271,8 @@ export default async function CustomerHome() {
                       {f.logo_url ? <Image src={f.logo_url} unoptimized={isPrebuiltImage(f.logo_url)} alt="" fill sizes="56px" className="object-cover" /> : f.name.slice(0, 1)}
                     </span>
                     <strong className="mt-2 flex items-center gap-1 group-hover:text-[#0d9482]"><span className="line-clamp-1">{f.name}</span>{b?.verified && <VerifiedTick size={16} />}</strong>
-                    <p className="line-clamp-1 text-xs text-[#7b887f]">{f.tagline ?? [f.category, f.location].filter(Boolean).join(" · ")}</p>
-                    <p className="mt-2 flex items-center gap-1 text-xs text-[#7b887f]"><MapPin className="size-3.5 shrink-0 text-[#EF4300]" /><span className="truncate">{[f.category, f.location].filter(Boolean).join(" · ") || "Kenya"}</span></p>
+                    <p className="line-clamp-1 text-xs text-[#54665d]">{f.tagline ?? [f.category, f.location].filter(Boolean).join(" · ")}</p>
+                    <p className="mt-2 flex items-center gap-1 text-xs text-[#54665d]"><MapPin className="size-3.5 shrink-0 text-[#EF4300]" /><span className="truncate">{[f.category, f.location].filter(Boolean).join(" · ") || "Kenya"}</span></p>
                   </div>
                 </Link>
               );
@@ -280,7 +284,7 @@ export default async function CustomerHome() {
       {/* Saved */}
       <section>
         <div className="mb-3 flex items-end justify-between">
-          <div><h2 className="text-xl font-extrabold">Saved for later</h2><p className="text-sm text-[#7b887f]">Places you tapped the heart on.</p></div>
+          <div><h2 className="text-xl font-extrabold">Saved for later</h2><p className="text-sm text-[#54665d]">Places you tapped the heart on.</p></div>
           {saved.length > 0 && <Link href="/dashboard/customer/saved" className="text-sm font-bold text-[#0d9482] hover:underline">View all {saved.length} →</Link>}
         </div>
         {savedCards.length ? (
@@ -306,7 +310,7 @@ export default async function CustomerHome() {
       {/* Destinations */}
       <section>
         <div className="mb-3 flex items-end justify-between">
-          <div><h2 className="text-xl font-extrabold">Popular destinations</h2><p className="text-sm text-[#7b887f]">Counties travellers are planning trips to.</p></div>
+          <div><h2 className="text-xl font-extrabold">Popular destinations</h2><p className="text-sm text-[#54665d]">Counties travellers are planning trips to.</p></div>
           <Link href="/counties" className="text-sm font-bold text-[#0d9482] hover:underline">All 47 counties →</Link>
         </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -325,7 +329,7 @@ export default async function CustomerHome() {
       {/* Categories */}
       <section className="min-w-0 rounded-[28px] bg-white p-5 sm:p-6 ring-1 ring-[#e7ece5]">
         <h2 className="text-xl font-extrabold">Find the right specialist</h2>
-        <p className="mb-4 text-sm text-[#7b887f]">Browse businesses by what you need.</p>
+        <p className="mb-4 text-sm text-[#54665d]">Browse businesses by what you need.</p>
         <div className="flex flex-wrap gap-2.5">
           {categories.map((c) => (
             <Link key={c.slug} href={categoryHref(c.slug)} className="group inline-flex items-center gap-2 rounded-2xl bg-[#f6f8f4] px-3.5 py-2.5 text-sm font-semibold ring-1 ring-[#eef2ec] transition hover:bg-[#0d9482] hover:text-white">

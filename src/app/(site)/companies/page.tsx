@@ -1,3 +1,4 @@
+import Form from "next/form";
 import { SponsoredTop } from "@/components/site/sponsored-top";
 import { FeaturedListings } from "@/components/site/featured-listings";
 import { locationGroups } from "@/lib/locations";
@@ -83,7 +84,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
       <div className="wrap grid section-gap section-space lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
           <FilterPanel active={[sp.q, sp.cat, sp.loc, sp.lat].filter(Boolean).length}>
-          <form action="/companies" className="space-y-5 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3] lg:sticky lg:top-24">
+          <Form action="/companies" className="space-y-5 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3] lg:sticky lg:top-24">
             {sp.view && <input type="hidden" name="view" value={sp.view} />}
             <div className="relative">
               <Search className="absolute left-3 top-3.5 size-4 text-muted" />
@@ -113,7 +114,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
             {(sp.q || sp.cat || sp.loc || sp.lat) && (
               <Link href="/companies" className="block text-center text-xs font-bold text-brand hover:underline">Clear all filters</Link>
             )}
-          </form>
+          </Form>
           </FilterPanel>
         </aside>
 

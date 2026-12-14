@@ -1,3 +1,4 @@
+import Form from "next/form";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -134,7 +135,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
             </Link>
           ))}
           </ScrollRow>
-          <form action="/top-companies" className="flex w-full min-w-0 items-center gap-2.5 border-t border-line pt-3 lg:w-auto lg:shrink-0 lg:border-t-0 lg:pt-0">
+          <Form action="/top-companies" className="flex w-full min-w-0 items-center gap-2.5 border-t border-line pt-3 lg:w-auto lg:shrink-0 lg:border-t-0 lg:pt-0">
             {today && <input type="hidden" name="period" value="today" />}
             <MapPin className="size-4 shrink-0 text-accent" />
             <select name="board" defaultValue={b.scope === "county" ? boardParam : ""} className={cn("h-11 min-w-0 flex-1 rounded-xl border px-3 text-sm font-bold lg:w-48", b.scope === "county" ? "border-accent bg-accent text-white" : "border-line bg-white")} aria-label="County board">
@@ -142,7 +143,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
               {counties.map((c) => <option key={c.slug} value={`county:${c.slug}`}>{c.name}</option>)}
             </select>
             <button className="h-11 shrink-0 rounded-xl bg-[#14231a] px-5 text-sm font-bold text-white">Go</button>
-          </form>
+          </Form>
         </nav>
       </div>
 

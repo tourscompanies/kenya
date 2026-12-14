@@ -1,3 +1,4 @@
+import { getCategories } from "@/lib/queries";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "./logo";
@@ -78,7 +79,7 @@ function FooterLink({ href, label, external }: { href: string; label: string; ex
   );
   return external
     ? <a className={linkCls} href={href} target="_blank" rel="noopener">{body}</a>
-    : <Link className={linkCls} href={href}>{body}</Link>;
+    : <Link prefetch={false} className={linkCls} href={href}>{body}</Link>;
 }
 
 function ColTitle({ children }: { children: ReactNode }) {
@@ -92,9 +93,9 @@ function ColTitle({ children }: { children: ReactNode }) {
 
 export async function Footer() {
   const supabase = await createClient();
-  const [{ data: extra }, { data: cats }] = await Promise.all([
+  const [{ data: extra }, cats] = await Promise.all([
     supabase.from("pages").select("slug, title").eq("status", "published").eq("show_in_footer", true).order("sort").order("title").limit(8),
-    supabase.from("categories").select("slug, name").order("sort"),
+    getCategories(),
   ]);
   // Pages ticked "show in footer" in Admin, other than the ones already linked below
   const pages = (extra ?? []).filter((p) => !FIXED.has(p.slug));
@@ -131,7 +132,7 @@ export async function Footer() {
           <nav aria-label="Categories">
             <ColTitle>Categories</ColTitle>
             {(cats ?? []).map((c) => (
-              <Link key={c.slug} className={linkCls} href={categoryHref(c.slug)}>
+              <Link prefetch={false} key={c.slug} className={linkCls} href={categoryHref(c.slug)}>
                 <span className={dashCls} aria-hidden="true" />
                 <span className="transition group-hover:translate-x-0.5">{c.name} in Kenya</span>
               </Link>
@@ -147,7 +148,7 @@ export async function Footer() {
 
         <nav className="mt-10 flex flex-wrap gap-1.5 border-t border-white/10 pt-6 text-[12px]" aria-label="Legal">
           {[...LEGAL, ...pages.map((p) => [`/${p.slug}`, p.title] as const)].map(([href, label]) => (
-            <Link key={href} href={href} className="rounded-full bg-white/[0.05] px-3 py-1.5 text-[#c3d6c6] ring-1 ring-white/10 transition hover:bg-white/15 hover:text-accent focus-visible:text-accent">{label}</Link>
+            <Link prefetch={false} key={href} href={href} className="rounded-full bg-white/[0.05] px-3 py-1.5 text-[#c3d6c6] ring-1 ring-white/10 transition hover:bg-white/15 hover:text-accent focus-visible:text-accent">{label}</Link>
           ))}
         </nav>
         <p className="mt-5 text-center text-xs text-[#c3d6c6]">

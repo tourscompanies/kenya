@@ -8,7 +8,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { EmptyState, Initials, PageTitle, Panel, PanelLink, StatCard } from "@/components/dashboard/shell";
 import { VerifiedTick } from "@/components/site/verified-tick";
-import { getSessionProfile } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/viewer";
+import { newEnquiryCount } from "@/lib/company-enquiries";
+import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
 import { PLAN_LEVEL_NAMES } from "@/lib/plans";
 import { myCompany } from "@/lib/preview";
@@ -16,19 +18,19 @@ import { myCompany } from "@/lib/preview";
 const statusText = { pending: "Waiting for review", approved: "Live on the site", rejected: "Changes needed" } as const;
 
 export default async function DashboardHome({ searchParams }: { searchParams: Promise<{ reference?: string }> }) {
-  const [{ supabase, profile }, own] = await Promise.all([getSessionProfile(), myCompany()]);
-  const first = profile?.full_name?.split(" ")[0];
+  const [supabase, viewer, own] = await Promise.all([createClient(), getViewer(), myCompany()]);
+  const first = viewer?.fullName.split(" ")[0];
 
   if (!own)
     return (
       <>
-        <PageTitle title={`Welcome${first ? `, ${first}` : ""} 👋`} text="Let’s get your business in front of travellers." />
-        <section className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#075e53,#0d9482)] p-8 text-white md:p-10">
+        <PageTitle title={`Welcome${first ? `, ${first}` : ""}`} text="Let’s get your business in front of travellers." />
+        <section className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#075e53,#0d9482)] p-5 text-white sm:p-8 md:p-10">
           <Rocket className="absolute -right-6 -top-6 size-48 rotate-12 text-white/10" aria-hidden />
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b9ece3]">Step 1 of 3</p>
-          <h2 className="mt-2 max-w-lg text-3xl font-extrabold leading-tight">Create your company profile</h2>
+          <h2 className="mt-2 max-w-lg text-2xl sm:text-3xl font-extrabold leading-tight">Create your company profile</h2>
           <p className="mb-6 mt-2 max-w-xl text-white/80">Add your details, services and contact email. Once our team approves it, your profile, tours, stays and cars appear on the site and travellers can enquire for free.</p>
-          <Button asChild variant="accent" className="h-12 rounded-xl px-6"><Link href="/dashboard/company/profile">Create company profile <ArrowRight /></Link></Button>
+          <Button asChild variant="accent" className="h-12 rounded-xl px-3 sm:px-6"><Link href="/dashboard/company/profile">Create company profile <ArrowRight /></Link></Button>
         </section>
       </>
     );
@@ -40,7 +42,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
     supabase.from("companies").select("id, name, slug, status, logo_url, cover_url, description, phone, email, whatsapp, website, verified_until, location_id, category_id").eq("id", own.id).maybeSingle(),
     supabase.from("packages").select("id, status").eq("company_id", own.id),
     supabase.from("enquiries").select("id, name, email, status, kind, created_at, travellers, travel_date, package:packages(title), hotel:hotels(name), vehicle:vehicles(name)").eq("company_id", own.id).order("created_at", { ascending: false }).limit(6),
-    supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("company_id", own.id).eq("status", "new"),
+    newEnquiryCount(own.id),
     supabase.from("departures").select("id, packages!inner(company_id)", { count: "exact", head: true }).eq("packages.company_id", own.id).gte("start_date", today),
     supabase.rpc("company_stats", { cid: own.id, from_day: monthAgo, to_day: today }),
     supabase.rpc("plan_level", { cid: own.id }),
@@ -74,25 +76,26 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
     <>
       <PaymentNotice reference={(await searchParams).reference} />
       {/* Business banner */}
-      <section className="relative isolate mb-6 overflow-hidden rounded-[28px] bg-[linear-gradient(120deg,#075e53_0%,#0b7b6c_45%,#0d9482_100%)] p-6 text-white shadow-[0_24px_48px_-28px_#075e53] md:p-8">
-        <span className="absolute -right-16 -top-16 -z-10 size-64 rounded-full bg-[#EF4300]/25 blur-3xl" aria-hidden />
-        <div className="flex flex-wrap items-center justify-between gap-5">
-          <div className="flex min-w-0 items-center gap-4">
-            <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white text-xl font-extrabold text-[#0d9482] ring-4 ring-white/20">
+      <section className="relative isolate mb-5 overflow-hidden rounded-3xl bg-[#063f37] text-white">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[url('/hero/hero-safari-1024.avif')] bg-cover bg-[65%_52%]" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#053e36] via-[#073e36]/85 to-[#053e36]/30 sm:via-[#073e36]/70 sm:to-transparent" />
+        <div className="flex flex-col items-start gap-5 p-5 sm:p-8">
+          <div className="flex min-w-0 max-w-full items-start gap-3 sm:items-center sm:gap-5">
+            <span className="relative grid size-11 sm:size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white text-xl font-extrabold text-[#0d9482] ring-4 ring-white/20">
               {company.logo_url ? <Image src={company.logo_url} alt="" fill sizes="64px" className="object-cover" /> : company.name.slice(0, 2).toUpperCase()}
             </span>
             <div className="min-w-0">
-              <p className="text-sm text-white/75">Welcome back{first ? `, ${first}` : ""} 👋</p>
-              <h1 className="flex items-center gap-2 truncate text-[clamp(22px,2.6vw,30px)] font-extrabold leading-tight">{company.name}{verified && <VerifiedTick size={24} />}</h1>
+              <p className="text-xs font-medium text-white/90">Welcome back{first ? `, ${first}` : ""}</p>
+              <h1 className="mt-1 flex items-center gap-2 text-[clamp(20px,2.6vw,32px)] font-bold tracking-tight leading-tight">{company.name}{verified && <VerifiedTick size={24} className="max-sm:[&_[role=tooltip]]:left-auto max-sm:[&_[role=tooltip]]:right-0 max-sm:[&_[role=tooltip]]:translate-x-0" />}</h1>
               <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold">
                 <span className={`rounded-full px-2.5 py-1 ${company.status === "approved" ? "bg-white text-[#0d9482]" : "bg-[#fff4d9] text-[#8a5a00]"}`}>● {statusText[company.status as keyof typeof statusText]}</span>
                 <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1"><Crown className="size-3.5" /> {planName} plan</span>
               </div>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {company.status === "approved" && <Link href={`/companies/${company.slug}`} target="_blank" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/15 px-4 text-sm font-bold ring-1 ring-white/25 hover:bg-white/25">View public profile <ExternalLink className="size-4" /></Link>}
-            <Link href="/dashboard/company/packages/new" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#0d9482] hover:bg-[#e3f4f1]"><Plus className="size-4" /> Add a tour</Link>
+          <div className="flex flex-wrap gap-2 max-[360px]:[&_a]:px-2">
+            {company.status === "approved" && <Link href={`/companies/${company.slug}`} target="_blank" className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#073e36]/70 px-3 text-xs font-semibold ring-1 ring-white/25 hover:bg-white/25">View profile <ExternalLink className="size-4" /></Link>}
+            <Link href="/dashboard/company/packages/new" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-3 text-xs font-bold text-[#065d52] hover:bg-[#e3f4f1]"><Plus className="size-4" /> Add a tour</Link>
           </div>
         </div>
       </section>
@@ -104,14 +107,14 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
         </div>
       )}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 [&_p+p]:text-[#53685f] max-sm:[&>*]:p-3 max-sm:[&>*>div]:flex-col-reverse max-sm:[&>*>div]:gap-2 max-sm:[&_p:first-of-type]:text-2xl">
         <StatCard icon={Inbox} tone="accent" label="New enquiries" value={newEnq.count ?? 0} hint="Waiting for your reply" href="/dashboard/company/enquiries" />
-        <StatCard icon={Eye} tone="blue" label="Views, last 30 days" value={views30} hint="Profile and listing pages" href="/dashboard/company/analytics" />
-        <StatCard icon={MousePointerClick} tone="violet" label="Contact clicks, 30 days" value={clicks30} hint="WhatsApp, phone, website, email" href="/dashboard/company/analytics" />
-        <StatCard icon={CalendarDays} tone="brand" label="Upcoming departures" value={deps.count ?? 0} hint={`${published} published tours · ${(pk.data ?? []).length - published} drafts`} href="/dashboard/company/packages" />
+        <StatCard icon={Eye} tone="blue" label="Page views" value={views30.toLocaleString("en-KE")} hint="Last 30 days" href="/dashboard/company/analytics" />
+        <StatCard icon={MousePointerClick} tone="violet" label="Contact clicks" value={clicks30.toLocaleString("en-KE")} hint="Last 30 days" href="/dashboard/company/analytics" />
+        <StatCard icon={CalendarDays} tone="brand" label="Upcoming trips" value={deps.count ?? 0} hint={`${published} published tours · ${(pk.data ?? []).length - published} drafts`} href="/dashboard/company/packages" />
       </div>
 
-      <div className="mb-6 grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+      <div className="mb-6 grid gap-5 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Panel title="Latest enquiries" icon={Inbox} action={<PanelLink href="/dashboard/company/enquiries">View all</PanelLink>}>
           {enq.data?.length ? (
             <ul className="-mx-2 space-y-1">
@@ -155,7 +158,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
         </Panel>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-5 xl:grid-cols-3">
         <Link href="/pricing" className="group relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#ffd76a,#f4b400_55%,#e08a00)] p-5 text-[#3d2600] shadow-[0_16px_32px_-20px_#e08a00]">
           <Crown className="absolute -right-3 -top-3 size-24 text-white/25" aria-hidden />
           <p className="text-xs font-extrabold uppercase tracking-[0.14em]">Your plan · {planName}</p>
@@ -171,7 +174,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
           <span className="mt-3 inline-flex items-center gap-1 text-sm font-extrabold">Place a bid <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
         </Link>
         <Panel title="Add a listing" icon={Plus}>
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-3 gap-1 sm:gap-2.5">
             {([
               ["/dashboard/company/packages/new", "Tour", Package, "bg-[#e3f4f1] text-[#0d9482]"],
               ["/dashboard/company/hotels/new", "Stay", BedDouble, "bg-[#e8f1fe] text-[#2f6fd6]"],

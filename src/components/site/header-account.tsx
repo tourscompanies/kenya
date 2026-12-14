@@ -22,12 +22,8 @@ export function useSignedIn() {
 
 export function HeaderAccount() {
   const signedIn = useSignedIn();
-  if (signedIn === null) return <span className="hidden h-10 w-[72px] shrink-0 sm:block sm:w-[150px]" aria-hidden />;
-  return signedIn ? (
-    <>
-      <Button asChild size="sm" className="header-dashboard h-9 shrink-0 whitespace-nowrap px-1.5 text-[10px] sm:h-10 sm:px-4 sm:text-sm"><Link href="/dashboard">Dashboard <ArrowRight className="hidden sm:inline" /></Link></Button>
-    </>
-  ) : (
+  if (signedIn !== false) return null;
+  return (
     <>
       <Link href="/login" aria-label="Sign in" className="hidden size-10 place-items-center rounded-full border border-line hover:border-brand hover:text-brand xl:grid 2xl:hidden"><UserRound className="size-5" /></Link>
       <Button asChild variant="outline" className="hidden 2xl:inline-flex"><Link href="/login">Sign in</Link></Button>

@@ -19,7 +19,7 @@ import type { Departure, Extra, Faq, ItineraryDay, PackageResult, Suit } from "@
 import { cn, durationLabel, formatDate, formatKes, formatRange, siteUrl, whatsappFor, canonicalAlt } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
-import { linkedHtml } from "@/lib/linking";
+import { linkedHtml, loadLinkTargets } from "@/lib/linking";
 import { schemaImage } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 
@@ -52,6 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PackagePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ dep?: string; reviewsPage?: string }> }) {
   const p = await getPackage((await params).slug);
   if (!p) notFound();
+  if (p.description) void loadLinkTargets(); // Overlap link lookup with related content.
   const { dep, reviewsPage } = await searchParams;
   const reviewPage = Math.max(1, Math.floor(Number(reviewsPage)) || 1);
   const perPage = 10;
