@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { requirePerm } from "@/lib/viewer";
 import { Badge } from "@/components/ui/badge";
@@ -42,13 +43,13 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
           <Link key={k} href={link({ t: k, q: undefined })} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", table === k ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>
         ))}
       </div>
-      <form className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 shadow-[0_2px_6px_#22303e0d]">
+      <Form action="/admin/listings" prefetch={false} className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 shadow-[0_2px_6px_#22303e0d]">
         <input type="hidden" name="t" value={table} />
         <input name="q" defaultValue={sp.q} placeholder="Search by name" aria-label="Search" className="h-9 w-60 rounded-lg border border-line px-2.5 text-sm" />
         <label className="flex items-center gap-1.5 text-sm font-semibold"><input type="checkbox" name="only" value="1" defaultChecked={sp.only === "1"} className="accent-[#0d9482]" /> Featured only</label>
         <button className="h-9 rounded-lg bg-brand px-4 text-sm font-bold text-white">Filter</button>
         {isCo && <span className="ml-auto text-xs text-muted">For Gold/Platinum plans, Top 100 places and badges, use <Link href="/admin/companies" className="font-bold text-brand">All companies</Link>.</span>}
-      </form>
+      </Form>
       <Bulk
         table={isCo ? undefined : table}
         run={isCo ? applyCompanyOp : undefined}
