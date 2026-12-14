@@ -1,3 +1,4 @@
+import { pendingCount } from "@/lib/admin-counts";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard/shell";
@@ -16,9 +17,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     supabase.from("companies").select("id", head).eq("status", "pending"),
     supabase.from("rank_claims").select("id", head).eq("status", "pending"),
     supabase.from("reviews").select("id", head).eq("status", "pending"),
-    supabase.from("listing_claims").select("id", head).eq("status", "pending"),
-    supabase.from("memberships").select("id", head).eq("status", "pending"),
-    supabase.from("verifications").select("id", head).eq("status", "pending"),
+    pendingCount("listing_claims"),
+    pendingCount("memberships"),
+    pendingCount("verifications"),
     supabase.from("contact_messages").select("id", head).eq("status", "new"),
   ])]);
   if (!v) redirect("/login?next=/admin");
