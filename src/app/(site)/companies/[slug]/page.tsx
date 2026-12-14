@@ -20,7 +20,7 @@ import type { CompanyResult, Hotel, PackageResult } from "@/lib/types";
 import { formatDate, niceName, siteUrl, categoryHref, whatsappFor, canonicalAlt } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
 import { RichText } from "@/components/editor/rich-text";
-import { InitialsCover } from "@/components/site/initials-cover";
+import { CompanyPhotoGallery } from "@/components/site/company-photo-gallery";
 import { PlanBadge, VerifiedTick } from "@/components/site/verified-tick";
 import { JumpNav } from "@/components/site/jump-nav";
 import { HotelCard } from "@/components/site/hotel-card";
@@ -87,6 +87,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const planLevel = own.get(c.id)?.plan ?? 0;
   const verified = !!c.verified_until && new Date(c.verified_until) > new Date();
   const packages = (pk ?? []) as PackageResult[];
+  const photos = [
+    ...(c.cover_url ? [{ src: String(c.cover_url), label: niceName(c.name), credit: c.cover_source ? String(c.cover_source) : undefined }] : []),
+    ...packages.filter(p => p.cover_url && !p.is_sample).slice(0, 8).map(p => ({ src: p.cover_url!, label: `Tour package: ${p.title}` })),
+  ];
   const point = (pt?.[0] ?? undefined) as { lat: number | null; lng: number | null } | undefined;
 
   const types: Record<string, string> = { "safari-operators": "TravelAgency", "travel-agencies": "TravelAgency", "holiday-specialists": "TravelAgency", "car-hire-transfers": "LocalBusiness", "hotels-lodges": "LodgingBusiness" };
@@ -115,34 +119,33 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const similar: CompanyResult[] = ((similarRows ?? []) as any[]).map((x) => ({ ...x, category: x.category?.name ?? null, category_slug: x.category?.slug ?? null, location: x.location?.name ?? null, location_slug: x.location?.slug ?? null, lat: null, lng: null, distance_km: null, total: 0 }));
   const simBadges = await getBadges(similar.map((x) => x.id));
-  const sections: [string, string][] = [["about", "About"], ...(packages.length ? [["packages", "Tours"] as [string, string]] : []), ...(hotels.length ? [["stays", "Stays"] as [string, string]] : []), ["location", "Location"], ...(!c.is_sample ? [["contact", "Contact"] as [string, string]] : []), ["enquire", "Enquire"]];
+  const sections: [string, string][] = [["about", "Overview"], ...(packages.length ? [["packages", "Tours"] as [string, string]] : []), ...(hotels.length ? [["stays", "Stays"] as [string, string]] : []), ["location", "Location"], ...(!c.is_sample ? [["contact", "Contact"] as [string, string]] : []), ["enquire", "Enquire"]];
   const waMessage = `Hello ${name}, I found you on Tour Companies in Kenya (${siteUrl()}/companies/${c.slug}). `;
   const hasHours = !!c.opening_hours && Object.values(c.opening_hours).some(Boolean);
   const showContact = !c.is_sample;
   const hasExtraDetails = assignedCategories.some(cat => cat.slug !== c.category?.slug) || remainingBadges.length > 0 || c.licence_verified || c.licence_number;
 
   return (
-    <div className="bg-[#f6f7f2] pb-20 lg:pb-12">
+    <div className="bg-[#f4f8f6] pb-24 lg:pb-14">
       {!c.is_sample && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
       <Track view="company_view" company={c.id} />
 
-      <section className="wrap pt-4 sm:pt-6">
+      <section className="border-b border-line bg-white"><div className="wrap pt-4 sm:pt-6">
         <Breadcrumbs className="mb-3 [&_ol]:flex-nowrap [&_ol]:overflow-x-auto [&_ol]:rounded-xl [&_ol]:shadow-none [&_ol]:[scrollbar-width:none] [&_li]:shrink-0" items={[{ href: "/companies", label: "Tour companies" }, ...(c.category ? [{ href: categoryHref(c.category.slug), label: c.category.name }] : []), { label: name }]} />
-        <div className="relative h-[200px] overflow-hidden rounded-[22px] bg-brand-deep sm:h-[280px] lg:h-[360px]">
-          {c.cover_url ? <Image src={c.cover_url} unoptimized={isPrebuiltImage(c.cover_url)} alt={name} fill priority sizes="(max-width:1400px) 100vw, 1240px" className="object-cover" /> : <InitialsCover name={c.name} size="xl" />}
-          <div className="absolute right-3 top-3 sm:right-5 sm:top-5">
+        <div className="relative">
+          <CompanyPhotoGallery photos={photos} title={name} />
+          <div className="absolute right-3 top-3 z-10 sm:right-5 sm:top-5">
             <FavouriteButton kind="company" id={c.id} className="bg-white/95" />
           </div>
-          {c.cover_url && c.cover_source && <span className="absolute bottom-2 right-3 rounded bg-black/60 px-2 py-0.5 text-[10px] text-white">Photo: {c.cover_source}</span>}
         </div>
 
-        <div className="relative z-10 mx-2 -mt-8 rounded-[22px] bg-white p-4 shadow-soft ring-1 ring-line sm:mx-5 sm:-mt-12 sm:p-6 lg:mx-8 lg:-mt-16 lg:p-7">
-          <div className="flex items-start gap-3 sm:gap-5 lg:items-center">
-            <div className="relative grid size-[76px] shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-line bg-white text-brand sm:size-24 lg:size-28">
+        <div className="relative py-5 sm:py-7 lg:py-8">
+          <div className="flex flex-wrap items-start gap-3 sm:gap-5 lg:items-center">
+            <div className="relative grid size-[68px] shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-white text-brand shadow-sm sm:size-24 lg:size-28">
               {c.logo_url ? <Image src={c.logo_url} unoptimized={isPrebuiltImage(c.logo_url)} alt={`${name} logo`} fill sizes="(max-width:639px) 76px, 112px" className="object-contain p-1" /> : <CategoryIcon name={c.category?.icon ?? "compass"} className="size-9" />}
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="text-[clamp(23px,3.6vw,42px)] font-extrabold leading-tight tracking-[-0.025em] [overflow-wrap:anywhere]">
+              <h1 className="text-[clamp(23px,3.2vw,44px)] font-extrabold leading-[1.15] tracking-[-0.04em] text-brand-deep [overflow-wrap:anywhere]">
                 {name}{verified && <VerifiedTick size={22} className="ml-1.5 -mt-0.5" until={formatDate(c.verified_until.slice(0, 10))} />}
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -154,8 +157,9 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               {c.tagline && <p className="mt-2 text-sm leading-relaxed text-muted sm:text-[15px]">{c.tagline}</p>}
               {c.location?.name && <p className="mt-2 flex items-start gap-1.5 text-sm text-muted"><MapPin className="mt-0.5 size-4 shrink-0 text-accent" />{c.location.name}{c.location.county && c.location.county !== c.location.name ? `, ${c.location.county} County` : ""}</p>}
             </div>
-            <div className="hidden w-[225px] shrink-0 flex-col gap-2 lg:flex">
-              {!c.is_sample && <CallWhatsApp className="flex-col [&>a]:w-full [&>a]:flex-none" phone={c.phone} whatsapp={c.whatsapp} message={waMessage} />}
+            <div className="flex w-full shrink-0 flex-wrap items-center gap-2 lg:w-[245px]">
+              {!c.is_sample && <CallWhatsApp className="w-full [&>a]:flex-1 [&>a]:px-3 [&>a]:text-xs" phone={c.phone} whatsapp={c.whatsapp} message={waMessage} />}
+              <a href="#enquire" className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-bold text-brand hover:bg-brand-mint"><MessageCircle className="size-4" /> Send enquiry</a>
             </div>
           </div>
           {hasExtraDetails && <details className="mt-3 border-t border-line pt-3">
@@ -168,13 +172,13 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             </div>
           </details>}
         </div>
-      </section>
+      </div></section>
 
-      <JumpNav sections={sections} label="Company sections" className="mt-5 hidden bg-[#f6f7f2] lg:block" />
+      <JumpNav sections={sections} label="Company sections" className="mt-0 bg-white shadow-[0_5px_20px_#102e2b08]" />
 
-      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-start lg:gap-7 lg:pt-7">
-        <div className="order-4 min-w-0 space-y-4 lg:order-none lg:space-y-6">
-          <Section id="about" title={`About ${name}`} className="p-4 sm:p-6">
+      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 lg:grid-cols-[minmax(0,1fr)_365px] lg:items-start lg:gap-7 lg:pt-8">
+        <div className="order-1 min-w-0 space-y-4 lg:order-none lg:space-y-6">
+          <Section id="about" title={`About ${name}`} eyebrow="Company overview" className="p-5 sm:p-7 lg:p-8">
             {c.description ? <RichText html={await linkedHtml(c.description, { self: `/companies/${c.slug}`, avoid: [c.name], exclude: [c.category ? categoryHref(c.category.slug) : null], max: 3 })} className="text-[15.5px]" /> : (
               <p className="text-[15px] text-[#56645b]">{name} is a {(c.category?.name ?? "travel business").toLowerCase()} based in {c.location?.name ?? "Kenya"}. Contact them directly for trips, prices and availability.</p>
             )}
@@ -186,18 +190,18 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           </Section>
 
           {packages.length > 0 && (
-            <Section id="packages" title={`Tours by ${name}`} className="p-4 sm:p-6">
+            <Section id="packages" title={`Tours by ${name}`} eyebrow={`${packages.length} ${packages.length === 1 ? "tour" : "tours"} available`} className="p-5 sm:p-7 lg:p-8">
               <div className="phone-grid grid gap-5 md:grid-cols-2">{packages.map((p) => <PackageCard key={p.id} p={p} />)}</div>
             </Section>
           )}
 
           {hotels.length > 0 && (
-            <Section id="stays" title={`Places to stay by ${name}`} className="p-4 sm:p-6">
+            <Section id="stays" title={`Places to stay by ${name}`} className="p-5 sm:p-7 lg:p-8">
               <div className="phone-grid grid gap-5 md:grid-cols-2">{hotels.map((x) => <HotelCard key={x.id} h={x} />)}</div>
             </Section>
           )}
 
-          <Section id="location" title="Location" className="p-4 sm:p-6" action={<DirectionsButton href={directions} />}>
+          <Section id="location" title="Location" className="p-5 sm:p-7 lg:p-8" action={<DirectionsButton href={directions} />}>
             {c.address && <p className="mb-3 text-sm leading-relaxed text-muted">{c.address}</p>}
             {point?.lat != null && point.lng != null ? (
               <ExpandableLocationMap points={[{ id: c.id, lat: point.lat, lng: point.lng, title: name, subtitle: c.address ?? c.location?.name }]} />
@@ -220,8 +224,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <aside className="contents lg:block">
           <div className="contents lg:block lg:min-w-0 lg:space-y-4">
             {showContact && (
-              <Card id="contact" className="order-1 scroll-mt-28 p-4 sm:p-5 lg:order-none">
-                <h2 className="mb-4 text-lg font-extrabold">Contact {name}</h2>
+              <Card id="contact" className="order-2 scroll-mt-36 rounded-[22px] p-5 sm:p-6 lg:order-none">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-brand">Direct contact</p><h2 className="mb-5 text-xl font-extrabold tracking-tight text-brand-deep">Contact {name}</h2>
                 <ul className="space-y-3 text-sm">
                   {c.phone && <li><a className="flex min-w-0 items-center gap-2.5 hover:text-brand" href={`tel:${c.phone.replace(/\s/g, "")}`}><Phone className="size-4 shrink-0 text-brand" /> <span className="min-w-0 [overflow-wrap:anywhere]">{c.phone}</span></a></li>}
                   {!c.phone && c.whatsapp && <li><a className="flex items-center gap-2.5 hover:text-brand" href={`https://wa.me/${c.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener"><MessageCircle className="size-4 shrink-0 text-brand" /> WhatsApp</a></li>}
@@ -244,12 +248,12 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               </Card>
             )}
             {!c.is_sample && !c.owner_id && (
-              <Link href={`/claim/${c.slug}`} className="order-2 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-brand/40 bg-white px-4 py-3 text-sm font-bold text-brand transition hover:bg-brand-mint focus-visible:outline-offset-4 lg:order-none">
+              <Link href={`/claim/${c.slug}`} className="order-3 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-brand/40 bg-white px-4 py-3 text-sm font-bold text-brand transition hover:bg-brand-mint focus-visible:outline-offset-4 lg:order-none">
                 <BadgeCheck className="size-5 shrink-0" /> Claim this listing <ArrowRight className="size-4 shrink-0" />
               </Link>
             )}
-            <Card className="order-3 w-full min-w-0 max-w-full scroll-mt-28 p-4 sm:p-5 lg:order-none" id="enquire">
-              <h2 className="text-lg font-extrabold">Send an enquiry</h2>
+            <Card className="order-4 w-full min-w-0 max-w-full scroll-mt-36 rounded-[22px] border-t-4 border-t-brand p-5 sm:p-6 lg:order-none" id="enquire">
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-brand">No booking fees</p><h2 className="text-xl font-extrabold tracking-tight text-brand-deep">Plan your trip</h2>
               <p className="mb-4 mt-1 text-sm text-muted">Ask {name} about a trip, dates or prices.</p>
               <EnquiryForm companyId={c.id} companyName={name} isSample={c.is_sample} whatsapp={whatsappFor(c.whatsapp, c.phone)} />
             </Card>
