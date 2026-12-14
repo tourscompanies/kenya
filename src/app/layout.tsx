@@ -18,6 +18,8 @@ const poppins = localFont({
   ],
   variable: "--font-poppins",
   display: "swap",
+  // Let CSS request only the weights used on the current page.
+  preload: false,
 });
 
 export const metadata: Metadata = {
