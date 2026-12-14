@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { Download, Plus, Upload } from "@/lib/icons";
 import { PageTitle } from "@/components/dashboard/shell";
@@ -61,7 +62,7 @@ export default async function AdminCompanies({ searchParams }: { searchParams: P
           <Link key={val} href={qs({ status: val || undefined })} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", (sp.status ?? "") === val ? "bg-brand text-white" : "bg-white text-muted hover:text-ink")}>{l}</Link>
         ))}
       </div>
-      <form className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 shadow-[0_2px_6px_#22303e0d]">
+      <Form action="/admin/companies" prefetch={false} className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 shadow-[0_2px_6px_#22303e0d]">
         {sp.status && <input type="hidden" name="status" value={sp.status} />}
         <input name="q" defaultValue={sp.q} placeholder="Name, email or phone" className={sel + " w-56"} aria-label="Search" />
         <select name="category" defaultValue={sp.category ?? ""} className={sel} aria-label="Category">
@@ -87,7 +88,7 @@ export default async function AdminCompanies({ searchParams }: { searchParams: P
         </select>
         <button className="h-9 rounded-lg bg-brand px-4 text-sm font-bold text-white">Filter</button>
         {(sp.q || sp.category || sp.county || sp.flag || sp.sort) && <Link href={qs({ q: undefined, category: undefined, county: undefined, flag: undefined, sort: undefined })} className="text-sm font-semibold text-muted underline">Clear</Link>}
-      </form>
+      </Form>
       <CompaniesTable rows={rows} perms={[...v.permissions]} lists={{
         badges: (allBadges.data ?? []).map((b) => [b.id, b.name] as [string, string]),
         categories: (cats.data ?? []).map((c) => [String(c.id), c.name] as [string, string]),
