@@ -3,8 +3,11 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-// Keep large result grids cheap. Only warm the public detail page a visitor
-// is about to open, without fetching every card as it scrolls into view.
+// Limit speculative reads to public destinations. Never prefetch checkout,
+// dashboard, account, or arbitrary query URLs through this listener.
+const publicPage = /^\/(?:companies|packages|hotels|car-hire|blog|experts|counties|contact-us|pricing|for-businesses|partners|plan-safari|top-100-companies)$/;
+const detailPage = /^\/(?:companies|packages|hotels|car-hire|blog|experts|counties)\/[^/]+$/;
+
 export function ListingPrefetch() {
   const router = useRouter();
   useEffect(() => {
@@ -22,7 +25,7 @@ export function ListingPrefetch() {
       const link = event.target instanceof Element ? event.target.closest("a") : null;
       if (!link || link.target || link.hasAttribute("download") || link.origin !== location.origin ||
           link.search || link.hash || link.pathname === location.pathname ||
-          !/^\/(companies|packages|hotels|car-hire|blog)\/[^/]+$/.test(link.pathname)) return;
+          (!publicPage.test(link.pathname) && !detailPage.test(link.pathname))) return;
       if (event instanceof PointerEvent && event.type === "pointerover" && event.pointerType !== "mouse") return;
       if (event.type === "pointerover" && pending === link) return;
       cancel();
