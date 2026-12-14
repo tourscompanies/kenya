@@ -31,7 +31,7 @@ import { getBadges } from "@/lib/badges";
 import { CustomBadge } from "@/components/site/custom-badge";
 import { schemaImage, websiteId } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
-import { linkedHtml } from "@/lib/linking";
+import { linkedHtml, loadLinkTargets } from "@/lib/linking";
 import { SocialIcon, SOCIAL_NETWORKS } from "@/components/site/social-icon";
 
 export const revalidate = 120;
@@ -64,6 +64,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const c = await getCompany(slug);
   if (!c) notFound();
+  if (c.description) void loadLinkTargets(); // Overlap link lookup with related content.
 
   const supabase = await createClient();
   const selectedIds: number[] = c.category_ids ?? (c.category_id ? [c.category_id] : []);
