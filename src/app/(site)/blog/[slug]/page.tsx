@@ -6,7 +6,7 @@ import { ArrowLeft, Clock } from "@/lib/icons";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { RichText } from "@/components/editor/rich-text";
 import { readingMinutes, toPlain } from "@/lib/rich-text";
-import { linkedHtml } from "@/lib/linking";
+import { linkedHtml, loadLinkTargets } from "@/lib/linking";
 import { SITE_NAME, breadcrumbLd, orgId, websiteId, schemaImage } from "@/lib/schema";
 import { formatDate, siteUrl, canonicalAlt } from "@/lib/utils";
 
@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { supabase, post: p } = await load((await params).slug);
   if (!p) notFound();
+  if (p.content) void loadLinkTargets(); // Overlap link lookup with related content.
   const { data: more } = await supabase.from("posts").select("slug, title, cover_url, published_at").eq("status", "published").neq("id", p.id).order("published_at", { ascending: false }).limit(3);
   const url = `${siteUrl()}/blog/${p.slug}`;
   const jsonLd = {
