@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { preload } from "react-dom";
 import Image from "next/image";
@@ -70,70 +71,7 @@ const faqs = [
   ],
 ];
 
-export default async function HomePage() {
-  const supabase = await createClient();
-  const [
-    categories,
-    locations,
-    companiesRes,
-    packagesRes,
-    counties,
-    hotelsRes,
-    vehiclesRes,
-    dealsRes,
-    postsRes,
-  ] = await Promise.all([
-    getCategories(),
-    getLocations(),
-    supabase.rpc("search_companies", { lim: 6 }),
-    supabase.rpc("search_packages", { lim: 6 }),
-    getCountyStats(),
-    supabase
-      .from("hotels")
-      .select(HOTEL_SELECT)
-      .eq("status", "published")
-      .eq("company.status", "approved")
-      .order("featured", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(6),
-    supabase
-      .from("vehicles")
-      .select(VEHICLE_SELECT)
-      .eq("status", "published")
-      .eq("company.status", "approved")
-      .order("featured", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(6),
-    supabase.rpc("search_packages", { only_featured: true, lim: 3 }),
-    supabase
-      .from("posts")
-      .select("slug, title, excerpt, cover_url, category")
-      .eq("status", "published")
-      .order("published_at", { ascending: false })
-      .limit(3),
-  ]);
-  const posts = (postsRes.data ?? []) as { slug: string; title: string; excerpt: string | null; cover_url: string | null; category: string | null }[];
-  const deals = ((dealsRes.data ?? []) as PackageResult[]).length
-    ? (dealsRes.data as PackageResult[])
-    : ((packagesRes.data ?? []) as PackageResult[]).slice(0, 3);
-  const popular = [...counties]
-    .sort(
-      (a, b) =>
-        Number(b.featured) - Number(a.featured) ||
-        b.tours - a.tours ||
-        Number(!!b.image_url) - Number(!!a.image_url),
-    )
-    .slice(0, 10);
-  const hotels = (hotelsRes.data ?? []) as unknown as Hotel[];
-  const vehicles = (vehiclesRes.data ?? []) as unknown as Vehicle[];
-  const companies = (companiesRes.data ?? []) as CompanyResult[];
-  const badges = await getBadges(companies.map((c) => c.id));
-  const packages = (packagesRes.data ?? []) as PackageResult[];
-  const iconFor = (slug: string | null) =>
-    categories.find((c) => c.slug === slug)?.icon;
-  const hasSamples =
-    companies.some((c) => c.is_sample) || packages.some((p) => p.is_sample);
-
+export default function HomePage() {
   // Start downloading the hero photo as early as possible (sent as a <link rel="preload"> in the page head).
   preload("/hero/hero-safari-1440.avif", { as: "image", imageSrcSet: HERO_SRCSET_AVIF, imageSizes: "100vw", fetchPriority: "high", type: "image/avif" });
 
@@ -255,12 +193,9 @@ export default async function HomePage() {
       </section>
 
       <div className="wrap relative z-[5] -mt-20">
-        <HeroSearch
-          counties={[...counties]
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .map((c) => ({ slug: c.slug, name: c.name }))}
-          categories={categories}
-        />
+        <Suspense fallback={<div className="h-40 rounded-3xl bg-white shadow" role="status" aria-label="Loading search" />}>
+          <HomeSearch />
+        </Suspense>
       </div>
 
       <section className="pb-4 pt-10 md:pt-12" aria-label="Why use this directory">
@@ -312,6 +247,97 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <Suspense fallback={<div className="wrap min-h-96 py-10" role="status">Loading the directory…</div>}>
+        <DirectorySections />
+      </Suspense>
+    </>
+  );
+}
+
+async function HomeSearch() {
+  const [categories, counties] = await Promise.all([getCategories(), getCountyStats()]);
+  return (
+    <HeroSearch
+      counties={[...counties]
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((c) => ({ slug: c.slug, name: c.name }))}
+      categories={categories}
+    />
+  );
+}
+
+// Start badge lookup when companies arrive, even if other listings are still loading.
+async function loadCompanies() {
+  const { data } = await createClient().rpc("search_companies", { lim: 6 });
+  const companies = (data ?? []) as CompanyResult[];
+  const badges = await getBadges(companies.map((company) => company.id));
+  return [companies, badges] as const;
+}
+
+async function DirectorySections() {
+  const supabase = await createClient();
+  const [
+    categories,
+    locations,
+    [companies, badges],
+    packagesRes,
+    counties,
+    hotelsRes,
+    vehiclesRes,
+    dealsRes,
+    postsRes,
+  ] = await Promise.all([
+    getCategories(),
+    getLocations(),
+    loadCompanies(),
+    supabase.rpc("search_packages", { lim: 6 }),
+    getCountyStats(),
+    supabase
+      .from("hotels")
+      .select(HOTEL_SELECT)
+      .eq("status", "published")
+      .eq("company.status", "approved")
+      .order("featured", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(6),
+    supabase
+      .from("vehicles")
+      .select(VEHICLE_SELECT)
+      .eq("status", "published")
+      .eq("company.status", "approved")
+      .order("featured", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(6),
+    supabase.rpc("search_packages", { only_featured: true, lim: 3 }),
+    supabase
+      .from("posts")
+      .select("slug, title, excerpt, cover_url, category")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(3),
+  ]);
+  const posts = (postsRes.data ?? []) as { slug: string; title: string; excerpt: string | null; cover_url: string | null; category: string | null }[];
+  const deals = ((dealsRes.data ?? []) as PackageResult[]).length
+    ? (dealsRes.data as PackageResult[])
+    : ((packagesRes.data ?? []) as PackageResult[]).slice(0, 3);
+  const popular = [...counties]
+    .sort(
+      (a, b) =>
+        Number(b.featured) - Number(a.featured) ||
+        b.tours - a.tours ||
+        Number(!!b.image_url) - Number(!!a.image_url),
+    )
+    .slice(0, 10);
+  const hotels = (hotelsRes.data ?? []) as unknown as Hotel[];
+  const vehicles = (vehiclesRes.data ?? []) as unknown as Vehicle[];
+  const packages = (packagesRes.data ?? []) as PackageResult[];
+  const iconFor = (slug: string | null) =>
+    categories.find((c) => c.slug === slug)?.icon;
+  const hasSamples =
+    companies.some((c) => c.is_sample) || packages.some((p) => p.is_sample);
+
+  return (
+    <>
       <section className="section-space" id="categories">
         <div className="wrap">
           <SectionHeading
