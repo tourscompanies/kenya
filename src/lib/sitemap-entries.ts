@@ -26,7 +26,7 @@ async function allRows<T>(fetchPage: (from: number, to: number) => PromiseLike<{
 export async function loadSitemapGroups(): Promise<Record<SitemapGroup, MetadataRoute.Sitemap>> {
   const base = siteUrl();
   const sb = createSb(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
-  const [companies, packages, hotels, vehicles, categories, pages, posts, counties, shop] = await Promise.all([
+  const [companies, packages, hotels, vehicles, categories, pages, posts, counties, shop, shopCats] = await Promise.all([
     allRows((from, to) => sb.from("companies").select("slug, updated_at, cover_url, logo_url").eq("status", "approved").eq("is_sample", false).order("slug").range(from, to)),
     allRows((from, to) => sb.from("packages").select("slug, updated_at, cover_url, company:companies!inner(status)").eq("status", "published").eq("is_sample", false).eq("company.status", "approved").order("slug").range(from, to)),
     allRows((from, to) => sb.from("hotels").select("slug, updated_at, cover_url, company:companies!inner(status)").eq("status", "published").eq("is_sample", false).eq("company.status", "approved").order("slug").range(from, to)),
@@ -36,7 +36,8 @@ export async function loadSitemapGroups(): Promise<Record<SitemapGroup, Metadata
     allRows((from, to) => sb.from("posts").select("slug, updated_at, published_at, cover_url").eq("status", "published").order("slug").range(from, to)),
     sb.rpc("county_stats", { only_featured: false }),
     // Shop products are optional: a failure here never breaks the sitemap.
-    sb.from("shop_products").select("slug, updated_at, image_url").eq("published", true).order("slug").limit(2000).then((r) => r, () => ({ data: null })),
+    sb.from("shop_products").select("slug, updated_at, image_url, gallery").eq("published", true).order("slug").limit(2000).then((r) => r, () => ({ data: null })),
+    sb.from("shop_categories").select("slug, updated_at").eq("published", true).order("sort").then((r) => r, () => ({ data: null })),
   ]);
   type CS = { slug: string; image_url: string | null; tours: number; hotels: number; vehicles: number; companies: number };
   const cs = (counties.data ?? []) as CS[];
@@ -57,8 +58,6 @@ export async function loadSitemapGroups(): Promise<Record<SitemapGroup, Metadata
     static: [
     { url: `${base}/`, changeFrequency: "daily", priority: 1, ...img("/brand/logo.webp") },
     { url: `${base}/experts`, changeFrequency: "weekly", priority: 0.6 },
-    ...((shop.data ?? []).length ? [{ url: `${base}/shop`, changeFrequency: "daily" as const, priority: 0.7 }, { url: `${base}/shop/delivery-returns`, changeFrequency: "yearly" as const, priority: 0.3 }] : []),
-    ...((shop.data ?? []) as { slug: string; updated_at: string; image_url: string | null }[]).map((p) => ({ url: `${base}/shop/${p.slug}`, lastModified: p.updated_at, changeFrequency: "weekly" as const, priority: 0.6, ...img(p.image_url) })),
     { url: `${base}/contact-us`, changeFrequency: "yearly", priority: 0.4 },
     ...["/for-businesses", "/get-listed", "/pricing", "/partners", "/plan-safari"].map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" as const, priority: 0.5 })),
     ],
@@ -98,6 +97,13 @@ export async function loadSitemapGroups(): Promise<Record<SitemapGroup, Metadata
     { url: `${base}/blog`, changeFrequency: "weekly", priority: 0.7 },
     ...(posts.data ?? []).map((p) => ({ url: `${base}/blog/${p.slug}`, lastModified: p.updated_at ?? p.published_at, changeFrequency: "monthly" as const, priority: 0.65, ...img(p.cover_url) })),
     ],
+    // Safari Shop: listing, category views, every published product with all its photos, and the policy page.
+    shop: (shop.data ?? []).length ? [
+    { url: `${base}/shop`, changeFrequency: "daily", priority: 0.8 },
+    ...((shopCats.data ?? []) as { slug: string; updated_at: string }[]).map((c) => ({ url: `${base}/shop?category=${c.slug}`, lastModified: c.updated_at, changeFrequency: "weekly" as const, priority: 0.6 })),
+    ...((shop.data ?? []) as { slug: string; updated_at: string; image_url: string | null; gallery: string[] | null }[]).map((p) => ({ url: `${base}/shop/${p.slug}`, lastModified: p.updated_at, changeFrequency: "weekly" as const, priority: 0.7, ...img(p.image_url, ...(p.gallery ?? [])) })),
+    { url: `${base}/shop/delivery-returns`, changeFrequency: "yearly", priority: 0.3 },
+    ] : [],
     companies: [
     { url: `${base}/companies`, changeFrequency: "daily", priority: 0.9 },
     ...(companies.data ?? []).map((c) => ({ url: `${base}/companies/${c.slug}`, lastModified: c.updated_at, changeFrequency: "weekly" as const, priority: 0.8, ...img(c.cover_url, c.logo_url) })),
@@ -115,4 +121,4 @@ export async function loadSitemapGroups(): Promise<Record<SitemapGroup, Metadata
   return groups;
 }
 
-export const sitemapGroups = unstable_cache(loadSitemapGroups, ["sitemap-groups-v2"], { revalidate: 3600 });
+export const sitemapGroups = unstable_cache(loadSitemapGroups, ["sitemap-groups-v3"], { revalidate: 3600 });
