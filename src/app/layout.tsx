@@ -33,6 +33,14 @@ const display = localFont({
   preload: false,
 });
 
+// Great Vibes script for the Travel Planner itinerary layout (loaded only where it is used).
+const script = localFont({
+  src: [{ path: "./fonts/GreatVibes-Regular.woff2", weight: "400", style: "normal" }],
+  variable: "--font-script",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: "Tour Companies in Kenya | Find Safari & Travel Agencies", template: "%s | Tour Companies in Kenya" },
@@ -51,7 +59,7 @@ export const viewport: Viewport = { themeColor: "#0d9482", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-KE" className={`${urbanist.variable} ${display.variable}`}>
+    <html lang="en-KE" className={`${urbanist.variable} ${display.variable} ${script.variable}`}>
       <head>
         <script id="google-tag-manager-init" dangerouslySetInnerHTML={{ __html: "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});" }} />
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WV33MV99" />

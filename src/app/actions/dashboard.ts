@@ -1,4 +1,5 @@
 "use server";
+import { parseImages } from "@/lib/itinerary-html/data";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { redirect } from "next/navigation";
@@ -10,6 +11,19 @@ import { cleanRich } from "@/lib/rich-text";
 import { inPreview } from "@/lib/preview";
 
 export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string[] | undefined> } | undefined;
+
+/** Photo choices for the itinerary, or null when everything is automatic. */
+function imageChoices(raw: string | undefined) {
+  const x = parseImages(raw ?? "");
+  const days = (x.days ?? []).map((d) => d ?? null);
+  while (days.length && !days[days.length - 1]) days.pop();
+  return x.cover || x.feature || days.length ? { cover: x.cover ?? null, feature: x.feature ?? null, days } : null;
+}
+/** Route stops typed by the company (one per line), or null for automatic. */
+function routeStops(raw: string | undefined) {
+  const stops = (raw ?? "").split(/\n|,/).map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 20);
+  return stops.length ? stops : null;
+}
 
 const obj = (fd: FormData) => Object.fromEntries(Array.from(fd.keys()).map((k) => [k, fd.get(k)]));
 const empty = <T,>(v: T | "" | undefined) => (v === "" || v === undefined ? null : v);
@@ -140,6 +154,8 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
     itinerary_template: d.itineraryTemplate,
     itinerary_primary: d.itineraryPrimary || null,
     itinerary_accent: d.itineraryAccent || null,
+    itinerary_images: imageChoices(d.itineraryImages),
+    itinerary_route: routeStops(d.itineraryRoute),
     status: d.status,
   };
   if (id) {

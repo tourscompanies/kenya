@@ -156,7 +156,7 @@ export default async function ItinerariesPage({ searchParams }: { searchParams: 
               <Link href="/itineraries" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand-800 px-5 text-sm font-bold text-white">Clear filters</Link>
             </div>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">{items.map((it) => <ItineraryCard key={it.id} it={it} />)}</div>
+            <div className="phone-grid grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">{items.map((it) => <ItineraryCard key={it.id} it={it} />)}</div>
           )}
           <PageLinks page={page} pages={pages} href={href} />
         </div>

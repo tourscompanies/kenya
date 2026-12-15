@@ -1,7 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Eye, FileDown, X } from "@/lib/icons";
-import { BRAND, LAYOUTS, SWATCHES, isHex, toView, type ItineraryView, type LayoutId } from "@/lib/itinerary-html/data";
+import { Eye, FileDown, MapPin, Plus, X } from "@/lib/icons";
+import { BRAND, LAYOUTS, SWATCHES, isHex, parseImages, toView, type ItineraryImages, type ItineraryView, type LayoutId } from "@/lib/itinerary-html/data";
+import { PLACE_NAMES, findPlace } from "@/lib/itinerary-html/places";
+import { KenyaRouteMap } from "@/components/itinerary/kenya-route-map";
 import { ItineraryDocument } from "@/components/itinerary/itinerary-document";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +13,7 @@ const lines = (v: FormDataEntryValue | null) => String(v ?? "").split("\n").map(
 const num = (v: FormDataEntryValue | null) => (v === null || v === "" ? null : Number(v));
 
 /** The package form as it is right now (unsaved changes included), as an itinerary. */
-function readForm(form: HTMLFormElement, company: PickerCompany, colours: { primary: string; accent: string }): ItineraryView {
+function readForm(form: HTMLFormElement, company: PickerCompany, colours: { primary: string; accent: string }, images: ItineraryImages, route: string[]): ItineraryView {
   const fd = new FormData(form);
   const itinerary = lines(fd.get("itinerary")).map((l, i) => {
     const c = l.indexOf(":");
@@ -39,6 +41,8 @@ function readForm(form: HTMLFormElement, company: PickerCompany, colours: { prim
     gallery: lines(fd.get("gallery")),
     itinerary_primary: colours.primary,
     itinerary_accent: colours.accent,
+    itinerary_images: images,
+    itinerary_route: route,
   }, company, { siteUrl: window.location.origin });
 }
 
@@ -54,7 +58,37 @@ function Mini({ v, id }: { v: ItineraryView; id: LayoutId }) {
 }
 
 /** Choose the itinerary design and colours for this package, with live previews of the content typed so far. */
-export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultAccent, company }: { defaultValue?: string | null; defaultPrimary?: string | null; defaultAccent?: string | null; company?: PickerCompany | null }) {
+/** The package's photos (cover first, then the gallery) as typed in the form right now. */
+function formPhotos(form: HTMLFormElement | null | undefined) {
+  if (!form) return [];
+  const fd = new FormData(form);
+  return Array.from(new Set([String(fd.get("coverUrl") || ""), ...lines(fd.get("gallery"))].filter(Boolean)));
+}
+
+/** One spot in the itinerary and the photo that goes there ("Auto" = we choose). */
+function PhotoSlot({ label, value, photos, onChange }: { label: string; value: string | null | undefined; photos: string[]; onChange: (u: string | null) => void }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3 py-2">
+      <p className="w-28 shrink-0 text-sm font-bold sm:w-36"><span className="line-clamp-2">{label}</span></p>
+      <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1 [scrollbar-width:thin]">
+        <button type="button" onClick={() => onChange(null)} aria-pressed={!value} className={cn("grid h-12 w-14 shrink-0 place-items-center rounded-lg bg-sand text-xs font-bold ring-2 transition", !value ? "ring-brand-600" : "ring-transparent hover:ring-brand-300")}>Auto</button>
+        {photos.map((u, i) => (
+          <button key={u} type="button" onClick={() => onChange(u)} aria-pressed={value === u} aria-label={`Photo ${i + 1}`} className={cn("relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-sand ring-2 transition", value === u ? "ring-brand-600" : "ring-transparent hover:ring-brand-300")}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- small thumbnails of the company's own uploads */}
+            <img src={u} alt="" className="size-full object-cover" loading="lazy" />
+            {value === u && <span className="absolute inset-x-0 bottom-0 bg-brand-700/90 text-[10px] font-bold text-white">Chosen</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultAccent, defaultImages, defaultRoute, company }: { defaultValue?: string | null; defaultPrimary?: string | null; defaultAccent?: string | null; defaultImages?: unknown; defaultRoute?: string[] | null; company?: PickerCompany | null }) {
+  const [images, setImages] = useState<ItineraryImages>(() => parseImages(defaultImages ?? null));
+  const [route, setRoute] = useState<string[]>(() => (defaultRoute ?? []).filter(Boolean));
+  const [stopInput, setStopInput] = useState("");
+  const [photos, setPhotos] = useState<string[]>([]);
   const [picked, setPicked] = useState<LayoutId>(LAYOUTS.some((t) => t.id === defaultValue) ? (defaultValue as LayoutId) : "safari");
   const [primary, setPrimary] = useState(isHex(defaultPrimary) ? defaultPrimary : BRAND.primary);
   const [accent, setAccent] = useState(isHex(defaultAccent) ? defaultAccent : BRAND.accent);
@@ -66,9 +100,9 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
 
   const refresh = useCallback(() => {
     const form = ref.current?.closest("form");
-    if (form) setView(readForm(form, co, { primary, accent }));
+    if (form) { setView(readForm(form, co, { primary, accent }, images, route)); setPhotos(formPhotos(form)); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [primary, accent, co.name]);
+  }, [primary, accent, co.name, images, route]);
 
   // Keep the previews in step with the form while the company types.
   useEffect(() => {
@@ -91,12 +125,23 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
   }, [open]);
 
   const name = LAYOUTS.find((l) => l.id === picked)?.name;
+  const setDay = (i: number, u: string | null) => setImages((x) => { const days = [...(x.days ?? [])]; while (days.length <= i) days.push(null); days[i] = u; return { ...x, days }; });
+  const addStop = () => {
+    const raw = stopInput.trim();
+    if (!raw) return;
+    const known = findPlace(raw);
+    setRoute((r) => [...r, known ? known.names[0] : raw].slice(0, 20));
+    setStopInput("");
+  };
+  const autoRoute = view && !view.route.custom ? view.route.path.map((i) => view.route.stops[i]?.name).filter(Boolean) : [];
 
   return (
     <div ref={ref} className="rounded-xl bg-white p-5 shadow-[0_2px_6px_#22303e0d] sm:p-6">
       <input type="hidden" name="itineraryTemplate" value={picked} />
       <input type="hidden" name="itineraryPrimary" value={custom ? primary : ""} />
       <input type="hidden" name="itineraryAccent" value={custom ? accent : ""} />
+      <input type="hidden" name="itineraryImages" value={JSON.stringify(images)} />
+      <input type="hidden" name="itineraryRoute" value={route.join("\n")} />
 
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -137,6 +182,58 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
           </div>
         </div>
         <p className="mt-3 text-xs text-muted">{custom ? "Using your own colours for this itinerary." : "Using the Tour Companies in Kenya colours. Pick your own brand colours above if you like."}</p>
+      </div>
+
+      {/* Photos: what goes where */}
+      <div className="mb-5 rounded-2xl border border-sand-200 p-4">
+        <h4 className="font-extrabold">Photos in the itinerary</h4>
+        <p className="mb-2 text-xs text-muted">Choose which of this package’s photos goes on the cover, in the feature spot and on each day. “Auto” lets us pick. Add photos in the Cover photo and Gallery fields above.</p>
+        {photos.length === 0 ? <p className="rounded-xl bg-sand p-3 text-sm text-muted">Add a cover photo or gallery photos to choose where they go.</p> : (
+          <div className="divide-y divide-dashed divide-sand-200">
+            <PhotoSlot label="Cover" value={images.cover} photos={photos} onChange={(u) => setImages((x) => ({ ...x, cover: u }))} />
+            <PhotoSlot label="Feature photo" value={images.feature} photos={photos} onChange={(u) => setImages((x) => ({ ...x, feature: u }))} />
+            {(view?.plan ?? []).map((d, i) => <PhotoSlot key={i} label={`Day ${d.day} · ${d.title}`} value={images.days?.[i]} photos={photos} onChange={(u) => setDay(i, u)} />)}
+          </div>
+        )}
+      </div>
+
+      {/* Route on the map */}
+      <div className="mb-5 grid gap-4 rounded-2xl border border-sand-200 p-4 md:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="min-w-0">
+          <h4 className="flex items-center gap-2 font-extrabold"><MapPin className="size-4 text-accent-500" /> Route on the map</h4>
+          <p className="mb-3 text-xs text-muted">The itinerary shows your stops on a map of Kenya. Leave this empty and we find them in your day titles, or list the stops in order yourself.</p>
+          {route.length > 0 ? (
+            <ol className="mb-3 flex flex-wrap items-center gap-1.5">
+              {route.map((r, i) => {
+                const known = !!findPlace(r);
+                return (
+                  <li key={`${r}-${i}`} className="flex items-center gap-1.5">
+                    {i > 0 && <span aria-hidden className="text-accent-500">→</span>}
+                    <span className={cn("inline-flex h-9 items-center gap-1.5 rounded-full pl-3 pr-1 text-sm font-bold", known ? "bg-brand-50 text-brand-800" : "bg-accent-50 text-accent-700")} title={known ? undefined : "Not on our map yet"}>
+                      {i + 1}. {r}
+                      <button type="button" onClick={() => setRoute((x) => x.filter((_, k) => k !== i))} aria-label={`Remove ${r}`} className="grid size-7 place-items-center rounded-full hover:bg-white"><X className="size-3.5" /></button>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p className="mb-3 rounded-xl bg-sand p-3 text-sm">
+              {autoRoute.length ? <>Found in your days: <b>{autoRoute.join(" → ")}</b>. </> : "No Kenyan places found in your day titles yet. "}
+              {autoRoute.length > 0 && <button type="button" onClick={() => setRoute(autoRoute)} className="font-bold text-brand-700 underline">Edit this route</button>}
+            </p>
+          )}
+          {route.some((r) => !findPlace(r)) && <p className="mb-2 text-xs font-semibold text-accent-700">Places in orange aren’t on our map yet, so they won’t show. Pick a nearby place from the list.</p>}
+          <div className="flex gap-2">
+            <input list="itin-places" value={stopInput} onChange={(e) => setStopInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addStop(); } }} placeholder="Add a stop, e.g. Nanyuki" className="h-11 min-w-0 flex-1 rounded-xl border border-sand-200 bg-white px-3 text-sm" aria-label="Add a stop" />
+            <button type="button" onClick={addStop} className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-brand-800 px-4 text-sm font-bold text-white hover:bg-brand-900"><Plus className="size-4" /> Add</button>
+            <datalist id="itin-places">{PLACE_NAMES.map((n) => <option key={n} value={n} />)}</datalist>
+          </div>
+          {route.length > 0 && <button type="button" onClick={() => setRoute([])} className="mt-2 text-xs font-bold text-muted underline">Clear and find stops automatically</button>}
+        </div>
+        <div className="itin overflow-hidden rounded-xl ring-1 ring-sand-200" style={{ "--brand": primary, "--accent": accent } as React.CSSProperties}>
+          {view && <KenyaRouteMap stops={view.route.stops} path={view.route.path} full={view.route.stops.length === 0} />}
+        </div>
       </div>
 
       {/* Layouts */}

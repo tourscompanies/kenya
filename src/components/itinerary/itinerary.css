@@ -119,7 +119,7 @@
 .itin .dpic { border-radius: 12px; min-height: 104px; background-size: cover; background-position: center; background-color: var(--soft); }
 
 /* Day cards (poster and coastal layouts) */
-.itin .daygrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.itin .daygrid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 12px; }
 .itin .day { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; break-inside: avoid; }
 .itin .pic { height: 120px; background-size: cover; background-position: center; background-color: var(--soft); }
 .itin .daybody { padding: 12px 14px 14px; }
@@ -162,9 +162,42 @@
 .itin .step:last-child .num { background: var(--accent); }
 .itin .step p { font-size: 13.5px; margin-top: 2px; }
 
+/* Kenya route map */
+.itin .kmap { display: block; width: 100%; height: auto; }
+.itin .km-sea { fill: color-mix(in oklab, var(--brand) 6%, #f4f1e8); }
+.itin .km-edge path { fill: none; stroke: color-mix(in oklab, var(--brand) 45%, #c9c3b2); stroke-linejoin: round; }
+.itin .km-land path { fill: color-mix(in oklab, var(--brand) 11%, #fbf9f2); stroke: color-mix(in oklab, var(--brand) 16%, #e2ddcf); stroke-linejoin: round; }
+.itin .km-country { fill: color-mix(in oklab, var(--brand) 40%, #9b968a); font-weight: 800; opacity: 0.7; font-family: var(--sans); }
+.itin .km-ctx text { font-family: var(--sans); font-weight: 700; }
+.itin .km-peak path { fill: color-mix(in oklab, var(--brand) 45%, #7d776a); }
+.itin .km-peak text { fill: color-mix(in oklab, var(--brand) 40%, #6f6a5f); }
+.itin .km-water text { fill: color-mix(in oklab, #2b7bb0 70%, var(--brand)); font-style: italic; }
+.itin .km-land text { fill: #a8a397; }
+.itin .km-route { fill: none; stroke: var(--accent); stroke-linecap: round; }
+.itin .km-route-glow { fill: none; stroke: color-mix(in oklab, var(--accent) 18%, transparent); stroke-linecap: round; }
+.itin .km-pin { fill: var(--brand); stroke: #fff; stroke-width: 1.6; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25)); }
+.itin .km-pin.km-start { fill: var(--deep); }
+.itin .km-pin.km-end { fill: var(--accent); }
+.itin .km-pin-num { fill: #fff; font-weight: 850; font-family: var(--sans); }
+.itin .km-label-bg { fill: #fff; stroke: color-mix(in oklab, var(--brand) 20%, transparent); stroke-width: 0.6; }
+.itin .km-label { fill: var(--ink); font-weight: 750; font-family: var(--sans); }
+.itin .km-north { fill: color-mix(in oklab, var(--brand) 55%, #555); font-weight: 800; font-family: var(--sans); }
+.itin .mapfig { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+.itin .routegrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: center; break-inside: avoid; }
+.itin .stops { list-style: none; padding: 0; position: relative; }
+.itin .stops li { position: relative; display: flex; gap: 12px; align-items: center; padding: 7px 0; }
+.itin .stops li + li::before { content: ""; position: absolute; left: 14px; top: -10px; height: 20px; border-left: 2px dashed color-mix(in oklab, var(--accent) 55%, transparent); }
+.itin .stops b { display: block; font-size: 15px; line-height: 1.2; }
+.itin .stops small { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.itin .snum { flex: none; position: relative; z-index: 1; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--brand); color: #fff; font-weight: 850; font-size: 13px; box-shadow: 0 0 0 3px var(--paper); }
+.itin .snum i { font-style: normal; transform: rotate(45deg); }
+.itin .snum.start { background: var(--deep); }
+.itin .snum.end { background: var(--accent); }
+.itin .route .mapfig { border: 0; background: transparent; }
+
 /* Misc */
 .itin .split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
-.itin .photo { background-image: var(--photo); background-size: cover; background-position: center; min-height: 240px; }
+.itin .photo { background-image: var(--feature, var(--photo)); background-size: cover; background-position: center; min-height: 240px; }
 .itin .headline { padding: 28px var(--px) 22px; }
 .itin .headline p { margin-top: 12px; font-size: 15.5px; }
 .itin .quote { font-family: var(--display); font-size: 24px; line-height: 1.2; color: var(--ink); font-style: italic; }
@@ -226,7 +259,7 @@
 .itin.luxury .drow .dpic { order: -1; min-height: 116px; border-radius: 2px; }
 .itin.luxury .glance { background: transparent; border: 1px solid var(--glow); border-radius: 2px; }
 .itin.luxury .listbox { border-radius: 2px; }
-.itin.luxury .section-head { justify-content: center; text-align: center; border-bottom: 0; }
+.itin.luxury .section-head { flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; border-bottom: 0; }
 .itin.luxury .section-head .eyebrow { justify-content: center; }
 .itin.luxury .section-head h2::after { content: ""; display: block; width: 46px; height: 1px; background: var(--accent); margin: 10px auto 0; }
 
@@ -281,87 +314,170 @@
 .itin.quick .day .pic { height: 100px; }
 .itin.quick .daynum { background: var(--accent); color: #fff; }
 
+
+/* ---------- 10. Travel Planner: photo collage cover, teal tabs, orange pills, script day headings, polaroids ---------- */
+.itin.planner { --paper: #ffffff; --script: var(--font-script), "Brush Script MT", cursive; --display: var(--sans); }
+.itin.planner h2 { font-weight: 800; letter-spacing: -0.02em; }
+.itin.planner .pl-cover { position: relative; }
+.itin.planner .pl-collage { display: grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: 150px 150px; gap: 6px; padding: 6px; }
+.itin.planner .pl-ph { background-size: cover; background-position: center; background-color: var(--soft); border-radius: 4px; }
+.itin.planner .pl-ph.big { grid-row: span 2; }
+.itin.planner .pl-title { position: relative; margin: -46px 36px 0; padding: 18px 26px 22px; background: var(--brand); color: #fff; text-align: center; box-shadow: 0 18px 40px -24px color-mix(in oklab, var(--brand) 80%, #000); }
+.itin.planner .pl-title::before { content: ""; position: absolute; inset: 7px; border: 1px solid color-mix(in oklab, #fff 45%, transparent); pointer-events: none; }
+.itin.planner .pl-script, .itin.planner .pl-dayh, .itin.planner .pl-script-h { font-family: var(--script); font-weight: 400; letter-spacing: 0; text-transform: none; }
+.itin.planner .pl-script { display: block; font-size: 38px; line-height: 1; color: #fff; }
+.itin.planner .pl-title h1 { font-family: var(--sans); font-weight: 900; text-transform: uppercase; letter-spacing: 0.16em; font-size: clamp(38px, 6vw, 60px); line-height: 1; margin: 4px 0 12px; color: #fff; }
+.itin.planner .pl-pill { display: inline-block; padding: 5px 16px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.4; }
+.itin.planner .pl-cover .mast { border: 0; padding-top: 12px; padding-bottom: 10px; }
+.itin.planner .pl-tab { display: inline-block; margin-bottom: 12px; padding: 6px 22px 6px 16px; background: var(--brand); color: #fff; font-size: 11.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+.itin.planner .pl-script-h { font-size: 40px; line-height: 1.05; color: var(--brand); margin-bottom: 8px; }
+.itin.planner .pl-intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: 26px; align-items: start; border-top: 1px dashed var(--line); padding-top: 22px; }
+.itin.planner .pl-stops { list-style: none; padding: 0; position: relative; }
+.itin.planner .pl-stops::before { content: ""; position: absolute; left: 50%; top: 22px; bottom: 22px; width: 2px; background: var(--accent); transform: translateX(-1px); }
+.itin.planner .pl-stops li { position: relative; display: grid; grid-template-columns: 1fr 52px 1fr; align-items: center; gap: 10px; padding: 3px 0; }
+.itin.planner .pl-dot { grid-column: 2; width: 52px; height: 52px; border-radius: 50%; background-size: cover; background-position: center; background-color: var(--soft); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--brand); }
+.itin.planner .pl-stop-text { grid-column: 3; grid-row: 1; font-size: 13.5px; line-height: 1.25; }
+.itin.planner .pl-stops li.r .pl-stop-text { grid-column: 1; text-align: right; }
+.itin.planner .pl-stop-text b { display: block; }
+.itin.planner .pl-stop-text small { font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+.itin.planner .pl-sched { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 7px 14px; }
+.itin.planner .pl-sched li { display: flex; align-items: center; gap: 10px; border: 1.5px solid color-mix(in oklab, var(--brand) 30%, transparent); border-radius: 999px; padding: 3px 14px 3px 3px; font-size: 13px; font-weight: 600; color: var(--ink); min-width: 0; }
+.itin.planner .pl-sched li span { flex: none; padding: 3px 11px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.itin.planner .pl-days { list-style: none; padding: 0; }
+.itin.planner .pl-day { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: center; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+.itin.planner .pl-day:last-child { border-bottom: 0; }
+.itin.planner .pl-day.alt .pl-daytext { order: 2; }
+.itin.planner .pl-dayh { font-size: 50px; line-height: 0.9; color: var(--ink); margin-bottom: 6px; }
+.itin.planner .pl-day .pl-pill { font-size: 11px; margin-bottom: 8px; }
+.itin.planner .pl-daytext p { font-size: 14px; }
+.itin.planner .pl-polas { position: relative; height: 150px; }
+.itin.planner .pl-day.alt .pl-polas::before { content: ""; position: absolute; inset: 22px 34px 22px calc(-1 * var(--px)); background: var(--accent); }
+.itin.planner .pl-day:not(.alt) .pl-polas::before { content: ""; position: absolute; inset: 22px calc(-1 * var(--px)) 22px 34px; background: color-mix(in oklab, var(--brand) 14%, #fff); }
+.itin.planner .pl-daytext { position: relative; z-index: 1; }
+.itin.planner .pl-polas figure { position: absolute; width: 56%; height: 118px; background-size: cover; background-position: center; background-color: var(--soft); border: 6px solid #fff; border-bottom-width: 18px; box-shadow: 0 10px 20px -10px rgb(0 0 0 / 0.4); }
+.itin.planner .pl-polas figure:first-child { left: 2%; top: 4px; transform: rotate(-4deg); }
+.itin.planner .pl-polas figure:last-child { right: 2%; top: 22px; transform: rotate(3.5deg); }
+.itin.planner .pl-lines { height: 96px; background: repeating-linear-gradient(180deg, transparent 0 23px, var(--line) 23px 24px); }
+.itin.planner .booking { background-color: var(--brand); }
+
 /* ---------- Phones ---------- */
 @media (max-width: 640px) {
-  .itin { --px: 18px; --py: 22px; font-size: 14.5px; }
-  .itin .cover { min-height: 560px; }
-  .itin .edition { display: none; }
-  .itin .cover-row { flex-direction: column; align-items: flex-start; }
-  .itin.luxury .cover-row { align-items: center; }
-  .itin .facts { grid-template-columns: 1fr 1fr; padding: 0 4px; }
-  .itin .fact { padding: 12px 10px; }
-  .itin .fact:nth-child(2) { border-right: 0; }
-  .itin .fact:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-  .itin .cover .fact:nth-child(-n+2) { border-bottom-color: color-mix(in oklab, #fff 16%, transparent); }
-  .itin .daygrid, .itin .lists, .itin .split, .itin .route, .itin .overview, .itin.minimal .headline, .itin.corporate .headline, .itin .poster-summary, .itin.journal .scrap { grid-template-columns: 1fr; }
-  .itin .drow, .itin.luxury .drow { grid-template-columns: 46px 1fr; gap: 12px; }
-  .itin .dmark { width: 46px; height: 46px; }
-  .itin .dmark b { font-size: 18px; }
-  .itin .drow::before { left: 22px; }
-  .itin .dpic, .itin.luxury .drow .dpic { grid-column: 2; order: 0; min-height: 150px; }
-  .itin .dtext h3 { font-size: 19px; }
-  .itin .section-head { align-items: start; flex-direction: column; gap: 4px; }
-  .itin .booking { align-items: start; flex-direction: column; }
-  .itin .contact-block { text-align: left; }
-  .itin .footer { flex-direction: column; align-items: start; gap: 2px; }
-  .itin.corporate .schedule td, .itin.corporate .schedule th { padding: 8px; font-size: 12px; }
-  .itin .posterphotos { gap: 6px; }
-  .itin .posterphotos .pic { height: 74px; }
+  .itin:not(.paged).planner .pl-intro, .itin:not(.paged).planner .pl-day, .itin:not(.paged).planner .pl-sched { grid-template-columns: 1fr; }
+  .itin:not(.paged).planner .pl-day.alt .pl-daytext { order: 0; }
+  .itin:not(.paged).planner .pl-title { margin: -36px 14px 0; padding: 14px 14px 18px; }
+  .itin:not(.paged).planner .pl-collage { grid-template-rows: 110px 110px; }
+  .itin:not(.paged).planner .pl-dayh { font-size: 42px; }
+  .itin:not(.paged) { --px: 18px; --py: 22px; font-size: 14.5px; }
+  .itin:not(.paged) .cover { min-height: 560px; }
+  .itin:not(.paged) .edition { display: none; }
+  .itin:not(.paged) .cover-row { flex-direction: column; align-items: flex-start; }
+  .itin:not(.paged).luxury .cover-row { align-items: center; }
+  .itin:not(.paged) .facts { grid-template-columns: 1fr 1fr; padding: 0 4px; }
+  .itin:not(.paged) .fact { padding: 12px 10px; }
+  .itin:not(.paged) .fact:nth-child(2) { border-right: 0; }
+  .itin:not(.paged) .fact:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .itin:not(.paged) .cover .fact:nth-child(-n+2) { border-bottom-color: color-mix(in oklab, #fff 16%, transparent); }
+  .itin:not(.paged) .daygrid, .itin:not(.paged) .lists, .itin:not(.paged) .split, .itin:not(.paged) .route, .itin:not(.paged) .routegrid, .itin:not(.paged) .overview, .itin:not(.paged).minimal .headline, .itin:not(.paged).corporate .headline, .itin:not(.paged) .poster-summary, .itin:not(.paged).journal .scrap { grid-template-columns: 1fr; }
+  .itin:not(.paged) .drow, .itin:not(.paged).luxury .drow { grid-template-columns: 46px 1fr; gap: 12px; }
+  .itin:not(.paged) .dmark { width: 46px; height: 46px; }
+  .itin:not(.paged) .dmark b { font-size: 18px; }
+  .itin:not(.paged) .drow::before { left: 22px; }
+  .itin:not(.paged) .dpic, .itin:not(.paged).luxury .drow .dpic { grid-column: 2; order: 0; min-height: 150px; }
+  .itin:not(.paged) .dtext h3 { font-size: 19px; }
+  .itin:not(.paged) .section-head { align-items: start; flex-direction: column; gap: 4px; }
+  .itin:not(.paged) .booking { align-items: start; flex-direction: column; }
+  .itin:not(.paged) .contact-block { text-align: left; }
+  .itin:not(.paged) .footer { flex-direction: column; align-items: start; gap: 2px; }
+  .itin:not(.paged).corporate .schedule td, .itin:not(.paged).corporate .schedule th { padding: 8px; font-size: 12px; }
+  .itin:not(.paged) .posterphotos { gap: 6px; }
+  .itin:not(.paged) .posterphotos .pic { height: 74px; }
 }
 @media (min-width: 641px) { .itin .sheet { border-radius: 6px; } }
 
-/* ---------- Print / Save as PDF: A4, edge to edge ---------- */
-/* The first page is fully edge to edge; later pages keep a top and bottom margin so text never touches the edge.
-   The paper colour fills the margins too (set on <html> by the document while printing). */
-@page { size: A4; margin: 10mm 0 10mm; }
-@page :first { margin: 0 0 10mm; }
+/* ---------- Print / Save as PDF ----------
+ * At print time print-pages.tsx copies the itinerary into fixed A4 pages (".itin.paged"): it measures
+ * each block, starts a new page when the next one will not fit, splits long lists between pages, shrinks
+ * the content a little when that saves a page, fills every page with the paper colour and pins the
+ * booking band to the bottom of the last page. No page margins, so the browser adds no header or footer.
+ */
+@page { size: A4; margin: 0; }
+.itin.paged { position: absolute; left: -99999px; top: 0; width: 210mm; --px: 13mm; --py: 7mm; font-size: 9.6pt; line-height: 1.45; }
+.itin.paged .ppage { position: relative; width: 210mm; height: 297mm; overflow: hidden; background: var(--paper); padding: 9mm 0 8mm; break-after: page; page-break-after: always; }
+.itin.paged .ppage.first { padding-top: 0; }
+.itin.paged .ppage.end { padding-bottom: 0; }
+.itin.paged .ppage:last-child { break-after: auto; page-break-after: auto; }
+.itin.paged .pinner { max-width: none; width: 210mm; margin: 0; box-shadow: none; border-radius: 0; overflow: visible; background: transparent; }
+.itin.paged .ppage.end .pinner { display: flex; flex-direction: column; }
+.itin.paged .ppage.end .booking { margin-top: auto; }
+.itin.paged .ppage .pad:first-child { padding-top: 0; }
+.itin.paged .bookbtn { display: none !important; }
+.itin.paged.planner .pl-collage { grid-template-rows: 46mm 46mm; }
+.itin.paged.planner .pl-title h1 { font-size: 44px; }
+.itin.paged.planner .pl-script { font-size: 30px; }
+.itin.paged.planner .pl-script-h { font-size: 30px; }
+.itin.paged.planner .pl-dayh { font-size: 38px; }
+.itin.paged.planner .pl-day { padding: 8px 0; gap: 16px; }
+.itin.paged.planner .pl-polas { height: 112px; }
+.itin.paged.planner .pl-polas figure { height: 88px; }
+.itin.paged.planner .pl-daytext p, .itin.paged.planner .pl-sched li, .itin.paged.planner .pl-stop-text { font-size: 9pt; }
+.itin.paged.planner .pl-dot { width: 40px; height: 40px; }
+.itin.paged.planner .pl-stops li { grid-template-columns: 1fr 40px 1fr; }
+.itin.paged.planner .pl-lines { height: 60px; }
+.itin.paged.planner .ppage.end .pl-notes { flex: 1; display: flex; flex-direction: column; }
+.itin.paged.planner .ppage.end .pl-notes .pl-lines { flex: 1; min-height: 60px; }
+.itin.paged.planner .ppage.end .pl-notes + .booking { margin-top: 0; }
+.itin.paged.planner .ppage.end .pl-notes .pl-tab { align-self: flex-start; }
+  .itin.paged { --px: 13mm; --py: 7mm; font-size: 9.6pt; line-height: 1.45; }
+  .itin.paged .sheet { max-width: none; width: 210mm; box-shadow: none; border-radius: 0; margin: 0; overflow: visible; }
+  .itin.paged h1, .itin.paged.minimal h1, .itin.paged.corporate h1 { font-size: 40px; }
+  .itin.paged.luxury .cover h1 { font-size: 46px; }
+  .itin.paged.poster h1, .itin.paged.signature h1, .itin.paged.quick h1 { font-size: 56px; }
+  .itin.paged h2 { font-size: 23px; }
+  .itin.paged .cover, .itin.paged.luxury .cover { min-height: 116mm; }
+  .itin.paged.poster .cover, .itin.paged.signature .cover, .itin.paged.quick .cover { min-height: 104mm; }
+  .itin.paged .cover p, .itin.paged .intro, .itin.paged .headline p { font-size: 10.3pt; }
+  .itin.paged .cover-body { padding-bottom: 5mm; }
+  .itin.paged.poster .cover-body, .itin.paged.signature .cover-body { padding-bottom: 16mm; }
+  .itin.paged .cover .facts { margin-top: 3mm; }
+  .itin.paged .mast { padding-top: 5mm; padding-bottom: 4mm; }
+  .itin.paged .price strong { font-size: 21px; }
+  .itin.paged .fact { padding: 8px 12px; }
+  .itin.paged .headline { padding-top: 6mm; padding-bottom: 4mm; }
+  .itin.paged .section-head { margin-bottom: 8px; padding-bottom: 6px; }
+  .itin.paged .drow { padding: 8px 0; grid-template-columns: 46px 1fr 130px; gap: 14px; }
+  .itin.paged.luxury .drow { grid-template-columns: 140px 46px 1fr; }
+  .itin.paged .dmark { width: 46px; height: 46px; }
+  .itin.paged .dmark b { font-size: 17px; }
+  .itin.paged.luxury .dmark b { font-size: 28px; }
+  .itin.paged .drow::before { left: 22px; }
+  .itin.paged .drow:first-child::before { top: 24px; }
+  .itin.paged .drow:last-child::before { bottom: calc(100% - 24px); }
+  .itin.paged .dpic, .itin.paged.luxury .drow .dpic { min-height: 74px; }
+  .itin.paged .dtext h3 { font-size: 16px; }
+  .itin.paged .dtext p, .itin.paged .day p, .itin.paged .listbox li, .itin.paged .glance li, .itin.paged .note, .itin.paged .step p { font-size: 9pt; }
+  .itin.paged .pic, .itin.paged.coastal .day .pic { height: 78px; }
+  .itin.paged.quick .day .pic { height: 70px; }
+  .itin.paged .glance { padding: 12px 14px; }
+  .itin.paged .listbox { padding: 10px 14px; }
+  .itin.paged .listbox li { padding: 3px 0; }
+  .itin.paged .note { padding: 8px 14px; margin-top: 8px; }
+  .itin.paged .photo, .itin.paged.minimal .photo { min-height: 52mm; }
+  .itin.paged.corporate .photo { min-height: 40mm; }
+  .itin.paged .route { padding: 12px; }
+  .itin.paged .routegrid { grid-template-columns: 64mm 1fr; }
+  .itin.paged .stops li { padding: 4px 0; }
+  .itin.paged .stops b { font-size: 11pt; }
+  .itin.paged.journal .polaroid .pic { height: 92px; }
+  .itin.paged .posterphotos .pic { height: 80px; }
+  .itin.paged .booking { padding-top: 6mm; padding-bottom: 6mm; }
+  .itin.paged .footer { padding-top: 3mm; padding-bottom: 4mm; }
+  .itin.paged .bookbtn { display: none !important; }
+
 @media print {
   html, body { margin: 0 !important; padding: 0 !important; }
-  body, body > div { background: transparent !important; }
-  .itin { --px: 13mm; --py: 7mm; font-size: 9.6pt; line-height: 1.45; }
-  .itin .sheet { max-width: none; width: 210mm; box-shadow: none; border-radius: 0; margin: 0; overflow: visible; }
-  .itin h1, .itin.minimal h1, .itin.corporate h1 { font-size: 40px; }
-  .itin.luxury .cover h1 { font-size: 46px; }
-  .itin.poster h1, .itin.signature h1, .itin.quick h1 { font-size: 56px; }
-  .itin h2 { font-size: 23px; }
-  .itin .cover, .itin.luxury .cover { min-height: 116mm; }
-  .itin.poster .cover, .itin.signature .cover, .itin.quick .cover { min-height: 104mm; }
-  .itin .cover p, .itin .intro, .itin .headline p { font-size: 10.3pt; }
-  .itin .cover-body { padding-bottom: 5mm; }
-  .itin.poster .cover-body, .itin.signature .cover-body { padding-bottom: 16mm; }
-  .itin .cover .facts { margin-top: 3mm; }
-  .itin .mast { padding-top: 5mm; padding-bottom: 4mm; }
-  .itin .price strong { font-size: 21px; }
-  .itin .fact { padding: 8px 12px; }
-  .itin .headline { padding-top: 6mm; padding-bottom: 4mm; }
-  .itin .section-head { margin-bottom: 8px; padding-bottom: 6px; }
-  .itin .drow { padding: 8px 0; grid-template-columns: 46px 1fr 130px; gap: 14px; }
-  .itin.luxury .drow { grid-template-columns: 140px 46px 1fr; }
-  .itin .dmark { width: 46px; height: 46px; }
-  .itin .dmark b { font-size: 17px; }
-  .itin.luxury .dmark b { font-size: 28px; }
-  .itin .drow::before { left: 22px; }
-  .itin .drow:first-child::before { top: 24px; }
-  .itin .drow:last-child::before { bottom: calc(100% - 24px); }
-  .itin .dpic, .itin.luxury .drow .dpic { min-height: 74px; }
-  .itin .dtext h3 { font-size: 16px; }
-  .itin .dtext p, .itin .day p, .itin .listbox li, .itin .glance li, .itin .note, .itin .step p { font-size: 9pt; }
-  .itin .pic, .itin.coastal .day .pic { height: 78px; }
-  .itin.quick .day .pic { height: 70px; }
-  .itin .glance { padding: 12px 14px; }
-  .itin .listbox { padding: 10px 14px; }
-  .itin .listbox li { padding: 3px 0; }
-  .itin .note { padding: 8px 14px; margin-top: 8px; }
-  .itin .photo, .itin.minimal .photo { min-height: 52mm; }
-  .itin.corporate .photo { min-height: 40mm; }
-  .itin .route { padding: 12px; }
-  .itin .map { max-height: 170px; }
-  .itin.journal .polaroid .pic { height: 92px; }
-  .itin .posterphotos .pic { height: 80px; }
-  .itin .booking { padding-top: 6mm; padding-bottom: 6mm; }
-  .itin .footer { padding-top: 3mm; padding-bottom: 4mm; }
-  .itin .note, .itin .day, .itin .drow, .itin .route, .itin .listbox, .itin .glance, .itin .booking, .itin .card, .itin .posterphotos, .itin .schedule tr, .itin .footer { break-inside: avoid; }
-  .itin .section-head, .itin h2, .itin h3 { break-after: avoid; }
-  .itin .details { break-inside: avoid; }
+  body.itin-paged > *:not(#itin-pages) { display: none !important; }
+  body.itin-paged #itin-pages { position: static; left: auto; }
+  /* Fallback if the page-maker did not run: print the normal page */
+  body:not(.itin-paged) .itin .sheet { max-width: none; width: 210mm; box-shadow: none; border-radius: 0; margin: 0; }
   .itin .bookbtn { display: none !important; }
 }

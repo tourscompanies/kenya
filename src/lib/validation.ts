@@ -90,9 +90,12 @@ export const packageSchema = z.object({
   childPrice: z.coerce.number().int().min(0).optional().or(z.literal("")),
   extras: list,
   faqs: list,
-  itineraryTemplate: z.enum(["safari", "minimal", "journal", "luxury", "coastal", "corporate", "poster", "signature", "quick"]).default("safari"),
+  itineraryTemplate: z.enum(["safari", "minimal", "journal", "luxury", "coastal", "corporate", "poster", "signature", "quick", "planner"]).default("safari"),
   itineraryPrimary: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().or(z.literal("")),
   itineraryAccent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().or(z.literal("")),
+  // JSON of { cover, feature, days[] } photo choices, and route stops one per line. Both optional.
+  itineraryImages: z.string().max(20000).optional().default(""),
+  itineraryRoute: z.string().max(2000).optional().default(""),
   status: z.enum(["draft", "published"]),
 });
 

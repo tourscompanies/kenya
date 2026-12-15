@@ -2,6 +2,7 @@ import "./itinerary.css";
 import type { CSSProperties, ReactNode } from "react";
 import type { ItineraryView, LayoutId } from "@/lib/itinerary-html/data";
 import { LAYOUTS } from "@/lib/itinerary-html/data";
+import { KenyaRouteMap, dayLabel } from "./kenya-route-map";
 
 /*
  * The nine itinerary layouts, rendered from a package's own content.
@@ -67,17 +68,22 @@ function Head({ eyebrow, title, aside }: { eyebrow: string; title: string; aside
 
 const WORDS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 const daysWord = (n: number) => (n >= 1 && n <= 10 ? WORDS[n - 1] : String(n));
-const routeLabel = (v: ItineraryView) => v.plan.length > 1 ? `${v.plan[0].title.split(/ to | – | - /)[0]} → ${v.plan[v.plan.length - 1].title.split(/ to | – | - /).pop()}` : (v.destination ?? "");
+const routeLabel = (v: ItineraryView) => {
+  const r = v.route.path.map((i) => v.route.stops[i]?.name).filter(Boolean);
+  if (r.length > 1) return r.length > 4 ? `${r[0]} → … → ${r[r.length - 1]}` : r.join(" → ");
+  return v.destination ?? "";
+};
 
 /** Day by day as a timeline: numbered marker, the day's story and a photo. */
 function DayRows({ v, pic }: Ctx) {
+  const photo = (i: number) => v.dayPhotos[i] ?? pic(i + 1);
   return (
     <ol className="days">
       {v.plan.map((d, i) => (
         <li key={i} className="drow">
           <div className="dmark" aria-hidden="true"><span>Day</span><b>{String(d.day).padStart(2, "0")}</b></div>
           <div className="dtext"><h3>{d.title}</h3>{d.text && <p>{d.text}</p>}</div>
-          <div className="dpic" role="img" aria-label={`Day ${d.day}: ${d.title}`} style={{ backgroundImage: cssUrl(pic(i + 1)) }} />
+          <div className="dpic" role="img" aria-label={`Day ${d.day}: ${d.title}`} style={{ backgroundImage: cssUrl(photo(i)) }} />
         </li>
       ))}
     </ol>
@@ -128,17 +134,19 @@ function Cover(c: Ctx & { title?: string; price?: boolean; summary?: boolean }) 
 }
 
 function DayGrid({ v, pic, reverse }: Ctx & { reverse?: boolean }) {
+  const photo = (i: number) => v.dayPhotos[i] ?? pic(i + 1);
+  const cols = v.plan.length === 4 ? 4 : v.plan.length === 2 ? 2 : 3;
   return (
-    <div className="daygrid">
+    <div className="daygrid" style={{ "--cols": cols } as CSSProperties}>
       {v.plan.map((d, i) => (
         <article key={i} className="day">
-          {!reverse && <div className="pic" role="img" aria-label={`Day ${d.day}`} style={{ backgroundImage: cssUrl(pic(i + 1)) }} />}
+          {!reverse && <div className="pic" role="img" aria-label={`Day ${d.day}`} style={{ backgroundImage: cssUrl(photo(i)) }} />}
           <div className="daybody">
             <div className="daynum">Day {String(d.day).padStart(2, "0")}</div>
             <h3>{d.title}</h3>
             {d.text && <p>{d.text}</p>}
           </div>
-          {reverse && <div className="pic" role="img" aria-label={`Day ${d.day}`} style={{ backgroundImage: cssUrl(pic(i + 1)) }} />}
+          {reverse && <div className="pic" role="img" aria-label={`Day ${d.day}`} style={{ backgroundImage: cssUrl(photo(i)) }} />}
         </article>
       ))}
     </div>
@@ -195,26 +203,36 @@ function Footer({ v, layout }: Ctx) {
   );
 }
 
-/** A schematic route: numbered stops along a curve, labelled with each day. Not to scale. */
+/** The trip on the map of Kenya. */
 function RouteMap({ v }: { v: ItineraryView }) {
-  const stops = v.plan.slice(0, 5);
-  const pts = [[250, 120], [190, 95], [135, 140], [100, 190], [175, 215]].slice(0, Math.max(2, stops.length));
-  const path = pts.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join(" ");
   return (
-    <figure>
-      <svg className="map" viewBox="0 0 360 265" role="img" aria-label="Schematic route">
-        <path fill="color-mix(in oklab, var(--brand) 10%, #f3f0e6)" stroke="color-mix(in oklab, var(--brand) 25%, #d9d4c3)" d="M72 19 133 11 166 30 211 18 273 43 301 84 287 128 320 177 276 224 224 249 175 225 139 187 106 157 74 122 50 63Z" />
-        <path d={path} fill="none" stroke="var(--accent)" strokeWidth="3" strokeDasharray="6 6" strokeLinecap="round" />
-        {pts.map((p, i) => (
-          <g key={i}>
-            <circle cx={p[0]} cy={p[1]} r="12" fill={i === pts.length - 1 ? "var(--accent)" : "var(--brand)"} />
-            <text x={p[0]} y={p[1] + 4} fontSize="12" fontWeight="800" fill="#fff" textAnchor="middle">{i + 1}</text>
-          </g>
-        ))}
-        <text x="180" y="62" fontSize="16" letterSpacing="5" fill="var(--ink)" textAnchor="middle" opacity=".55">KENYA</text>
-      </svg>
-      <figcaption className="small">Illustrative route · not to scale</figcaption>
+    <figure className="mapfig">
+      <KenyaRouteMap stops={v.route.stops} path={v.route.path} full={v.route.stops.length === 0} />
     </figure>
+  );
+}
+
+/** Map beside the list of stops. Hidden when no Kenyan places were found. */
+function RouteSection({ v, eyebrow = "Getting around" }: { v: ItineraryView; eyebrow?: string }) {
+  const { stops, path } = v.route;
+  if (!stops.length) return null;
+  const back = path.length > 1 && path[0] === path[path.length - 1];
+  return (
+    <section className="pad routesec">
+      <Head eyebrow={eyebrow} title="Your route" aside={<span className="small">{stops.length} {stops.length === 1 ? "stop" : "stops"}{back ? ` · round trip from ${stops[0].name}` : ""}</span>} />
+      <div className="routegrid">
+        <RouteMap v={v} />
+        <ol className="stops">
+          {stops.map((s, i) => (
+            <li key={s.name}>
+              <span className={`snum ${i === 0 ? "start" : i === stops.length - 1 && stops.length > 1 ? "end" : ""}`}><i>{i + 1}</i></span>
+              <div><b>{s.name}</b>{s.days.length > 0 && <small>{dayLabel(s.days)}</small>}</div>
+            </li>
+          ))}
+          {back && <li className="back"><span className="snum start"><i>1</i></span><div><b>Back to {stops[0].name}</b><small>End of the trip</small></div></li>}
+        </ol>
+      </div>
+    </section>
   );
 }
 
@@ -234,7 +252,7 @@ function PosterPhotos({ v, pic }: Ctx) {
   const labels = v.plan.slice(0, 3).map((d) => d.title);
   return (
     <div className="posterphotos">
-      {[0, 1, 2].map((i) => <figure key={i}><div className="pic" style={{ backgroundImage: cssUrl(pic(i + 1)) }} /><figcaption>{labels[i] ?? v.destination ?? "Kenya"}</figcaption></figure>)}
+      {[0, 1, 2].map((i) => <figure key={i}><div className="pic" style={{ backgroundImage: cssUrl(v.dayPhotos[i] ?? pic(i + 1)) }} /><figcaption>{labels[i] ?? v.destination ?? "Kenya"}</figcaption></figure>)}
     </div>
   );
 }
@@ -249,6 +267,7 @@ function Safari(c: Ctx) {
       <Cover {...c} />
       <section className="pad"><Overview v={v} title={journeyTitle(v)} /></section>
       <section className="pad"><Head eyebrow="Day by day" title="Your itinerary" aside={<span className="small">{routeLabel(v)}</span>} /><DayRows {...c} /></section>
+      <RouteSection v={v} />
       <Details {...c} />
       <Booking v={v} />
       <Footer {...c} />
@@ -297,7 +316,7 @@ function Journal(c: Ctx) {
       <section className="pad" style={{ paddingTop: 0 }}>
         <div className="scrap">
           <div className="card"><div className="eyebrow">01 / Destination</div><figure className="polaroid"><div className="pic" style={{ backgroundImage: cssUrl(pic(0)) }} /><figcaption>Into {v.destination ?? "the wild"}</figcaption></figure><p>{v.summary || v.overview}</p></div>
-          <div className="card"><div className="eyebrow">02 / Highlights</div><figure className="polaroid"><div className="pic" style={{ backgroundImage: cssUrl(pic(1)) }} /><figcaption>{v.highlights[0] ?? "Memories to make"}</figcaption></figure><p>{v.highlights.slice(1, 4).join(" · ") || v.style}</p></div>
+          <div className="card"><div className="eyebrow">02 / Highlights</div><figure className="polaroid"><div className="pic" style={{ backgroundImage: "var(--feature)" }} /><figcaption>{v.highlights[0] ?? "Memories to make"}</figcaption></figure><p>{v.highlights.slice(1, 4).join(" · ") || v.style}</p></div>
           <div className="card"><div className="eyebrow">03 / Getting around</div><h3 style={{ marginTop: 6 }}>{routeLabel(v)}</h3><RouteMap v={v} /></div>
           <div className="card"><div className="eyebrow">04 / Budget</div><p className="quote" style={{ margin: "8px 0 14px" }}>A wild escape, simply planned.</p><Price v={v} /></div>
         </div>
@@ -317,6 +336,7 @@ function Luxury(c: Ctx) {
       <Cover {...c} />
       <section className="pad"><Overview v={v} title={`An intimate encounter with ${v.destination ?? "Kenya"}`} /></section>
       <section className="pad"><Head eyebrow="Day by day" title="Your itinerary" /><DayRows {...c} /></section>
+      <RouteSection v={v} />
       <Details {...c} />
       <Booking v={v} />
       <Footer {...c} />
@@ -331,6 +351,7 @@ function Coastal(c: Ctx) {
       <Cover {...c} />
       <section className="pad"><Overview v={v} title="Big skies. Open plains." /></section>
       <section className="pad"><Head eyebrow="Your itinerary" title="A little adventure, every day" aside={<span className="small">{routeLabel(v)}</span>} /><DayGrid {...c} /></section>
+      <RouteSection v={v} />
       <Details {...c} />
       <Booking v={v} />
       <Footer {...c} />
@@ -357,6 +378,7 @@ function Corporate(c: Ctx) {
           <tbody>{v.plan.map((d, i) => <tr key={i}><td>{String(d.day).padStart(2, "0")}</td><td><b>{d.title}</b></td><td>{d.text}</td></tr>)}</tbody>
         </table>
       </section>
+      <RouteSection v={v} />
       <Details {...c} />
       <Booking v={v} />
       <Footer {...c} />
@@ -378,6 +400,7 @@ function Poster(c: Ctx & { quick?: boolean }) {
         </div>
       </section>
       <section className="pad"><Head eyebrow="Trip highlights" title={`Your ${v.days}-day itinerary`} /><DayGrid {...c} reverse={c.quick} /></section>
+      <RouteSection v={v} />
       <Details {...c} />
       <Booking v={v} />
       <Footer {...c} />
@@ -386,10 +409,86 @@ function Poster(c: Ctx & { quick?: boolean }) {
 }
 
 /** Paper colour per layout (matches --paper in itinerary.css). Colours are validated hex values. */
+/* ---------- 10. Travel Planner: script headings, photo collage, schedule pills, polaroid days ---------- */
+function Planner(c: Ctx) {
+  const { v, pic } = c;
+  const photo = (i: number) => v.dayPhotos[i] ?? pic(i + 1);
+  const place = (v.destination ?? "Kenya").split(/,\s*/)[0];
+  // Trip overview: the route's stops (or the days) down a line, each with a round photo.
+  const overview = v.route.stops.length > 1
+    ? v.route.stops.map((s, i) => ({ name: s.name, sub: s.days.length ? (s.days.length > 1 ? `Days ${s.days[0]}–${s.days[s.days.length - 1]}` : `Day ${s.days[0]}`) : "", img: photo(Math.max(0, (s.days[0] ?? i + 1) - 1)) }))
+    : v.plan.slice(0, 6).map((d, i) => ({ name: d.title, sub: `Day ${d.day}`, img: photo(i) }));
+  return (
+    <>
+      <section className="pl-cover">
+        <div className="pl-collage">
+          <div className="pl-ph big" style={{ backgroundImage: cssUrl(pic(0)) }} />
+          <div className="pl-ph" style={{ backgroundImage: "var(--feature)" }} />
+          <div className="pl-ph" style={{ backgroundImage: cssUrl(photo(1)) }} />
+        </div>
+        <div className="pl-title">
+          <span className="pl-script">{v.style ?? "Safari"} itinerary</span>
+          <h1>{place}</h1>
+          <span className="pl-pill">{v.duration}{v.price ? ` · from ${v.price}` : ""}</span>
+        </div>
+        <Mast {...c} />
+      </section>
+
+      <section className="pad pl-intro">
+        <div>
+          <span className="pl-tab">Trip overview</span>
+          <h2 className="pl-script-h">{v.title}</h2>
+          {(v.summary || v.overview) && <p className="intro">{v.summary || v.overview}</p>}
+          <Highlights v={v} />
+        </div>
+        <ol className="pl-stops">
+          {overview.map((o, i) => (
+            <li key={i} className={i % 2 ? "r" : ""}>
+              <span className="pl-dot" style={{ backgroundImage: cssUrl(o.img) }} />
+              <span className="pl-stop-text"><b>{o.name}</b>{o.sub && <small>{o.sub}</small>}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="pad">
+        <span className="pl-tab">Daily schedule</span>
+        <ol className="pl-sched">
+          {v.plan.map((d) => <li key={d.day}><span>Day {d.day}</span>{d.title}</li>)}
+        </ol>
+      </section>
+
+      <section className="pad pl-dayblock">
+        <ol className="pl-days">
+          {v.plan.map((d, i) => (
+            <li key={d.day} className={`pl-day ${i % 2 ? "alt" : ""}`}>
+              <div className="pl-daytext">
+                <h3 className="pl-dayh">Day {d.day}</h3>
+                <span className="pl-pill">{d.title}</span>
+                {d.text && <p>{d.text}</p>}
+              </div>
+              <div className="pl-polas" aria-hidden="true">
+                <figure style={{ backgroundImage: cssUrl(photo(i)) }} />
+                <figure style={{ backgroundImage: cssUrl(v.dayPhotos[i] ? pic(i + 2) : photo(i + 1)) }} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <RouteSection v={v} eyebrow="Route" />
+      <Details {...c} />
+      <section className="pad pl-notes"><span className="pl-tab">My notes</span><div className="pl-lines" /></section>
+      <Booking v={v} />
+      <Footer {...c} />
+    </>
+  );
+}
+
 const PAPER: Record<LayoutId, string> = {
   safari: "#fbf8f0", minimal: "#ffffff", coastal: "#ffffff", corporate: "#ffffff",
   journal: "color-mix(in oklab, ACCENT 5%, #fffaf0)", luxury: "color-mix(in oklab, ACCENT 4%, #faf6ec)",
-  poster: "#fffdf6", signature: "#fffdf6", quick: "#fffdf6",
+  poster: "#fffdf6", signature: "#fffdf6", quick: "#fffdf6", planner: "#ffffff",
 };
 
 /** `print`: this is the page being printed (not a small preview), so it may set the printed page colour. */
@@ -401,15 +500,16 @@ export function ItineraryDocument({ v, layout, className, print }: { v: Itinerar
     "--brand": v.colours.primary,
     "--accent": v.colours.accent,
     "--photo": cssUrl(all[0] ?? "/itinerary/savanna.svg"),
-    "--road": cssUrl(all[1] ?? all[0] ?? "/itinerary/savanna.svg"),
+    "--road": cssUrl(v.feature ?? all[1] ?? all[0] ?? "/itinerary/savanna.svg"),
+    "--feature": cssUrl(v.feature ?? all[1] ?? all[0] ?? "/itinerary/wildlife.svg"),
   } as CSSProperties;
   const c: Ctx = { v, pic, layout: meta };
-  const body = { safari: Safari, minimal: Minimal, journal: Journal, luxury: Luxury, coastal: Coastal, corporate: Corporate, poster: Poster, signature: Poster, quick: (x: Ctx) => <Poster {...x} quick /> }[meta.id];
+  const body = { safari: Safari, minimal: Minimal, journal: Journal, luxury: Luxury, coastal: Coastal, corporate: Corporate, poster: Poster, signature: Poster, quick: (x: Ctx) => <Poster {...x} quick />, planner: Planner }[meta.id];
   // While printing, the paper colour also fills the page margins, so every A4 page is one colour edge to edge.
   const paper = PAPER[meta.id].replace(/BRAND/g, v.colours.primary).replace(/ACCENT/g, v.colours.accent);
   return (
-    <div className={`itin ${meta.id} ${className ?? ""}`} style={style}>
-      {print && <style>{`@page { background: ${paper}; } @media print { html { background: ${paper} !important; } }`}</style>}
+    <div className={`itin ${meta.id} ${className ?? ""}`} style={style} data-print-source={print ? "" : undefined}>
+      {print && <style>{`@media print { html, body { background: ${paper} !important; } }`}</style>}
       <main className="sheet">{body(c)}</main>
     </div>
   );

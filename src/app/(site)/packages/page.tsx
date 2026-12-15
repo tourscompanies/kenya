@@ -149,7 +149,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
               <Button asChild variant="outline" className="mt-4"><Link href="/packages">Clear filters</Link></Button>
             </div>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 2xl:gap-6">
+            <div className="phone-grid grid gap-5 sm:grid-cols-2 2xl:gap-6">
               {packages.map((p) => <PackageCard key={p.id} p={p} />)}
             </div>
           )}
