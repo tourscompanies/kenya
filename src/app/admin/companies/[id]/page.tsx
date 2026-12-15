@@ -11,6 +11,7 @@ import { getCategories, getLocations } from "@/lib/queries";
 import { requirePerm } from "@/lib/viewer";
 import { PromotePanel } from "../promote-panel";
 import { OwnerPicker } from "../owner-picker";
+import { BadgeFeatureForm } from "@/components/dashboard/badge-feature-form";
 
 export default async function AdminEditCompany({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string; ownership?: string }> }) {
   const v = await requirePerm("companies.manage");
@@ -33,6 +34,7 @@ export default async function AdminEditCompany({ params, searchParams }: { param
     supabase.from("categories").select("slug, name").order("sort"),
     supabase.from("counties").select("slug, name").order("name"),
   ]);
+  const badgeFeature = can.feature ? await supabase.from("company_badge_features").select("backlink_url, expires_at").eq("company_id", c.id).maybeSingle() : { data: null };
   const boards: [string, string][] = [["overall", "Overall Top 100"], ...(cats.data ?? []).map((x) => [`category:${x.slug}`, `${x.name} board`] as [string, string]), ...(counties.data ?? []).map((x) => [`county:${x.slug}`, `${x.name} County board`] as [string, string])];
   const boardName = new Map(boards);
   const placeMap = new Map<string, { board: string; label: string; complimentary: boolean }>();
@@ -112,6 +114,7 @@ export default async function AdminEditCompany({ params, searchParams }: { param
         <PromotePanel id={c.id} can={can} plan={Number(lvl.data ?? 0)} verifiedUntil={c.verified_until ?? null} boards={boards} places={[...placeMap.values()]} credits={(places.data ?? []).filter(r => r.complimentary && r.payment_provider === "complimentary").map(r => ({ id: r.id, amount: Number(r.amount), board: r.scope === "overall" ? "Overall" : boardName.get(`${r.scope}:${r.scope_slug}`) ?? `${r.scope}:${r.scope_slug}` }))}
           badges={(allBadges.data ?? []).map((b) => ({ ...b, has: have.has(b.id) }))} />
       )}
+      {can.feature && <BadgeFeatureForm id={c.id} feature={badgeFeature.data} />}
       <CompanyForm c={{ ...c, lat: coords?.[0]?.lat ?? null, lng: coords?.[0]?.lng ?? null }} categories={categories} locations={locations} userId={user!.id} defaultEmail="" admin={{ companyId: c.id }} />
     </>
   );
