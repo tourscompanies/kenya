@@ -125,7 +125,7 @@ function Overview({ v, title }: { v: ItineraryView; title: string }) {
 }
 
 /** Full-bleed photo cover with the company bar on top and the title, price and facts over the photo. */
-function Cover(c: Ctx & { title?: string; price?: boolean; summary?: boolean }) {
+function Cover(c: Ctx & { title?: string; price?: boolean; summary?: boolean; facts?: boolean }) {
   const { v } = c;
   return (
     <section className="cover">
@@ -141,7 +141,7 @@ function Cover(c: Ctx & { title?: string; price?: boolean; summary?: boolean }) 
             {c.price !== false && <Price v={v} />}
           </div>
         </div>
-        <Facts v={v} />
+        {c.facts !== false && <Facts v={v} />}
       </div>
     </section>
   );
@@ -406,8 +406,8 @@ function Poster(c: Ctx & { quick?: boolean }) {
   const big = c.layout.id === "quick" ? `${daysWord(v.days)} ${v.days === 1 ? "day" : "days"} in ${v.destination ?? "Kenya"}` : (v.destination ?? v.title);
   return (
     <>
-      <Cover {...c} title={big} price={false} summary={false} />
-      {!c.quick && <PosterPhotos {...c} />}
+      <Cover {...c} title={big} price={false} summary={false} facts={!!c.quick} />
+      {!c.quick && <><PosterPhotos {...c} /><div className="poster-facts"><Facts v={v} /></div></>}
       <section className="pad">
         <div className="poster-summary">
           <div><div className="eyebrow">Discover the wild</div><h2 style={{ margin: "6px 0 8px" }}>{v.title}</h2><p className="intro">{v.summary || v.overview}</p><Highlights v={v} /></div>

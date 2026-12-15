@@ -310,6 +310,9 @@
 .itin .posterphotos figure:nth-child(3) { transform: rotate(2.5deg); }
 .itin .posterphotos figcaption { text-align: center; font-size: 11.5px; font-weight: 800; margin-top: 5px; }
 .itin .posterphotos .pic { height: 116px; border-radius: 2px; }
+/* Destination and Signature posters: the facts bar sits under the photo strip, so the photos never cover it */
+.itin .poster-facts { margin-top: 18px; }
+.itin .poster-facts .facts { border-top: 1px solid var(--line); background: var(--soft); }
 .itin .poster-summary { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: center; }
 .itin .poster-summary .price { background: var(--deep); text-align: center; border: 3px double var(--glow); border-radius: 14px; padding: 16px 20px; box-shadow: none; }
 .itin .poster-summary .price strong { font-size: 30px; color: var(--glow); }
