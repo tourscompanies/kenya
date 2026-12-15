@@ -234,15 +234,34 @@ font[style] { background: transparent !important; box-shadow: none !important; }
   mask: radial-gradient(circle 38px at 50% 8px, transparent 37px, #000 38px);
 }
 
-/* Long-form travel guides */
-.article-prose { font-size: clamp(17px, 1.3vw, 20px); line-height: 1.85; color: #394c3f; }
-.article-prose > * + * { margin-top: 1.15em; }
+/* Long-form travel guides (single blog post) */
+.article-prose { font-size: 17px; line-height: 1.8; color: #3d4b46; }
+@media (min-width: 768px) { .article-prose { font-size: 18px; } }
+.article-prose > * + * { margin-top: 1.1em; }
 .article-prose h1, .article-prose h2, .article-prose h3 {
-  font-family: Georgia, "Times New Roman", serif;
-  color: #20382a;
+  font-family: var(--font-urbanist), system-ui, sans-serif;
+  font-weight: 800;
+  color: #12211d;
   scroll-margin-top: calc(var(--site-header-height) + 24px);
 }
-.article-prose h2 { margin-top: 1.8em; font-size: clamp(25px, 2.8vw, 36px); line-height: 1.2; letter-spacing: -0.025em; }
-.article-prose h3 { margin-top: 1.5em; font-size: clamp(21px, 2vw, 27px); line-height: 1.3; }
-.article-prose blockquote { border-left-color: #a88645; background: #f5f2e7; padding: 1.2em 1.4em; }
+.article-prose h2 { margin-top: 1.9em; font-size: clamp(24px, 2.4vw, 30px); line-height: 1.2; letter-spacing: -0.02em; }
+.article-prose h3 { margin-top: 1.5em; font-size: clamp(20px, 1.9vw, 23px); line-height: 1.3; letter-spacing: -0.01em; }
+.article-prose a { color: var(--color-brand-700); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-brand-200); text-underline-offset: 3px; }
+.article-prose a:hover { text-decoration-color: currentColor; }
+.article-prose ul { list-style: none; padding-left: 0; }
+.article-prose ul > li { position: relative; padding-left: 1.6em; }
+.article-prose ul > li + li { margin-top: 0.45em; }
+.article-prose ul > li::before { content: ""; position: absolute; left: 0.35em; top: 0.72em; width: 8px; height: 8px; border-radius: 50%; background: var(--color-brand-600); box-shadow: 0 0 0 4px var(--color-brand-50); }
+.article-prose ol { padding-left: 1.4em; }
+.article-prose ol > li::marker { color: var(--color-brand-700); font-weight: 800; }
+.article-prose blockquote {
+  position: relative; overflow: hidden; margin-block: 1.6em; border: 0; border-radius: 20px;
+  background: #f4f6f5; padding: 1.4em 4.5em 1.4em 1.6em;
+  font-size: 1.08em; font-style: italic; font-weight: 500; line-height: 1.65; color: #24332e;
+}
+.article-prose blockquote::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--color-accent-500); }
+.article-prose blockquote::after { content: "\201D"; position: absolute; right: 0.15em; bottom: -0.38em; font: 800 7em/1 Georgia, serif; color: #dfe5e2; pointer-events: none; }
+.article-prose blockquote p { position: relative; }
 .article-prose img { border-radius: 18px; }
+.article-prose figure figcaption { margin-top: 0.5em; font-size: 0.85em; color: #6b7772; text-align: center; }
+.article-prose strong { color: #16241f; }

@@ -21,7 +21,7 @@ export type PackageValues = {
   highlights: string[]; inclusions: string[]; exclusions: string[]; good_to_know: string[]; suits: Suit[]; itinerary: ItineraryDay[];
   cover_url: string | null; status: "draft" | "published"; gallery: string[]; min_age: number | null; languages: string[];
   video_url: string | null; youth_price: number | null; child_price: number | null; extras: Extra[]; faqs: Faq[];
-  itinerary_template?: string | null; itinerary_primary?: string | null; itinerary_accent?: string | null; itinerary_images?: unknown; itinerary_route?: string[] | null;
+  itinerary_template?: string | null; itinerary_primary?: string | null; itinerary_accent?: string | null; itinerary_images?: unknown; itinerary_route?: string[] | null; itinerary_map?: string | null;
 };
 
 
@@ -63,7 +63,7 @@ export function PackageForm({ p, locations, userId, companyApproved, admin, comp
           <div className="md:col-span-2"><ChoicePicker name="exclusions" title="Not included" subtitle="Be clear about park fees, flights and tips." icon={XCircle} groups={PACKAGE_EXCLUSION_GROUPS} defaultValue={p?.exclusions ?? []} compact customFirst customLabel="Add your own “not included” items" customPlaceholder="e.g. Camera fees, Balloon safari, Visa" /></div>
         </div>
         <DayPlanEditor defaultValue={p?.itinerary} />
-        <ItineraryTemplatePicker defaultValue={p?.itinerary_template} defaultPrimary={p?.itinerary_primary} defaultAccent={p?.itinerary_accent} defaultImages={p?.itinerary_images} defaultRoute={p?.itinerary_route} company={company ?? (admin ? { name: admin.companies.find((c) => c.id === admin.companyId)?.name ?? "The company", logo_url: null, phone: null, email: null, whatsapp: null, website: null, licence_verified: false } : null)} />
+        <ItineraryTemplatePicker defaultValue={p?.itinerary_template} defaultPrimary={p?.itinerary_primary} defaultAccent={p?.itinerary_accent} defaultImages={p?.itinerary_images} defaultRoute={p?.itinerary_route} defaultMap={p?.itinerary_map} company={company ?? (admin ? { name: admin.companies.find((c) => c.id === admin.companyId)?.name ?? "The company", logo_url: null, phone: null, email: null, whatsapp: null, website: null, licence_verified: false } : null)} />
         <AreaField name="extras" label="Optional extras (one per line, “Name: price: person or booking”)" rows={3} defaultValue={(p?.extras ?? []).map((e) => `${e.name}: ${e.price}: ${e.per}`).join("\n")} state={state} placeholder={"Hot-air balloon safari: 55000: person\nPrivate vehicle upgrade: 15000: booking"} hint="Travellers can tick these in the booking box; the total updates automatically." />
         <AreaField name="faqs" label="FAQ (one per line, “Question? Answer”)" rows={3} defaultValue={(p?.faqs ?? []).map((f) => `${f.q} ${f.a}`).join("\n")} state={state} placeholder="Are park fees included? No, they are paid separately." />
         <AreaField name="suits" label="Who it suits (one per line, “Who: why”)" rows={3} defaultValue={(p?.suits ?? []).map((s) => (s.text ? `${s.title}: ${s.text}` : s.title)).join("\n")} state={state} placeholder="First-time visitors: A compact way to see the Mara." />

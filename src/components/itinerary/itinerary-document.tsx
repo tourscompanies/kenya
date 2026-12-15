@@ -222,7 +222,7 @@ function Footer({ v, layout }: Ctx) {
 function RouteMap({ v }: { v: ItineraryView }) {
   return (
     <figure className="mapfig">
-      <KenyaRouteMap stops={v.route.stops} path={v.route.path} full={v.route.stops.length === 0} />
+      <KenyaRouteMap stops={v.route.stops} path={v.route.path} full={v.route.stops.length === 0} map={v.map} />
     </figure>
   );
 }

@@ -4,7 +4,11 @@ import { cn } from "@/lib/utils";
 
 export type ArticleSection = { id: string; title: string; level: number };
 
-export function ArticleReaderNav({ sections }: { sections: ArticleSection[] }) {
+/**
+ * placement "split" (default): progress bar, phone box and a sticky desktop column.
+ * "mobile": progress bar and the collapsible phone box only. "sidebar": just a card for the desktop sidebar.
+ */
+export function ArticleReaderNav({ sections, placement = "split" }: { sections: ArticleSection[]; placement?: "split" | "sidebar" | "mobile" }) {
   const [active, setActive] = useState(sections[0]?.id);
   const [progress, setProgress] = useState(0);
   useEffect(() => {
@@ -36,18 +40,23 @@ export function ArticleReaderNav({ sections }: { sections: ArticleSection[] }) {
     </a>
   ));
   return <>
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-[var(--site-header-height)] z-30 h-0.5 origin-left bg-brand" style={{ transform: `scaleX(${progress})` }} />
+    {placement !== "sidebar" && <div aria-hidden className="pointer-events-none fixed inset-x-0 top-[var(--site-header-height)] z-30 h-0.5 origin-left bg-brand" style={{ transform: `scaleX(${progress})` }} />}
     {sections.length > 0 && <>
-      <details className="mb-5 rounded-2xl border border-line bg-white p-4 lg:hidden">
+      <details className={cn("mb-5 rounded-2xl border border-line bg-white p-4 lg:hidden", placement === "sidebar" && "hidden")}>
         <summary className="cursor-pointer font-bold text-brand-deep">In this guide</summary>
         <nav aria-label="Article sections" className="mt-3 space-y-1">{links}</nav>
       </details>
-      <aside className="hidden lg:block">
+      {placement === "sidebar" ? (
+        <section className="rounded-[24px] bg-white p-5 ring-1 ring-sand-200">
+          <h2 className="mb-2 text-lg font-extrabold">In this guide</h2>
+          <nav aria-label="Article sections" className="-mx-3 max-h-[50vh] space-y-0.5 overflow-y-auto">{links}</nav>
+        </section>
+      ) : placement === "mobile" ? null : <aside className="hidden lg:block">
         <div className="sticky top-[calc(var(--site-header-height)+24px)] max-h-[75vh] overflow-y-auto rounded-2xl border border-line bg-white p-4">
           <p className="mb-3 px-3 text-xs font-extrabold uppercase tracking-[0.15em] text-brand">In this guide</p>
           <nav aria-label="Article sections" className="space-y-1">{links}</nav>
         </div>
-      </aside>
+      </aside>}
     </>}
   </>;
 }

@@ -158,6 +158,7 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
     itinerary_accent: d.itineraryAccent || null,
     itinerary_images: imageChoices(d.itineraryImages),
     itinerary_route: routeStops(d.itineraryRoute),
+    itinerary_map: d.itineraryMap || null,
     status: d.status,
   };
   if (id) {

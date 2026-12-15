@@ -177,6 +177,7 @@
 .itin .km-sea { fill: color-mix(in oklab, var(--brand) 6%, #f4f1e8); }
 .itin .km-edge path { fill: none; stroke: color-mix(in oklab, var(--brand) 45%, #c9c3b2); stroke-linejoin: round; }
 .itin .km-land path { fill: color-mix(in oklab, var(--brand) 11%, #fbf9f2); stroke: color-mix(in oklab, var(--brand) 16%, #e2ddcf); stroke-linejoin: round; }
+.itin .km-land path.km-home { fill: color-mix(in oklab, var(--brand) 32%, #f3f0e6); stroke: color-mix(in oklab, var(--brand) 55%, #8f8a7c); }
 .itin .km-country { fill: color-mix(in oklab, var(--brand) 40%, #9b968a); font-weight: 800; opacity: 0.7; font-family: var(--sans); }
 .itin .km-ctx text { font-family: var(--sans); font-weight: 700; }
 .itin .km-peak path { fill: color-mix(in oklab, var(--brand) 45%, #7d776a); }

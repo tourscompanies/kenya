@@ -14,7 +14,7 @@ const lines = (v: FormDataEntryValue | null) => String(v ?? "").split("\n").map(
 const num = (v: FormDataEntryValue | null) => (v === null || v === "" ? null : Number(v));
 
 /** The package form as it is right now (unsaved changes included), as an itinerary. */
-export function readForm(form: HTMLFormElement, company: PickerCompany, colours: { primary: string; accent: string }, images: ItineraryImages, route: string[]): ItineraryView {
+export function readForm(form: HTMLFormElement, company: PickerCompany, colours: { primary: string; accent: string }, images: ItineraryImages, route: string[], mapChoice: MapChoice = "auto"): ItineraryView {
   const fd = new FormData(form);
   let itinerary: { day: number; title: string; text: string; stay?: string | null; meals?: Meal[] }[] = [];
   try {
@@ -45,6 +45,7 @@ export function readForm(form: HTMLFormElement, company: PickerCompany, colours:
     itinerary_accent: colours.accent,
     itinerary_images: images,
     itinerary_route: route,
+    itinerary_map: mapChoice === "auto" ? null : mapChoice,
   }, company, { siteUrl: window.location.origin });
 }
 
@@ -86,11 +87,12 @@ function PhotoSlot({ label, value, photos, onChange }: { label: string; value: s
   );
 }
 
-export type DesignState = { layout: LayoutId; primary: string; accent: string; images: ItineraryImages; route: string[] };
+export type MapChoice = "auto" | "kenya" | "world";
+export type DesignState = { layout: LayoutId; primary: string; accent: string; images: ItineraryImages; route: string[]; map: MapChoice };
 
 /** `copy` changes the wording for the public itinerary builder; `onDesignChange` reports the design choices. */
-export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultAccent, defaultImages, defaultRoute, company, copy, onDesignChange, hideFullPreview, images: imagesProp, onImagesChange }: {
-  defaultValue?: string | null; defaultPrimary?: string | null; defaultAccent?: string | null; defaultImages?: unknown; defaultRoute?: string[] | null; company?: PickerCompany | null;
+export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultAccent, defaultImages, defaultRoute, defaultMap, company, copy, onDesignChange, hideFullPreview, images: imagesProp, onImagesChange }: {
+  defaultValue?: string | null; defaultPrimary?: string | null; defaultAccent?: string | null; defaultImages?: unknown; defaultRoute?: string[] | null; defaultMap?: string | null; company?: PickerCompany | null;
   copy?: { title?: string; intro?: string; photosHelp?: string; photosEmpty?: string; previewNote?: string };
   onDesignChange?: (d: DesignState) => void;
   hideFullPreview?: boolean;
@@ -102,6 +104,7 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
   const images = imagesProp ?? ownImages;
   const setImages = (fn: (x: ItineraryImages) => ItineraryImages) => { const next = fn(images); if (onImagesChange) onImagesChange(next); else setOwnImages(next); };
   const [placing, setPlacing] = useState<number | null>(null);
+  const [mapChoice, setMapChoice] = useState<MapChoice>(defaultMap === "kenya" || defaultMap === "world" ? defaultMap : "auto");
   const [route, setRoute] = useState<string[]>(() => (defaultRoute ?? []).filter(Boolean));
   const [stopInput, setStopInput] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
@@ -117,9 +120,9 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
 
   const refresh = useCallback(() => {
     const form = ref.current?.closest("form");
-    if (form) { setView(readForm(form, co, { primary, accent }, images, route)); setPhotos(formPhotos(form)); }
+    if (form) { setView(readForm(form, co, { primary, accent }, images, route, mapChoice)); setPhotos(formPhotos(form)); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [primary, accent, coKey, images, route]);
+  }, [primary, accent, coKey, images, route, mapChoice]);
 
   // Keep the previews in step with the form while the company types.
   useEffect(() => {
@@ -144,7 +147,7 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
   const name = LAYOUTS.find((l) => l.id === picked)?.name;
   const report = useRef(onDesignChange);
   report.current = onDesignChange;
-  useEffect(() => { report.current?.({ layout: picked, primary, accent, images, route }); }, [picked, primary, accent, images, route]);
+  useEffect(() => { report.current?.({ layout: picked, primary, accent, images, route, map: mapChoice }); }, [picked, primary, accent, images, route, mapChoice]);
   const setDay = (i: number, u: string | null) => setImages((x) => { const days = [...(x.days ?? [])]; while (days.length <= i) days.push(null); days[i] = u; return { ...x, days }; });
   const addStop = () => {
     const raw = stopInput.trim();
@@ -165,6 +168,7 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
       <input type="hidden" name="itineraryAccent" value={custom ? accent : ""} />
       <input type="hidden" name="itineraryImages" value={JSON.stringify(images)} />
       <input type="hidden" name="itineraryRoute" value={route.join("\n")} />
+      <input type="hidden" name="itineraryMap" value={mapChoice === "auto" ? "" : mapChoice} />
 
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -225,6 +229,13 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
         <div className="min-w-0">
           <h4 className="flex items-center gap-2 font-extrabold"><MapPin className="size-4 text-accent-500" /> Route on the map</h4>
           <p className="mb-3 text-xs text-muted">The itinerary shows your stops on a map of Kenya. Leave this empty and we find them in your day titles, or list the stops in order yourself. Not in the list? Type the name, add it and tap the map where it is.</p>
+          <div role="radiogroup" aria-label="Map" className="mb-3 inline-flex rounded-full bg-sand p-1">
+            {([["auto", "Auto"], ["kenya", "Kenya map"], ["world", "World map"]] as [MapChoice, string][]).map(([id, label]) => (
+              <button key={id} type="button" role="radio" aria-checked={mapChoice === id} onClick={() => setMapChoice(id)}
+                className={cn("h-9 rounded-full px-3.5 text-xs font-bold transition", mapChoice === id ? "bg-white text-brand-800 shadow-sm" : "text-muted hover:text-ink")}>{label}</button>
+            ))}
+          </div>
+          {mapChoice === "auto" && view && <p className="-mt-1 mb-3 text-xs text-muted">Showing the {view.map === "world" ? "world map, because a stop is outside Kenya" : "Kenya map"}.</p>}
           {route.length > 0 ? (
             <ol className="mb-3 flex flex-wrap items-center gap-1.5">
               {route.map((r, i) => {
@@ -270,6 +281,7 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
               stops={view.route.stops}
               path={view.route.path}
               full={placing !== null || view.route.stops.length === 0}
+              map={view.map}
               onPick={placing !== null ? (lat, lng) => { const i = placing; setRoute((r) => r.map((x, k) => (k === i ? customStop(stopName(x), lat, lng) : x))); setPlacing(null); } : undefined}
             />
           )}

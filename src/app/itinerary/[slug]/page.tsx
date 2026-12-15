@@ -12,7 +12,7 @@ import { ItineraryToolbar } from "@/components/itinerary/itinerary-toolbar";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Trip itinerary", robots: { index: false, follow: false } };
 
-const PKG = "id, company_id, status, slug, title, summary, description, destination, travel_style, duration_days, duration_nights, price_from, currency, group_size_max, min_age, highlights, itinerary, inclusions, exclusions, good_to_know, cover_url, gallery, is_sample, itinerary_template, itinerary_primary, itinerary_accent, itinerary_images, itinerary_route";
+const PKG = "id, company_id, status, slug, title, summary, description, destination, travel_style, duration_days, duration_nights, price_from, currency, group_size_max, min_age, highlights, itinerary, inclusions, exclusions, good_to_know, cover_url, gallery, is_sample, itinerary_template, itinerary_primary, itinerary_accent, itinerary_images, itinerary_route, itinerary_map";
 const CO = "id, name, logo_url, phone, email, whatsapp, website, licence_verified, owner_id, status";
 
 /**

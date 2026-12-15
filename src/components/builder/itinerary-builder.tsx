@@ -82,7 +82,7 @@ export function ItineraryBuilder() {
   const [photos, setPhotos] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<ItineraryView | null>(null);
-  const [design, setDesign] = useState<DesignState>({ layout: "safari", primary: BRAND.primary, accent: BRAND.accent, images: {}, route: [] });
+  const [design, setDesign] = useState<DesignState>({ layout: "safari", primary: BRAND.primary, accent: BRAND.accent, images: {}, route: [], map: "auto" });
   const [company, setCompany] = useState<PickerCompany>({ name: "", logo_url: null, phone: null, email: null, whatsapp: null, website: null, licence_verified: false });
   const [preparedFor, setPreparedFor] = useState("");
   const [sheet, setSheet] = useState(false);
@@ -112,7 +112,7 @@ export function ItineraryBuilder() {
     const f = form.current;
     if (!f) return;
     const co = { ...company, name: company.name || "Your company", logo_url: logo };
-    const v = readForm(f, co, { primary: design.primary, accent: design.accent }, images, design.route);
+    const v = readForm(f, co, { primary: design.primary, accent: design.accent }, images, design.route, design.map);
     setView({ ...v, preparedFor: preparedFor || null, url: typeof window !== "undefined" ? window.location.href : v.url });
   }, [company, design, preparedFor, images, logo]);
 

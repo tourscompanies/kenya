@@ -1,5 +1,8 @@
 import { KENYA_COUNTIES, KENYA_VIEWBOX, project } from "@/lib/itinerary-html/kenya-map";
+import { WORLD_COUNTRIES, WORLD_VIEWBOX, projectWorld } from "@/lib/itinerary-html/world-map";
 import type { RouteStop } from "@/lib/itinerary-html/places";
+
+export type MapKind = "kenya" | "world";
 
 /*
  * Kenya with its 47 counties, the trip's stops as numbered pins and the route between them.
@@ -7,6 +10,22 @@ import type { RouteStop } from "@/lib/itinerary-html/places";
  * and pins, labels and lines keep the same size whatever the zoom.
  */
 const [KX, KY, KW, KH] = KENYA_VIEWBOX.split(" ").map(Number);
+const [WX, WY, WW, WH] = WORLD_VIEWBOX.split(" ").map(Number);
+
+/** World view: zoom to the route (at least ~28° across), keeping a landscape frame inside the world. */
+function worldFrame(pts: [number, number][], full: boolean) {
+  if (full || pts.length === 0) return { x: WX, y: WY, w: WW, h: WH };
+  const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2; const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  let w = Math.max(56, (Math.max(...xs) - Math.min(...xs)) * 1.35 + 30);
+  let h = Math.max(w * 0.78, (Math.max(...ys) - Math.min(...ys)) * 1.35 + 26);
+  w = Math.max(w, h / 0.78);
+  if (w >= WW) { w = WW; h = Math.min(WH, Math.max(h, WW * 0.394)); }
+  if (h >= WH) h = WH;
+  const x = Math.min(Math.max(cx - w / 2, WX), WX + WW - w);
+  const y = Math.min(Math.max(cy - h / 2, WY), WY + WH - h);
+  return { x, y, w, h };
+}
 
 function frame(pts: [number, number][], full: boolean) {
   if (full || pts.length === 0) return { x: KX, y: KY, w: KW, h: KH };
@@ -36,6 +55,17 @@ const CONTEXT: [string, number, number, "peak" | "water" | "land"][] = [
   ["SOUTH SUDAN", 4.85, 34.6, "land"],
 ];
 
+/** World landmarks. */
+const WORLD_CONTEXT: [string, number, number, "peak" | "water" | "land"][] = [
+  ["Indian Ocean", -18, 75, "water"],
+  ["Atlantic Ocean", 10, -35, "water"],
+  ["Pacific Ocean", 5, -140, "water"],
+  ["Mediterranean", 35.5, 18, "water"],
+  ["Lake Victoria", -1, 33, "water"],
+  ["KENYA", 0.5, 37.9, "land"],
+  ["Mt Kilimanjaro", -3.07, 37.36, "peak"],
+];
+
 /** A gentle curve between two points, bowing to one side, alternating per leg. */
 const leg = (a: [number, number], b: [number, number], i: number) => {
   const mx = (a[0] + b[0]) / 2; const my = (a[1] + b[1]) / 2;
@@ -45,14 +75,17 @@ const leg = (a: [number, number], b: [number, number], i: number) => {
 };
 
 /** `onPick` (in the editors) makes the map clickable: it reports the latitude and longitude that were tapped. */
-export function KenyaRouteMap({ stops, path, full, className, onPick }: { stops: RouteStop[]; path: number[]; full?: boolean; className?: string; onPick?: (lat: number, lng: number) => void }) {
-  const pts = stops.map((s) => project(s.lat, s.lng));
-  const f = frame(pts, !!full);
+export function KenyaRouteMap({ stops, path, full, className, onPick, map = "kenya" }: { stops: RouteStop[]; path: number[]; full?: boolean; className?: string; onPick?: (lat: number, lng: number) => void; map?: MapKind }) {
+  const world = map === "world";
+  const proj = world ? projectWorld : project;
+  const pts = stops.map((s) => proj(s.lat, s.lng));
+  const f = world ? worldFrame(pts, !!full) : frame(pts, !!full);
   const u = f.w / 300; // one "screen unit" at the map's usual size
   const route = path.length > 1 ? path.map((i, n) => (n === 0 ? `M${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}` : leg(pts[path[n - 1]], pts[i], n))).join(" ") : "";
   // Labels go right of the pin unless another pin sits close on that side.
   const side = pts.map((p, i) => (pts.some((q, j) => j !== i && q[0] > p[0] && q[0] - p[0] < 70 * u && Math.abs(q[1] - p[1]) < 16 * u) || p[0] > f.x + f.w - 70 * u ? -1 : 1));
-  const id = `km${stops.map((s) => s.name).join("").length}${pts.length}`;
+  const id = `km${map[0]}${stops.map((s) => s.name).join("").length}${pts.length}`;
+  const shapes = world ? WORLD_COUNTRIES : KENYA_COUNTIES;
   return (
     <svg
       className={`kmap ${onPick ? "km-picking" : ""} ${className ?? ""}`}
@@ -61,21 +94,24 @@ export function KenyaRouteMap({ stops, path, full, className, onPick }: { stops:
         const m = svg.getScreenCTM();
         if (!m) return;
         const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-        onPick(Number((5.5 - pt.y / 50).toFixed(3)), Number((pt.x / 50 + 33.8).toFixed(3)));
+        if (world) onPick(Number((84 - pt.y / 2).toFixed(3)), Number((pt.x / 2 - 180).toFixed(3)));
+        else onPick(Number((5.5 - pt.y / 50).toFixed(3)), Number((pt.x / 50 + 33.8).toFixed(3)));
       } : undefined}
-      viewBox={`${f.x.toFixed(1)} ${f.y.toFixed(1)} ${f.w.toFixed(1)} ${f.h.toFixed(1)}`} role="img" aria-label={stops.length ? `Route map: ${stops.map((s) => s.name).join(", ")}` : "Map of Kenya"}>
+      viewBox={`${f.x.toFixed(1)} ${f.y.toFixed(1)} ${f.w.toFixed(1)} ${f.h.toFixed(1)}`} role="img" aria-label={stops.length ? `Route map: ${stops.map((s) => s.name).join(", ")}` : world ? "World map" : "Map of Kenya"}>
       <defs>
         <clipPath id={`${id}c`}><rect x={f.x} y={f.y} width={f.w} height={f.h} rx={10 * u} /></clipPath>
       </defs>
       <g clipPath={`url(#${id}c)`}>
         <rect x={f.x} y={f.y} width={f.w} height={f.h} className="km-sea" />
-        {/* Outline: every county drawn with a thick stroke underneath, so only the country's edge shows. */}
-        <g className="km-edge" strokeWidth={5 * u}>{KENYA_COUNTIES.map((c) => <path key={c.name} d={c.d} />)}</g>
-        <g className="km-land" strokeWidth={0.8 * u}>{KENYA_COUNTIES.map((c) => <path key={c.name} d={c.d} />)}</g>
-        {!full && pts.length > 0 && <text x={f.x + 12 * u} y={f.y + 22 * u} className="km-country" fontSize={11 * u} letterSpacing={4 * u}>KENYA</text>}
-        {full && <text x={KX + KW * 0.36} y={KY + KH * 0.42} className="km-country" fontSize={16 * u} letterSpacing={6 * u}>KENYA</text>}
-        {CONTEXT.map(([label, lat, lng, kind]) => {
-          const [x, y] = project(lat, lng);
+        {/* Kenya: every county drawn with a thick stroke underneath, so only the country's edge shows.
+            World: countries with thin borders, Kenya picked out in the brand colour. */}
+        {!world && <g className="km-edge" strokeWidth={5 * u}>{shapes.map((c) => <path key={c.name} d={c.d} />)}</g>}
+        <g className="km-land" strokeWidth={(world ? 0.5 : 0.8) * u}>{shapes.map((c) => <path key={c.name} d={c.d} className={world && c.name === "Kenya" ? "km-home" : undefined} />)}</g>
+        {!world && !full && pts.length > 0 && <text x={f.x + 12 * u} y={f.y + 22 * u} className="km-country" fontSize={11 * u} letterSpacing={4 * u}>KENYA</text>}
+        {!world && full && <text x={KX + KW * 0.36} y={KY + KH * 0.42} className="km-country" fontSize={16 * u} letterSpacing={6 * u}>KENYA</text>}
+        {(world ? WORLD_CONTEXT : CONTEXT).map(([label, lat, lng, kind]) => {
+          const [x, y] = proj(lat, lng);
+          if (x < f.x || x > f.x + f.w || y < f.y || y > f.y + f.h) return null;
           if (pts.some((p) => Math.abs(p[0] - x) < 45 * u && Math.abs(p[1] - y) < 18 * u)) return null;
           return (
             <g key={label} className={`km-ctx km-${kind}`}>

@@ -70,22 +70,79 @@ export const PLACES: Place[] = [
   { names: ["Maralal"], lat: 1.1, lng: 36.7 },
 ];
 
+/** Places outside Kenya that trips often combine with Kenya, and gateway cities. Shown on the world map. */
+export const WORLD_PLACES: Place[] = [
+  { names: ["Zanzibar", "Stone Town", "Nungwi"], lat: -6.16, lng: 39.19 },
+  { names: ["Dar es Salaam"], lat: -6.79, lng: 39.21 },
+  { names: ["Arusha"], lat: -3.37, lng: 36.68 },
+  { names: ["Serengeti", "Serengeti National Park"], lat: -2.33, lng: 34.83 },
+  { names: ["Ngorongoro", "Ngorongoro Crater"], lat: -3.18, lng: 35.55 },
+  { names: ["Tarangire", "Tarangire National Park"], lat: -3.85, lng: 36.0 },
+  { names: ["Lake Manyara"], lat: -3.5, lng: 35.83 },
+  { names: ["Moshi", "Mount Kilimanjaro", "Kilimanjaro", "Mt Kilimanjaro"], lat: -3.07, lng: 37.36 },
+  { names: ["Kigali"], lat: -1.95, lng: 30.06 },
+  { names: ["Volcanoes National Park", "Musanze"], lat: -1.48, lng: 29.53 },
+  { names: ["Bwindi", "Bwindi Impenetrable Forest"], lat: -1.05, lng: 29.7 },
+  { names: ["Kampala"], lat: 0.35, lng: 32.58 },
+  { names: ["Entebbe"], lat: 0.05, lng: 32.46 },
+  { names: ["Murchison Falls"], lat: 2.28, lng: 31.8 },
+  { names: ["Queen Elizabeth National Park"], lat: -0.2, lng: 30.0 },
+  { names: ["Addis Ababa"], lat: 9.03, lng: 38.74 },
+  { names: ["Victoria Falls", "Livingstone"], lat: -17.92, lng: 25.86 },
+  { names: ["Okavango Delta", "Maun"], lat: -19.3, lng: 22.9 },
+  { names: ["Kruger", "Kruger National Park"], lat: -24.0, lng: 31.5 },
+  { names: ["Cape Town"], lat: -33.92, lng: 18.42 },
+  { names: ["Johannesburg"], lat: -26.2, lng: 28.05 },
+  { names: ["Windhoek"], lat: -22.56, lng: 17.08 },
+  { names: ["Lusaka"], lat: -15.39, lng: 28.32 },
+  { names: ["Harare"], lat: -17.83, lng: 31.05 },
+  { names: ["Lilongwe", "Lake Malawi"], lat: -13.96, lng: 33.79 },
+  { names: ["Antananarivo", "Madagascar"], lat: -18.88, lng: 47.51 },
+  { names: ["Seychelles", "Mahé", "Mahe"], lat: -4.68, lng: 55.49 },
+  { names: ["Mauritius"], lat: -20.16, lng: 57.5 },
+  { names: ["Cairo"], lat: 30.04, lng: 31.24 },
+  { names: ["Marrakech"], lat: 31.63, lng: -8.0 },
+  { names: ["Lagos"], lat: 6.52, lng: 3.38 },
+  { names: ["Accra"], lat: 5.6, lng: -0.19 },
+  { names: ["Dubai"], lat: 25.2, lng: 55.27 },
+  { names: ["Doha"], lat: 25.29, lng: 51.53 },
+  { names: ["Istanbul"], lat: 41.01, lng: 28.98 },
+  { names: ["London"], lat: 51.51, lng: -0.13 },
+  { names: ["Paris"], lat: 48.86, lng: 2.35 },
+  { names: ["Amsterdam"], lat: 52.37, lng: 4.9 },
+  { names: ["Frankfurt"], lat: 50.11, lng: 8.68 },
+  { names: ["Rome"], lat: 41.9, lng: 12.5 },
+  { names: ["Zurich"], lat: 47.37, lng: 8.54 },
+  { names: ["New York"], lat: 40.71, lng: -74.0 },
+  { names: ["Toronto"], lat: 43.65, lng: -79.38 },
+  { names: ["Mumbai"], lat: 19.08, lng: 72.88 },
+  { names: ["Delhi", "New Delhi"], lat: 28.61, lng: 77.21 },
+  { names: ["Beijing"], lat: 39.9, lng: 116.4 },
+  { names: ["Shanghai"], lat: 31.23, lng: 121.47 },
+  { names: ["Bangkok"], lat: 13.76, lng: 100.5 },
+  { names: ["Singapore"], lat: 1.35, lng: 103.82 },
+  { names: ["Tokyo"], lat: 35.68, lng: 139.69 },
+  { names: ["Sydney"], lat: -33.87, lng: 151.21 },
+];
+
+/** True when a point is in or right around Kenya (the Kenya map shows it). */
+export const isInKenya = (lat: number, lng: number) => lat >= -5.2 && lat <= 5.6 && lng >= 33.5 && lng <= 42.2;
+
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
 
 /** Every alias, longest first, so "Lake Nakuru" wins over "Nakuru" and "Tsavo West" over "Tsavo". */
-const ALIASES = PLACES.flatMap((p) => p.names.map((n) => ({ n: norm(n), p }))).sort((a, b) => b.n.length - a.n.length);
+const ALIASES = [...PLACES, ...WORLD_PLACES].flatMap((p) => p.names.map((n) => ({ n: norm(n), p }))).sort((a, b) => b.n.length - a.n.length);
 
 /*
  * Custom places: a stop the list doesn't know can carry its own position, written "Name|lat|lng"
- * (e.g. "Ol Donyo Lodge|-2.62|37.75"). Only positions in and around Kenya are accepted.
+ * (e.g. "Ol Donyo Lodge|-2.62|37.75"). Any position on the world map is accepted.
  */
-const inKenya = (lat: number, lng: number) => lat >= -5.2 && lat <= 5.6 && lng >= 33.5 && lng <= 42.2;
 export function parseCustom(entry: string): Place | null {
-  const m = /^(.{1,60}?)\|(-?\d{1,2}(?:\.\d+)?)\|(\d{2}(?:\.\d+)?)$/.exec(entry.trim());
+  const m = /^(.{1,60}?)\|(-?\d{1,2}(?:\.\d+)?)\|(-?\d{1,3}(?:\.\d+)?)$/.exec(entry.trim());
   if (!m) return null;
   const lat = Number(m[2]), lng = Number(m[3]);
-  return inKenya(lat, lng) ? { names: [m[1].trim()], lat, lng } : null;
+  return lat >= -60 && lat <= 84 && lng >= -180 && lng <= 180 ? { names: [m[1].trim()], lat, lng } : null;
 }
 export const customStop = (name: string, lat: number, lng: number) => `${name.replace(/\|/g, " ").trim().slice(0, 60)}|${lat.toFixed(3)}|${lng.toFixed(3)}`;
 /** The label to show for a stop (without any coordinates). */
@@ -144,7 +201,7 @@ export function buildRoute(plan: { day: number; title: string; text: string }[],
   }
   const places = Array.from(new Set(seq.map((x) => x.p)));
   const mentions = plan.map((d) => ({ day: d.day, ps: placesIn(`${d.title} ${d.text}`), text: norm(`${d.title} ${d.text}`) }));
-  const known = new Set(PLACES);
+  const known = new Set([...PLACES, ...WORLD_PLACES]);
   const stops: RouteStop[] = places.map((p) => ({
     name: p.names[0], lat: p.lat, lng: p.lng,
     days: mentions.filter((m) => (known.has(p) ? m.ps.includes(p) : m.text.includes(norm(p.names[0])))).map((m) => m.day),
@@ -154,4 +211,4 @@ export function buildRoute(plan: { day: number; title: string; text: string }[],
 }
 
 /** Place names for the route editor's suggestions. */
-export const PLACE_NAMES = PLACES.map((p) => p.names[0]).sort();
+export const PLACE_NAMES = [...PLACES, ...WORLD_PLACES].map((p) => p.names[0]).sort();

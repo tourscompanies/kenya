@@ -97,6 +97,7 @@ export const packageSchema = z.object({
   // JSON of { cover, feature, days[] } photo choices, and route stops one per line. Both optional.
   itineraryImages: z.string().max(20000).optional().default(""),
   itineraryRoute: z.string().max(2000).optional().default(""),
+  itineraryMap: z.enum(["kenya", "world"]).optional().or(z.literal("")),
   status: z.enum(["draft", "published"]),
 });
 
