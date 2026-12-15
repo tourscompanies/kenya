@@ -63,7 +63,7 @@ export async function saveShopProduct(_: ShopFormState, fd: FormData): Promise<S
     name: d.name, slug: d.slug, price: d.price, sale_price: sale,
     stock: d.stock === "" ? null : d.stock, sort: d.sort === "" ? 100 : d.sort,
     category_id: str(fd, "categoryId") || null,
-    brand: opt(fd, "brand", 80), short_description: opt(fd, "shortDescription", 300), description: opt(fd, "description", 8000),
+    brand: opt(fd, "brand", 80), short_description: opt(fd, "shortDescription", 300), description: opt(fd, "description", 20000),
     image_url: image || gallery[0] || null, gallery: gallery.filter((g) => g !== image),
     specs, features: lines(str(fd, "features")).map((x) => x.slice(0, 200)).slice(0, 20),
     featured: fd.get("featured") === "on", published: fd.get("published") === "on",

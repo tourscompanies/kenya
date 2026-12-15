@@ -1,8 +1,5 @@
 import { notFound } from "next/navigation";
 import { requirePerm } from "@/lib/viewer";
-import { Trash2 } from "@/lib/icons";
-import { Button } from "@/components/ui/button";
-import { PageTitle } from "@/components/dashboard/shell";
 import { ShopProductForm, type AdminShopProduct } from "@/components/dashboard/shop-forms";
 import { deleteShopProduct } from "@/app/actions/shop";
 import { createClient } from "@/lib/supabase/server";
@@ -19,13 +16,8 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
   if (!data) notFound();
   return (
     <>
-      <PageTitle title={data.name}>
-        <form action={deleteShopProduct}>
-          <input type="hidden" name="id" value={data.id} />
-          <Button variant="destructive" size="sm"><Trash2 /> Delete</Button>
-        </form>
-      </PageTitle>
-      <ShopProductForm p={data as AdminShopProduct} categories={cats ?? []} />
+      <form id="delete-product" action={deleteShopProduct} hidden><input type="hidden" name="id" value={data.id} /></form>
+      <ShopProductForm p={data as AdminShopProduct} categories={cats ?? []} deleteFormId="delete-product" />
     </>
   );
 }

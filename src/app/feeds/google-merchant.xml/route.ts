@@ -10,7 +10,8 @@ export const revalidate = 3600;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 const money = (n: number) => `${n.toFixed(2)} KES`;
-const plain = (t: string | null) => (t ?? "").replace(/^#{1,3}\s+/gm, "").replace(/^[-*•]\s+/gm, "• ").replace(/\n{2,}/g, "\n").trim();
+const plain = (t: string | null) => (t ?? "")
+  .replace(/<\/(p|h[1-6]|li|tr)>/gi, "\n").replace(/<li[^>]*>/gi, "• ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/^#{1,3}\s+/gm, "").replace(/^[-*•]\s+/gm, "• ").replace(/\n{2,}/g, "\n").trim();
 
 function item(p: ShopProduct) {
   const main = merchantImage(p.image_url);

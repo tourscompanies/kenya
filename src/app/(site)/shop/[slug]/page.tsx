@@ -6,6 +6,7 @@ import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { AddToCart, BuyNow } from "@/components/shop/cart";
 import { ProductCard } from "@/components/shop/product-card";
 import { ProductGallery } from "@/components/shop/product-gallery";
+import { RichText } from "@/components/editor/rich-text";
 import { JsonLd, SITE_NAME, abs, schemaImage } from "@/lib/schema";
 import { SHOP_POLICY, descriptionBlocks, inStock, loadShopProduct, loadShopProducts, savePct, shopWhatsapp, unitPrice } from "@/lib/shop";
 import { formatKes, siteUrl } from "@/lib/utils";
@@ -34,7 +35,9 @@ export default async function ProductPage({ params }: { params: Params }) {
   const available = inStock(p);
   const images = [p.image_url, ...(p.gallery ?? [])].filter((x): x is string => Boolean(x)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 10);
   const specs = Object.entries(p.specs ?? {}).filter(([k, v]) => k && v);
-  const blocks = descriptionBlocks(p.description);
+  // Descriptions saved by the admin editor are HTML; older ones are plain text with "## " and "- " lines.
+  const isHtml = /^\s*<(p|h[1-6]|ul|ol|table|div)\b/i.test(p.description ?? "");
+  const blocks = isHtml ? [{ kind: "p" as const, text: "" }] : descriptionBlocks(p.description);
   const item = { slug: p.slug, name: p.name, price, image: p.image_url };
   const wa = `https://wa.me/${shopWhatsapp()}?text=${encodeURIComponent(`Hello, I would like to order ${p.name} (${formatKes(price)}).\n${siteUrl()}/shop/${p.slug}`)}`;
   const crumbs = [{ href: "/shop", label: "Shop" }, ...(p.category ? [{ href: `/shop?category=${p.category.slug}`, label: p.category.name }] : []), { label: p.name }];
@@ -42,7 +45,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, url: abs(`/shop/${p.slug}`),
     image: images.map((x) => schemaImage(x)).filter(Boolean),
-    description: (p.short_description || p.description || p.name).slice(0, 500),
+    description: (p.short_description || (p.description ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() || p.name).slice(0, 500),
     ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}),
     ...(p.category ? { category: p.category.name } : {}),
     offers: {
@@ -126,9 +129,11 @@ export default async function ProductPage({ params }: { params: Params }) {
           {blocks.length > 0 && (
             <div className="rounded-[28px] bg-white p-5 ring-1 ring-sand-200 sm:p-8">
               <h2 className="text-xl font-extrabold text-ink">About this product</h2>
-              <div className="article-prose mt-3">
-                {blocks.map((b, i) => b.kind === "p" ? <p key={i}>{b.text}</p> : b.kind === "h" ? <h3 key={i}>{b.text}</h3> : <ul key={i}>{b.items.map((x) => <li key={x}>{x}</li>)}</ul>)}
-              </div>
+              {isHtml ? <RichText html={p.description} className="mt-3" /> : (
+                <div className="article-prose mt-3">
+                  {blocks.map((b, i) => b.kind === "p" ? <p key={i}>{b.text}</p> : b.kind === "h" ? <h3 key={i}>{b.text}</h3> : <ul key={i}>{b.items.map((x) => <li key={x}>{x}</li>)}</ul>)}
+                </div>
+              )}
             </div>
           )}
           {specs.length > 0 && (

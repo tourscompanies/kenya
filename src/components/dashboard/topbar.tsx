@@ -91,7 +91,7 @@ export function Topbar({ name, email, roleLabel, dashboards, searchAction, onMen
 }) {
   const router = useRouter();
   return (
-    <header className="sticky top-0 z-20 border-b border-[#e7ece5] bg-white/80 backdrop-blur-md">
+    <header data-admin-topbar className="sticky top-0 z-20 border-b border-[#e7ece5] bg-white/80 backdrop-blur-md">
       <div className="mx-auto flex h-[72px] max-w-[1500px] items-center gap-3 px-4 md:px-7">
         <button className="grid size-10 place-items-center rounded-lg hover:bg-[#f2f4f2] lg:hidden" onClick={onMenu} aria-label="Open menu"><Menu className="size-5" /></button>
         <Logo size="header" className="lg:hidden" />
