@@ -23,7 +23,7 @@ function imageChoices(raw: string | undefined) {
 }
 /** Route stops typed by the company (one per line), or null for automatic. */
 function routeStops(raw: string | undefined) {
-  const stops = (raw ?? "").split(/\n|,/).map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 20);
+  const stops = (raw ?? "").split(/\n/).map((x) => x.trim().slice(0, 90)).filter(Boolean).slice(0, 20);
   return stops.length ? stops : null;
 }
 

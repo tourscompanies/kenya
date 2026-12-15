@@ -33,7 +33,7 @@ function Mast({ v, layout }: Ctx) {
     <header className="mast">
       <div className="brand">
         {/* eslint-disable-next-line @next/next/no-img-element -- printed document: a plain img keeps the logo in the PDF */}
-        <span className="mark" aria-hidden="true">{v.company.logo ? <img src={v.company.logo} alt="" /> : v.company.name.slice(0, 1).toUpperCase()}</span>
+        <span className={`mark ${v.company.logo ? "has-logo" : ""}`} aria-hidden="true">{v.company.logo ? <img src={v.company.logo} alt="" /> : v.company.name.slice(0, 1).toUpperCase()}</span>
         {v.company.name}
       </div>
       <div className="edition">{v.destination ? `${v.destination} · ` : ""}Travel itinerary<br />{layout.name}</div>
@@ -97,7 +97,7 @@ function DayRows({ v, pic }: Ctx) {
         <li key={i} className="drow">
           <div className="dmark" aria-hidden="true"><span>Day</span><b>{String(d.day).padStart(2, "0")}</b></div>
           <div className="dtext"><h3>{d.title}</h3>{d.text && <p>{d.text}</p>}<DayMeta d={d} /></div>
-          <div className="dpic" role="img" aria-label={`Day ${d.day}: ${d.title}`} style={{ backgroundImage: cssUrl(photo(i)) }} />
+          <div className="dpic" role="img" aria-label={`Day ${d.day}: ${d.title}`} data-slot={`day-${i}`} style={{ backgroundImage: cssUrl(photo(i)) }} />
         </li>
       ))}
     </ol>
@@ -128,7 +128,7 @@ function Overview({ v, title }: { v: ItineraryView; title: string }) {
 function Cover(c: Ctx & { title?: string; price?: boolean; summary?: boolean; facts?: boolean }) {
   const { v } = c;
   return (
-    <section className="cover">
+    <section className="cover" data-slot={c.layout.id === "signature" ? "feature" : "cover"}>
       <Mast {...c} />
       <div>
         <div className="cover-body">
@@ -154,14 +154,14 @@ function DayGrid({ v, pic, reverse }: Ctx & { reverse?: boolean }) {
     <div className="daygrid" style={{ "--cols": cols } as CSSProperties}>
       {v.plan.map((d, i) => (
         <article key={i} className="day">
-          {!reverse && <div className="pic" role="img" aria-label={`Day ${d.day}`} style={{ backgroundImage: cssUrl(photo(i)) }} />}
+          {!reverse && <div className="pic" role="img" aria-label={`Day ${d.day}`} data-slot={`day-${i}`} style={{ backgroundImage: cssUrl(photo(i)) }} />}
           <div className="daybody">
             <div className="daynum">Day {String(d.day).padStart(2, "0")}</div>
             <h3>{d.title}</h3>
             {d.text && <p>{d.text}</p>}
             <DayMeta d={d} />
           </div>
-          {reverse && <div className="pic" role="img" aria-label={`Day ${d.day}`} style={{ backgroundImage: cssUrl(photo(i)) }} />}
+          {reverse && <div className="pic" role="img" aria-label={`Day ${d.day}`} data-slot={`day-${i}`} style={{ backgroundImage: cssUrl(photo(i)) }} />}
         </article>
       ))}
     </div>
@@ -267,7 +267,7 @@ function PosterPhotos({ v, pic }: Ctx) {
   const labels = v.plan.slice(0, 3).map((d) => d.title);
   return (
     <div className="posterphotos">
-      {[0, 1, 2].map((i) => <figure key={i}><div className="pic" style={{ backgroundImage: cssUrl(v.dayPhotos[i] ?? pic(i + 1)) }} /><figcaption>{labels[i] ?? v.destination ?? "Kenya"}</figcaption></figure>)}
+      {[0, 1, 2].map((i) => <figure key={i}><div className="pic" data-slot={`day-${i}`} style={{ backgroundImage: cssUrl(v.dayPhotos[i] ?? pic(i + 1)) }} /><figcaption>{labels[i] ?? v.destination ?? "Kenya"}</figcaption></figure>)}
     </div>
   );
 }
@@ -304,7 +304,7 @@ function Minimal(c: Ctx) {
         </div>
         <Price v={v} />
       </section>
-      <div className="photo" role="img" aria-label={v.title} />
+      <div className="photo" role="img" aria-label={v.title} data-slot="feature" />
       <Facts v={v} />
       <section className="pad"><Overview v={v} title="The trip in brief" /></section>
       <section className="pad">
@@ -330,8 +330,8 @@ function Journal(c: Ctx) {
       </section>
       <section className="pad" style={{ paddingTop: 0 }}>
         <div className="scrap">
-          <div className="card"><div className="eyebrow">01 / Destination</div><figure className="polaroid"><div className="pic" style={{ backgroundImage: cssUrl(pic(0)) }} /><figcaption>Into {v.destination ?? "the wild"}</figcaption></figure><p>{v.summary || v.overview}</p></div>
-          <div className="card"><div className="eyebrow">02 / Highlights</div><figure className="polaroid"><div className="pic" style={{ backgroundImage: "var(--feature)" }} /><figcaption>{v.highlights[0] ?? "Memories to make"}</figcaption></figure><p>{v.highlights.slice(1, 4).join(" · ") || v.style}</p></div>
+          <div className="card"><div className="eyebrow">01 / Destination</div><figure className="polaroid"><div className="pic" data-slot="cover" style={{ backgroundImage: cssUrl(pic(0)) }} /><figcaption>Into {v.destination ?? "the wild"}</figcaption></figure><p>{v.summary || v.overview}</p></div>
+          <div className="card"><div className="eyebrow">02 / Highlights</div><figure className="polaroid"><div className="pic" data-slot="feature" style={{ backgroundImage: "var(--feature)" }} /><figcaption>{v.highlights[0] ?? "Memories to make"}</figcaption></figure><p>{v.highlights.slice(1, 4).join(" · ") || v.style}</p></div>
           <div className="card"><div className="eyebrow">03 / Getting around</div><h3 style={{ marginTop: 6 }}>{routeLabel(v)}</h3><RouteMap v={v} /></div>
           <div className="card"><div className="eyebrow">04 / Budget</div><p className="quote" style={{ margin: "8px 0 14px" }}>A wild escape, simply planned.</p><Price v={v} /></div>
         </div>
@@ -383,7 +383,7 @@ function Corporate(c: Ctx) {
         <div><div className="eyebrow">Executive summary · {v.duration}</div><h1 style={{ marginTop: 10 }}>{v.title}</h1><p>{v.summary}</p></div>
         <Price v={v} />
       </section>
-      <div className="photo" role="img" aria-label={v.title} />
+      <div className="photo" role="img" aria-label={v.title} data-slot="feature" />
       <Facts v={v} />
       <section className="pad"><Overview v={v} title="Programme overview" /></section>
       <section className="pad">
@@ -437,9 +437,9 @@ function Planner(c: Ctx) {
     <>
       <section className="pl-cover">
         <div className="pl-collage">
-          <div className="pl-ph big" style={{ backgroundImage: cssUrl(pic(0)) }} />
-          <div className="pl-ph" style={{ backgroundImage: "var(--feature)" }} />
-          <div className="pl-ph" style={{ backgroundImage: cssUrl(photo(1)) }} />
+          <div className="pl-ph big" data-slot="cover" style={{ backgroundImage: cssUrl(pic(0)) }} />
+          <div className="pl-ph" data-slot="feature" style={{ backgroundImage: "var(--feature)" }} />
+          <div className="pl-ph" data-slot="day-1" style={{ backgroundImage: cssUrl(photo(1)) }} />
         </div>
         <div className="pl-title">
           <span className="pl-script">{v.style ?? "Safari"} itinerary</span>
@@ -484,7 +484,7 @@ function Planner(c: Ctx) {
                 <DayMeta d={d} />
               </div>
               <div className="pl-polas" aria-hidden="true">
-                <figure style={{ backgroundImage: cssUrl(photo(i)) }} />
+                <figure data-slot={`day-${i}`} style={{ backgroundImage: cssUrl(photo(i)) }} />
                 <figure style={{ backgroundImage: cssUrl(v.dayPhotos[i] ? pic(i + 2) : photo(i + 1)) }} />
               </div>
             </li>

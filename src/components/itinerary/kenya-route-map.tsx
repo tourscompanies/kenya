@@ -44,7 +44,8 @@ const leg = (a: [number, number], b: [number, number], i: number) => {
   return `Q${(mx - dy * k).toFixed(1)} ${(my + dx * k).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
 };
 
-export function KenyaRouteMap({ stops, path, full, className }: { stops: RouteStop[]; path: number[]; full?: boolean; className?: string }) {
+/** `onPick` (in the editors) makes the map clickable: it reports the latitude and longitude that were tapped. */
+export function KenyaRouteMap({ stops, path, full, className, onPick }: { stops: RouteStop[]; path: number[]; full?: boolean; className?: string; onPick?: (lat: number, lng: number) => void }) {
   const pts = stops.map((s) => project(s.lat, s.lng));
   const f = frame(pts, !!full);
   const u = f.w / 300; // one "screen unit" at the map's usual size
@@ -53,7 +54,16 @@ export function KenyaRouteMap({ stops, path, full, className }: { stops: RouteSt
   const side = pts.map((p, i) => (pts.some((q, j) => j !== i && q[0] > p[0] && q[0] - p[0] < 70 * u && Math.abs(q[1] - p[1]) < 16 * u) || p[0] > f.x + f.w - 70 * u ? -1 : 1));
   const id = `km${stops.map((s) => s.name).join("").length}${pts.length}`;
   return (
-    <svg className={`kmap ${className ?? ""}`} viewBox={`${f.x.toFixed(1)} ${f.y.toFixed(1)} ${f.w.toFixed(1)} ${f.h.toFixed(1)}`} role="img" aria-label={stops.length ? `Route map: ${stops.map((s) => s.name).join(", ")}` : "Map of Kenya"}>
+    <svg
+      className={`kmap ${onPick ? "km-picking" : ""} ${className ?? ""}`}
+      onClick={onPick ? (e) => {
+        const svg = e.currentTarget;
+        const m = svg.getScreenCTM();
+        if (!m) return;
+        const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+        onPick(Number((5.5 - pt.y / 50).toFixed(3)), Number((pt.x / 50 + 33.8).toFixed(3)));
+      } : undefined}
+      viewBox={`${f.x.toFixed(1)} ${f.y.toFixed(1)} ${f.w.toFixed(1)} ${f.h.toFixed(1)}`} role="img" aria-label={stops.length ? `Route map: ${stops.map((s) => s.name).join(", ")}` : "Map of Kenya"}>
       <defs>
         <clipPath id={`${id}c`}><rect x={f.x} y={f.y} width={f.w} height={f.h} rx={10 * u} /></clipPath>
       </defs>

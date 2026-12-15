@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Eye, FileDown, ImagePlus, Images, Loader2, RefreshCw, Sparkles, Star, Trash2, UserRound, X, XCircle } from "@/lib/icons";
-import { BRAND, LAYOUTS, type ItineraryView, type LayoutId } from "@/lib/itinerary-html/data";
+import { BRAND, LAYOUTS, type ItineraryImages, type ItineraryView, type LayoutId } from "@/lib/itinerary-html/data";
 import { ItineraryDocument } from "@/components/itinerary/itinerary-document";
 import { PrintPages } from "@/components/itinerary/print-pages";
 import { DayPlanEditor } from "@/components/dashboard/day-plan-editor";
@@ -60,6 +60,22 @@ async function readPhoto(file: File): Promise<string> {
   }
 }
 
+/** Reads a logo on the device onto a white square (longest side 400px), so it shows on a white background. */
+async function readLogo(file: File): Promise<string> {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 400 / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+  const side = Math.max(w, h) + 24;
+  const c = document.createElement("canvas");
+  c.width = side; c.height = side;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, side, side);
+  g.drawImage(bmp, (side - w) / 2, (side - h) / 2, w, h);
+  bmp.close?.();
+  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
+  return URL.createObjectURL(blob ?? file);
+}
+
 export function ItineraryBuilder() {
   const [start, setStart] = useState<Start>(EMPTY);
   const [round, setRound] = useState(0); // remounts the form for "Start again" / "Fill with an example"
@@ -70,6 +86,12 @@ export function ItineraryBuilder() {
   const [company, setCompany] = useState<PickerCompany>({ name: "", logo_url: null, phone: null, email: null, whatsapp: null, website: null, licence_verified: false });
   const [preparedFor, setPreparedFor] = useState("");
   const [sheet, setSheet] = useState(false);
+  const [images, setImages] = useState<ItineraryImages>({});
+  const [logo, setLogo] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const slotInput = useRef<HTMLInputElement>(null);
+  const logoInput = useRef<HTMLInputElement>(null);
+  const pendingSlot = useRef<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const blobs = useRef(new Set<string>());
@@ -82,17 +104,17 @@ export function ItineraryBuilder() {
     if (!f) return;
     const fd = new FormData(f);
     const g = (k: string) => String(fd.get(k) || "").trim() || null;
-    setCompany({ name: g("companyName") ?? "", logo_url: null, phone: g("phone"), email: g("email"), whatsapp: g("whatsapp"), website: g("website"), licence_verified: false });
+    setCompany((c) => ({ ...c, name: g("companyName") ?? "", phone: g("phone"), email: g("email"), whatsapp: g("whatsapp"), website: g("website"), licence_verified: false }));
     setPreparedFor(g("preparedFor") ?? "");
   }, []);
 
   const refresh = useCallback(() => {
     const f = form.current;
     if (!f) return;
-    const co = { ...company, name: company.name || "Your company" };
-    const v = readForm(f, co, { primary: design.primary, accent: design.accent }, design.images, design.route);
+    const co = { ...company, name: company.name || "Your company", logo_url: logo };
+    const v = readForm(f, co, { primary: design.primary, accent: design.accent }, images, design.route);
     setView({ ...v, preparedFor: preparedFor || null, url: typeof window !== "undefined" ? window.location.href : v.url });
-  }, [company, design, preparedFor]);
+  }, [company, design, preparedFor, images, logo]);
 
   useEffect(() => { refresh(); }, [refresh, photos, round]);
   // Tell the design step that the photos changed, so its photo choices update.
@@ -118,9 +140,48 @@ export function ItineraryBuilder() {
   };
   const removePhoto = (u: string) => {
     setPhotos((p) => p.filter((x) => x !== u));
+    setImages((x) => ({ cover: x.cover === u ? null : x.cover, feature: x.feature === u ? null : x.feature, days: (x.days ?? []).map((d) => (d === u ? null : d)) }));
     if (blobs.current.has(u)) { URL.revokeObjectURL(u); blobs.current.delete(u); }
   };
   const makeCover = (u: string) => setPhotos((p) => [u, ...p.filter((x) => x !== u)]);
+  const flash = (m: string) => { setNote(m); setTimeout(() => setNote(null), 3500); };
+
+  /** Clicking a photo in the preview: upload a picture for exactly that spot. */
+  const pickForSlot = (e: React.MouseEvent) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-slot]");
+    if (!el) return;
+    e.preventDefault();
+    pendingSlot.current = el.dataset.slot ?? null;
+    slotInput.current?.click();
+  };
+  const uploadForSlot = async (file: File | undefined) => {
+    const slot = pendingSlot.current;
+    pendingSlot.current = null;
+    if (!file || !slot) return;
+    if (photos.length >= MAX_PHOTOS) return flash(`You can add up to ${MAX_PHOTOS} photos. Remove one in step 3 first.`);
+    setBusy(true);
+    const url = await readPhoto(file);
+    blobs.current.add(url);
+    setPhotos((p) => [...p, url]);
+    setImages((x) => {
+      if (slot === "cover") return { ...x, cover: url };
+      if (slot === "feature") return { ...x, feature: url };
+      const i = Number(slot.replace("day-", ""));
+      const days = [...(x.days ?? [])];
+      while (days.length <= i) days.push(null);
+      days[i] = url;
+      return { ...x, days };
+    });
+    setBusy(false);
+    flash(slot === "cover" ? "Cover photo changed" : slot === "feature" ? "Feature photo changed" : `Photo for day ${Number(slot.replace("day-", "")) + 1} changed`);
+  };
+  const addLogo = async (file: File | undefined) => {
+    if (!file) return;
+    if (logo) { URL.revokeObjectURL(logo); blobs.current.delete(logo); }
+    const url = await readLogo(file).catch(() => URL.createObjectURL(file));
+    blobs.current.add(url);
+    setLogo(url);
+  };
 
   const restart = (to: Start) => {
     blobs.current.forEach((u) => URL.revokeObjectURL(u));
@@ -129,6 +190,8 @@ export function ItineraryBuilder() {
     setPhotos(to.photos);
     setCompany((c) => ({ ...c, name: to.companyName, phone: null, email: null, whatsapp: null, website: null }));
     setPreparedFor("");
+    setImages({});
+    setLogo(null);
     setRound((r) => r + 1);
     document.getElementById("builder")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -213,7 +276,22 @@ export function ItineraryBuilder() {
             </div>
           </Step>
 
-          <Step n={5} title="Your details" text="Shown in the booking band at the end. All optional.">
+          <Step n={5} title="Your details" text="Your logo and contacts appear on the itinerary. All optional.">
+            <div className="mb-4 flex flex-wrap items-center gap-4 rounded-2xl bg-sand/60 p-4 ring-1 ring-sand-200">
+              <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-white shadow-[0_4px_14px_-6px_rgb(0_0_0/0.3)] ring-1 ring-sand-200">
+                {/* eslint-disable-next-line @next/next/no-img-element -- in-browser logo preview */}
+                {logo ? <img src={logo} alt="Your logo" className="size-full object-contain p-1.5" /> : <ImagePlus className="size-7 text-brand-300" />}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-bold">Company logo</p>
+                <p className="text-sm text-muted">Shown on a white circle at the top of the itinerary. PNG or JPG, square works best.</p>
+                <input ref={logoInput} type="file" accept="image/*" hidden onChange={(e) => { void addLogo(e.target.files?.[0]); e.target.value = ""; }} />
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button type="button" onClick={() => logoInput.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-full bg-brand-800 px-4 text-sm font-bold text-white hover:bg-brand-900"><ImagePlus className="size-4" /> {logo ? "Change logo" : "Upload logo"}</button>
+                  {logo && <button type="button" onClick={() => { URL.revokeObjectURL(logo); blobs.current.delete(logo); setLogo(null); }} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold ring-1 ring-sand-200 hover:text-red-600"><Trash2 className="size-4" /> Remove</button>}
+                </div>
+              </div>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={label}><span className="flex items-center gap-1.5"><UserRound className="size-4 text-brand-600" /> Company or your name</span><input name="companyName" defaultValue={start.companyName} maxLength={80} className={field} placeholder="e.g. Savanna Trails" /></label>
               <label className={label}>Prepared for<input name="preparedFor" defaultValue={start.preparedFor} maxLength={80} className={field} placeholder="e.g. The Otieno family" /></label>
@@ -229,6 +307,8 @@ export function ItineraryBuilder() {
               key={`design-${round}`}
               company={{ ...company, name: company.name || "Your company" }}
               onDesignChange={setDesign}
+              images={images}
+              onImagesChange={setImages}
               hideFullPreview
               copy={{
                 title: "Design",
@@ -253,7 +333,8 @@ export function ItineraryBuilder() {
               <p className="text-sm font-bold">Live preview <span className="font-normal text-muted">· {layoutName}</span></p>
               <button type="button" onClick={download} className="inline-flex h-11 items-center gap-2 rounded-full bg-accent-500 px-5 text-sm font-bold text-white shadow-[0_10px_22px_-12px_#ef4300] hover:bg-accent-600"><FileDown className="size-4" /> Download PDF</button>
             </div>
-            <Preview view={view} layout={design.layout} />
+            <p className="mb-2 text-xs font-semibold text-muted">Tip: click any photo in the preview to upload a new one for that spot.</p>
+            <Preview view={view} layout={design.layout} onPick={pickForSlot} />
           </div>
         </aside>
       </div>
@@ -263,6 +344,8 @@ export function ItineraryBuilder() {
         {view && <ItineraryDocument v={view} layout={design.layout} print />}
       </div>
       <PrintPages />
+      <input ref={slotInput} type="file" accept="image/*" hidden onChange={(e) => { void uploadForSlot(e.target.files?.[0]); e.target.value = ""; }} />
+      {note && <p role="status" className="fixed bottom-24 left-1/2 z-[80] -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-lg lg:bottom-8">{note}</p>}
 
       {/* Phone: preview sheet and action bar */}
       {sheet && view && (
@@ -271,7 +354,8 @@ export function ItineraryBuilder() {
             <p className="text-sm font-bold">Preview · <span className="font-normal text-muted">{layoutName}</span></p>
             <button type="button" onClick={() => setSheet(false)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-sand px-4 text-sm font-bold"><X className="size-4" /> Close</button>
           </div>
-          <div className="flex-1 overflow-y-auto bg-sand"><ItineraryDocument v={view} layout={design.layout} /></div>
+          <p className="bg-accent-50 px-4 py-2 text-center text-xs font-semibold text-accent-800">Tap any photo to change it</p>
+          <div className="builder-pick flex-1 overflow-y-auto bg-sand" onClick={pickForSlot}><ItineraryDocument v={view} layout={design.layout} /></div>
         </div>
       )}
       <div data-bottom-cta className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-sand-200 bg-white/95 px-3 pt-3 backdrop-blur lg:hidden">
@@ -300,7 +384,7 @@ function Step({ n, title, text, children }: { n: number; title: string; text: st
 }
 
 /** The itinerary scaled to fit the preview column. */
-function Preview({ view, layout }: { view: ItineraryView | null; layout: LayoutId }) {
+function Preview({ view, layout, onPick }: { view: ItineraryView | null; layout: LayoutId; onPick: (e: React.MouseEvent) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const doc = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
@@ -317,7 +401,7 @@ function Preview({ view, layout }: { view: ItineraryView | null; layout: LayoutI
   return (
     <div ref={box} className="max-h-[calc(100dvh-var(--site-header-height)-90px)] overflow-y-auto overflow-x-hidden rounded-2xl bg-sand shadow-[0_24px_60px_-30px_#064a4266] ring-1 ring-sand-200 [scrollbar-width:thin]">
       <div style={{ height: h * scale }}>
-        <div ref={doc} className="w-[880px] origin-top-left" style={{ transform: `scale(${scale})` }}>
+        <div ref={doc} onClick={onPick} className="builder-pick w-[880px] origin-top-left" style={{ transform: `scale(${scale})` }}>
           {view ? <ItineraryDocument v={view} layout={layout} /> : <div className="grid h-[900px] place-items-center text-muted"><Loader2 className="size-8 animate-spin" /></div>}
         </div>
       </div>

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Eye, FileDown, MapPin, Plus, X } from "@/lib/icons";
 import { BRAND, LAYOUTS, SWATCHES, isHex, parseImages, toView, type ItineraryImages, type ItineraryView, type LayoutId } from "@/lib/itinerary-html/data";
-import { PLACE_NAMES, findPlace } from "@/lib/itinerary-html/places";
+import { PLACE_NAMES, customStop, findPlace, stopName } from "@/lib/itinerary-html/places";
 import { KenyaRouteMap } from "@/components/itinerary/kenya-route-map";
 import { ItineraryDocument } from "@/components/itinerary/itinerary-document";
 import { cn } from "@/lib/utils";
@@ -89,13 +89,19 @@ function PhotoSlot({ label, value, photos, onChange }: { label: string; value: s
 export type DesignState = { layout: LayoutId; primary: string; accent: string; images: ItineraryImages; route: string[] };
 
 /** `copy` changes the wording for the public itinerary builder; `onDesignChange` reports the design choices. */
-export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultAccent, defaultImages, defaultRoute, company, copy, onDesignChange, hideFullPreview }: {
+export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultAccent, defaultImages, defaultRoute, company, copy, onDesignChange, hideFullPreview, images: imagesProp, onImagesChange }: {
   defaultValue?: string | null; defaultPrimary?: string | null; defaultAccent?: string | null; defaultImages?: unknown; defaultRoute?: string[] | null; company?: PickerCompany | null;
   copy?: { title?: string; intro?: string; photosHelp?: string; photosEmpty?: string; previewNote?: string };
   onDesignChange?: (d: DesignState) => void;
   hideFullPreview?: boolean;
+  /** Optional: photo choices controlled from outside (the public builder sets them from its preview). */
+  images?: ItineraryImages;
+  onImagesChange?: (i: ItineraryImages) => void;
 }) {
-  const [images, setImages] = useState<ItineraryImages>(() => parseImages(defaultImages ?? null));
+  const [ownImages, setOwnImages] = useState<ItineraryImages>(() => parseImages(defaultImages ?? null));
+  const images = imagesProp ?? ownImages;
+  const setImages = (fn: (x: ItineraryImages) => ItineraryImages) => { const next = fn(images); if (onImagesChange) onImagesChange(next); else setOwnImages(next); };
+  const [placing, setPlacing] = useState<number | null>(null);
   const [route, setRoute] = useState<string[]>(() => (defaultRoute ?? []).filter(Boolean));
   const [stopInput, setStopInput] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
@@ -144,7 +150,10 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
     const raw = stopInput.trim();
     if (!raw) return;
     const known = findPlace(raw);
-    setRoute((r) => [...r, known ? known.names[0] : raw].slice(0, 20));
+    if (route.length >= 20) return;
+    // A place we don't know is added and then placed by tapping the map.
+    if (!known) setPlacing(route.length);
+    setRoute((r) => [...r, known ? known.names[0] : raw.replace(/\|/g, " ").slice(0, 60)]);
     setStopInput("");
   };
   const autoRoute = view && !view.route.custom ? view.route.path.map((i) => view.route.stops[i]?.name).filter(Boolean) : [];
@@ -212,20 +221,28 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
       </div>
 
       {/* Route on the map */}
-      <div className="mb-5 grid gap-4 rounded-2xl border border-sand-200 p-4 md:grid-cols-[minmax(0,1fr)_220px]">
+      <div className={cn("mb-5 grid gap-4 rounded-2xl border p-4", placing !== null ? "border-accent-300 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" : "border-sand-200 md:grid-cols-[minmax(0,1fr)_220px]")}>
         <div className="min-w-0">
           <h4 className="flex items-center gap-2 font-extrabold"><MapPin className="size-4 text-accent-500" /> Route on the map</h4>
-          <p className="mb-3 text-xs text-muted">The itinerary shows your stops on a map of Kenya. Leave this empty and we find them in your day titles, or list the stops in order yourself.</p>
+          <p className="mb-3 text-xs text-muted">The itinerary shows your stops on a map of Kenya. Leave this empty and we find them in your day titles, or list the stops in order yourself. Not in the list? Type the name, add it and tap the map where it is.</p>
           {route.length > 0 ? (
             <ol className="mb-3 flex flex-wrap items-center gap-1.5">
               {route.map((r, i) => {
-                const known = !!findPlace(r);
+                const place = findPlace(r);
+                const custom = r.includes("|");
+                const label = stopName(r);
                 return (
                   <li key={`${r}-${i}`} className="flex items-center gap-1.5">
                     {i > 0 && <span aria-hidden className="text-accent-500">→</span>}
-                    <span className={cn("inline-flex h-9 items-center gap-1.5 rounded-full pl-3 pr-1 text-sm font-bold", known ? "bg-brand-50 text-brand-800" : "bg-accent-50 text-accent-700")} title={known ? undefined : "Not on our map yet"}>
-                      {i + 1}. {r}
-                      <button type="button" onClick={() => setRoute((x) => x.filter((_, k) => k !== i))} aria-label={`Remove ${r}`} className="grid size-7 place-items-center rounded-full hover:bg-white"><X className="size-3.5" /></button>
+                    <span className={cn("inline-flex h-9 items-center gap-1 rounded-full pl-3 pr-1 text-sm font-bold", placing === i ? "bg-accent-500 text-white" : place ? "bg-brand-50 text-brand-800" : "bg-accent-50 text-accent-700")}>
+                      {custom && <MapPin className="size-3.5" aria-label="Your own place" />}
+                      {i + 1}. {label}
+                      {(!place || custom) && (
+                        <button type="button" onClick={() => setPlacing(placing === i ? null : i)} className={cn("ml-1 h-7 rounded-full px-2.5 text-xs font-extrabold", placing === i ? "bg-white/20" : "bg-white text-accent-700 ring-1 ring-accent-200")}>
+                          {placing === i ? "Cancel" : place ? "Move" : "Place on map"}
+                        </button>
+                      )}
+                      <button type="button" onClick={() => { setRoute((x) => x.filter((_, k) => k !== i)); setPlacing(null); }} aria-label={`Remove ${label}`} className="grid size-7 place-items-center rounded-full hover:bg-white/60"><X className="size-3.5" /></button>
                     </span>
                   </li>
                 );
@@ -237,16 +254,25 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
               {autoRoute.length > 0 && <button type="button" onClick={() => setRoute(autoRoute)} className="font-bold text-brand-700 underline">Edit this route</button>}
             </p>
           )}
-          {route.some((r) => !findPlace(r)) && <p className="mb-2 text-xs font-semibold text-accent-700">Places in orange aren’t on our map yet, so they won’t show. Pick a nearby place from the list.</p>}
+          {placing !== null && route[placing] ? (
+            <p className="mb-2 rounded-xl bg-accent-50 px-3 py-2 text-sm font-semibold text-accent-800 ring-1 ring-accent-100">Tap the map where <b>{stopName(route[placing])}</b> is. You can zoom your screen in for more accuracy.</p>
+          ) : route.some((r) => !findPlace(r)) && <p className="mb-2 text-xs font-semibold text-accent-700">Places in orange aren’t on the map yet: press “Place on map” and tap where they are.</p>}
           <div className="flex gap-2">
-            <input list="itin-places" value={stopInput} onChange={(e) => setStopInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addStop(); } }} placeholder="Add a stop, e.g. Nanyuki" className="h-11 min-w-0 flex-1 rounded-xl border border-sand-200 bg-white px-3 text-sm" aria-label="Add a stop" />
+            <input list="itin-places" value={stopInput} onChange={(e) => setStopInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addStop(); } }} placeholder="Add a stop, e.g. Nanyuki or your lodge" className="h-11 min-w-0 flex-1 rounded-xl border border-sand-200 bg-white px-3 text-sm" aria-label="Add a stop" />
             <button type="button" onClick={addStop} className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-brand-800 px-4 text-sm font-bold text-white hover:bg-brand-900"><Plus className="size-4" /> Add</button>
             <datalist id="itin-places">{PLACE_NAMES.map((n) => <option key={n} value={n} />)}</datalist>
           </div>
           {route.length > 0 && <button type="button" onClick={() => setRoute([])} className="mt-2 text-xs font-bold text-muted underline">Clear and find stops automatically</button>}
         </div>
         <div className="itin overflow-hidden rounded-xl ring-1 ring-sand-200" style={{ "--brand": primary, "--accent": accent } as React.CSSProperties}>
-          {view && <KenyaRouteMap stops={view.route.stops} path={view.route.path} full={view.route.stops.length === 0} />}
+          {view && (
+            <KenyaRouteMap
+              stops={view.route.stops}
+              path={view.route.path}
+              full={placing !== null || view.route.stops.length === 0}
+              onPick={placing !== null ? (lat, lng) => { const i = placing; setRoute((r) => r.map((x, k) => (k === i ? customStop(stopName(x), lat, lng) : x))); setPlacing(null); } : undefined}
+            />
+          )}
         </div>
       </div>
 

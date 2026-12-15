@@ -76,8 +76,24 @@ const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "'").replace(/\s+
 /** Every alias, longest first, so "Lake Nakuru" wins over "Nakuru" and "Tsavo West" over "Tsavo". */
 const ALIASES = PLACES.flatMap((p) => p.names.map((n) => ({ n: norm(n), p }))).sort((a, b) => b.n.length - a.n.length);
 
-/** The place a name refers to, if we know it. */
+/*
+ * Custom places: a stop the list doesn't know can carry its own position, written "Name|lat|lng"
+ * (e.g. "Ol Donyo Lodge|-2.62|37.75"). Only positions in and around Kenya are accepted.
+ */
+const inKenya = (lat: number, lng: number) => lat >= -5.2 && lat <= 5.6 && lng >= 33.5 && lng <= 42.2;
+export function parseCustom(entry: string): Place | null {
+  const m = /^(.{1,60}?)\|(-?\d{1,2}(?:\.\d+)?)\|(\d{2}(?:\.\d+)?)$/.exec(entry.trim());
+  if (!m) return null;
+  const lat = Number(m[2]), lng = Number(m[3]);
+  return inKenya(lat, lng) ? { names: [m[1].trim()], lat, lng } : null;
+}
+export const customStop = (name: string, lat: number, lng: number) => `${name.replace(/\|/g, " ").trim().slice(0, 60)}|${lat.toFixed(3)}|${lng.toFixed(3)}`;
+/** The label to show for a stop (without any coordinates). */
+export const stopName = (entry: string) => entry.split("|")[0].trim();
+
+/** The place a name refers to, if we know it (or the position given with a custom place). */
 export function findPlace(name: string): Place | null {
+  if (name.includes("|")) return parseCustom(name);
   const n = norm(name);
   return ALIASES.find((a) => a.n === n)?.p ?? null;
 }
@@ -111,9 +127,12 @@ export function buildRoute(plan: { day: number; title: string; text: string }[],
   const own = (custom ?? []).map((n) => n.trim()).filter(Boolean);
   const unknown: string[] = [];
   if (own.length) {
+    const seen = new Map<string, Place>();
     for (const n of own) {
-      const p = findPlace(n);
-      if (!p) { unknown.push(n); continue; }
+      const found = findPlace(n);
+      // The same custom place used twice (e.g. a return) should be one stop.
+      const p = found && n.includes("|") ? (seen.get(norm(stopName(n))) ?? (seen.set(norm(stopName(n)), found), found)) : found;
+      if (!p) { unknown.push(stopName(n)); continue; }
       push(p);
     }
   } else {
@@ -124,8 +143,12 @@ export function buildRoute(plan: { day: number; title: string; text: string }[],
     if (seq.length === 0 && destination) placesIn(destination).forEach((p) => push(p));
   }
   const places = Array.from(new Set(seq.map((x) => x.p)));
-  const mentions = plan.map((d) => ({ day: d.day, ps: placesIn(`${d.title} ${d.text}`) }));
-  const stops: RouteStop[] = places.map((p) => ({ name: p.names[0], lat: p.lat, lng: p.lng, days: mentions.filter((m) => m.ps.includes(p)).map((m) => m.day) }));
+  const mentions = plan.map((d) => ({ day: d.day, ps: placesIn(`${d.title} ${d.text}`), text: norm(`${d.title} ${d.text}`) }));
+  const known = new Set(PLACES);
+  const stops: RouteStop[] = places.map((p) => ({
+    name: p.names[0], lat: p.lat, lng: p.lng,
+    days: mentions.filter((m) => (known.has(p) ? m.ps.includes(p) : m.text.includes(norm(p.names[0])))).map((m) => m.day),
+  }));
   const path = seq.map((x) => places.indexOf(x.p));
   return { stops, path, unknown, custom: own.length > 0 };
 }
