@@ -22,7 +22,8 @@ async function requirePermAction(perm: string) {
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const opt = (fd: FormData, k: string, max: number) => str(fd, k).slice(0, max) || null;
 const lines = (v: string) => v.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
-const httpsOnly = (u: string) => /^https:\/\/[^\s]+$/.test(u);
+/** Photos are https links (uploads) or the site's own /gear/ product photos. */
+const httpsOnly = (u: string) => /^https:\/\/[^\s]+$/.test(u) || /^\/gear\/[a-z0-9-]+\.(webp|jpe?g|png)$/.test(u);
 const refresh = () => {
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/shop", "layout");
@@ -52,7 +53,7 @@ export async function saveShopProduct(_: ShopFormState, fd: FormData): Promise<S
 
   const image = str(fd, "imageUrl");
   const gallery = lines(str(fd, "gallery")).filter(httpsOnly).slice(0, 12);
-  if (image && !httpsOnly(image)) return { message: "The main photo must be an https:// link." };
+  if (image && !httpsOnly(image)) return { message: "The main photo must be an uploaded photo or an https:// link." };
   const specs: Record<string, string> = {};
   for (const l of lines(str(fd, "specs")).slice(0, 40)) {
     const i = l.indexOf(":");
