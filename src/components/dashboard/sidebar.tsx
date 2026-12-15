@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import {
   Award, Globe,
   BarChart3, BedDouble, Building2, CalendarDays, CarFront, ChevronDown, ChevronsLeft, Gauge, Handshake, Heart, History, Inbox, LayoutGrid,
-  FileText, Mail, Map, MessageSquareQuote, Newspaper, Package, ShieldCheck, Star, Trophy, UserRound, Users, X, FileDown, Route, type LucideIcon } from "@/lib/icons";
+  FileText, Mail, Map, MessageSquareQuote, Newspaper, Package, ShieldCheck, Star, Trophy, UserRound, Users, X, FileDown, Route, ShoppingBag, ShoppingCart, type LucideIcon } from "@/lib/icons";
 import { Logo } from "@/components/site/logo";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +13,7 @@ const icons: Record<string, LucideIcon> = {
   gauge: Gauge, building: Building2, package: Package, inbox: Inbox, calendar: CalendarDays, user: UserRound, shield: ShieldCheck,
   grid: LayoutGrid, bed: BedDouble, car: CarFront, trophy: Trophy, users: Users, partners: Handshake, map: Map, reviews: MessageSquareQuote,
   heart: Heart, award: Award, chart: BarChart3, history: History, mail: Mail, star: Star, page: FileText, news: Newspaper,
-  download: FileDown, route: Route,
+  download: FileDown, route: Route, shop: ShoppingBag, cart: ShoppingCart,
 };
 
 export type NavItem = { href: string; label: string; icon: string; badge?: number; exact?: boolean };

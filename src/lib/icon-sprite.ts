@@ -1,2 +1,2 @@
 // Written by scripts/build-icon-sprite.mjs. Do not edit.
-export const ICON_SPRITE = "/icons.svg?v=8a0e4864ae";
+export const ICON_SPRITE = "/icons.svg?v=50be4e9e34";

@@ -28,6 +28,7 @@ const COLUMNS: { title: string; links: L[] }[] = [
     ["/packages", "Travel packages"],
     ["/itineraries", "Itineraries"],
     ["/itinerary-builder", "Itinerary builder"],
+    ["/shop", "Safari shop"],
     ["/hotels", "Hotels & lodges"],
     ["/car-hire", "Car hire"],
     ["/counties", "Counties"],

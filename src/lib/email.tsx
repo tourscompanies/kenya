@@ -5,7 +5,7 @@ import { Resend } from "resend";
 import { render } from "react-email";
 import { EMAIL_SITE_URL, emailSiteLink } from "@/lib/email-origin";
 import {
-  BidConfirmedEmail, CompanyStatusEmail, ContactReceipt, ContactToStaff, EnquiryReceipt, EnquiryToCompany, NewsletterWelcome, PlanActivatedEmail, VerificationEmail,
+  BidConfirmedEmail, CompanyStatusEmail, ShopOrderToStaff, type ShopOrderEmailData, ContactReceipt, ContactToStaff, EnquiryReceipt, EnquiryToCompany, NewsletterWelcome, PlanActivatedEmail, VerificationEmail,
   type EnquiryData,
 } from "@/emails/templates";
 
@@ -183,4 +183,12 @@ export async function sendContactEmails(m: { name: string; email: string; phone:
     sendMail({ to: m.email, subject: "We’ve received your message", react: <ContactReceipt c={c} />, tag: "contact_receipt" }),
     inbox ? sendMail({ to: inbox, replyTo: m.email, subject: `Contact form: ${m.subject || c.topicLabel} · ${m.name}`, react: <ContactToStaff c={c} />, tag: "contact_to_staff" }) : Promise.resolve(false),
   ]);
+}
+
+/* ---------- Shop ---------- */
+/** Tells staff about a new shop order. Never throws. */
+export async function sendShopOrderToStaff(o: ShopOrderEmailData) {
+  const inbox = process.env.CONTACT_INBOX || process.env.EMAIL_REPLY_TO;
+  if (!inbox) return false;
+  return sendMail({ to: inbox, replyTo: o.email ?? undefined, subject: `Shop order ${o.reference} · ${o.name}`, react: <ShopOrderToStaff o={o} />, tag: "shop_order", idempotencyKey: `shop-order-${o.reference}` });
 }

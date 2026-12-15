@@ -13,7 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // get zeros), which saves a full round trip to the database on every admin page.
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
-  const [v, [{ count: pending }, { count: bids }, { count: reviews }, { count: claims }, { count: plans }, { count: verifs }, { count: messages }]] = await Promise.all([getViewer(), Promise.all([
+  const [v, [{ count: pending }, { count: bids }, { count: reviews }, { count: claims }, { count: plans }, { count: verifs }, { count: messages }, { count: shopOrders }]] = await Promise.all([getViewer(), Promise.all([
     supabase.from("companies").select("id", head).eq("status", "pending"),
     supabase.from("rank_claims").select("id", head).eq("status", "pending"),
     supabase.from("reviews").select("id", head).eq("status", "pending"),
@@ -21,6 +21,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     pendingCount("memberships"),
     pendingCount("verifications"),
     supabase.from("contact_messages").select("id", head).eq("status", "new"),
+    supabase.from("shop_orders").select("id", head).in("status", ["pending", "paid"]),
   ])]);
   if (!v) redirect("/login?next=/admin");
   if (v.role !== "admin" || !v.permissions.has("dashboard.view")) redirect(homeFor(v));
@@ -67,6 +68,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       can("content.manage") && { href: "/admin/experts", label: "Experts", icon: "users" },
       can("content.manage") && { href: "/admin/partners", label: "Partners", icon: "partners" },
       can("marketing.manage") && { href: "/admin/newsletter", label: "Newsletter", icon: "mail" },
+    ]),
+    g("Shop", [
+      can("content.manage") && { href: "/admin/shop", label: "Products", icon: "shop", exact: true },
+      can("content.manage") && { href: "/admin/shop/categories", label: "Shop categories", icon: "grid" },
+      can("finance.view") && { href: "/admin/shop/orders", label: "Shop orders", icon: "cart", badge: shopOrders ?? 0 },
     ]),
     g("System", [
       can("users.manage") && { href: "/admin/users", label: "All users", icon: "user", exact: true },

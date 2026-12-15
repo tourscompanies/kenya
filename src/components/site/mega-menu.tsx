@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, BedDouble, CarFront, ChevronDown, Compass, Newspaper, Handshake, Hourglass, MapPin, Star, Users, Trophy, Route, Sparkles } from "@/lib/icons";
+import { ArrowRight, BedDouble, CarFront, ChevronDown, Compass, Newspaper, Handshake, Hourglass, MapPin, Star, Users, Trophy, Route, Sparkles, ShoppingBag } from "@/lib/icons";
 import { CategoryIcon } from "./icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { BedDoubleIcon, Building03Icon, Car01Icon, ChampionIcon, GridViewIcon, Location01Icon, TravelBagIcon } from "@hugeicons/core-free-icons";
@@ -141,6 +141,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
           {[
             ["/itineraries", "Itineraries", "Day-by-day trip plans you can download as a PDF", Route],
             ["/itinerary-builder", "Itinerary builder", "Plan your own Kenya trip and download it as a PDF, free", Sparkles],
+            ["/shop", "Safari shop", "Travel gear for your trip: order on WhatsApp or pay with M-Pesa", ShoppingBag],
             ["/experts", "Travel experts", "Local guides and specialists by county", Users],
             ["/partners", "Our partners", "Organisations we work with", Handshake],
             ["/for-businesses", "For businesses", "How listings and enquiries work", Compass],

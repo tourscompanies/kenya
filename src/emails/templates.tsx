@@ -279,3 +279,24 @@ export function ContactToStaff({ c }: { c: ContactData }) {
     </EmailLayout>
   );
 }
+
+/* ---------- Shop ---------- */
+export type ShopOrderEmailData = {
+  reference: string; amount: number; channel: "paystack" | "whatsapp"; name: string; phone: string; email: string | null;
+  delivery: string; notes: string | null; lines: { name: string; qty: number; unit: number }[];
+};
+const kshText = (n: number) => `KSh ${new Intl.NumberFormat("en-KE").format(n)}`;
+
+/** To staff: a new shop order. */
+export function ShopOrderToStaff({ o }: { o: ShopOrderEmailData }) {
+  const base = siteBase();
+  return (
+    <EmailLayout preview={`${o.reference}: ${kshText(o.amount)} from ${o.name}`} eyebrow="Shop order" heading={`New order ${o.reference}`} tone="orange"
+      footerNote="Sent from the shop on Tour Companies in Kenya.">
+      <Details rows={[["Customer", o.name], ["Phone", `+${o.phone}`], ["Email", o.email], ["Delivery", o.delivery], ["Checkout", o.channel === "paystack" ? "Paystack (payment started)" : "WhatsApp"], ["Total", kshText(o.amount)]]} />
+      <Quote label="Items">{o.lines.map((l) => `${l.qty} × ${l.name}: ${kshText(l.unit * l.qty)}`).join("\n")}</Quote>
+      {o.notes ? <Quote label="Customer note">{o.notes}</Quote> : null}
+      <CTA href={`${base}/admin/shop/orders`}>Open shop orders</CTA>
+    </EmailLayout>
+  );
+}
