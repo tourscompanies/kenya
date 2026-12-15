@@ -42,6 +42,12 @@ export default async function ProductPage({ params }: { params: Params }) {
   const wa = `https://wa.me/${shopWhatsapp()}?text=${encodeURIComponent(`Hello, I would like to order ${p.name} (${formatKes(price)}).\n${siteUrl()}/shop/${p.slug}`)}`;
   const crumbs = [{ href: "/shop", label: "Shop" }, ...(p.category ? [{ href: `/shop?category=${p.category.slug}`, label: p.category.name }] : []), { label: p.name }];
 
+  // FAQ answers written in the description (h3 question + paragraph answer) also go out as FAQPage data.
+  const strip = (t: string) => t.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').trim();
+  const faqHtml = isHtml ? (p.description ?? "").split(/<h2[^>]*>\s*Frequently asked questions\s*<\/h2>/i)[1]?.split(/<h2/i)[0] ?? "" : "";
+  const faqs = [...faqHtml.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => ({ q: strip(m[1]), a: strip(m[2]) })).filter((f) => f.q && f.a);
+  const faqLd = faqs.length ? { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) } : null;
+
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, url: abs(`/shop/${p.slug}`),
     image: images.map((x) => schemaImage(x)).filter(Boolean),
@@ -74,7 +80,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <main className="bg-[#f6f8f6] pb-28 lg:pb-16" data-bottom-cta>
-      <JsonLd data={ld} />
+      <JsonLd data={faqLd ? [ld, faqLd] : ld} />
       <div className="wrap pt-4"><Breadcrumbs items={crumbs} /></div>
 
       <section className="wrap mt-4 grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
