@@ -50,7 +50,7 @@ export default async function HotelsPage({ searchParams }: { searchParams: SP })
       <JsonLd data={[webPageLd("CollectionPage", listHref("/hotels", { county: sp.county }), `Hotels & lodges${countyName ? ` in ${countyName} County` : " in Kenya"}`), itemListLd(`Hotels & lodges${countyName ? ` in ${countyName} County` : " in Kenya"}`, hotels.filter((h) => !h.is_sample).map((h) => ({ url: `/hotels/${h.slug}`, name: h.name, image: h.cover_url })))]} />
       <PageHero crumb={countyName ? [{ href: "/hotels", label: "Hotels & lodges" }, { label: `${countyName} County` }] : [{ label: "Hotels & lodges" }]} title={`Hotels & lodges${countyName ? ` in ${countyName} County` : " in Kenya"}`} text="Safari lodges, tented camps, beach resorts and city hotels, listed by the businesses that run them." image="https://images.unsplash.com/photo-1691161510065-298039a5b51b?auto=format&fit=crop&w=1600&q=70" />
       <div className="wrap grid section-gap section-space lg:grid-cols-[260px_minmax(0,1fr)]">
-        <aside>
+        <aside className="lg:sticky lg:top-[calc(var(--site-header-height)+16px)] lg:max-h-[calc(100dvh-var(--site-header-height)-32px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pb-2 lg:[scrollbar-width:thin]">
           <ListingFilters
             action="/hotels"
             q={sp.q}

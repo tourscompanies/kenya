@@ -32,7 +32,7 @@ export default async function EditPackage({ params, searchParams }: { params: Pr
           </form>
         </div>
       </PageTitle>
-      <PackageForm p={p as PackageValues} locations={await getLocations()} userId={user!.id} companyApproved={company.status === "approved"} />
+      <PackageForm p={p as PackageValues} locations={await getLocations()} userId={user!.id} companyApproved={company.status === "approved"} company={(await supabase.from("companies").select("name, logo_url, phone, email, whatsapp, website, licence_verified").eq("id", company.id).maybeSingle()).data} />
       <Panel title="Departure dates" className="mt-6">
         <DepartureForm packageId={p.id} days={p.duration_days} groupSize={p.group_size_max} />
         <div className="mt-6 overflow-x-auto">

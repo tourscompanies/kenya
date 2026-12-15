@@ -12,8 +12,6 @@ const nextConfig: NextConfig = {
   output: "standalone",
   deploymentId,
   poweredByHeader: false,
-  // The PDF renderer and image converter run on the server as plain Node packages.
-  serverExternalPackages: ["@react-pdf/renderer", "sharp"],
   experimental: {
     // Keep encoder memory bounded on the shared application server.
     optimizePackageImports: ["@untitledui/icons"],

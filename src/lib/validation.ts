@@ -90,7 +90,9 @@ export const packageSchema = z.object({
   childPrice: z.coerce.number().int().min(0).optional().or(z.literal("")),
   extras: list,
   faqs: list,
-  itineraryTemplate: z.enum(["safari", "minimal", "journal"]).default("safari"),
+  itineraryTemplate: z.enum(["safari", "minimal", "journal", "luxury", "coastal", "corporate", "poster", "signature", "quick"]).default("safari"),
+  itineraryPrimary: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().or(z.literal("")),
+  itineraryAccent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().or(z.literal("")),
   status: z.enum(["draft", "published"]),
 });
 

@@ -233,7 +233,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
               <Kicker>Day by day</Kicker>
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <H2 className="mb-0">Your itinerary</H2>
-                <Suspense><ItineraryDownload slug={p.slug} variant="outline" className="rounded-full" /></Suspense>
+                <Suspense><ItineraryDownload slug={p.slug} variant="outline" className="rounded-full" label="View &amp; download itinerary" /></Suspense>
               </div>
               <div className="rounded-[24px] bg-white p-5 ring-1 ring-sand-200 sm:p-8">
                 <Itinerary days={itinerary.map((d) => ({ ...d, title: dayTitle(d.title, d.day) }))} />

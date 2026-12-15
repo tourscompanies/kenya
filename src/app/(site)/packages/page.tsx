@@ -92,9 +92,9 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
       <div className="wrap mt-4 flex items-center justify-between gap-3 rounded-2xl border border-brand/15 bg-brand-mint px-4 py-3 sm:px-5"><div className="min-w-0"><p className="font-extrabold">Need help shaping your trip?</p><p className="hidden text-sm text-muted sm:block">Share your dates, interests and budget to get help finding a suitable tour company.</p></div><Link href="/plan-safari" className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-[#0b7b6c]">Plan a safari <span aria-hidden>→</span></Link></div>
 
       <div className="wrap grid section-gap section-space lg:grid-cols-[260px_minmax(0,1fr)]">
-        <aside>
+        <aside className="lg:sticky lg:top-[calc(var(--site-header-height)+16px)] lg:max-h-[calc(100dvh-var(--site-header-height)-32px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pb-2 lg:[scrollbar-width:thin]">
           <FilterPanel active={[sp.q, sp.county, sp.loc, sp.style, sp.max_days, sp.max_price].filter(Boolean).length}>
-          <CleanGetForm base="/packages" className="space-y-5 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3] lg:sticky lg:top-24">
+          <CleanGetForm base="/packages" className="space-y-5 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3]">
             {sp.sort && <input type="hidden" name="sort" value={sp.sort} />}
             <Input name="q" defaultValue={sp.q} placeholder="Search packages" aria-label="Search packages" />
             <Filter label="County">

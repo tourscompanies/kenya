@@ -59,7 +59,7 @@ export default async function CarHirePage({ searchParams }: { searchParams: SP }
       <JsonLd data={[webPageLd("CollectionPage", listHref("/car-hire", { county: sp.county }), `Car hire${countyName ? ` in ${countyName} County` : " in Kenya"}`), itemListLd(`Car hire${countyName ? ` in ${countyName} County` : " in Kenya"}`, vehicles.filter((v) => !v.is_sample).map((v) => ({ url: `/car-hire/${v.slug}`, name: v.name, image: v.cover_url })))]} />
       <PageHero crumb={countyName ? [{ href: "/car-hire", label: "Car hire" }, { label: `${countyName} County` }] : [{ label: "Car hire" }]} title={`Car hire${countyName ? ` in ${countyName} County` : " in Kenya"}`} text="Safari Land Cruisers with pop-up roofs, vans for groups and self-drive cars for the city." image="https://images.unsplash.com/photo-1791718499505-de8dadeff884?auto=format&fit=crop&w=1600&q=70" />
       <div className="wrap grid section-gap section-space lg:grid-cols-[260px_minmax(0,1fr)]">
-        <aside>
+        <aside className="lg:sticky lg:top-[calc(var(--site-header-height)+16px)] lg:max-h-[calc(100dvh-var(--site-header-height)-32px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pb-2 lg:[scrollbar-width:thin]">
           <ListingFilters
             action="/car-hire"
             q={sp.q}

@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requirePerm } from "@/lib/viewer";
 import { resolveRange } from "@/lib/date-range";
 import { tripTitle } from "@/lib/utils";
-import { TEMPLATES } from "@/lib/itinerary-pdf/meta";
+import { LAYOUTS } from "@/lib/itinerary-html/data";
 
 export const metadata = { title: "Itinerary downloads" };
 
@@ -40,7 +40,7 @@ export default async function ItineraryDownloads({ searchParams }: { searchParam
   const people = new Set(rows.map((x) => x.user_id).filter(Boolean)).size;
   const filtered = company ? leaders.find((l) => l.company_id === company)?.name ?? rows[0]?.company_name : null;
   const max = Math.max(1, ...leaders.map((l) => Number(l.downloads)));
-  const tName = (id: string) => TEMPLATES.find((t) => t.id === id)?.name ?? id;
+  const tName = (id: string) => LAYOUTS.find((t) => t.id === id)?.name ?? id;
 
   return (
     <>

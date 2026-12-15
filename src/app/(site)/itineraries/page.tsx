@@ -105,9 +105,9 @@ export default async function ItinerariesPage({ searchParams }: { searchParams: 
       </header>
 
       <div className="wrap grid gap-8 pb-16 lg:grid-cols-[290px_minmax(0,1fr)]">
-        <aside>
+        <aside className="lg:sticky lg:top-[calc(var(--site-header-height)+16px)] lg:max-h-[calc(100dvh-var(--site-header-height)-32px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pb-2 lg:[scrollbar-width:thin]">
           <FilterPanel active={active}>
-            <form action="/itineraries" method="get" className="space-y-6 rounded-[24px] bg-white p-5 ring-1 ring-sand-200 lg:sticky lg:top-24">
+            <form action="/itineraries" method="get" className="space-y-6 rounded-[24px] bg-white p-5 ring-1 ring-sand-200">
               {sp.sort && <input type="hidden" name="sort" value={sp.sort} />}
               {sp.q && <input type="hidden" name="q" value={sp.q} />}
               <Filter label="Budget per person" icon={<Wallet className="size-4 text-brand-600" />}>

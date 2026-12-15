@@ -20,6 +20,19 @@ const urbanist = localFont({
   preload: true,
 });
 
+// Playfair Display for the elegant itinerary layouts (headings only).
+const display = localFont({
+  src: [
+    { path: "./fonts/playfair-display-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/playfair-display-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/playfair-display-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/playfair-display-latin-500-italic.woff2", weight: "500", style: "italic" },
+  ],
+  variable: "--font-display",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: "Tour Companies in Kenya | Find Safari & Travel Agencies", template: "%s | Tour Companies in Kenya" },
@@ -38,7 +51,7 @@ export const viewport: Viewport = { themeColor: "#0d9482", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-KE" className={urbanist.variable}>
+    <html lang="en-KE" className={`${urbanist.variable} ${display.variable}`}>
       <head>
         <script id="google-tag-manager-init" dangerouslySetInnerHTML={{ __html: "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});" }} />
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WV33MV99" />

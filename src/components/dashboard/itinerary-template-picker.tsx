@@ -1,151 +1,169 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { Eye, FileDown, Loader2, X } from "@/lib/icons";
-import { TEMPLATES, type TemplateId } from "@/lib/itinerary-pdf/meta";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Eye, FileDown, X } from "@/lib/icons";
+import { BRAND, LAYOUTS, SWATCHES, isHex, toView, type ItineraryView, type LayoutId } from "@/lib/itinerary-html/data";
+import { ItineraryDocument } from "@/components/itinerary/itinerary-document";
 import { cn } from "@/lib/utils";
 
-/* A tiny drawing of each design, so companies can tell them apart before previewing. */
-function Thumb({ id }: { id: TemplateId }) {
-  if (id === "minimal")
-    return (
-      <div className="flex h-full flex-col gap-1.5 bg-white p-2">
-        <div className="h-[42%] rounded-md bg-[#cfe3df]" />
-        <div className="h-2 w-3/4 rounded bg-[#14231f]" />
-        <div className="h-0.5 w-5 bg-[#0d9482]" />
-        {[0, 1, 2].map((i) => <div key={i} className="flex items-center gap-1.5"><span className="text-[9px] font-extrabold leading-none text-[#bfdcd6]">0{i + 1}</span><span className="h-1 flex-1 rounded bg-[#e4e1d8]" /></div>)}
-      </div>
-    );
-  if (id === "journal")
-    return (
-      <div className="flex h-full flex-col gap-1.5 bg-[#073e36] p-2">
-        <div className="h-2 w-4/5 rounded bg-white" />
-        <div className="h-1 w-6 rounded bg-[#ef4300]" />
-        <div className="mt-1 -rotate-2 rounded-sm bg-white p-1"><div className="h-9 rounded-sm bg-[#e8b77a]" /></div>
-        <div className="mt-auto grid grid-cols-3 gap-1">{[0, 1, 2].map((i) => <div key={i} className="h-2.5 rounded-sm bg-white/15" />)}</div>
-      </div>
-    );
-  return (
-    <div className="flex h-full flex-col bg-[#f7f6f2]">
-      <div className="relative h-[55%] bg-[#e8b77a]"><div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#07231e] to-transparent" /><div className="absolute bottom-1.5 left-2 h-1.5 w-3/4 rounded bg-white" /></div>
-      <div className="flex flex-1 flex-col gap-1 p-2">
-        {[0, 1, 2].map((i) => <div key={i} className="flex items-center gap-1.5"><span className={cn("size-2 rounded-full", i === 2 ? "bg-[#ef4300]" : "bg-[#0d9482]")} /><span className="h-1 flex-1 rounded bg-[#d9d6cc]" /></div>)}
-      </div>
-    </div>
-  );
-}
+export type PickerCompany = { name: string; logo_url: string | null; phone: string | null; email: string | null; whatsapp: string | null; website: string | null; licence_verified: boolean };
 
 const lines = (v: FormDataEntryValue | null) => String(v ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
 const num = (v: FormDataEntryValue | null) => (v === null || v === "" ? null : Number(v));
 
-/** Read the package form as it is right now (unsaved changes included) for the preview. */
-function formToPackage(form: HTMLFormElement) {
+/** The package form as it is right now (unsaved changes included), as an itinerary. */
+function readForm(form: HTMLFormElement, company: PickerCompany, colours: { primary: string; accent: string }): ItineraryView {
   const fd = new FormData(form);
   const itinerary = lines(fd.get("itinerary")).map((l, i) => {
     const c = l.indexOf(":");
     return { day: i + 1, title: c > 0 ? l.slice(0, c).trim() : l, text: c > 0 ? l.slice(c + 1).trim() : "" };
   });
-  return {
-    companyId: String(fd.get("adminCompanyId") || "") || undefined,
-    pkg: {
-      slug: "preview",
-      title: String(fd.get("title") || "") || "Your trip title",
-      summary: String(fd.get("summary") || "") || null,
-      description: String(fd.get("description") || "") || null,
-      destination: String(fd.get("destination") || "") || null,
-      travel_style: String(fd.get("travelStyle") || "") || null,
-      duration_days: num(fd.get("durationDays")) ?? 1,
-      duration_nights: num(fd.get("durationNights")) ?? 0,
-      price_from: num(fd.get("priceFrom")),
-      currency: "KES",
-      group_size_max: num(fd.get("groupSizeMax")),
-      min_age: num(fd.get("minAge")),
-      languages: lines(fd.get("languages")),
-      highlights: lines(fd.get("highlights")),
-      itinerary,
-      inclusions: lines(fd.get("inclusions")),
-      exclusions: lines(fd.get("exclusions")),
-      good_to_know: lines(fd.get("goodToKnow")),
-      cover_url: String(fd.get("coverUrl") || "") || null,
-      gallery: lines(fd.get("gallery")),
-    },
-  };
+  return toView({
+    slug: "preview",
+    title: String(fd.get("title") || "") || "Your trip title",
+    summary: String(fd.get("summary") || "") || null,
+    description: String(fd.get("description") || "") || null,
+    destination: String(fd.get("destination") || "") || null,
+    travel_style: String(fd.get("travelStyle") || "") || null,
+    duration_days: num(fd.get("durationDays")) ?? 1,
+    duration_nights: num(fd.get("durationNights")) ?? 0,
+    price_from: num(fd.get("priceFrom")),
+    currency: "KES",
+    group_size_max: num(fd.get("groupSizeMax")),
+    min_age: num(fd.get("minAge")),
+    highlights: lines(fd.get("highlights")),
+    itinerary: itinerary.length ? itinerary : [{ day: 1, title: "Add your days in the Itinerary box above", text: "One day per line, as “Title: what happens”." }],
+    inclusions: lines(fd.get("inclusions")),
+    exclusions: lines(fd.get("exclusions")),
+    good_to_know: lines(fd.get("goodToKnow")),
+    cover_url: String(fd.get("coverUrl") || "") || null,
+    gallery: lines(fd.get("gallery")),
+    itinerary_primary: colours.primary,
+    itinerary_accent: colours.accent,
+  }, company, { siteUrl: window.location.origin });
 }
 
-/** Choose the PDF design for this package and preview it with the content typed so far. */
-export function ItineraryTemplatePicker({ defaultValue }: { defaultValue?: string | null }) {
-  const [picked, setPicked] = useState<TemplateId>(TEMPLATES.some((t) => t.id === defaultValue) ? (defaultValue as TemplateId) : "safari");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [pdf, setPdf] = useState<string | null>(null);
+/** A whole layout, shrunk to a card. */
+function Mini({ v, id }: { v: ItineraryView; id: LayoutId }) {
+  return (
+    <div className="relative h-full overflow-hidden" aria-hidden>
+      <div className="pointer-events-none absolute left-0 top-0 w-[940px] origin-top-left" style={{ transform: "scale(var(--mini-scale, 0.2))" }}>
+        <ItineraryDocument v={v} layout={id} />
+      </div>
+    </div>
+  );
+}
+
+/** Choose the itinerary design and colours for this package, with live previews of the content typed so far. */
+export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultAccent, company }: { defaultValue?: string | null; defaultPrimary?: string | null; defaultAccent?: string | null; company?: PickerCompany | null }) {
+  const [picked, setPicked] = useState<LayoutId>(LAYOUTS.some((t) => t.id === defaultValue) ? (defaultValue as LayoutId) : "safari");
+  const [primary, setPrimary] = useState(isHex(defaultPrimary) ? defaultPrimary : BRAND.primary);
+  const [accent, setAccent] = useState(isHex(defaultAccent) ? defaultAccent : BRAND.accent);
+  const [view, setView] = useState<ItineraryView | null>(null);
+  const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const co: PickerCompany = company ?? { name: "Your company", logo_url: null, phone: null, email: null, whatsapp: null, website: null, licence_verified: false };
+  const custom = primary.toLowerCase() !== BRAND.primary.toLowerCase() || accent.toLowerCase() !== BRAND.accent.toLowerCase();
 
-  useEffect(() => () => { if (pdf) URL.revokeObjectURL(pdf); }, [pdf]);
+  const refresh = useCallback(() => {
+    const form = ref.current?.closest("form");
+    if (form) setView(readForm(form, co, { primary, accent }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [primary, accent, co.name]);
+
+  // Keep the previews in step with the form while the company types.
   useEffect(() => {
-    if (!pdf) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPdf(null);
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [pdf]);
-
-  async function preview(template: TemplateId) {
+    refresh();
     const form = ref.current?.closest("form");
     if (!form) return;
-    setBusy(true);
-    setError(null);
-    // Phones can't show a PDF inside the page; open a tab straight away (before the await) so pop-up blockers allow it.
-    const small = window.matchMedia("(max-width: 767px)").matches;
-    const tab = small ? window.open("", "_blank") : null;
-    try {
-      const res = await fetch("/api/itinerary/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template, ...formToPackage(form) }) });
-      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Preview failed");
-      const url = URL.createObjectURL(await res.blob());
-      if (tab) tab.location.href = url;
-      else setPdf(url);
-    } catch (e) {
-      tab?.close();
-      setError(e instanceof Error ? e.message : "Preview failed");
-    } finally {
-      setBusy(false);
-    }
-  }
+    let t: ReturnType<typeof setTimeout>;
+    const onInput = () => { clearTimeout(t); t = setTimeout(refresh, 400); };
+    form.addEventListener("input", onInput);
+    form.addEventListener("change", onInput);
+    return () => { clearTimeout(t); form.removeEventListener("input", onInput); form.removeEventListener("change", onInput); };
+  }, [refresh]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [open]);
+
+  const name = LAYOUTS.find((l) => l.id === picked)?.name;
 
   return (
     <div ref={ref} className="rounded-xl bg-white p-5 shadow-[0_2px_6px_#22303e0d] sm:p-6">
       <input type="hidden" name="itineraryTemplate" value={picked} />
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+      <input type="hidden" name="itineraryPrimary" value={custom ? primary : ""} />
+      <input type="hidden" name="itineraryAccent" value={custom ? accent : ""} />
+
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="flex items-center gap-2 text-base font-extrabold"><FileDown className="size-5 text-brand" /> PDF itinerary design</h3>
-          <p className="mt-1 text-sm text-muted">Travellers can download this trip as a designed PDF. Pick a look and preview it with what you’ve typed above.</p>
+          <h3 className="flex items-center gap-2 text-lg font-extrabold"><FileDown className="size-5 text-brand" /> Itinerary design</h3>
+          <p className="mt-1 max-w-xl text-sm text-muted">Travellers can open this trip as a designed itinerary and save it as a PDF. Pick a layout and your colours; the previews use what you’ve typed above.</p>
         </div>
-        <button type="button" onClick={() => preview(picked)} disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-4 text-sm font-bold text-white hover:bg-brand-deep disabled:opacity-60">
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <Eye className="size-4" />} {busy ? "Building preview…" : "Preview PDF"}
-        </button>
+        <button type="button" onClick={() => { refresh(); setOpen(true); }} className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-800 px-5 text-sm font-bold text-white hover:bg-brand-900"><Eye className="size-4" /> Full preview</button>
       </div>
-      <div role="radiogroup" aria-label="PDF itinerary design" className="grid gap-3 sm:grid-cols-3">
-        {TEMPLATES.map((t) => (
-          <button key={t.id} type="button" role="radio" aria-checked={picked === t.id} onClick={() => setPicked(t.id)}
-            className={cn("group rounded-xl border-2 p-2 text-left transition", picked === t.id ? "border-brand bg-brand-mint/40" : "border-line hover:border-brand/50")}>
-            <div className="aspect-[3/4] overflow-hidden rounded-lg ring-1 ring-black/5"><Thumb id={t.id} /></div>
-            <p className="mt-2 flex items-center justify-between gap-2 text-sm font-extrabold">{t.name}{picked === t.id && <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-white">Chosen</span>}</p>
-            <p className="text-xs text-muted">{t.text}</p>
+
+      {/* Colours */}
+      <div className="mb-5 rounded-2xl bg-sand p-4">
+        <div className="flex flex-wrap items-end gap-4">
+          <label className="text-sm font-bold">Primary colour
+            <span className="mt-1.5 flex items-center gap-2 rounded-xl bg-white p-1.5 pr-3 ring-1 ring-sand-200">
+              <input type="color" value={primary} onChange={(e) => setPrimary(e.target.value)} className="size-9 cursor-pointer rounded-lg border-0 bg-transparent p-0" aria-label="Primary colour" />
+              <span className="font-mono text-sm uppercase">{primary}</span>
+            </span>
+          </label>
+          <label className="text-sm font-bold">Accent colour
+            <span className="mt-1.5 flex items-center gap-2 rounded-xl bg-white p-1.5 pr-3 ring-1 ring-sand-200">
+              <input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} className="size-9 cursor-pointer rounded-lg border-0 bg-transparent p-0" aria-label="Accent colour" />
+              <span className="font-mono text-sm uppercase">{accent}</span>
+            </span>
+          </label>
+          <div className="min-w-0 flex-1">
+            <p className="mb-1.5 text-sm font-bold">Presets</p>
+            <div className="flex flex-wrap gap-2">
+              {SWATCHES.map((s) => {
+                const on = s.primary.toLowerCase() === primary.toLowerCase() && s.accent.toLowerCase() === accent.toLowerCase();
+                return (
+                  <button key={s.name} type="button" onClick={() => { setPrimary(s.primary); setAccent(s.accent); }} title={s.name}
+                    className={cn("flex h-10 items-center gap-2 rounded-full bg-white pl-1.5 pr-3 text-xs font-bold ring-1 transition", on ? "ring-2 ring-ink" : "ring-sand-200 hover:ring-brand-400")}>
+                    <span className="flex"><i className="size-6 rounded-full ring-2 ring-white" style={{ background: s.primary }} /><i className="-ml-2 size-6 rounded-full ring-2 ring-white" style={{ background: s.accent }} /></span>{s.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-muted">{custom ? "Using your own colours for this itinerary." : "Using the Tour Companies in Kenya colours. Pick your own brand colours above if you like."}</p>
+      </div>
+
+      {/* Layouts */}
+      <div role="radiogroup" aria-label="Itinerary layout" className="grid grid-cols-2 gap-3 sm:grid-cols-3 [--mini-scale:0.185] sm:[--mini-scale:0.205]">
+        {LAYOUTS.map((t) => (
+          <button key={t.id} type="button" role="radio" aria-checked={picked === t.id} onClick={() => setPicked(t.id)} onDoubleClick={() => { setPicked(t.id); refresh(); setOpen(true); }}
+            className={cn("group rounded-2xl border-2 p-2 text-left transition", picked === t.id ? "border-brand-600 bg-brand-50" : "border-sand-200 hover:border-brand-300")}>
+            <div className="aspect-[3/4] overflow-hidden rounded-xl bg-sand ring-1 ring-black/5">{view && <Mini v={view} id={t.id} />}</div>
+            <p className="mt-2 flex items-center justify-between gap-2 text-sm font-extrabold">{t.name}{picked === t.id && <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs text-white">Chosen</span>}</p>
+            <p className="text-xs leading-snug text-muted">{t.text}</p>
           </button>
         ))}
       </div>
-      {error && <p role="alert" className="mt-3 text-sm font-semibold text-accent-dark">{error}</p>}
 
-      {pdf && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="PDF itinerary preview" onClick={() => setPdf(null)}>
-          <div className="flex h-[90vh] w-[min(920px,100%)] flex-col overflow-hidden rounded-2xl bg-white" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-              <div className="flex gap-1.5">
-                {TEMPLATES.map((t) => (
-                  <button key={t.id} type="button" onClick={() => { setPicked(t.id); preview(t.id); }} className={cn("h-9 rounded-lg px-3 text-sm font-bold", picked === t.id ? "bg-brand text-white" : "bg-[#f1f0eb] text-ink hover:bg-brand-mint")}>{t.name}</button>
-                ))}
-              </div>
-              <button type="button" onClick={() => setPdf(null)} aria-label="Close preview" className="grid size-10 place-items-center rounded-full hover:bg-[#f1f0eb]"><X className="size-5" /></button>
+      {open && view && (
+        <div className="fixed inset-0 z-[70] flex flex-col bg-ink/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Itinerary preview">
+          <div className="flex flex-wrap items-center gap-2 border-b border-white/10 bg-white px-4 py-3">
+            <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none]">
+              {LAYOUTS.map((t) => (
+                <button key={t.id} type="button" onClick={() => setPicked(t.id)} className={cn("h-9 shrink-0 rounded-full px-3.5 text-sm font-bold", picked === t.id ? "bg-brand-800 text-white" : "bg-sand text-ink hover:bg-brand-50")}>{t.name}</button>
+              ))}
             </div>
-            <iframe src={pdf} title="Itinerary preview" className="w-full flex-1 bg-[#525659]" />
-            <p className="border-t border-line px-4 py-2 text-xs text-muted">Preview only. Save the package to keep the design you chose.</p>
+            <button type="button" onClick={() => setOpen(false)} className="inline-flex h-10 items-center gap-2 rounded-full bg-sand px-4 text-sm font-bold"><X className="size-4" /> Close</button>
+          </div>
+          <div className="flex-1 overflow-y-auto bg-sand py-6" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
+            <ItineraryDocument v={view} layout={picked} />
+            <p className="mt-4 text-center text-sm text-muted">Preview of “{name}”. Save the package to keep this design and colours.</p>
           </div>
         </div>
       )}

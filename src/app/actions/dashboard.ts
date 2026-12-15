@@ -138,6 +138,8 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
     extras: parseExtras(d.extras),
     faqs: parseFaqs(d.faqs),
     itinerary_template: d.itineraryTemplate,
+    itinerary_primary: d.itineraryPrimary || null,
+    itinerary_accent: d.itineraryAccent || null,
     status: d.status,
   };
   if (id) {

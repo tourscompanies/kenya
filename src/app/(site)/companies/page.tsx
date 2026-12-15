@@ -82,9 +82,9 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
       <PageHero crumb={[{ label: "Tour companies" }]} title={`${catName ?? "Tour companies"} in ${locName ?? "Kenya"}`} text="Find travel specialists by location, service and the type of trip you want to take." />
 
       <div className="wrap grid section-gap section-space lg:grid-cols-[260px_minmax(0,1fr)]">
-        <aside>
+        <aside className="lg:sticky lg:top-[calc(var(--site-header-height)+16px)] lg:max-h-[calc(100dvh-var(--site-header-height)-32px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pb-2 lg:[scrollbar-width:thin]">
           <FilterPanel active={[sp.q, sp.cat, sp.loc, sp.lat].filter(Boolean).length}>
-          <Form action="/companies" className="space-y-5 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3] lg:sticky lg:top-24">
+          <Form action="/companies" className="space-y-5 rounded-[22px] bg-white p-5 shadow-[0_10px_30px_-20px_#0b2a1c59] ring-1 ring-[#e6ebe3]">
             {sp.view && <input type="hidden" name="view" value={sp.view} />}
             <div className="relative">
               <Search className="absolute left-3 top-3.5 size-4 text-muted" />
