@@ -7,7 +7,7 @@ import { RichText } from "@/components/editor/rich-text";
 import { Suspense, cache } from "react";
 import { ContactForm } from "@/components/site/contact-form";
 import { JsonLd, webPageLd } from "@/lib/schema";
-import { CONTACT_EMAIL, siteUrl, waLink, canonicalAlt } from "@/lib/utils";
+import { CONTACT_EMAIL, CONTACT_PHONE, siteUrl, waLink, canonicalAlt } from "@/lib/utils";
 
 export const revalidate = 120;
 
@@ -37,7 +37,7 @@ async function MessageForm({ searchParams }: ContactProps) {
 export default async function ContactPage({ searchParams }: ContactProps) {
   const p = await load();
   const email = CONTACT_EMAIL;
-  const wa = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ? waLink(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, "Hello Tour Companies in Kenya") : null;
+  const wa = waLink(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || CONTACT_PHONE, "Hello Tour Companies in Kenya");
   const card = "flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-line";
   const icon = "grid size-10 shrink-0 place-items-center rounded-xl";
   return (
@@ -52,6 +52,7 @@ export default async function ContactPage({ searchParams }: ContactProps) {
             </div>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
+            <a href={`tel:${CONTACT_PHONE}`} className={card + " hover:ring-brand"}><span className={icon + " bg-brand-mint text-brand"}><MessageCircle className="size-5" /></span><span><strong className="block text-sm">Phone</strong><span className="text-sm text-muted">{CONTACT_PHONE}</span></span></a>
             {email && <a href={`mailto:${email}`} className={card + " hover:ring-brand"}><span className={icon + " bg-brand-mint text-brand"}><Mail className="size-5" /></span><span className="min-w-0"><strong className="block text-sm">Email</strong><span className="break-all text-sm text-muted">{email}</span></span></a>}
             {wa && <a href={wa} target="_blank" rel="noopener" className={card + " hover:ring-[#25d366]"}><span className={icon + " bg-[#e7f9ee] text-[#128c4b]"}><MessageCircle className="size-5" /></span><span><strong className="block text-sm">WhatsApp</strong><span className="text-sm text-muted">Chat with our team</span></span></a>}
             <Link href="/faq" className={card + " hover:ring-brand"}><span className={icon + " bg-[#e7f0fb] text-[#2f6fd6]"}><BookOpen className="size-5" /></span><span><strong className="block text-sm">FAQ</strong><span className="text-sm text-muted">Quick answers to common questions</span></span></Link>
