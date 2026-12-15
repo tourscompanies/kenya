@@ -69,6 +69,64 @@ const WORDS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "
 const daysWord = (n: number) => (n >= 1 && n <= 10 ? WORDS[n - 1] : String(n));
 const routeLabel = (v: ItineraryView) => v.plan.length > 1 ? `${v.plan[0].title.split(/ to | – | - /)[0]} → ${v.plan[v.plan.length - 1].title.split(/ to | – | - /).pop()}` : (v.destination ?? "");
 
+/** Day by day as a timeline: numbered marker, the day's story and a photo. */
+function DayRows({ v, pic }: Ctx) {
+  return (
+    <ol className="days">
+      {v.plan.map((d, i) => (
+        <li key={i} className="drow">
+          <div className="dmark" aria-hidden="true"><span>Day</span><b>{String(d.day).padStart(2, "0")}</b></div>
+          <div className="dtext"><h3>{d.title}</h3>{d.text && <p>{d.text}</p>}</div>
+          <div className="dpic" role="img" aria-label={`Day ${d.day}: ${d.title}`} style={{ backgroundImage: cssUrl(pic(i + 1)) }} />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** The story of the trip beside an "at a glance" card of highlights. */
+function Overview({ v, title }: { v: ItineraryView; title: string }) {
+  const story = v.overview || v.summary;
+  const glance = v.highlights.length ? v.highlights.slice(0, 6) : v.plan.slice(0, 5).map((d) => d.title);
+  return (
+    <div className="overview">
+      <div>
+        <div className="eyebrow">About this trip</div>
+        <h2 style={{ margin: "6px 0 12px" }}>{title}</h2>
+        {story && <p className="intro lede">{story}</p>}
+      </div>
+      <aside className="glance">
+        <h3>At a glance</h3>
+        <ul>{glance.map((g) => <li key={g}>{g}</li>)}</ul>
+        {(v.groupMax || v.minAge) && <p className="small" style={{ marginTop: 8 }}>{[v.groupMax ? `Up to ${v.groupMax} travellers` : null, v.minAge ? `Minimum age ${v.minAge}` : null].filter(Boolean).join(" · ")}</p>}
+      </aside>
+    </div>
+  );
+}
+
+/** Full-bleed photo cover with the company bar on top and the title, price and facts over the photo. */
+function Cover(c: Ctx & { title?: string; price?: boolean; summary?: boolean }) {
+  const { v } = c;
+  return (
+    <section className="cover">
+      <Mast {...c} />
+      <div>
+        <div className="cover-body">
+          <div className="eyebrow">{[v.destination ?? "Kenya", v.style].filter(Boolean).join(" · ")}</div>
+          <div className="cover-row">
+            <div>
+              <h1>{c.title ?? v.title}</h1>
+              {c.summary !== false && v.summary && <p>{v.summary}</p>}
+            </div>
+            {c.price !== false && <Price v={v} />}
+          </div>
+        </div>
+        <Facts v={v} />
+      </div>
+    </section>
+  );
+}
+
 function DayGrid({ v, pic, reverse }: Ctx & { reverse?: boolean }) {
   return (
     <div className="daygrid">
@@ -104,7 +162,7 @@ function Lists({ v }: { v: ItineraryView }) {
 }
 
 function Details(c: Ctx) {
-  return <section className="pad"><Head eyebrow="The details" title="What your trip includes" /><Lists v={c.v} /></section>;
+  return <section className="pad details"><Head eyebrow="The details" title="What’s included" /><Lists v={c.v} /></section>;
 }
 
 function Booking({ v }: { v: ItineraryView }) {
@@ -172,19 +230,6 @@ function Highlights({ v }: { v: ItineraryView }) {
   return v.highlights.length ? <div className="chips">{v.highlights.map((h) => <span key={h} className="chip">{h}</span>)}</div> : null;
 }
 
-function Hero({ v, children, className }: { v: ItineraryView; children?: ReactNode; className?: string }) {
-  return (
-    <section className={`hero ${className ?? ""}`}>
-      <div>
-        <div className="eyebrow">{[v.destination ?? "Kenya", v.style].filter(Boolean).join(" · ")}</div>
-        <h1>{v.title}</h1>
-        {v.summary && <p>{v.summary}</p>}
-        {children}
-      </div>
-    </section>
-  );
-}
-
 function PosterPhotos({ v, pic }: Ctx) {
   const labels = v.plan.slice(0, 3).map((d) => d.title);
   return (
@@ -195,19 +240,15 @@ function PosterPhotos({ v, pic }: Ctx) {
 }
 
 /* ---------- the nine layouts ---------- */
+const journeyTitle = (v: ItineraryView) => `${daysWord(v.days)} ${v.days === 1 ? "day" : "days"} in the wild`;
+
 function Safari(c: Ctx) {
   const { v } = c;
   return (
     <>
-      <Mast {...c} />
-      <Hero v={v}><Price v={v} /></Hero>
-      <Facts v={v} />
-      <section className="pad">
-        <Head eyebrow="01 / The journey" title={`${daysWord(v.days)} ${v.days === 1 ? "day" : "days"} in the wild`} aside={<span className="small">{routeLabel(v)}</span>} />
-        {v.overview && <p className="intro">{v.overview}</p>}
-        <Highlights v={v} />
-        <DayGrid {...c} />
-      </section>
+      <Cover {...c} />
+      <section className="pad"><Overview v={v} title={journeyTitle(v)} /></section>
+      <section className="pad"><Head eyebrow="Day by day" title="Your itinerary" aside={<span className="small">{routeLabel(v)}</span>} /><DayRows {...c} /></section>
       <Details {...c} />
       <Booking v={v} />
       <Footer {...c} />
@@ -224,15 +265,16 @@ function Minimal(c: Ctx) {
       <section className="headline">
         <div>
           <div className="eyebrow">Trip overview · {v.duration}</div>
-          <h1>{first}.<br /><span>{rest.length ? rest.join(", ") : "Made simple."}</span></h1>
+          <h1 style={{ marginTop: 10 }}>{first}.<br /><span>{rest.length ? rest.join(", ") : "Made simple."}</span></h1>
           <p><b>{v.title}</b>{v.summary ? ` · ${v.summary}` : ""}</p>
         </div>
         <Price v={v} />
       </section>
       <div className="photo" role="img" aria-label={v.title} />
       <Facts v={v} />
+      <section className="pad"><Overview v={v} title="The trip in brief" /></section>
       <section className="pad">
-        <Head eyebrow="Day by day" title="Your journey at a glance" />
+        <Head eyebrow="Day by day" title="Your route at a glance" />
         <div className="route"><Timeline v={v} /><RouteMap v={v} /></div>
       </section>
       <Details {...c} />
@@ -256,11 +298,11 @@ function Journal(c: Ctx) {
         <div className="scrap">
           <div className="card"><div className="eyebrow">01 / Destination</div><figure className="polaroid"><div className="pic" style={{ backgroundImage: cssUrl(pic(0)) }} /><figcaption>Into {v.destination ?? "the wild"}</figcaption></figure><p>{v.summary || v.overview}</p></div>
           <div className="card"><div className="eyebrow">02 / Highlights</div><figure className="polaroid"><div className="pic" style={{ backgroundImage: cssUrl(pic(1)) }} /><figcaption>{v.highlights[0] ?? "Memories to make"}</figcaption></figure><p>{v.highlights.slice(1, 4).join(" · ") || v.style}</p></div>
-          <div className="card"><div className="eyebrow">03 / Getting around</div><h3>{routeLabel(v)}</h3><RouteMap v={v} /></div>
-          <div className="card"><div className="eyebrow">04 / Budget</div><p className="quote">A wild escape, simply planned.</p><div style={{ marginTop: 16 }}><Price v={v} /></div></div>
+          <div className="card"><div className="eyebrow">03 / Getting around</div><h3 style={{ marginTop: 6 }}>{routeLabel(v)}</h3><RouteMap v={v} /></div>
+          <div className="card"><div className="eyebrow">04 / Budget</div><p className="quote" style={{ margin: "8px 0 14px" }}>A wild escape, simply planned.</p><Price v={v} /></div>
         </div>
       </section>
-      <section className="pad"><Head eyebrow="05 / The plan" title={`My ${daysWord(v.days).toLowerCase()}-day adventure`} /><DayGrid {...c} /></section>
+      <section className="pad"><Head eyebrow="05 / The plan" title={`My ${daysWord(v.days).toLowerCase()}-day adventure`} /><DayRows {...c} /></section>
       <Details {...c} />
       <Booking v={v} />
       <Footer {...c} />
@@ -272,16 +314,9 @@ function Luxury(c: Ctx) {
   const { v } = c;
   return (
     <>
-      <Mast {...c} />
-      <Hero v={v}><Price v={v} /></Hero>
-      <Facts v={v} />
-      <section className="pad">
-        <div className="split">
-          <div className="photo" style={{ borderRadius: 18, backgroundImage: cssUrl(c.pic(1)) }} role="img" aria-label={v.title} />
-          <div><div className="eyebrow">The experience</div><h2 style={{ margin: "8px 0 14px" }}>An intimate encounter with {v.destination ?? "Kenya"}</h2><p className="intro">{v.overview || v.summary}</p><Highlights v={v} /></div>
-        </div>
-      </section>
-      <section className="pad" style={{ paddingTop: 0 }}><Head eyebrow="Day by day" title="Your itinerary" /><DayGrid {...c} /></section>
+      <Cover {...c} />
+      <section className="pad"><Overview v={v} title={`An intimate encounter with ${v.destination ?? "Kenya"}`} /></section>
+      <section className="pad"><Head eyebrow="Day by day" title="Your itinerary" /><DayRows {...c} /></section>
       <Details {...c} />
       <Booking v={v} />
       <Footer {...c} />
@@ -293,17 +328,9 @@ function Coastal(c: Ctx) {
   const { v } = c;
   return (
     <>
-      <Mast {...c} />
-      <Hero v={v}><Price v={v} /></Hero>
-      <Facts v={v} />
-      <section className="pad">
-        <div className="split" style={{ marginBottom: 8 }}>
-          <div><div className="eyebrow">Trip at a glance</div><h2 style={{ margin: "8px 0 12px" }}>Big skies. Open plains.</h2><p className="intro">{v.overview || v.summary}</p></div>
-          <div className="photo" style={{ borderRadius: 22, minHeight: 220, backgroundImage: cssUrl(c.pic(2)) }} role="img" aria-label={v.title} />
-        </div>
-        <Head eyebrow="Your itinerary" title="A little adventure, every day" />
-        <DayGrid {...c} />
-      </section>
+      <Cover {...c} />
+      <section className="pad"><Overview v={v} title="Big skies. Open plains." /></section>
+      <section className="pad"><Head eyebrow="Your itinerary" title="A little adventure, every day" aside={<span className="small">{routeLabel(v)}</span>} /><DayGrid {...c} /></section>
       <Details {...c} />
       <Booking v={v} />
       <Footer {...c} />
@@ -317,11 +344,12 @@ function Corporate(c: Ctx) {
     <>
       <Mast {...c} />
       <section className="headline">
-        <div><div className="eyebrow">Executive summary · {v.duration}</div><h1>{v.title}</h1><p>{v.summary}</p></div>
+        <div><div className="eyebrow">Executive summary · {v.duration}</div><h1 style={{ marginTop: 10 }}>{v.title}</h1><p>{v.summary}</p></div>
         <Price v={v} />
       </section>
       <div className="photo" role="img" aria-label={v.title} />
       <Facts v={v} />
+      <section className="pad"><Overview v={v} title="Programme overview" /></section>
       <section className="pad">
         <Head eyebrow="Schedule" title="Daily schedule" />
         <table className="schedule">
@@ -338,24 +366,18 @@ function Corporate(c: Ctx) {
 
 function Poster(c: Ctx & { quick?: boolean }) {
   const { v } = c;
+  const big = c.layout.id === "quick" ? `${daysWord(v.days)} ${v.days === 1 ? "day" : "days"} in ${v.destination ?? "Kenya"}` : (v.destination ?? v.title);
   return (
     <>
-      <Mast {...c} />
-      <section className="hero">
-        <div>
-          <div className="eyebrow">{v.duration}{v.style ? ` · ${v.style}` : ""}</div>
-          <h1>{c.layout.id === "quick" ? `${daysWord(v.days)} ${v.days === 1 ? "day" : "days"} in ${v.destination ?? "Kenya"}` : (v.destination ?? v.title)}</h1>
-        </div>
-      </section>
+      <Cover {...c} title={big} price={false} summary={false} />
       {!c.quick && <PosterPhotos {...c} />}
-      <Facts v={v} />
       <section className="pad">
         <div className="poster-summary">
-          <div><div className="eyebrow">Discover the wild</div><h2 style={{ margin: "8px 0 10px" }}>{v.title}</h2><p>{v.summary || v.overview}</p></div>
+          <div><div className="eyebrow">Discover the wild</div><h2 style={{ margin: "6px 0 8px" }}>{v.title}</h2><p className="intro">{v.summary || v.overview}</p><Highlights v={v} /></div>
           <Price v={v} />
         </div>
       </section>
-      <section className="pad" style={{ paddingTop: 0 }}><Head eyebrow="Trip highlights" title={`Your ${v.days}-day itinerary`} /><DayGrid {...c} reverse={c.quick} /></section>
+      <section className="pad"><Head eyebrow="Trip highlights" title={`Your ${v.days}-day itinerary`} /><DayGrid {...c} reverse={c.quick} /></section>
       <Details {...c} />
       <Booking v={v} />
       <Footer {...c} />
@@ -363,7 +385,15 @@ function Poster(c: Ctx & { quick?: boolean }) {
   );
 }
 
-export function ItineraryDocument({ v, layout, className }: { v: ItineraryView; layout: LayoutId; className?: string }) {
+/** Paper colour per layout (matches --paper in itinerary.css). Colours are validated hex values. */
+const PAPER: Record<LayoutId, string> = {
+  safari: "#fbf8f0", minimal: "#ffffff", coastal: "#ffffff", corporate: "#ffffff",
+  journal: "color-mix(in oklab, ACCENT 5%, #fffaf0)", luxury: "color-mix(in oklab, ACCENT 4%, #faf6ec)",
+  poster: "#fffdf6", signature: "#fffdf6", quick: "#fffdf6",
+};
+
+/** `print`: this is the page being printed (not a small preview), so it may set the printed page colour. */
+export function ItineraryDocument({ v, layout, className, print }: { v: ItineraryView; layout: LayoutId; className?: string; print?: boolean }) {
   const meta = LAYOUTS.find((l) => l.id === layout) ?? LAYOUTS[0];
   const all = [v.cover, ...v.photos].filter((x): x is string => !!x);
   const pic = (i: number) => all[i] ?? all[i % Math.max(1, all.length)] ?? FALLBACK[i % FALLBACK.length];
@@ -375,8 +405,11 @@ export function ItineraryDocument({ v, layout, className }: { v: ItineraryView; 
   } as CSSProperties;
   const c: Ctx = { v, pic, layout: meta };
   const body = { safari: Safari, minimal: Minimal, journal: Journal, luxury: Luxury, coastal: Coastal, corporate: Corporate, poster: Poster, signature: Poster, quick: (x: Ctx) => <Poster {...x} quick /> }[meta.id];
+  // While printing, the paper colour also fills the page margins, so every A4 page is one colour edge to edge.
+  const paper = PAPER[meta.id].replace(/BRAND/g, v.colours.primary).replace(/ACCENT/g, v.colours.accent);
   return (
     <div className={`itin ${meta.id} ${className ?? ""}`} style={style}>
+      {print && <style>{`@page { background: ${paper}; } @media print { html { background: ${paper} !important; } }`}</style>}
       <main className="sheet">{body(c)}</main>
     </div>
   );

@@ -46,7 +46,7 @@ function readForm(form: HTMLFormElement, company: PickerCompany, colours: { prim
 function Mini({ v, id }: { v: ItineraryView; id: LayoutId }) {
   return (
     <div className="relative h-full overflow-hidden" aria-hidden>
-      <div className="pointer-events-none absolute left-0 top-0 w-[940px] origin-top-left" style={{ transform: "scale(var(--mini-scale, 0.2))" }}>
+      <div className="pointer-events-none absolute left-0 top-0 w-[880px] origin-top-left" style={{ transform: "scale(var(--mini-scale, 0.2))" }}>
         <ItineraryDocument v={v} layout={id} />
       </div>
     </div>
@@ -140,7 +140,7 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
       </div>
 
       {/* Layouts */}
-      <div role="radiogroup" aria-label="Itinerary layout" className="grid grid-cols-2 gap-3 sm:grid-cols-3 [--mini-scale:0.185] sm:[--mini-scale:0.205]">
+      <div role="radiogroup" aria-label="Itinerary layout" className="grid grid-cols-2 gap-3 sm:grid-cols-3 [--mini-scale:0.198] sm:[--mini-scale:0.219]">
         {LAYOUTS.map((t) => (
           <button key={t.id} type="button" role="radio" aria-checked={picked === t.id} onClick={() => setPicked(t.id)} onDoubleClick={() => { setPicked(t.id); refresh(); setOpen(true); }}
             className={cn("group rounded-2xl border-2 p-2 text-left transition", picked === t.id ? "border-brand-600 bg-brand-50" : "border-sand-200 hover:border-brand-300")}>

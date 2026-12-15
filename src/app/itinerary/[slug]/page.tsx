@@ -47,8 +47,8 @@ export default async function ItineraryPage({ params, searchParams }: { params: 
   return (
     <div className="min-h-screen bg-sand print:bg-white">
       <ItineraryToolbar back={`/packages/${p.slug}`} layoutName={name} note={trying ? `Trying the ${name} design (not saved)` : undefined} />
-      <div className="py-6 sm:py-10 print:py-0">
-        <ItineraryDocument v={v} layout={layout} />
+      <div className="sm:py-8 print:py-0">
+        <ItineraryDocument v={v} layout={layout} print />
       </div>
       <p className="pb-10 text-center text-sm text-muted print:hidden">Tip: in the print window choose “Save as PDF”, and turn on “Background graphics” for full colour.</p>
     </div>

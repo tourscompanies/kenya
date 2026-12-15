@@ -1,297 +1,367 @@
 /*
- * Itinerary layouts (adapted from the "Itinerary Studio" HTML/CSS set).
- * Everything is scoped to .itin. Colours come from two variables, so a company's own colours
- * recolour the whole page: --brand (primary) and --accent (secondary). Tints are mixed from them.
+ * Itinerary layouts. Editorial safari-brochure style: full-bleed photo covers with the key facts laid
+ * over them, a day-by-day timeline with a photo per day, serif display type and colour bands that run
+ * to the paper edge. Everything is scoped to .itin and every colour is mixed from two variables, so a
+ * company's own colours recolour the whole page: --brand (primary) and --accent (secondary).
  */
 .itin {
   --brand: #0d9482;
   --accent: #ef4300;
-  --ink: color-mix(in oklab, var(--brand) 34%, #08120f);
-  --deep: color-mix(in oklab, var(--brand) 62%, #031210);
-  --soft: color-mix(in oklab, var(--brand) 8%, #ffffff);
-  --soft-2: color-mix(in oklab, var(--accent) 9%, #ffffff);
-  --line: color-mix(in oklab, var(--brand) 14%, #e9e6dd);
+  --ink: color-mix(in oklab, var(--brand) 30%, #0a1412);
+  --deep: color-mix(in oklab, var(--brand) 58%, #04110f);
+  --deeper: color-mix(in oklab, var(--brand) 40%, #020a09);
+  --soft: color-mix(in oklab, var(--brand) 7%, #ffffff);
+  --soft-2: color-mix(in oklab, var(--accent) 8%, #ffffff);
+  --line: color-mix(in oklab, var(--brand) 13%, #e8e4d9);
   --paper: #fffdf8;
-  --muted: #5d6a65;
-  --on-deep: color-mix(in oklab, var(--brand) 12%, #ffffff);
+  --muted: color-mix(in oklab, var(--brand) 12%, #5b6662);
+  --on-deep: color-mix(in oklab, var(--brand) 10%, #ffffff);
+  --glow: color-mix(in oklab, var(--accent) 55%, #ffffff);
   --sans: var(--font-urbanist), "Segoe UI", system-ui, sans-serif;
   --display: var(--font-display), Georgia, "Times New Roman", serif;
   --photo: url("/itinerary/savanna.svg");
-  --drive: url("/itinerary/wildlife.svg");
   --road: url("/itinerary/savanna.svg");
-  --camp: url("/itinerary/camp.svg");
+  --px: 40px;
+  --py: 30px;
   color: var(--ink);
-  font: 15px/1.6 var(--sans);
+  font: 15px/1.55 var(--sans);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 .itin *, .itin *::before, .itin *::after { box-sizing: border-box; }
 .itin a { color: inherit; text-decoration: none; }
 .itin a:hover { text-decoration: underline; }
-.itin h1, .itin h2, .itin h3, .itin p, .itin figure { margin: 0; }
-.itin h1, .itin h2 { font-family: var(--display); font-weight: 600; line-height: 1.04; }
-.itin h1 { font-size: clamp(42px, 6.6vw, 80px); letter-spacing: -0.035em; }
-.itin h2 { font-size: clamp(26px, 3.6vw, 38px); letter-spacing: -0.025em; }
-.itin h3 { font-size: 17px; line-height: 1.3; font-weight: 750; }
-.itin p { color: var(--muted); }
-.itin .eyebrow { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 800; color: var(--accent); }
+.itin h1, .itin h2, .itin h3, .itin p, .itin figure, .itin ol, .itin ul { margin: 0; }
+.itin h1, .itin h2 { font-family: var(--display); font-weight: 600; line-height: 1.02; text-wrap: balance; }
+.itin h1 { font-size: clamp(40px, 6vw, 68px); letter-spacing: -0.03em; }
+.itin h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.02em; }
+.itin h3 { font-size: 16.5px; line-height: 1.3; font-weight: 750; letter-spacing: -0.005em; }
+.itin p { color: var(--muted); text-wrap: pretty; }
+.itin .eyebrow { display: flex; align-items: center; gap: 8px; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 800; color: var(--accent); }
+.itin .eyebrow::before { content: ""; width: 18px; height: 2px; background: currentColor; border-radius: 2px; }
 .itin .small { font-size: 12px; color: var(--muted); }
 
-.itin .sheet { max-width: 940px; margin: 0 auto; background: var(--paper); border-radius: 22px; box-shadow: 0 30px 80px -40px color-mix(in oklab, var(--brand) 45%, #000); overflow: hidden; }
-.itin .pad { padding: 40px 48px; }
+/* The paper. Full width on phones; a sheet with a soft shadow on larger screens. */
+.itin .sheet { max-width: 880px; margin: 0 auto; background: var(--paper); box-shadow: 0 24px 70px -36px color-mix(in oklab, var(--brand) 50%, #000); overflow: hidden; }
+.itin .pad { padding: var(--py) var(--px); }
+.itin .pad + .pad { padding-top: 0; }
 
-/* Masthead */
-.itin .mast { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 48px; border-bottom: 1px solid var(--line); }
-.itin .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 16px; letter-spacing: -0.01em; }
-.itin .mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; background: var(--soft); color: var(--brand); font-weight: 900; font-size: 14px; border: 1.5px solid color-mix(in oklab, var(--brand) 30%, transparent); }
+/* Masthead (layouts without a photo cover) */
+.itin .mast { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px var(--px); border-bottom: 1px solid var(--line); }
+.itin .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; letter-spacing: -0.01em; }
+.itin .mark { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: #fff; color: var(--brand); font-weight: 900; font-size: 14px; border: 1.5px solid color-mix(in oklab, var(--brand) 28%, transparent); }
 .itin .mark img { width: 100%; height: 100%; object-fit: cover; }
-.itin .edition { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: right; line-height: 1.5; }
+.itin .edition { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); text-align: right; line-height: 1.6; font-weight: 700; }
 
-/* Photo hero */
-.itin .hero { position: relative; display: flex; align-items: flex-end; min-height: 420px; padding: 44px 48px; color: #fff;
-  background-image: linear-gradient(0deg, color-mix(in oklab, var(--deep) 92%, transparent) 0%, color-mix(in oklab, var(--deep) 25%, transparent) 62%, transparent 100%), var(--photo);
+/* Photo cover: brand bar on top, title and facts at the bottom, all over the photo */
+.itin .cover { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 520px; color: #fff;
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--deeper) 70%, transparent) 0%, transparent 26%, transparent 42%, color-mix(in oklab, var(--deeper) 88%, transparent) 100%), var(--photo);
   background-size: cover; background-position: center; }
-.itin .hero p { color: color-mix(in oklab, #fff 88%, var(--brand)); max-width: 580px; font-size: 16px; }
-.itin .hero .eyebrow { color: color-mix(in oklab, var(--accent) 45%, #fff); margin-bottom: 14px; }
-.itin .hero h1 { max-width: 720px; margin-bottom: 16px; color: #fff; }
-.itin .hero .price { margin-top: 24px; display: inline-block; }
+.itin .cover .mast { border: 0; color: #fff; }
+.itin .cover .mark { border-color: color-mix(in oklab, #fff 60%, transparent); }
+.itin .cover .edition { color: color-mix(in oklab, #fff 82%, transparent); }
+.itin .cover-body { padding: 0 var(--px) 22px; }
+.itin .cover .eyebrow { color: #fff; margin-bottom: 12px; text-shadow: 0 1px 12px color-mix(in oklab, var(--deeper) 70%, transparent); }
+.itin .cover .eyebrow::before, .itin .cover .eyebrow::after { background: var(--accent); }
+.itin .cover h1 { color: #fff; max-width: 700px; text-shadow: 0 2px 30px color-mix(in oklab, var(--deeper) 50%, transparent); }
+.itin .cover p { color: color-mix(in oklab, #fff 86%, transparent); max-width: 560px; margin-top: 12px; font-size: 15.5px; }
+.itin .cover-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; }
+.itin .cover .facts { margin-top: 20px; background: color-mix(in oklab, var(--deeper) 62%, transparent); border-top: 1px solid color-mix(in oklab, #fff 18%, transparent); padding: 0 calc(var(--px) - 14px); color: #fff; }
+.itin .cover .fact { border-color: color-mix(in oklab, #fff 16%, transparent); }
+.itin .cover .fact small { color: color-mix(in oklab, #fff 70%, transparent); }
+.itin .cover .ico { background: color-mix(in oklab, #fff 14%, transparent); stroke: var(--glow); }
 
-/* Price badge */
-.itin .price { background: var(--accent); color: #fff; padding: 14px 20px; border-radius: 14px; line-height: 1.2; box-shadow: 0 14px 30px -16px color-mix(in oklab, var(--accent) 80%, #000); }
-.itin .price span { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.13em; opacity: 0.92; }
-.itin .price strong { display: block; margin: 3px 0; font-size: 30px; font-weight: 850; letter-spacing: -0.02em; white-space: nowrap; }
+/* Price */
+.itin .price { flex: none; background: var(--accent); color: #fff; padding: 12px 18px; border-radius: 12px; line-height: 1.2; box-shadow: 0 14px 30px -16px color-mix(in oklab, var(--accent) 80%, #000); }
+.itin .price span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.9; font-weight: 700; }
+.itin .price strong { display: block; margin: 2px 0; font-size: 28px; font-weight: 850; letter-spacing: -0.02em; white-space: nowrap; }
 
 /* Facts strip */
-.itin .facts { display: grid; grid-template-columns: repeat(var(--facts, 4), 1fr); border-bottom: 1px solid var(--line); padding: 0 32px; }
-.itin .fact { padding: 22px 16px; border-right: 1px solid var(--line); }
+.itin .facts { display: grid; grid-template-columns: repeat(var(--facts, 4), 1fr); border-bottom: 1px solid var(--line); padding: 0 calc(var(--px) - 14px); }
+.itin .fact { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; padding: 14px; border-right: 1px solid var(--line); }
 .itin .fact:last-child { border-right: 0; }
-.itin .fact small { display: block; text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.12em; color: var(--muted); margin: 9px 0 2px; }
-.itin .fact b { font-size: 15px; }
-.itin .ico { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: var(--soft); vertical-align: middle; stroke: var(--brand); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.itin .fact .ico { grid-row: span 2; }
+.itin .fact small { display: block; text-transform: uppercase; font-size: 9.5px; letter-spacing: 0.14em; color: var(--muted); font-weight: 700; }
+.itin .fact b { font-size: 14.5px; line-height: 1.25; }
+.itin .ico { width: 32px; height: 32px; padding: 7px; border-radius: 50%; background: var(--soft); stroke: var(--brand); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Sections */
-.itin .section-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 22px; }
-.itin .section-head .eyebrow { margin-bottom: 8px; }
-.itin .intro { max-width: 700px; font-size: 16px; white-space: pre-line; }
-.itin .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.itin .chip { padding: 6px 13px; border-radius: 999px; background: var(--soft); color: var(--deep); font-size: 13px; font-weight: 700; }
+/* Section heads */
+.itin .section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.itin .section-head .eyebrow { margin-bottom: 6px; }
+.itin .intro { font-size: 15.5px; white-space: pre-line; color: color-mix(in oklab, var(--ink) 78%, #fff); }
+.itin .lede { font-size: 16px; line-height: 1.6; }
+.itin .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.itin .chip { padding: 5px 12px; border-radius: 999px; background: var(--soft); color: var(--deep); font-size: 12.5px; font-weight: 700; border: 1px solid color-mix(in oklab, var(--brand) 14%, transparent); }
 
-/* Day cards */
-.itin .daygrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
-.itin .day { background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; break-inside: avoid; }
-.itin .pic { height: 140px; background-size: cover; background-position: center; background-color: var(--soft); }
-.itin .daybody { padding: 16px 18px 18px; }
-.itin .daynum { display: inline-block; margin-bottom: 9px; padding: 3px 10px; border-radius: 999px; background: var(--soft-2); color: var(--accent); font-weight: 850; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
-.itin .day h3 { margin-bottom: 7px; }
-.itin .day p { font-size: 14px; }
+/* Overview: story on the left, "at a glance" card on the right */
+.itin .overview { display: grid; grid-template-columns: 1fr 270px; gap: 28px; align-items: start; }
+.itin .glance { background: var(--soft); border-radius: 16px; padding: 18px 20px; border: 1px solid color-mix(in oklab, var(--brand) 12%, transparent); }
+.itin .glance h3 { font-family: var(--display); font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.itin .glance ul { list-style: none; padding: 0; }
+.itin .glance li { display: flex; gap: 9px; padding: 6px 0; font-size: 13.5px; line-height: 1.4; border-bottom: 1px dashed var(--line); }
+.itin .glance li:last-child { border-bottom: 0; }
+.itin .glance li::before { content: ""; flex: none; width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: var(--accent); }
+
+/* Day by day: a timeline with a photo for each day */
+.itin .days { list-style: none; padding: 0; position: relative; }
+.itin .drow { position: relative; display: grid; grid-template-columns: 58px 1fr 168px; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+.itin .drow:last-child { border-bottom: 0; }
+.itin .drow::before { content: ""; position: absolute; left: 28px; top: 0; bottom: 0; width: 2px; background: repeating-linear-gradient(180deg, color-mix(in oklab, var(--brand) 35%, transparent) 0 5px, transparent 5px 10px); }
+.itin .drow:first-child::before { top: 30px; }
+.itin .drow:last-child::before { bottom: calc(100% - 30px); }
+.itin .dmark { position: relative; z-index: 1; display: grid; place-items: center; align-content: center; width: 58px; height: 58px; border-radius: 50%; background: var(--brand); color: #fff; line-height: 1; box-shadow: 0 0 0 5px var(--paper); }
+.itin .drow:last-child .dmark { background: var(--accent); }
+.itin .dmark span { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 800; opacity: 0.85; }
+.itin .dmark b { font-size: 22px; font-weight: 850; margin-top: 2px; }
+.itin .dtext { align-self: center; }
+.itin .dtext h3 { font-family: var(--display); font-size: 21px; font-weight: 600; margin-bottom: 4px; }
+.itin .dtext p { font-size: 14px; }
+.itin .dpic { border-radius: 12px; min-height: 104px; background-size: cover; background-position: center; background-color: var(--soft); }
+
+/* Day cards (poster and coastal layouts) */
+.itin .daygrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.itin .day { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; break-inside: avoid; }
+.itin .pic { height: 120px; background-size: cover; background-position: center; background-color: var(--soft); }
+.itin .daybody { padding: 12px 14px 14px; }
+.itin .daynum { display: inline-block; margin-bottom: 6px; padding: 2px 9px; border-radius: 999px; background: var(--soft-2); color: var(--accent); font-weight: 850; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; }
+.itin .day h3 { margin-bottom: 4px; }
+.itin .day p { font-size: 13.5px; }
 
 /* Included / not included */
-.itin .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
-.itin .listbox { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; }
-.itin .listbox h3 { font-family: var(--display); font-size: 22px; font-weight: 600; }
-.itin .listbox ul { list-style: none; padding: 0; margin: 12px 0 0; }
-.itin .listbox li { padding: 8px 0; border-bottom: 1px dashed var(--line); display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
-.itin .listbox li:last-child { border-bottom: 0; }
-.itin .listbox li::before { content: "✓"; flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--soft); color: var(--brand); font-size: 11px; font-weight: 900; }
+.itin .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.itin .listbox { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; break-inside: avoid; }
+.itin .listbox h3 { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 19px; font-weight: 600; margin-bottom: 4px; }
+.itin .listbox ul { list-style: none; padding: 0; }
+.itin .listbox li { padding: 5px 0; display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; line-height: 1.4; }
+.itin .listbox li::before { content: "✓"; flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 10px; font-weight: 900; }
 .itin .listbox.no li { color: var(--muted); }
-.itin .listbox.no li::before { content: "×"; background: #f1efe9; color: #8a918d; font-size: 14px; }
-.itin .note { margin-top: 22px; background: var(--soft-2); padding: 18px 22px; border-radius: 16px; border-left: 4px solid var(--accent); font-size: 14px; }
-.itin .note b { display: block; margin-bottom: 6px; color: var(--ink); }
-.itin .note p + p { margin-top: 5px; }
+.itin .listbox.no li::before { content: "×"; background: #ece9e1; color: #7f8783; font-size: 13px; }
+.itin .note { margin-top: 12px; background: var(--soft-2); padding: 12px 18px; border-radius: 14px; border-left: 4px solid var(--accent); font-size: 13.5px; break-inside: avoid; }
+.itin .note b { display: block; margin-bottom: 3px; color: var(--ink); }
+.itin .note p + p { margin-top: 3px; }
 
-/* Booking band and footer */
-.itin .booking { background: var(--deep); color: #fff; padding: 30px 48px; display: flex; justify-content: space-between; gap: 24px; align-items: center; }
-.itin .booking h2 { font-size: 28px; margin: 6px 0; color: #fff; }
-.itin .booking p { color: var(--on-deep); opacity: 0.85; }
-.itin .booking .eyebrow { color: color-mix(in oklab, var(--accent) 50%, #fff); }
-.itin .contact-block { text-align: right; font-size: 13px; }
-.itin .contact-block b { display: block; font-size: 15px; margin-bottom: 3px; }
+/* Booking band: deep brand colour with a faint contour pattern, edge to edge */
+.itin .booking { position: relative; background-color: var(--deep); color: #fff; padding: 24px var(--px); display: flex; justify-content: space-between; gap: 22px; align-items: center; break-inside: avoid;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160' viewBox='0 0 240 160'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='1.2'%3E%3Cpath d='M-20 40c40-30 80 20 120-5s70-35 160 5'/%3E%3Cpath d='M-20 70c40-30 80 20 120-5s70-35 160 5'/%3E%3Cpath d='M-20 100c40-30 80 20 120-5s70-35 160 5'/%3E%3Cpath d='M-20 130c40-30 80 20 120-5s70-35 160 5'/%3E%3C/g%3E%3C/svg%3E"); }
+.itin .booking::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--glow), var(--brand)); }
+.itin .booking h2 { font-size: 27px; margin: 6px 0 4px; color: #fff; }
+.itin .booking p { color: var(--on-deep); opacity: 0.82; font-size: 13.5px; }
+.itin .booking .eyebrow { color: var(--glow); }
+.itin .contact-block { text-align: right; font-size: 13px; line-height: 1.55; }
+.itin .contact-block b { display: block; font-size: 15px; margin-bottom: 2px; }
 .itin .contact-block a { display: block; overflow-wrap: anywhere; opacity: 0.9; }
-.itin .bookbtn { display: inline-block !important; margin-top: 10px; padding: 10px 18px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 800; opacity: 1 !important; }
-.itin .footer { padding: 14px 48px; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; gap: 15px; align-items: center; }
+.itin .bookbtn { display: inline-block !important; margin-top: 8px; padding: 9px 18px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 800; opacity: 1 !important; }
+.itin .footer { padding: 10px var(--px); font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; align-items: center; background: var(--paper); }
 
 /* Route: timeline + schematic map */
-.itin .route { background: var(--soft); border-radius: 20px; padding: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: center; }
-.itin .map { width: 100%; height: auto; max-height: 320px; }
-.itin .timeline { display: grid; gap: 16px; }
-.itin .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; }
-.itin .step .num { background: var(--brand); color: #fff; border-radius: 50%; width: 36px; height: 36px; display: grid; place-items: center; font-weight: 850; font-size: 15px; }
+.itin .route { background: var(--soft); border-radius: 16px; padding: 20px; display: grid; grid-template-columns: 1fr 0.9fr; gap: 20px; align-items: center; }
+.itin .map { width: 100%; height: auto; max-height: 260px; }
+.itin .timeline { display: grid; gap: 12px; }
+.itin .step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; }
+.itin .step .num { background: var(--brand); color: #fff; border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; font-weight: 850; font-size: 14px; }
 .itin .step:last-child .num { background: var(--accent); }
-.itin .step p { font-size: 14px; margin-top: 3px; }
+.itin .step p { font-size: 13.5px; margin-top: 2px; }
 
-/* Misc building blocks */
-.itin .split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
-.itin .photo { background-image: var(--photo); background-size: cover; background-position: center; min-height: 260px; }
-.itin .headline { padding: 40px 48px 28px; }
-.itin .headline p { margin-top: 16px; font-size: 16px; }
-.itin .quote { font-family: var(--display); font-size: 26px; line-height: 1.2; color: var(--ink); font-style: italic; }
-.itin .card { background: var(--soft); padding: 24px; border-radius: 18px; }
-.itin .card h3 { margin-bottom: 10px; }
-.itin .stamp { display: inline-block; border: 2px solid var(--accent); color: var(--accent); padding: 7px 14px; border-radius: 8px; transform: rotate(-4deg); font-weight: 800; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+/* Misc */
+.itin .split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+.itin .photo { background-image: var(--photo); background-size: cover; background-position: center; min-height: 240px; }
+.itin .headline { padding: 28px var(--px) 22px; }
+.itin .headline p { margin-top: 12px; font-size: 15.5px; }
+.itin .quote { font-family: var(--display); font-size: 24px; line-height: 1.2; color: var(--ink); font-style: italic; }
+.itin .card { background: var(--soft); padding: 18px; border-radius: 14px; }
+.itin .card h3 { margin-bottom: 8px; }
+.itin .stamp { display: inline-block; border: 2px solid var(--accent); color: var(--accent); padding: 6px 13px; border-radius: 8px; transform: rotate(-3deg); font-weight: 800; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
 
-/* ---------- 1. Safari Classic ---------- */
+/* ---------- 1. Safari Classic: photo cover, story + glance card, day timeline ---------- */
 .itin.safari { --paper: #fbf8f0; }
-.itin.safari .hero { min-height: 460px; }
-.itin.safari .day .pic { height: 160px; }
 
-/* ---------- 2. Modern Minimal ---------- */
+/* ---------- 2. Modern Minimal: white, big type, full-bleed photo, route timeline ---------- */
 .itin.minimal { --paper: #ffffff; --display: var(--sans); }
-.itin.minimal h1 { font-weight: 850; font-size: clamp(42px, 6vw, 72px); letter-spacing: -0.05em; }
-.itin.minimal h2 { font-weight: 800; }
-.itin.minimal .headline { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 28px; align-items: end; }
+.itin.minimal h1 { font-weight: 850; font-size: clamp(40px, 5.6vw, 64px); letter-spacing: -0.05em; line-height: 0.98; }
+.itin.minimal h2, .itin.minimal .glance h3, .itin.minimal .listbox h3 { font-weight: 800; letter-spacing: -0.03em; }
+.itin.minimal .headline { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; }
 .itin.minimal .headline h1 span { color: var(--brand); }
-.itin.minimal .price { background: var(--soft); color: var(--ink); border-left: 4px solid var(--brand); box-shadow: none; border-radius: 4px 14px 14px 4px; }
-.itin.minimal .price strong { color: var(--deep); }
-.itin.minimal .photo { min-height: 280px; margin: 0 48px; border-radius: 20px; }
-.itin.minimal .facts { border-bottom: 0; }
-.itin.minimal .day { border: 0; background: var(--soft); }
+.itin.minimal .price { background: var(--ink); box-shadow: none; }
+.itin.minimal .photo { min-height: 260px; }
 .itin.minimal .listbox { border: 0; background: var(--soft); }
 
-/* ---------- 3. Travel Journal ---------- */
+/* ---------- 3. Travel Journal: polaroids, stamp, field-note cards ---------- */
 .itin.journal { --paper: color-mix(in oklab, var(--accent) 5%, #fffaf0); --line: color-mix(in oklab, var(--accent) 18%, #ecdfcc); }
-.itin.journal .headline { text-align: center; }
-.itin.journal .headline h1 { font-style: italic; margin-top: 18px; }
-.itin.journal .scrap { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.itin.journal .headline { text-align: center; padding-bottom: 14px; }
+.itin.journal .headline h1 { font-style: italic; margin-top: 14px; }
+.itin.journal .scrap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .itin.journal .scrap .card:nth-child(2) { background: var(--soft-2); }
 .itin.journal .scrap .card:nth-child(3) { background: color-mix(in oklab, var(--brand) 5%, #fffdf6); border: 1px dashed var(--line); }
-.itin.journal .scrap .card:nth-child(4) { background: color-mix(in oklab, var(--accent) 14%, #fff7e8); }
-.itin.journal .polaroid { background: #fff; padding: 9px 9px 26px; box-shadow: 0 8px 18px -8px #3a271a55; transform: rotate(-2.5deg); margin: 10px 0 14px; border-radius: 3px; }
-.itin.journal .card:nth-child(2) .polaroid { transform: rotate(2.5deg); }
-.itin.journal .polaroid .pic { height: 140px; border-radius: 2px; }
-.itin.journal .polaroid figcaption { font-family: var(--display); font-style: italic; text-align: center; margin-top: 7px; font-size: 15px; }
-.itin.journal .day { border: 0; background: #fff; box-shadow: 0 6px 18px -12px #3a271a55; }
+.itin.journal .scrap .card:nth-child(4) { background: color-mix(in oklab, var(--accent) 13%, #fff7e8); }
+.itin.journal .polaroid { position: relative; background: #fff; padding: 8px 8px 22px; box-shadow: 0 8px 18px -8px #3a271a55; transform: rotate(-2deg); margin: 8px 0 10px; border-radius: 3px; }
+.itin.journal .polaroid::before { content: ""; position: absolute; top: -8px; left: 50%; width: 64px; height: 16px; transform: translateX(-50%) rotate(3deg); background: color-mix(in oklab, var(--accent) 22%, #fff3d6cc); }
+.itin.journal .card:nth-child(2) .polaroid { transform: rotate(2deg); }
+.itin.journal .polaroid .pic { height: 130px; border-radius: 2px; }
+.itin.journal .polaroid figcaption { font-family: var(--display); font-style: italic; text-align: center; margin-top: 5px; font-size: 14.5px; }
+.itin.journal .dmark { background: var(--paper); color: var(--accent); border: 2px solid var(--accent); box-shadow: 0 0 0 5px var(--paper); }
+.itin.journal .drow:last-child .dmark { background: var(--accent); color: #fff; }
+.itin.journal .dtext h3 { font-style: italic; }
+.itin.journal .dpic { border: 6px solid #fff; box-shadow: 0 6px 14px -8px #3a271a66; transform: rotate(1.5deg); border-radius: 3px; }
+.itin.journal .drow:nth-child(even) .dpic { transform: rotate(-1.5deg); }
 
-/* ---------- 4. Luxury Signature ---------- */
+/* ---------- 4. Luxury Signature: framed centred cover, gold rules, serif numerals ---------- */
 .itin.luxury { --paper: color-mix(in oklab, var(--accent) 4%, #faf6ec); }
-.itin.luxury .mast { background: var(--deep); color: #fff; border-color: transparent; }
-.itin.luxury .edition { color: var(--on-deep); }
-.itin.luxury .mark { background: transparent; color: color-mix(in oklab, var(--accent) 60%, #fff); border-color: color-mix(in oklab, var(--accent) 60%, #fff); }
-.itin.luxury .hero { min-height: 500px; justify-content: center; text-align: center; align-items: center;
-  background-image: linear-gradient(0deg, color-mix(in oklab, var(--deep) 85%, transparent), color-mix(in oklab, var(--deep) 45%, transparent)), var(--photo); }
-.itin.luxury .hero h1 { font-size: clamp(44px, 7.6vw, 90px); margin: 12px auto 18px; font-weight: 500; }
-.itin.luxury .hero p { margin: auto; }
-.itin.luxury .hero .eyebrow { letter-spacing: 0.32em; }
-.itin.luxury .hero::after { content: ""; position: absolute; inset: 20px; border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent); border-radius: 12px; pointer-events: none; }
-.itin.luxury .price { background: transparent; border: 1px solid color-mix(in oklab, var(--accent) 60%, #fff); box-shadow: none; }
-.itin.luxury .facts { background: var(--deep); color: #fff; }
-.itin.luxury .fact { border-color: color-mix(in oklab, #fff 14%, transparent); text-align: center; }
-.itin.luxury .fact small { color: var(--on-deep); opacity: 0.75; }
-.itin.luxury .ico { background: color-mix(in oklab, #fff 10%, transparent); stroke: color-mix(in oklab, var(--accent) 55%, #fff); }
-.itin.luxury .daygrid { grid-template-columns: 1fr; gap: 0; }
-.itin.luxury .day { display: grid; grid-template-columns: 30% 1fr; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
-.itin.luxury .day .pic { height: 120px; border-radius: 12px; margin: 14px 0; }
-.itin.luxury .daybody { padding: 18px 26px; }
-.itin.luxury .daynum { background: transparent; padding: 0; color: var(--accent); }
-.itin.luxury .day h3 { font-family: var(--display); font-size: 21px; font-weight: 600; }
+.itin.luxury .cover { min-height: 560px; text-align: center;
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--deeper) 75%, transparent), color-mix(in oklab, var(--deeper) 40%, transparent) 45%, color-mix(in oklab, var(--deeper) 90%, transparent)), var(--photo); }
+.itin.luxury .cover::after { content: ""; position: absolute; inset: 14px; border: 1px solid color-mix(in oklab, var(--glow) 60%, transparent); pointer-events: none; }
+.itin.luxury .cover .eyebrow { justify-content: center; letter-spacing: 0.34em; }
+.itin.luxury .cover .eyebrow::after { content: ""; width: 18px; height: 2px; background: currentColor; }
+.itin.luxury .cover h1 { font-weight: 500; font-size: clamp(42px, 6.8vw, 76px); margin: 0 auto; }
+.itin.luxury .cover p { margin-left: auto; margin-right: auto; }
+.itin.luxury .cover-row { justify-content: center; }
+.itin.luxury .cover .price { background: transparent; border: 1px solid var(--glow); box-shadow: none; margin-top: 18px; }
+.itin.luxury .cover .facts { background: color-mix(in oklab, var(--deeper) 80%, transparent); }
+.itin.luxury .cover .fact { justify-content: center; }
+.itin.luxury .dmark { background: transparent; color: var(--accent); box-shadow: none; border-radius: 0; width: 58px; }
+.itin.luxury .drow:last-child .dmark { background: transparent; }
+.itin.luxury .dmark span { color: var(--muted); }
+.itin.luxury .dmark b { font-family: var(--display); font-size: 36px; font-weight: 500; }
+.itin.luxury .drow::before { display: none; }
+.itin.luxury .drow { grid-template-columns: 190px 58px 1fr; }
+.itin.luxury .drow .dpic { order: -1; min-height: 116px; border-radius: 2px; }
+.itin.luxury .glance { background: transparent; border: 1px solid var(--glow); border-radius: 2px; }
+.itin.luxury .listbox { border-radius: 2px; }
+.itin.luxury .section-head { justify-content: center; text-align: center; border-bottom: 0; }
+.itin.luxury .section-head .eyebrow { justify-content: center; }
+.itin.luxury .section-head h2::after { content: ""; display: block; width: 46px; height: 1px; background: var(--accent); margin: 10px auto 0; }
 
-/* ---------- 5. Coastal Escape ---------- */
+/* ---------- 5. Coastal Escape: bright, rounded, colour band ---------- */
 .itin.coastal { --paper: #ffffff; --display: var(--sans); }
-.itin.coastal h1 { font-weight: 900; letter-spacing: -0.06em; max-width: 600px; }
-.itin.coastal h2 { font-weight: 850; }
-.itin.coastal .hero { min-height: 380px; align-items: center;
-  background-image: linear-gradient(90deg, color-mix(in oklab, var(--deep) 92%, transparent), color-mix(in oklab, var(--deep) 8%, transparent)), var(--photo); }
-.itin.coastal .facts { background: var(--brand); color: #fff; border: 0; }
-.itin.coastal .fact { border-color: color-mix(in oklab, #fff 22%, transparent); }
-.itin.coastal .fact small { color: color-mix(in oklab, #fff 80%, var(--brand)); }
-.itin.coastal .ico { background: color-mix(in oklab, #fff 18%, transparent); stroke: #fff; }
-.itin.coastal .day { border: 0; background: var(--soft); border-radius: 22px; }
-.itin.coastal .day .pic { height: 150px; border-radius: 16px; margin: 8px 8px 0; }
-.itin.coastal .listbox { border-radius: 22px; }
+.itin.coastal h1 { font-weight: 900; letter-spacing: -0.055em; }
+.itin.coastal h2, .itin.coastal .glance h3, .itin.coastal .listbox h3 { font-weight: 850; letter-spacing: -0.03em; }
+.itin.coastal .cover { background-image: linear-gradient(90deg, color-mix(in oklab, var(--deeper) 88%, transparent), color-mix(in oklab, var(--deeper) 10%, transparent) 75%), var(--photo); }
+.itin.coastal .cover .facts { background: var(--brand); border: 0; }
+.itin.coastal .day { border: 0; background: var(--soft); border-radius: 20px; }
+.itin.coastal .day .pic { height: 130px; border-radius: 14px; margin: 7px 7px 0; }
+.itin.coastal .listbox, .itin.coastal .glance { border-radius: 20px; }
 
-/* ---------- 6. Corporate Executive ---------- */
+/* ---------- 6. Corporate Executive: top rule, schedule table ---------- */
 .itin.corporate { --paper: #ffffff; --display: var(--sans); }
-.itin.corporate .mast { border-top: 8px solid var(--deep); }
-.itin.corporate h1 { font-size: clamp(38px, 5.2vw, 60px); font-weight: 800; letter-spacing: -0.04em; }
-.itin.corporate h2 { font-weight: 800; }
-.itin.corporate .headline { display: grid; grid-template-columns: 1fr 250px; gap: 30px; }
-.itin.corporate .price { align-self: center; background: var(--deep); box-shadow: none; }
-.itin.corporate .photo { min-height: 200px; }
-.itin.corporate .facts { background: var(--soft); border: 0; }
-.itin.corporate .schedule { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-.itin.corporate .schedule th { background: var(--deep); color: #fff; text-align: left; padding: 14px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-.itin.corporate .schedule td { padding: 14px; border-top: 1px solid var(--line); vertical-align: top; }
+.itin.corporate .mast { border-top: 6px solid var(--deep); }
+.itin.corporate h1 { font-size: clamp(34px, 4.8vw, 54px); font-weight: 800; letter-spacing: -0.04em; }
+.itin.corporate h2, .itin.corporate .listbox h3 { font-weight: 800; letter-spacing: -0.02em; }
+.itin.corporate .headline { display: grid; grid-template-columns: 1fr auto; gap: 26px; align-items: center; }
+.itin.corporate .price { background: var(--deep); box-shadow: none; border-radius: 8px; }
+.itin.corporate .photo { min-height: 190px; }
+.itin.corporate .facts { background: var(--soft); }
+.itin.corporate .schedule { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.itin.corporate .schedule th { background: var(--deep); color: #fff; text-align: left; padding: 10px 12px; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; }
+.itin.corporate .schedule td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; color: var(--muted); }
+.itin.corporate .schedule td b { color: var(--ink); }
 .itin.corporate .schedule td:first-child { font-weight: 850; color: var(--brand); white-space: nowrap; }
 .itin.corporate .schedule tr:nth-child(even) td { background: var(--soft); }
-.itin.corporate .listbox { border-radius: 12px; }
+.itin.corporate .listbox { border-radius: 8px; }
 
 /* ---------- 7–9. Posters ---------- */
 .itin.poster, .itin.signature, .itin.quick { --display: var(--sans); --paper: #fffdf6; }
-.itin.poster h1, .itin.signature h1, .itin.quick h1 { font-weight: 900; line-height: 0.95; text-transform: uppercase; letter-spacing: -0.04em; }
-.itin.poster h2, .itin.signature h2, .itin.quick h2 { font-weight: 850; }
-.itin.poster .hero, .itin.signature .hero, .itin.quick .hero { min-height: 360px; padding: 36px 42px 60px;
-  background-image: linear-gradient(90deg, color-mix(in oklab, var(--deep) 90%, transparent), color-mix(in oklab, var(--deep) 15%, transparent)), var(--photo); }
-.itin .posterphotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: -42px; position: relative; padding: 0 34px; }
-.itin .posterphotos figure { padding: 7px; background: #fff; box-shadow: 0 10px 22px -10px #14282d66; transform: rotate(-3deg); border-radius: 4px; }
-.itin .posterphotos figure:nth-child(2) { transform: rotate(0deg) translateY(-6px); }
-.itin .posterphotos figure:nth-child(3) { transform: rotate(3deg); }
-.itin .posterphotos figcaption { text-align: center; font-size: 12px; font-weight: 800; margin-top: 6px; }
-.itin .posterphotos .pic { height: 130px; border-radius: 2px; }
-.itin .poster-summary { display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 22px; align-items: center; }
-.itin.poster .poster-summary .price, .itin.signature .poster-summary .price, .itin.quick .poster-summary .price {
-  background: var(--deep); text-align: center; border: 3px double color-mix(in oklab, var(--accent) 70%, #fff); border-radius: 18px; padding: 22px; }
-.itin .poster-summary .price strong { font-size: 34px; color: color-mix(in oklab, var(--accent) 55%, #fff); }
-.itin.signature .hero { text-align: center; justify-content: center;
-  background-image: linear-gradient(0deg, color-mix(in oklab, var(--deep) 88%, transparent), color-mix(in oklab, var(--deep) 18%, transparent)), var(--road); }
-.itin.signature .hero h1, .itin.signature .hero p { margin-left: auto; margin-right: auto; }
-.itin.quick .hero { min-height: 320px; padding-bottom: 36px; }
-.itin.quick .day { display: flex; flex-direction: column-reverse; border-radius: 18px; }
-.itin.quick .day .pic { height: 110px; }
-.itin.quick .daybody { min-height: 140px; }
+.itin.poster h1, .itin.signature h1, .itin.quick h1 { font-weight: 900; line-height: 0.92; text-transform: uppercase; letter-spacing: -0.045em; font-size: clamp(46px, 8vw, 92px); }
+.itin.poster h2, .itin.signature h2, .itin.quick h2, .itin.poster .listbox h3, .itin.signature .listbox h3, .itin.quick .listbox h3 { font-weight: 850; letter-spacing: -0.03em; }
+.itin.poster .cover, .itin.signature .cover, .itin.quick .cover { min-height: 440px; }
+.itin.poster .cover { background-image: linear-gradient(90deg, color-mix(in oklab, var(--deeper) 90%, transparent), color-mix(in oklab, var(--deeper) 10%, transparent) 80%), var(--photo); }
+.itin.poster .cover-body, .itin.signature .cover-body { padding-bottom: 70px; }
+.itin .posterphotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: -54px; position: relative; padding: 0 calc(var(--px) - 6px); }
+.itin .posterphotos figure { padding: 6px; background: #fff; box-shadow: 0 12px 24px -12px #14282d77; transform: rotate(-2.5deg); border-radius: 3px; }
+.itin .posterphotos figure:nth-child(2) { transform: translateY(-6px); }
+.itin .posterphotos figure:nth-child(3) { transform: rotate(2.5deg); }
+.itin .posterphotos figcaption { text-align: center; font-size: 11.5px; font-weight: 800; margin-top: 5px; }
+.itin .posterphotos .pic { height: 116px; border-radius: 2px; }
+.itin .poster-summary { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: center; }
+.itin .poster-summary .price { background: var(--deep); text-align: center; border: 3px double var(--glow); border-radius: 14px; padding: 16px 20px; box-shadow: none; }
+.itin .poster-summary .price strong { font-size: 30px; color: var(--glow); }
+.itin.signature .cover { text-align: center;
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--deeper) 60%, transparent), color-mix(in oklab, var(--deeper) 25%, transparent) 40%, color-mix(in oklab, var(--deeper) 92%, transparent)), var(--road); }
+.itin.signature .cover .eyebrow { justify-content: center; }
+.itin.signature .cover h1, .itin.signature .cover p { margin-left: auto; margin-right: auto; }
+.itin.quick .day { display: flex; flex-direction: column-reverse; border-radius: 16px; }
+.itin.quick .day .pic { height: 100px; }
 .itin.quick .daynum { background: var(--accent); color: #fff; }
 
 /* ---------- Phones ---------- */
 @media (max-width: 640px) {
-  .itin .sheet { border-radius: 0; }
-  .itin .mast, .itin .pad, .itin .headline, .itin .hero, .itin .booking, .itin .footer { padding-left: 20px; padding-right: 20px; }
-  .itin .mast { padding-top: 14px; padding-bottom: 14px; }
-  .itin .hero { min-height: 380px; }
-  .itin .facts { grid-template-columns: 1fr 1fr; padding: 0 12px; }
+  .itin { --px: 18px; --py: 22px; font-size: 14.5px; }
+  .itin .cover { min-height: 560px; }
+  .itin .edition { display: none; }
+  .itin .cover-row { flex-direction: column; align-items: flex-start; }
+  .itin.luxury .cover-row { align-items: center; }
+  .itin .facts { grid-template-columns: 1fr 1fr; padding: 0 4px; }
+  .itin .fact { padding: 12px 10px; }
   .itin .fact:nth-child(2) { border-right: 0; }
   .itin .fact:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-  .itin .daygrid, .itin .lists, .itin .split, .itin .route, .itin.minimal .headline, .itin.corporate .headline, .itin .poster-summary, .itin.journal .scrap { grid-template-columns: 1fr; }
-  .itin .section-head { align-items: start; flex-direction: column; gap: 8px; }
+  .itin .cover .fact:nth-child(-n+2) { border-bottom-color: color-mix(in oklab, #fff 16%, transparent); }
+  .itin .daygrid, .itin .lists, .itin .split, .itin .route, .itin .overview, .itin.minimal .headline, .itin.corporate .headline, .itin .poster-summary, .itin.journal .scrap { grid-template-columns: 1fr; }
+  .itin .drow, .itin.luxury .drow { grid-template-columns: 46px 1fr; gap: 12px; }
+  .itin .dmark { width: 46px; height: 46px; }
+  .itin .dmark b { font-size: 18px; }
+  .itin .drow::before { left: 22px; }
+  .itin .dpic, .itin.luxury .drow .dpic { grid-column: 2; order: 0; min-height: 150px; }
+  .itin .dtext h3 { font-size: 19px; }
+  .itin .section-head { align-items: start; flex-direction: column; gap: 4px; }
   .itin .booking { align-items: start; flex-direction: column; }
   .itin .contact-block { text-align: left; }
-  .itin .footer { flex-direction: column; align-items: start; gap: 4px; }
-  .itin.minimal .photo { margin: 0 20px; min-height: 200px; }
-  .itin.luxury .day { grid-template-columns: 34% 1fr; }
-  .itin.corporate .schedule td, .itin.corporate .schedule th { padding: 9px; font-size: 12px; }
-  .itin .posterphotos { padding: 0 14px; gap: 6px; }
-  .itin .posterphotos .pic { height: 78px; }
+  .itin .footer { flex-direction: column; align-items: start; gap: 2px; }
+  .itin.corporate .schedule td, .itin.corporate .schedule th { padding: 8px; font-size: 12px; }
+  .itin .posterphotos { gap: 6px; }
+  .itin .posterphotos .pic { height: 74px; }
 }
+@media (min-width: 641px) { .itin .sheet { border-radius: 6px; } }
 
-/* ---------- Print / Save as PDF ---------- */
-@page { size: A4; margin: 8mm; }
+/* ---------- Print / Save as PDF: A4, edge to edge ---------- */
+/* The first page is fully edge to edge; later pages keep a top and bottom margin so text never touches the edge.
+   The paper colour fills the margins too (set on <html> by the document while printing). */
+@page { size: A4; margin: 10mm 0 10mm; }
+@page :first { margin: 0 0 10mm; }
 @media print {
-  .itin { font-size: 9.5pt; line-height: 1.45; }
-  .itin .sheet { max-width: none; box-shadow: none; border-radius: 0; margin: 0; }
-  .itin .mast, .itin .pad, .itin .headline, .itin .hero, .itin .booking, .itin .footer { padding-left: 22px; padding-right: 22px; }
-  .itin .mast { padding-top: 12px; padding-bottom: 12px; }
-  .itin .hero, .itin.safari .hero, .itin.luxury .hero, .itin.coastal .hero, .itin.poster .hero, .itin.signature .hero, .itin.quick .hero { min-height: 250px; padding-top: 24px; padding-bottom: 26px; }
-  .itin.poster .hero, .itin.signature .hero { padding-bottom: 48px; }
-  .itin .hero h1, .itin h1 { font-size: 38px; }
-  .itin h2 { font-size: 24px; }
-  .itin .hero p, .itin .intro, .itin .headline p { font-size: 10.5pt; }
-  .itin .price strong { font-size: 22px; }
-  .itin .pad { padding-top: 16px; padding-bottom: 16px; }
-  .itin .headline { padding-top: 20px; padding-bottom: 14px; }
-  .itin .section-head { margin-bottom: 10px; }
-  .itin .fact { padding: 10px 12px; }
-  .itin .daygrid { margin-top: 12px; gap: 10px; }
-  .itin .day .pic, .itin.safari .day .pic, .itin.coastal .day .pic { height: 84px; }
-  .itin.luxury .day .pic { height: 80px; margin: 8px 0; }
-  .itin .daybody { padding: 10px 12px; }
-  .itin .chips { margin-top: 10px; }
-  .itin .listbox { padding: 12px 14px; }
-  .itin .listbox li { padding: 4px 0; }
-  .itin .note { margin-top: 12px; padding: 10px 14px; }
-  .itin .photo, .itin.minimal .photo { min-height: 150px; }
-  .itin .route { padding: 14px; }
-  .itin .map { max-height: 200px; }
-  .itin .booking { padding-top: 14px; padding-bottom: 14px; }
-  .itin .footer { padding-top: 8px; padding-bottom: 0; }
+  html, body { margin: 0 !important; padding: 0 !important; }
+  body, body > div { background: transparent !important; }
+  .itin { --px: 13mm; --py: 7mm; font-size: 9.6pt; line-height: 1.45; }
+  .itin .sheet { max-width: none; width: 210mm; box-shadow: none; border-radius: 0; margin: 0; overflow: visible; }
+  .itin h1, .itin.minimal h1, .itin.corporate h1 { font-size: 40px; }
+  .itin.luxury .cover h1 { font-size: 46px; }
+  .itin.poster h1, .itin.signature h1, .itin.quick h1 { font-size: 56px; }
+  .itin h2 { font-size: 23px; }
+  .itin .cover, .itin.luxury .cover { min-height: 116mm; }
+  .itin.poster .cover, .itin.signature .cover, .itin.quick .cover { min-height: 104mm; }
+  .itin .cover p, .itin .intro, .itin .headline p { font-size: 10.3pt; }
+  .itin .cover-body { padding-bottom: 5mm; }
+  .itin.poster .cover-body, .itin.signature .cover-body { padding-bottom: 16mm; }
+  .itin .cover .facts { margin-top: 3mm; }
+  .itin .mast { padding-top: 5mm; padding-bottom: 4mm; }
+  .itin .price strong { font-size: 21px; }
+  .itin .fact { padding: 8px 12px; }
+  .itin .headline { padding-top: 6mm; padding-bottom: 4mm; }
+  .itin .section-head { margin-bottom: 8px; padding-bottom: 6px; }
+  .itin .drow { padding: 8px 0; grid-template-columns: 46px 1fr 130px; gap: 14px; }
+  .itin.luxury .drow { grid-template-columns: 140px 46px 1fr; }
+  .itin .dmark { width: 46px; height: 46px; }
+  .itin .dmark b { font-size: 17px; }
+  .itin.luxury .dmark b { font-size: 28px; }
+  .itin .drow::before { left: 22px; }
+  .itin .drow:first-child::before { top: 24px; }
+  .itin .drow:last-child::before { bottom: calc(100% - 24px); }
+  .itin .dpic, .itin.luxury .drow .dpic { min-height: 74px; }
+  .itin .dtext h3 { font-size: 16px; }
+  .itin .dtext p, .itin .day p, .itin .listbox li, .itin .glance li, .itin .note, .itin .step p { font-size: 9pt; }
+  .itin .pic, .itin.coastal .day .pic { height: 78px; }
+  .itin.quick .day .pic { height: 70px; }
+  .itin .glance { padding: 12px 14px; }
+  .itin .listbox { padding: 10px 14px; }
+  .itin .listbox li { padding: 3px 0; }
+  .itin .note { padding: 8px 14px; margin-top: 8px; }
+  .itin .photo, .itin.minimal .photo { min-height: 52mm; }
+  .itin.corporate .photo { min-height: 40mm; }
+  .itin .route { padding: 12px; }
+  .itin .map { max-height: 170px; }
+  .itin.journal .polaroid .pic { height: 92px; }
   .itin .posterphotos .pic { height: 80px; }
-  .itin .note, .itin .day, .itin .route, .itin .listbox, .itin .booking, .itin .card, .itin .posterphotos, .itin .schedule tr, .itin .footer { break-inside: avoid; }
+  .itin .booking { padding-top: 6mm; padding-bottom: 6mm; }
+  .itin .footer { padding-top: 3mm; padding-bottom: 4mm; }
+  .itin .note, .itin .day, .itin .drow, .itin .route, .itin .listbox, .itin .glance, .itin .booking, .itin .card, .itin .posterphotos, .itin .schedule tr, .itin .footer { break-inside: avoid; }
+  .itin .section-head, .itin h2, .itin h3 { break-after: avoid; }
+  .itin .details { break-inside: avoid; }
   .itin .bookbtn { display: none !important; }
-  .itin .section-head, .itin h2, .itin h3 { break-after: avoid; page-break-after: avoid; }
 }
