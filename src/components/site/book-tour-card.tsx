@@ -96,11 +96,11 @@ export function BookTourCard(p: Props) {
 
   return (
     <div id="book" className="scroll-mt-40">
-      <nav aria-label="Booking progress" className="mb-4 flex flex-wrap items-center gap-2 text-xs font-semibold">
-        {["Dates & travellers", "Your details", "Request sent"].map((label, i) => <span key={label} aria-current={(step === "tickets" ? 0 : step === "details" ? 1 : 2) === i ? "step" : undefined} className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-2", (step === "tickets" ? 0 : step === "details" ? 1 : 2) === i ? "bg-brand-deep text-white" : "bg-[#e8ece5] text-muted")}><span className="grid size-5 place-items-center rounded-full bg-white/20">{i + 1}</span>{label}</span>)}
+      <nav aria-label="Booking progress" className="mb-5 flex flex-wrap items-center gap-2.5 text-sm font-bold">
+        {["Dates & travellers", "Your details", "Request sent"].map((label, i) => <span key={label} aria-current={(step === "tickets" ? 0 : step === "details" ? 1 : 2) === i ? "step" : undefined} className={cn("inline-flex items-center gap-1.5 rounded-full px-4 py-2.5", (step === "tickets" ? 0 : step === "details" ? 1 : 2) === i ? "bg-brand-deep text-white" : "bg-[#e8ece5] text-muted")}><span className="grid size-6 place-items-center rounded-full bg-white/20 text-xs">{i + 1}</span>{label}</span>)}
       </nav>
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,340px)]">
-      <div className="min-w-0 rounded-[22px] border border-line bg-white shadow-[0_8px_26px_#075e5309]">
+      <div className="min-w-0 rounded-[24px] border border-[#dedfd5] bg-white shadow-[0_8px_26px_#075e5309]">
       {step === "done" ? (
         <div className="p-5 text-center sm:p-7" role="status">
           <CheckCircle2 className="mx-auto mb-2 size-10 text-brand" />
@@ -108,8 +108,8 @@ export function BookTourCard(p: Props) {
           <p className="mt-1 text-sm text-muted">{p.companyName} will confirm availability and send payment details to your email. Nothing has been charged.</p>
         </div>
       ) : step === "tickets" ? (
-        <div className="p-4 sm:p-7">
-          <h2 className="mb-2 text-xl font-extrabold text-brand-deep">Choose your departure</h2>
+        <div className="p-5 sm:p-8">
+          <h2 className="mb-2 text-[25px] font-extrabold tracking-tight text-brand-deep">Choose your departure</h2>
           <p className="mb-5 text-sm text-muted">Select a date and the number of travellers to calculate your estimate.</p>
           {upcoming.length ? (
             <div>

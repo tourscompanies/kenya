@@ -12,7 +12,7 @@ export function PackageCard({ p }: { p: PackageResult }) {
     <article className="@container/card group relative flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_6px_24px_#075e530d] transition-shadow hover:shadow-[0_14px_36px_#075e531c]">
       <div className="relative isolate aspect-[16/10] overflow-hidden bg-brand-deep compact:aspect-[4/3]">
         {!p.cover_url ? <InitialsCover name={p.title} /> : (
-          <Image src={p.cover_url} unoptimized={isPrebuiltImage(p.cover_url)} alt={p.title} fill sizes="(max-width:639px) 100vw, (max-width:1279px) 50vw, 33vw" className="object-cover transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.035]" />
+          <Image src={p.cover_url} unoptimized={isPrebuiltImage(p.cover_url)} alt={p.title} fill sizes="(max-width:639px) 100vw, 50vw" className="object-cover transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.035]" />
         )}
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
         <div className="absolute left-3 top-3 flex max-w-[calc(100%-24px)] flex-wrap gap-1.5 compact:left-2 compact:top-2">
