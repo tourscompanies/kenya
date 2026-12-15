@@ -237,6 +237,11 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                   <span className="min-w-0 flex-1"><strong className="block text-[15px] font-extrabold">Plan a safari</strong><span className="mt-0.5 block text-[11px] font-medium leading-snug text-[#593600]">Tailor your trip · Free enquiry</span></span>
                   <ArrowRight className="size-5 shrink-0 transition group-hover:translate-x-0.5" />
                 </Link>
+                {!c.owner_id && (
+                  <Link href={`/claim/${c.slug}`} className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-brand/40 bg-white px-4 py-3 text-sm font-bold text-brand transition hover:bg-brand-mint focus-visible:outline-offset-4">
+                    <BadgeCheck className="size-5 shrink-0" /> Claim this listing <ArrowRight className="size-4 shrink-0" />
+                  </Link>
+                )}
                 {socials.length > 0 && <details className="mt-4 border-t border-line pt-3"><summary className="cursor-pointer text-xs font-semibold text-brand">Social media</summary><SocialLinks items={socials} /></details>}
                 {hasHours && <details className="mt-4 border-t border-line pt-3">
                   <summary className="cursor-pointer text-xs font-semibold text-brand">Opening hours</summary>
@@ -246,11 +251,6 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                   })}</dl>
                 </details>}
               </Card>
-            )}
-            {!c.is_sample && !c.owner_id && (
-              <Link href={`/claim/${c.slug}`} className="order-3 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-brand/40 bg-white px-4 py-3 text-sm font-bold text-brand transition hover:bg-brand-mint focus-visible:outline-offset-4 lg:order-none">
-                <BadgeCheck className="size-5 shrink-0" /> Claim this listing <ArrowRight className="size-4 shrink-0" />
-              </Link>
             )}
             <Card className="order-4 w-full min-w-0 max-w-full scroll-mt-36 rounded-[22px] border-t-4 border-t-brand p-5 sm:p-6 lg:order-none" id="enquire">
               <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-brand">No booking fees</p><h2 className="text-xl font-extrabold tracking-tight text-brand-deep">Plan your trip</h2>
