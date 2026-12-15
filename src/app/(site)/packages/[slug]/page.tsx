@@ -110,7 +110,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
     ["included", "What’s included"],
     ...(point ? [["map", "Map"] as [string, string]] : []),
     ...(faqs.length || p.good_to_know.length ? [["faq", "FAQ"] as [string, string]] : []),
-    ["reviews", "Reviews"], ["dates", "Dates & prices"],
+    ["dates", "Dates & booking"], ["reviews", "Reviews"],
   ];
   let n = 0;
   const num = () => String(++n).padStart(2, "0");
@@ -118,7 +118,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
   const highlightIcons = [MapPin, Compass, Sparkles, Users, Star, Clock];
 
   return (
-    <div className="bg-[#f7f7ef] pb-24 lg:pb-0">
+    <div className="bg-[#f1f0e8] pb-24 lg:pb-0">
       {!p.is_sample && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
       <Track view="package_view" package={p.id} />
 
@@ -163,8 +163,8 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
 
       <JumpNav sections={sectionList} pills />
 
-      <div className="wrap grid items-start gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_370px]">
-        <div className="min-w-0 space-y-5">
+      <div className="wrap grid items-start gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-10">
+        <div className="min-w-0 space-y-10">
           <Panel id="overview" num={num()} kicker="About this tour" title="Overview">
             <RichText html={await linkedHtml(p.description, { self: `/packages/${p.slug}`, avoid: [p.title], max: 3 })} className="text-[16px] leading-[1.8] text-[#3f5146] md:text-[17px]" />
             {p.highlights.length > 0 && (
@@ -187,7 +187,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
           )}
 
           <Panel id="included" num={num()} kicker="Inclusions" title="What’s included">
-            <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_4px_18px_#075e5308] sm:p-6">
+            <div className="rounded-[24px] border border-[#dedfd5] bg-white p-5 shadow-[0_5px_20px_#193c2510] sm:p-8">
               {p.inclusions?.length > 0 ? <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
                 {p.inclusions.map((x: string, i: number) => <li key={i} className="flex items-start gap-2.5 text-sm font-medium leading-relaxed"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-mint text-brand-deep"><Check className="size-3.5" /></span>{x}</li>)}
               </ul> : <p className="text-sm text-muted">Ask the tour operator what is included in the price.</p>}
@@ -197,7 +197,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
               </div>}
             </div>
             {suits.length > 0 && (
-              <div className="mt-5 rounded-2xl bg-brand-deep p-5 text-white sm:p-7">
+              <div className="mt-4 rounded-[22px] bg-[#254b36] p-5 text-white sm:p-7">
                 <h3 className="mb-5 text-xl font-extrabold">Who this trip is perfect for</h3>
                 <div className="grid gap-5 sm:grid-cols-2">
                   {suits.map((s, i) => <div key={i}><p className="flex items-start gap-2 text-sm font-bold"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#ffb18d]" />{s.title}</p>{s.text && <p className="ml-3.5 mt-1 text-[13px] leading-relaxed text-white/85">{s.text}</p>}</div>)}
@@ -265,17 +265,17 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
           </Panel>
         </div>
 
-        <aside className="hidden min-w-0 lg:sticky lg:top-[calc(var(--site-header-height)+68px)] lg:block">
-          <div className="rounded-[22px] border border-line bg-white p-6 shadow-[0_14px_36px_#075e5314]">
+        <aside className="hidden min-w-0 self-start lg:sticky lg:top-[calc(var(--site-header-height)+68px)] lg:block">
+          <div className="rounded-[24px] border border-[#dedfd5] bg-white p-6 shadow-[0_14px_36px_#075e5314]">
             <p className="text-[11px] font-bold uppercase tracking-wider text-muted">{p.price_from != null ? "From" : "Price"}</p>
-            <p className="mt-1 text-[32px] font-extrabold leading-tight tracking-tight text-brand-deep">{formatKes(p.price_from, p.currency)} {p.price_from != null && <span className="text-xs font-medium tracking-normal text-muted">/ person</span>}</p>
+            <p className="mt-1 text-[36px] font-extrabold leading-tight tracking-tight text-[#213b2b]">{formatKes(p.price_from, p.currency)} {p.price_from != null && <span className="text-xs font-medium tracking-normal text-muted">/ person</span>}</p>
             <div className="mt-5 space-y-3 border-t border-line pt-5 text-sm font-medium">
               <p className="flex items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-mint text-brand"><Clock className="size-4" /></span>{durationLabel(p.duration_days, p.duration_nights)}</p>
               {p.destination && <p className="flex items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-mint text-brand"><MapPin className="size-4" /></span>{p.destination}</p>}
               {firstDate && <p className="flex items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-mint text-brand"><CalendarDays className="size-4" /></span>{formatRange(firstDate.start_date, firstDate.end_date)}</p>}
             </div>
-            <a href="#dates" className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-deep px-4 text-sm font-bold text-white hover:bg-brand">Choose dates <ArrowRight className="size-4" /></a>
-            <Link href={`/companies/${p.company.slug}#enquire`} className="mt-2.5 flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-sm font-semibold hover:border-brand">Enquire about this trip</Link>
+            <a href="#dates" className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#315e43] px-4 text-sm font-bold text-white hover:bg-brand-deep">Choose dates <ArrowRight className="size-4" /></a>
+            <Link href={`/companies/${p.company.slug}#enquire`} className="mt-2.5 flex min-h-11 items-center justify-center rounded-full border border-[#d9ddcf] px-4 text-sm font-semibold hover:border-brand">Enquire about this trip</Link>
             <p className="mt-4 text-center text-xs text-muted">Operated by <Link href={`/companies/${p.company.slug}`} className="font-bold text-brand hover:underline">{p.company.name}</Link></p>
           </div>
         </aside>
@@ -311,12 +311,12 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
   );
 }
 
-function Panel({ id, num, kicker, title, children }: { id: string; num: string; kicker: string; title: string; children: React.ReactNode }) {
+function Panel({ id, kicker, title, children }: { id: string; num: string; kicker: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-40 rounded-[22px] border border-line bg-white p-4 shadow-[0_4px_16px_#064b4306] sm:p-6 md:p-8">
-      <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">{num} / {kicker}</p>
-      <h2 className="mb-5 mt-1.5 text-[clamp(24px,2.4vw,30px)] font-extrabold tracking-[-0.03em]">{title}</h2>
-      {children}
+    <section id={id} className="scroll-mt-40">
+      <p className="flex items-center gap-2.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#405848] before:h-0.5 before:w-6 before:bg-accent before:content-['']">{kicker}</p>
+      <h2 className="mb-5 mt-2 text-[clamp(28px,3vw,38px)] font-extrabold leading-tight tracking-[-0.035em] text-[#20382a]">{title}</h2>
+      {id === "included" ? children : <div className="rounded-[24px] border border-[#dedfd5] bg-white p-5 shadow-[0_5px_20px_#193c2508] sm:p-8">{children}</div>}
     </section>
   );
 }
