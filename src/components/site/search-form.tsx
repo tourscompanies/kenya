@@ -43,25 +43,25 @@ export function SearchForm({ categories, locations }: { categories: Category[]; 
             type="button"
             aria-pressed={cat === t.slug}
             onClick={() => setCat(t.slug)}
-            className={cn("whitespace-nowrap rounded-[7px] px-3.5 py-2 text-[13px] font-bold", cat === t.slug ? "bg-brand-mint text-brand" : "bg-[#f2f3ee] text-muted")}
+            className={cn("whitespace-nowrap rounded-[7px] px-3.5 py-2 text-[14px] font-bold", cat === t.slug ? "bg-brand-mint text-brand" : "bg-[#f2f3ee] text-muted")}
           >
             {t.name}
           </button>
         ))}
-        <Link href="/packages" className="whitespace-nowrap rounded-[7px] bg-[#f2f3ee] px-3.5 py-2 text-[13px] font-bold text-muted">
+        <Link href="/packages" className="whitespace-nowrap rounded-[7px] bg-[#f2f3ee] px-3.5 py-2 text-[14px] font-bold text-muted">
           Travel packages →
         </Link>
       </div>
       <div className="grid grid-cols-2 items-end gap-2.5 lg:grid-cols-[1.6fr_1fr_1fr_auto]">
         <label className="col-span-2 block lg:col-span-1">
-          <span className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.09em] text-[#526459]">What are you looking for?</span>
+          <span className="mb-1.5 block text-xs font-extrabold uppercase tracking-[0.09em] text-[#526459]">What are you looking for?</span>
           <span className={wrapCls}>
             <Search className="size-5 shrink-0" />
             <input className={ctrl} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Company, safari, beach holiday…" autoComplete="off" />
           </span>
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.09em] text-[#526459]">Location</span>
+          <span className="mb-1.5 block text-xs font-extrabold uppercase tracking-[0.09em] text-[#526459]">Location</span>
           <span className={wrapCls}>
             <MapPin className="size-5 shrink-0" />
             <select className={ctrl} value={loc} onChange={(e) => setLoc(e.target.value)}>
@@ -73,7 +73,7 @@ export function SearchForm({ categories, locations }: { categories: Category[]; 
           </span>
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.09em] text-[#526459]">Category</span>
+          <span className="mb-1.5 block text-xs font-extrabold uppercase tracking-[0.09em] text-[#526459]">Category</span>
           <span className={wrapCls}>
             <List className="size-5 shrink-0" />
             <select className={ctrl} value={cat} onChange={(e) => setCat(e.target.value)}>

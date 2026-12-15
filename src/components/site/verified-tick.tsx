@@ -30,7 +30,7 @@ export function PlanBadge({ level, className }: { level: number; className?: str
         : { name: "Standard", Icon: Star, style: "border-[#b9dcd4] bg-[#e8f6f2] text-[#075e53]", icon: "bg-[#cce9e1] text-[#075e53]" };
   const { Icon } = tier;
   return (
-    <span className={cn("inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full border py-0.5 pl-0.5 pr-2.5 text-[11px] font-bold leading-tight shadow-[inset_0_1px_0_#ffffff25,0_1px_2px_#0000000a]", tier.style, className)} aria-label={tier.name + " membership"} title={tier.name + " membership"}>
+    <span className={cn("inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full border py-0.5 pl-0.5 pr-2.5 text-xs font-bold leading-tight shadow-[inset_0_1px_0_#ffffff25,0_1px_2px_#0000000a]", tier.style, className)} aria-label={tier.name + " membership"} title={tier.name + " membership"}>
       <span className={cn("grid size-[18px] shrink-0 place-items-center rounded-full", tier.icon)}><Icon className="size-3" aria-hidden /></span>
       <span className="min-w-0 break-words">{tier.name}</span>
     </span>

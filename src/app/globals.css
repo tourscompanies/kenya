@@ -4,7 +4,17 @@
 @custom-variant compact (@container card (width < 16rem));
 
 @theme {
-  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale tuned for Urbanist (smaller x-height than most sans fonts): nothing reads below 13px. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.5;
 
   --color-brand: #0d9482;
   --color-brand-deep: #075e53;
@@ -131,7 +141,7 @@
   gap: 8px;
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--color-brand);
 }
@@ -157,7 +167,7 @@
 @media (prefers-reduced-motion: reduce) { .top100-ping, .top100-shine { animation: none; } }
 
 /* Content written in the rich-text editor (pages, posts, listing descriptions) */
-.rich-text { color: #46564d; line-height: 1.75; font-size: 15px; overflow-wrap: anywhere; }
+.rich-text { color: #46564d; line-height: 1.75; font-size: 17px; overflow-wrap: anywhere; }
 .rich-text > * + * { margin-top: 1em; }
 .rich-text h1 { margin-top: 1.4em; font-size: 2rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; color: var(--color-ink); }
 .rich-text h2 { margin-top: 1.6em; font-size: 1.5rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; color: var(--color-ink); }
@@ -202,7 +212,7 @@ font[style] { background: transparent !important; box-shadow: none !important; }
 }
 
 /* Long-form travel guides */
-.article-prose { font-size: clamp(16px, 1.3vw, 19px); line-height: 1.85; color: #394c3f; }
+.article-prose { font-size: clamp(17px, 1.3vw, 20px); line-height: 1.85; color: #394c3f; }
 .article-prose > * + * { margin-top: 1.15em; }
 .article-prose h1, .article-prose h2, .article-prose h3 {
   font-family: Georgia, "Times New Roman", serif;

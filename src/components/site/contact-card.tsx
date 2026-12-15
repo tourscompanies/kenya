@@ -22,7 +22,7 @@ export function ContactCard(p: {
       <Card className="p-6">
         {p.price != null ? (
           <>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted">From</p>
+            <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-muted">From</p>
             <p className="text-[32px] font-extrabold leading-none tracking-[-0.04em]">
               {formatKes(p.price, p.currency)} <span className="text-sm font-semibold tracking-normal text-muted">{p.priceLabel}</span>
             </p>
@@ -43,7 +43,7 @@ export function ContactCard(p: {
               <a href={`tel:${p.phone.replace(/\s/g, "")}`} className="group flex h-12 min-w-0 items-center gap-2.5 rounded-2xl border-[1.5px] border-brand/25 bg-white px-3 transition hover:border-brand hover:bg-brand hover:text-white">
                 <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand-mint text-brand transition group-hover:bg-white/20 group-hover:text-white"><Phone className="size-4" /></span>
                 <span className="min-w-0 leading-tight">
-                  <span className="block text-[11px] font-semibold text-muted group-hover:text-white/80">Call</span>
+                  <span className="block text-xs font-semibold text-muted group-hover:text-white/80">Call</span>
                   <span className="block truncate font-bold tabular-nums">{p.phone}</span>
                 </span>
               </a>

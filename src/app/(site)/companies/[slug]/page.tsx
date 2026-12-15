@@ -149,12 +149,12 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 {name}{verified && <VerifiedTick size={22} className="ml-1.5 -mt-0.5" until={formatDate(c.verified_until.slice(0, 10))} />}
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                {c.category && <Link href={categoryHref(c.category.slug)} className="rounded-full bg-brand-mint px-2.5 py-1 text-[11px] font-bold text-brand-deep hover:text-brand">{c.category.name}</Link>}
+                {c.category && <Link href={categoryHref(c.category.slug)} className="rounded-full bg-brand-mint px-2.5 py-1 text-xs font-bold text-brand-deep hover:text-brand">{c.category.name}</Link>}
                 {planLevel >= 1 && <PlanBadge level={planLevel} />}
                 {primaryBadges.map(b => <CustomBadge key={b.slug} b={b} size="md" className="max-w-full whitespace-normal break-words" />)}
                 {c.is_sample && <Badge variant="sample">Sample listing</Badge>}
               </div>
-              {c.tagline && <p className="mt-2 text-sm leading-relaxed text-muted sm:text-[15px]">{c.tagline}</p>}
+              {c.tagline && <p className="mt-2 text-sm leading-relaxed text-muted sm:text-[16px]">{c.tagline}</p>}
               {c.location?.name && <p className="mt-2 flex items-start gap-1.5 text-sm text-muted"><MapPin className="mt-0.5 size-4 shrink-0 text-accent" />{c.location.name}{c.location.county && c.location.county !== c.location.name ? `, ${c.location.county} County` : ""}</p>}
             </div>
             <div className="flex w-full shrink-0 flex-wrap items-center gap-2 lg:w-[245px]">
@@ -179,8 +179,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 lg:grid-cols-[minmax(0,1fr)_365px] lg:items-start lg:gap-7 lg:pt-8">
         <div className="order-1 min-w-0 space-y-4 lg:order-none lg:space-y-6">
           <Section id="about" title={`About ${name}`} eyebrow="Company overview" className="p-5 sm:p-7 lg:p-8">
-            {c.description ? <RichText html={await linkedHtml(c.description, { self: `/companies/${c.slug}`, avoid: [c.name], exclude: [c.category ? categoryHref(c.category.slug) : null], max: 3 })} className="text-[15.5px]" /> : (
-              <p className="text-[15px] text-[#56645b]">{name} is a {(c.category?.name ?? "travel business").toLowerCase()} based in {c.location?.name ?? "Kenya"}. Contact them directly for trips, prices and availability.</p>
+            {c.description ? <RichText html={await linkedHtml(c.description, { self: `/companies/${c.slug}`, avoid: [c.name], exclude: [c.category ? categoryHref(c.category.slug) : null], max: 3 })} className="text-[16px]" /> : (
+              <p className="text-[16px] text-[#56645b]">{name} is a {(c.category?.name ?? "travel business").toLowerCase()} based in {c.location?.name ?? "Kenya"}. Contact them directly for trips, prices and availability.</p>
             )}
             {!!(c.services?.length || c.amenities?.length || c.destinations?.length) && <details className="mt-4 border-t border-line pt-3"><summary className="cursor-pointer text-sm font-bold text-brand">Services & destinations</summary>
               {!!c.services?.length && <Chips title="Services" items={c.services} />}
@@ -225,7 +225,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           <div className="contents lg:block lg:min-w-0 lg:space-y-4">
             {showContact && (
               <Card id="contact" className="order-2 scroll-mt-36 rounded-[22px] p-5 sm:p-6 lg:order-none">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-brand">Direct contact</p><h2 className="mb-5 text-xl font-extrabold tracking-tight text-brand-deep">Contact {name}</h2>
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-brand">Direct contact</p><h2 className="mb-5 text-xl font-extrabold tracking-tight text-brand-deep">Contact {name}</h2>
                 <ul className="space-y-3 text-sm">
                   {c.phone && <li><a className="flex min-w-0 items-center gap-2.5 hover:text-brand" href={`tel:${c.phone.replace(/\s/g, "")}`}><Phone className="size-4 shrink-0 text-brand" /> <span className="min-w-0 [overflow-wrap:anywhere]">{c.phone}</span></a></li>}
                   {!c.phone && c.whatsapp && <li><a className="flex items-center gap-2.5 hover:text-brand" href={`https://wa.me/${c.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener"><MessageCircle className="size-4 shrink-0 text-brand" /> WhatsApp</a></li>}
@@ -234,7 +234,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 </ul>
                 <Link href={`/plan-safari?company=${encodeURIComponent(c.slug)}`} className="group relative mt-5 flex min-h-[70px] items-center gap-3 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] px-4 py-3 text-[#3d2600] shadow-[0_10px_25px_-12px_#b66b00] ring-2 ring-[#ffe9a8] transition hover:brightness-105 focus-visible:outline-offset-4">
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/30 text-[#7a4a00]"><Compass className="size-6" /></span>
-                  <span className="min-w-0 flex-1"><strong className="block text-[15px] font-extrabold">Plan a safari</strong><span className="mt-0.5 block text-[11px] font-medium leading-snug text-[#593600]">Tailor your trip · Free enquiry</span></span>
+                  <span className="min-w-0 flex-1"><strong className="block text-[16px] font-extrabold">Plan a safari</strong><span className="mt-0.5 block text-xs font-medium leading-snug text-[#593600]">Tailor your trip · Free enquiry</span></span>
                   <ArrowRight className="size-5 shrink-0 transition group-hover:translate-x-0.5" />
                 </Link>
                 {!c.owner_id && (
@@ -253,7 +253,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               </Card>
             )}
             <Card className="order-4 w-full min-w-0 max-w-full scroll-mt-36 rounded-[22px] border-t-4 border-t-brand p-5 sm:p-6 lg:order-none" id="enquire">
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-brand">No booking fees</p><h2 className="text-xl font-extrabold tracking-tight text-brand-deep">Plan your trip</h2>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-brand">No booking fees</p><h2 className="text-xl font-extrabold tracking-tight text-brand-deep">Plan your trip</h2>
               <p className="mb-4 mt-1 text-sm text-muted">Ask {name} about a trip, dates or prices.</p>
               <EnquiryForm companyId={c.id} companyName={name} isSample={c.is_sample} whatsapp={whatsappFor(c.whatsapp, c.phone)} />
             </Card>
@@ -278,7 +278,7 @@ function Chips({ title, items, pin }: { title: string; items: string[]; pin?: bo
   return (
     <>
       <h3 className="mb-2.5 mt-7 text-sm font-bold uppercase tracking-wider text-muted">{title}</h3>
-      <div className="flex flex-wrap gap-2">{items.map((s) => <span key={s} className="inline-flex items-center gap-1 rounded-full bg-[#f2f5f0] px-3.5 py-1.5 text-[13px] font-medium text-[#3d4a42]">{pin && <MapPin className="size-3.5 text-accent" />}{s}</span>)}</div>
+      <div className="flex flex-wrap gap-2">{items.map((s) => <span key={s} className="inline-flex items-center gap-1 rounded-full bg-[#f2f5f0] px-3.5 py-1.5 text-[14px] font-medium text-[#3d4a42]">{pin && <MapPin className="size-3.5 text-accent" />}{s}</span>)}</div>
     </>
   );
 }

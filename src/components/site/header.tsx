@@ -24,7 +24,7 @@ export async function Header() {
   const styles = [...new Set([...TRAVEL_STYLES, ...((styleRows ?? []) as { travel_style: string }[]).map(r => r.travel_style).filter(Boolean)])];
   return (
     <>
-      <div className="hidden bg-brand-deep text-[12px] font-medium text-[#dbe6dc] lg:block">
+      <div className="hidden bg-brand-deep text-[14px] font-medium text-[#dbe6dc] lg:block">
         <div className="wrap flex h-9 items-center justify-between 2xl:w-[min(1440px,calc(100%_-_2*var(--page-gutter)))]">
           <span className="flex items-center gap-5">
             <span className="flex items-center gap-1.5"><BadgeCheck className="size-3.5 text-[#6fd0bf]" /> No booking fees</span>
@@ -37,7 +37,7 @@ export async function Header() {
             <Link href="/partners" className="hover:text-white">Partners</Link>
             <a href="https://www.tra.go.ke/" target="_blank" rel="noopener" className="hover:text-white">Tourism regulator ↗</a>
             <span className="h-4 w-px bg-white/20" aria-hidden />
-            <LanguageSwitcher variant="full" dark className="h-[26px] gap-1 px-2 text-[11.5px]" />
+            <LanguageSwitcher variant="full" dark className="h-[26px] gap-1 px-2 text-xs" />
           </span>
         </div>
       </div>

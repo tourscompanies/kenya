@@ -31,7 +31,7 @@ export function ErrorView({ error, reset }: { error: Error & { digest?: string }
         <button onClick={() => reset()} className="h-11 rounded-xl bg-[#0d9482] px-5 text-sm font-bold text-white hover:bg-[#0b7b6c]">Try again</button>
         <button onClick={() => window.location.reload()} className="h-11 rounded-xl border border-[#d9e0d6] bg-white px-5 text-sm font-bold text-[#14231a]">Reload page</button>
       </div>
-      {error.digest && <p className="mt-4 text-[11px] text-[#8a968d]">Reference: {error.digest}</p>}
+      {error.digest && <p className="mt-4 text-xs text-[#8a968d]">Reference: {error.digest}</p>}
     </div>
   );
 }

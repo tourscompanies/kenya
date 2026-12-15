@@ -3,7 +3,7 @@ import { ICON_SPRITE } from "./icon-sprite";
 import type MAP from "./icon-map.json";
 
 /*
- * Icons: Untitled UI (github.com/untitleduico/icons), drawn from one cached sprite file, /icons.svg.
+ * Icons: Untitled UI (github.com/untitleduico/icons) plus a few travel icons from Hugeicons, drawn from one cached sprite file, /icons.svg.
  * Each icon on a page is a tiny <use> reference instead of its full SVG markup, which keeps every page lighter.
  * To add an icon: add "Name": "UntitledName" to icon-map.json, export it below, then run `npm run icons`
  * (the build runs it too).
@@ -159,3 +159,17 @@ export const AlignCenter = sprite("AlignCenter");
 export const AlignRight = sprite("AlignRight");
 export const AlignJustify = sprite("AlignJustify");
 export const Eraser = sprite("Eraser");
+export const Route = sprite("Route");
+export const Luggage = sprite("Luggage");
+export const Binoculars = sprite("Binoculars");
+export const Hotel = sprite("Hotel");
+export const Hiking = sprite("Hiking");
+export const MoneyBag = sprite("MoneyBag");
+export const Briefcase = sprite("Briefcase");
+export const Presentation = sprite("Presentation");
+export const Flag = sprite("Flag");
+export const FileDown = sprite("FileDown");
+export const Ticket = sprite("Ticket");
+export const Camera = sprite("Camera");
+export const RepeatMoney = sprite("RepeatMoney");
+export const LineChartUp = sprite("LineChartUp");

@@ -85,7 +85,7 @@ export function BottomNav() {
           </form>
           <div className="mt-4 grid grid-cols-3 gap-2 pb-5">
             {QUICK.map((q) => (
-              <Link key={q.href} href={q.href} onClick={() => setSearch(false)} className="flex flex-col items-center gap-1.5 rounded-2xl bg-paper px-2 py-3 text-center text-[12px] font-semibold text-ink ring-1 ring-line active:scale-[0.97]">
+              <Link key={q.href} href={q.href} onClick={() => setSearch(false)} className="flex flex-col items-center gap-1.5 rounded-2xl bg-paper px-2 py-3 text-center text-[14px] font-semibold text-ink ring-1 ring-line active:scale-[0.97]">
                 <span className="grid size-10 place-items-center rounded-xl bg-brand-mint text-brand"><q.icon className="size-5" /></span>
                 {q.label}
               </Link>

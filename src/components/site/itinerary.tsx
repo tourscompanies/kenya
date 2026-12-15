@@ -10,7 +10,7 @@ export function Itinerary({ days }: { days: ItineraryDay[] }) {
   const last = days.length - 1;
   return (
     <div>
-      <div className="-mt-1 mb-2 flex justify-end gap-4 text-[13px] font-bold text-brand">
+      <div className="-mt-1 mb-2 flex justify-end gap-4 text-[14px] font-bold text-brand">
         <button type="button" onClick={() => toggleAll(true)} className="min-h-10 hover:underline">Expand all</button>
         <button type="button" onClick={() => toggleAll(false)} className="min-h-10 hover:underline">Collapse all</button>
       </div>
@@ -24,7 +24,7 @@ export function Itinerary({ days }: { days: ItineraryDay[] }) {
             <details open={i === 0} className={cn("group min-w-0 flex-1 pb-2", i < last && "border-b border-[#f0eee8]")}>
               <summary className="flex cursor-pointer list-none items-center gap-3 py-3">
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block text-[11px] font-bold uppercase tracking-[0.1em]", i === last && last > 0 ? "text-[#c23700]" : "text-brand-deep")}>Day {d.day}</span>
+                  <span className={cn("block text-xs font-bold uppercase tracking-[0.1em]", i === last && last > 0 ? "text-[#c23700]" : "text-brand-deep")}>Day {d.day}</span>
                   <span className="block font-extrabold leading-snug">{d.title}</span>
                 </span>
                 {d.text && <span className="text-xl font-light leading-none text-brand transition group-open:rotate-45">+</span>}

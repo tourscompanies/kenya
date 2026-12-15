@@ -19,10 +19,13 @@ import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { Departure, Extra, Faq, ItineraryDay, PackageResult, Suit } from "@/lib/types";
 import { cn, durationLabel, formatDate, formatKes, formatRange, siteUrl, whatsappFor, canonicalAlt, tripTitle } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
+import { dayTitle } from "@/lib/itinerary-pdf/day-title";
 import { RichText } from "@/components/editor/rich-text";
 import { linkedHtml, loadLinkTargets } from "@/lib/linking";
 import { schemaImage } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
+import { ItineraryDownload } from "@/components/site/itinerary-download";
+import { Suspense } from "react";
 
 export const revalidate = 120;
 
@@ -146,7 +149,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
                 {p.destination && <><MapPin className="size-4" /> {p.destination} <span className="mx-1 size-1 rounded-full bg-[#a8b6a8]" /></>}
                 By <Link href={`/companies/${p.company.slug}`} className="font-bold text-brand-deep underline-offset-4 hover:underline">{p.company.name}</Link>
               </p>
-              {p.summary && <p className="mt-3 max-w-[760px] text-[15px] leading-relaxed text-[#526458] md:text-base">{p.summary}</p>}
+              {p.summary && <p className="mt-3 max-w-[760px] text-[16px] leading-relaxed text-[#526458] md:text-base">{p.summary}</p>}
             </>
           }
           actions={<div className="flex flex-wrap items-center gap-3"><FavouriteButton kind="package" id={p.id} label className="h-10 rounded-full border border-line px-4 text-ink" /><ShareButtons url={url} title={p.title} /></div>}
@@ -195,7 +198,11 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
 
           {itinerary.length > 0 && (
             <Panel id="itinerary" num={num()} kicker="Day by day" title="Itinerary">
-              <Itinerary days={itinerary} />
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f7f6f2] p-3 sm:p-4">
+                <p className="text-sm text-muted"><strong className="block text-ink">Take this plan with you</strong>A designed PDF of every day, inclusions and the operator’s contacts. Free with a traveller account.</p>
+                <Suspense><ItineraryDownload slug={p.slug} /></Suspense>
+              </div>
+              <Itinerary days={itinerary.map((d) => ({ ...d, title: dayTitle(d.title, d.day) }))} />
             </Panel>
           )}
 
@@ -213,7 +220,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
               <div className="mt-4 rounded-[22px] bg-[#254b36] p-5 text-white sm:p-7">
                 <h3 className="mb-5 text-xl font-extrabold">Who this trip is perfect for</h3>
                 <div className="grid gap-5 sm:grid-cols-2">
-                  {suits.map((s, i) => <div key={i}><p className="flex items-start gap-2 text-sm font-bold"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#ffb18d]" />{s.title}</p>{s.text && <p className="ml-3.5 mt-1 text-[13px] leading-relaxed text-white/85">{s.text}</p>}</div>)}
+                  {suits.map((s, i) => <div key={i}><p className="flex items-start gap-2 text-sm font-bold"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#ffb18d]" />{s.title}</p>{s.text && <p className="ml-3.5 mt-1 text-[14px] leading-relaxed text-white/85">{s.text}</p>}</div>)}
                 </div>
               </div>
             )}
@@ -242,7 +249,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
                   </details>
                 ))}
               </div>
-              <p className="mt-5 flex items-start gap-2.5 text-[13px] text-muted"><ShieldCheck className="size-5 shrink-0 text-brand" /> <span>Check the company’s tourism licence with the <a className="font-bold text-brand underline" href="https://www.tra.go.ke/" target="_blank" rel="noopener">Tourism Regulatory Authority</a> before paying.</span></p>
+              <p className="mt-5 flex items-start gap-2.5 text-[14px] text-muted"><ShieldCheck className="size-5 shrink-0 text-brand" /> <span>Check the company’s tourism licence with the <a className="font-bold text-brand underline" href="https://www.tra.go.ke/" target="_blank" rel="noopener">Tourism Regulatory Authority</a> before paying.</span></p>
             </Panel>
           )}
 
@@ -280,7 +287,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
 
         <aside className="hidden min-w-0 self-start lg:sticky lg:top-[calc(var(--site-header-height)+68px)] lg:block">
           <div className="rounded-[24px] border border-[#dedfd5] bg-white p-6 shadow-[0_14px_36px_#075e5314]">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">{p.price_from != null ? "From" : "Price"}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted">{p.price_from != null ? "From" : "Price"}</p>
             <p className="mt-1 text-[36px] font-extrabold leading-tight tracking-tight text-[#213b2b]">{formatKes(p.price_from, p.currency)} {p.price_from != null && <span className="text-xs font-medium tracking-normal text-muted">per adult</span>}</p>
             <div className="mt-5 space-y-3 border-t border-line pt-5 text-sm font-medium">
               <p className="flex items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-mint text-brand"><Clock className="size-4" /></span>{durationLabel(p.duration_days, p.duration_nights)}</p>
@@ -289,6 +296,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
             </div>
             <a href="#dates" className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#315e43] px-4 text-sm font-bold text-white hover:bg-brand-deep">Choose dates <ArrowRight className="size-4" /></a>
             <Link href={`/companies/${p.company.slug}#enquire`} className="mt-2.5 flex min-h-11 items-center justify-center rounded-full border border-[#d9ddcf] px-4 text-sm font-semibold hover:border-brand">Enquire about this trip</Link>
+            {itinerary.length > 0 && <Suspense><ItineraryDownload slug={p.slug} variant="outline" className="mt-2.5 w-full rounded-full" label="Download PDF itinerary" /></Suspense>}
             <p className="mt-4 text-center text-xs text-muted">Operated by <Link href={`/companies/${p.company.slug}`} className="font-bold text-brand hover:underline">{p.company.name}</Link></p>
           </div>
         </aside>
@@ -315,7 +323,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
 
       <div data-bottom-cta className="pb-safe fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-white px-4 pt-3 shadow-[0_-8px_24px_-12px_#0003] lg:hidden">
         <div>
-          <p className="text-[11px] text-muted">{p.price_from != null ? "From, per adult" : "Price"}</p>
+          <p className="text-xs text-muted">{p.price_from != null ? "From, per adult" : "Price"}</p>
           <p className="text-xl font-extrabold leading-tight text-accent">{formatKes(p.price_from, p.currency)}</p>
         </div>
         <span className="flex items-center gap-2">
@@ -339,7 +347,7 @@ function Panel({ id, kicker, title, children }: { id: string; num: string; kicke
 function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
   return (
     <div className="mb-5">
-      <span className="flex items-center gap-2.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#3d5748] before:h-0.5 before:w-6 before:bg-accent before:content-['']">{kicker}</span>
+      <span className="flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#3d5748] before:h-0.5 before:w-6 before:bg-accent before:content-['']">{kicker}</span>
       <h2 className="mt-2 text-[clamp(26px,3vw,36px)] font-extrabold">{title}</h2>
     </div>
   );

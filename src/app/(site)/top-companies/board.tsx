@@ -149,7 +149,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
 
       <section className="section-space">
         <div className="wrap">
-          <h1 className="mb-4 text-center text-[13px] font-extrabold uppercase tracking-[0.14em] text-accent">{heading.title}</h1>
+          <h1 className="mb-4 text-center text-[14px] font-extrabold uppercase tracking-[0.14em] text-accent">{heading.title}</h1>
           <div className="mb-7 flex justify-center">
             <div className="inline-flex rounded-2xl border border-line bg-white p-1.5">
               <Link href={boardPath(boardParam)} className={cn("flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition", !today ? "bg-accent text-white" : "text-accent hover:bg-accent-soft")}><Trophy className="size-4" /> All-time</Link>
@@ -204,7 +204,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
                       <h3 className="mt-3 text-lg font-extrabold"><Link href={`/companies/${r.slug}`} className="hover:underline">{r.name}</Link>{badges.get(r.company_id)?.verified && <VerifiedTick size={18} className="ml-1 -mt-0.5" />}</h3>
                       <p className="line-clamp-2 text-sm text-muted">{r.tagline}</p>
                       <p className="mt-3 text-2xl font-extrabold text-brand">{formatKes(r.amount)}</p>
-                      {r.is_sample && <span className="mt-2 inline-block rounded bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-[#b83300]">Sample</span>}
+                      {r.is_sample && <span className="mt-2 inline-block rounded bg-accent-soft px-2 py-0.5 text-xs font-bold text-[#b83300]">Sample</span>}
                       <Link href={boardHref(boardParam, { claim: r.place, page: page > 1 ? page : undefined }, "claim")} className="mt-4 flex min-h-10 items-center justify-center rounded-[9px] border border-brand px-2 text-center text-xs font-bold text-brand hover:bg-brand-mint">
                         Claim #{r.place} for {formatKes(nextRankClaim(r.amount, myTotal))}
                       </Link>
@@ -220,7 +220,7 @@ export async function Board({ sp, publicOnly = false }: { sp: Awaited<SP>; publi
                     <div className="min-w-0 flex-1">
                       <Link href={`/companies/${r.slug}`} className="font-extrabold hover:underline">{r.name}</Link>
                       {badges.get(r.company_id)?.verified && <VerifiedTick size={16} className="ml-1 -mt-0.5" />}
-                      {r.is_sample && <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold text-[#b83300]">Sample</span>}
+                      {r.is_sample && <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-xs font-bold text-[#b83300]">Sample</span>}
                       <p className="truncate text-xs text-muted">{r.tagline}</p>
                     </div>
                     <strong className="text-lg text-brand">{formatKes(r.amount)}</strong>

@@ -35,7 +35,7 @@ export default function Pricing() {
         <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-36 -z-10 size-[420px] rounded-full border border-white/10 sm:size-[600px]" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 -z-10 size-[340px] rounded-full border border-white/10 sm:size-[440px]" />
         <div className="wrap py-14 text-center sm:py-20">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.17em] text-white"><Sparkles className="size-4" /> Tourism business memberships</span>
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-[0.17em] text-white"><Sparkles className="size-4" /> Tourism business memberships</span>
           <h1 className="mx-auto mt-6 max-w-[830px] text-[clamp(34px,5.1vw,62px)] font-extrabold leading-[1.12] tracking-[-0.045em]">Reach more travellers.<br /><span className="text-[#ffc8b2]">Grow your tourism business.</span></h1>
           <p className="mx-auto mt-5 max-w-[640px] text-sm leading-relaxed text-brand-mint sm:text-base">Premium visibility for Kenyan tour operators, travel agencies, hotels, lodges, guides and car hire businesses. Connect with travellers directly, without booking commission.</p>
           <div className="mx-auto mt-9 flex max-w-[760px] flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs font-semibold text-brand-mint sm:text-sm">
@@ -44,7 +44,7 @@ export default function Pricing() {
         </div>
       </section>
       <div className="wrap pb-8 pt-12 text-center">
-        <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-accent-dark">Choose your level</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-accent-dark">Choose your level</p>
         <h2 className="mt-2 text-[clamp(27px,3.5vw,40px)] font-extrabold text-brand-deep">A plan for every ambition</h2>
         <p className="mx-auto mt-3 max-w-2xl text-sm text-muted">Start with a free business listing, or invest in wider visibility and dedicated marketing support.</p>
       </div>
@@ -53,7 +53,7 @@ export default function Pricing() {
       </Suspense>
       <section className="border-y border-line bg-white section-space">
         <div className="wrap">
-          <p className="text-center text-[11px] font-extrabold uppercase tracking-[0.18em] text-accent-dark">Build confidence & visibility</p>
+          <p className="text-center text-xs font-extrabold uppercase tracking-[0.18em] text-accent-dark">Build confidence & visibility</p>
           <h2 className="mt-2 text-center text-[clamp(25px,3.2vw,38px)] font-extrabold text-brand-deep">Make your business stand out</h2>
           <div className="mx-auto mt-8 grid max-w-[1080px] gap-5 md:grid-cols-3">
             <article className="flex flex-col rounded-[24px] border border-line bg-paper p-6">
@@ -84,7 +84,7 @@ export default function Pricing() {
         <div className="mx-auto max-w-[1080px] overflow-hidden rounded-[28px] border border-line bg-white shadow-soft">
           <div className="flex flex-wrap items-center justify-between gap-6 bg-brand-deep p-6 text-white sm:p-9">
             <div className="max-w-[650px]">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#ffc8b2]">Beyond membership</p>
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#ffc8b2]">Beyond membership</p>
               <h2 className="mt-2 text-[clamp(25px,3vw,36px)] font-extrabold">Premium advertising</h2>
               <p className="mt-3 text-sm leading-relaxed text-brand-mint">Request a targeted campaign with sponsored placements, content or dedicated advertising inventory. Rates are subject to availability.</p>
             </div>

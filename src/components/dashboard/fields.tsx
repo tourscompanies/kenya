@@ -124,7 +124,7 @@ export function MultiImageUpload({ name, label, defaultValue = [], max = 12 }: {
           </div>
         ))}
         {urls.length < max && (
-          <label className="grid aspect-square cursor-pointer place-items-center rounded-lg border border-dashed border-input bg-[#f7f8f5] text-center text-[11px] text-muted">
+          <label className="grid aspect-square cursor-pointer place-items-center rounded-lg border border-dashed border-input bg-[#f7f8f5] text-center text-xs text-muted">
             <span>{busy ? <Loader2 className="mx-auto size-5 animate-spin" /> : <ImageUp className="mx-auto size-5" />}{busy ? "Uploading" : "Add photos"}</span>
             <input
               type="file"

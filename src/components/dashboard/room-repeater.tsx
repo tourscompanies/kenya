@@ -12,8 +12,8 @@ const blank = (key: string): Row => ({ key, open: false, name: "", price: null, 
 const fmt = (n: number | null) => (n == null ? "" : n.toLocaleString("en-KE"));
 const MAX_ROOMS = 30;
 
-const inputCls = "h-12 w-full rounded-xl border border-[#e2e8f0] bg-white px-3.5 text-[15px] text-[#101828] outline-none transition placeholder:text-[#98a2b3] focus:border-brand focus:shadow-[0_0_0_4px_#0d948222]";
-const labelCls = "mb-1.5 block text-[13px] font-semibold text-[#344054]";
+const inputCls = "h-12 w-full rounded-xl border border-[#e2e8f0] bg-white px-3.5 text-[16px] text-[#101828] outline-none transition placeholder:text-[#98a2b3] focus:border-brand focus:shadow-[0_0_0_4px_#0d948222]";
+const labelCls = "mb-1.5 block text-[14px] font-semibold text-[#344054]";
 
 function problems(r: Row, all: Row[]) {
   const e: { name?: string; price?: string } = {};
@@ -60,8 +60,8 @@ export function RoomRepeater({ defaultValue = [], error }: { defaultValue?: Room
         <div className="flex items-start gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-mint text-brand"><BedDouble className="size-5" /></span>
           <div>
-            <h3 className="text-[15px] font-bold text-[#101828]">Rooms & pricing</h3>
-            <p className="mt-0.5 text-[13px] text-[#667085]">Add each room type with its nightly rate. Drag to change the order guests see.</p>
+            <h3 className="text-[16px] font-bold text-[#101828]">Rooms & pricing</h3>
+            <p className="mt-0.5 text-[14px] text-[#667085]">Add each room type with its nightly rate. Drag to change the order guests see.</p>
           </div>
         </div>
         <span className="rounded-full bg-brand-mint px-3 py-1 text-xs font-bold text-brand">
@@ -69,7 +69,7 @@ export function RoomRepeater({ defaultValue = [], error }: { defaultValue?: Room
         </span>
       </header>
 
-      <div className="mt-5 hidden grid-cols-[28px_minmax(0,1fr)_200px_150px_92px] gap-3 px-1 text-[12px] font-semibold text-[#667085] md:grid">
+      <div className="mt-5 hidden grid-cols-[28px_minmax(0,1fr)_200px_150px_92px] gap-3 px-1 text-[14px] font-semibold text-[#667085] md:grid">
         <span /><span>Room type</span><span>Price per night (KSh)</span><span>Sleeps</span><span className="text-right">Actions</span>
       </div>
 
@@ -95,7 +95,7 @@ export function RoomRepeater({ defaultValue = [], error }: { defaultValue?: Room
                   >
                     <GripVertical className="size-5" />
                   </span>
-                  <span className="text-[13px] font-bold text-[#344054] md:hidden">Room {i + 1}</span>
+                  <span className="text-[14px] font-bold text-[#344054] md:hidden">Room {i + 1}</span>
                   <span className="flex gap-1 md:hidden">
                     <IconBtn label="Move up" onClick={() => move(i, i - 1)} disabled={i === 0}><ChevronUp /></IconBtn>
                     <IconBtn label="Move down" onClick={() => move(i, i + 1)} disabled={i === rows.length - 1}><ChevronDown /></IconBtn>
@@ -121,7 +121,7 @@ export function RoomRepeater({ defaultValue = [], error }: { defaultValue?: Room
                 <div>
                   <label className={cn(labelCls, "md:sr-only")} htmlFor={`${r.key}-price`}>Price per night (KSh)</label>
                   <div className={cn("flex h-12 items-center rounded-xl border border-[#e2e8f0] bg-white transition focus-within:border-brand focus-within:shadow-[0_0_0_4px_#0d948222]", err.price && "border-[#d02228]")}>
-                    <span className="flex h-full items-center gap-1 border-r border-[#e2e8f0] px-3 text-[13px] font-semibold text-[#667085]"><Wallet className="size-4" /> KSh</span>
+                    <span className="flex h-full items-center gap-1 border-r border-[#e2e8f0] px-3 text-[14px] font-semibold text-[#667085]"><Wallet className="size-4" /> KSh</span>
                     <input
                       id={`${r.key}-price`}
                       inputMode="numeric"
@@ -129,7 +129,7 @@ export function RoomRepeater({ defaultValue = [], error }: { defaultValue?: Room
                       onChange={(e) => { const d = e.target.value.replace(/\D/g, "").slice(0, 8); update(i, { price: d ? Number(d) : null }); }}
                       placeholder="12,000"
                       aria-invalid={!!err.price}
-                      className="h-full w-full min-w-0 bg-transparent px-3 text-[15px] font-semibold text-[#101828] outline-none placeholder:font-normal placeholder:text-[#98a2b3]"
+                      className="h-full w-full min-w-0 bg-transparent px-3 text-[16px] font-semibold text-[#101828] outline-none placeholder:font-normal placeholder:text-[#98a2b3]"
                     />
                   </div>
                   {err.price && <p className="mt-1 text-xs font-medium text-[#d02228]">{err.price}</p>}
@@ -139,7 +139,7 @@ export function RoomRepeater({ defaultValue = [], error }: { defaultValue?: Room
                   <span className={cn(labelCls, "md:sr-only")}>Sleeps</span>
                   <div className="flex h-12 items-center justify-between rounded-xl border border-[#e2e8f0] bg-white px-1.5">
                     <IconBtn label="Fewer guests" onClick={() => update(i, { sleeps: Math.max(1, (r.sleeps ?? 1) - 1) })} disabled={(r.sleeps ?? 1) <= 1}><Minus /></IconBtn>
-                    <span className="flex items-center gap-1 text-[15px] font-bold text-[#101828]" aria-live="polite"><Users className="size-4 text-[#667085]" /> {r.sleeps ?? 1}</span>
+                    <span className="flex items-center gap-1 text-[16px] font-bold text-[#101828]" aria-live="polite"><Users className="size-4 text-[#667085]" /> {r.sleeps ?? 1}</span>
                     <IconBtn label="More guests" onClick={() => update(i, { sleeps: Math.min(50, (r.sleeps ?? 1) + 1) })} disabled={(r.sleeps ?? 1) >= 50}><Plus /></IconBtn>
                   </div>
                 </div>
@@ -149,7 +149,7 @@ export function RoomRepeater({ defaultValue = [], error }: { defaultValue?: Room
                     type="button"
                     onClick={() => update(i, { open: !r.open })}
                     aria-expanded={r.open}
-                    className={cn("inline-flex h-10 items-center gap-1 rounded-xl px-3 text-[13px] font-semibold transition md:px-2.5", r.open ? "bg-brand-mint text-brand" : "text-[#344054] hover:bg-white")}
+                    className={cn("inline-flex h-10 items-center gap-1 rounded-xl px-3 text-[14px] font-semibold transition md:px-2.5", r.open ? "bg-brand-mint text-brand" : "text-[#344054] hover:bg-white")}
                   >
                     <span className="md:sr-only">Details</span> {r.open ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
                   </button>
@@ -175,7 +175,7 @@ export function RoomRepeater({ defaultValue = [], error }: { defaultValue?: Room
         type="button"
         onClick={() => setRows((x) => [...x, blank(next())])}
         disabled={rows.length >= MAX_ROOMS}
-        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#b9dcd5] text-[15px] font-bold text-brand transition hover:border-brand hover:bg-brand-mint/50 disabled:opacity-50"
+        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#b9dcd5] text-[16px] font-bold text-brand transition hover:border-brand hover:bg-brand-mint/50 disabled:opacity-50"
       >
         <Plus className="size-5" /> Add another room
       </button>
@@ -209,14 +209,14 @@ function RoomDetails({ r, bedsList, onChange }: { r: Row; bedsList: string; onCh
       <div className="md:col-span-3">
         <label className={labelCls} htmlFor={`${r.key}-desc`}>Room description</label>
         <textarea id={`${r.key}-desc`} rows={3} maxLength={600} value={r.description ?? ""} onChange={(e) => onChange({ description: e.target.value })} placeholder="Size, view, what makes this room special…" className={cn(inputCls, "h-auto py-3")} />
-        <p className="mt-1 text-right text-[11px] text-[#667085]">{(r.description ?? "").length}/600</p>
+        <p className="mt-1 text-right text-xs text-[#667085]">{(r.description ?? "").length}/600</p>
       </div>
       <div className="md:col-span-3">
         <span className={labelCls}>Room amenities <span className="font-normal text-[#667085]">({amen.length} selected)</span></span>
         <div className="flex flex-wrap gap-2">
           {ROOM_AMENITY_GROUPS[0].items.map((a) => (
             <button key={a} type="button" role="checkbox" aria-checked={amen.includes(a)} onClick={() => toggle(a)}
-              className={cn("rounded-full border px-3 py-1.5 text-[13px] transition", amen.includes(a) ? "border-brand bg-[#ecfdf3] font-semibold text-brand" : "border-[#e2e8f0] text-[#344054] hover:border-[#b9dcd5]")}>
+              className={cn("rounded-full border px-3 py-1.5 text-[14px] transition", amen.includes(a) ? "border-brand bg-[#ecfdf3] font-semibold text-brand" : "border-[#e2e8f0] text-[#344054] hover:border-[#b9dcd5]")}>
               {a}
             </button>
           ))}
@@ -232,7 +232,7 @@ function RoomDetails({ r, bedsList, onChange }: { r: Row; bedsList: string; onCh
             </div>
           ))}
           {photos.length < 6 && (
-            <label className="grid size-20 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-[#d0d5dd] text-center text-[11px] font-semibold text-[#667085] hover:border-brand hover:text-brand">
+            <label className="grid size-20 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-[#d0d5dd] text-center text-xs font-semibold text-[#667085] hover:border-brand hover:text-brand">
               <span>{busy ? <Loader2 className="mx-auto size-5 animate-spin" /> : <ImageUp className="mx-auto size-5" />}{busy ? "Uploading" : "Add"}</span>
               <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={busy}
                 onChange={async (e) => {

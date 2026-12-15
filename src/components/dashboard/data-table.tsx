@@ -17,10 +17,10 @@ function BulkBar({ count, bulk, pending, onClear, onRun }: { count: number; bulk
   const quick = bulk.filter((b) => !b.group && b.tone !== "danger");
   const danger = bulk.filter((b) => b.tone === "danger");
   const groups = [...new Set(bulk.filter((b) => b.group).map((b) => b.group!))];
-  const btn = "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-bold transition disabled:opacity-50";
+  const btn = "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[14px] font-bold transition disabled:opacity-50";
   return (
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 rounded-xl bg-brand-deep px-2.5 py-2 text-white shadow-[0_10px_30px_-14px_#075e53]">
-      <span className="inline-flex h-9 items-center gap-2 rounded-lg bg-white/10 pl-3 pr-1 text-[13px] font-bold">
+      <span className="inline-flex h-9 items-center gap-2 rounded-lg bg-white/10 pl-3 pr-1 text-[14px] font-bold">
         {count} selected
         <button type="button" onClick={onClear} className="grid size-7 place-items-center rounded-md hover:bg-white/15" aria-label="Clear selection"><X className="size-4" /></button>
       </span>
@@ -143,7 +143,7 @@ export function DataTable<T extends { id: string }>({
           <thead className="border-b border-[#eceef1] bg-[#fafbfc]">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
-                {hg.headers.map((h) => <th key={h.id} className={cn("px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-[#8592a3]", h.id === "actions" && "sticky right-0 z-20 bg-[#fafbfc]")}><span className={h.id === "actions" ? "sr-only" : undefined}>{flexRender(h.column.columnDef.header, h.getContext())}</span></th>)}
+                {hg.headers.map((h) => <th key={h.id} className={cn("px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-[#8592a3]", h.id === "actions" && "sticky right-0 z-20 bg-[#fafbfc]")}><span className={h.id === "actions" ? "sr-only" : undefined}>{flexRender(h.column.columnDef.header, h.getContext())}</span></th>)}
               </tr>
             ))}
           </thead>

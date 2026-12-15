@@ -154,7 +154,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
             </div>
           )}
           <PageLinks page={page} pages={pages} href={href} />
-          {packages.some((p) => p.is_sample) && <p className="mt-4 text-[11px] text-[#6d796e]">Packages marked “Sample offer” show illustrative prices, not live offers.</p>}
+          {packages.some((p) => p.is_sample) && <p className="mt-4 text-xs text-[#6d796e]">Packages marked “Sample offer” show illustrative prices, not live offers.</p>}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-4"><div className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-mint text-brand"><Compass className="size-5" /></span><div><p className="font-bold">Run a travel business?</p><p className="text-sm text-muted">Publish your own tours and reach travellers directly.</p></div></div><Link href="/dashboard/company/packages/new" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-brand px-4 text-sm font-bold text-brand hover:bg-brand-mint"><Plus className="size-4" /> List a package</Link></div>
         </div>
       </div>

@@ -22,7 +22,7 @@ export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: bool
       <div className="mx-auto mb-9 flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-2xl border border-line bg-white p-1.5 shadow-soft">
         {PERIODS.map((p) => (
           <button key={p.id} type="button" aria-pressed={period === p.id} onClick={() => setPeriod(p.id)} className={cn("flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold transition sm:px-5 sm:text-sm", period === p.id ? "bg-brand-deep text-white" : "text-muted hover:bg-brand-mint")}>
-            {p.label}{p.discount > 0 && <span className={cn("rounded-full px-1.5 py-0.5 text-[10px] font-extrabold", period === p.id ? "bg-accent-soft text-accent-dark" : "bg-accent-soft text-accent-dark")}>−{Math.round(p.discount * 100)}%</span>}
+            {p.label}{p.discount > 0 && <span className={cn("rounded-full px-1.5 py-0.5 text-xs font-extrabold", period === p.id ? "bg-accent-soft text-accent-dark" : "bg-accent-soft text-accent-dark")}>−{Math.round(p.discount * 100)}%</span>}
           </button>
         ))}
       </div>
@@ -38,22 +38,22 @@ export function PricingPlans({ signedIn, hasCompany, current }: { signedIn: bool
           return (
             <article key={p.id} className={cn("relative flex min-w-0 flex-col rounded-[24px] border px-5 pb-6 pt-7 transition duration-200 hover:-translate-y-1", dark ? "border-brand-deep bg-gradient-to-br from-brand-dark to-brand-deep text-white shadow-soft" : gold ? "border-accent bg-gradient-to-br from-accent-soft to-white shadow-soft" : "border-line bg-white shadow-soft")}>
               <span aria-hidden className={cn("absolute inset-x-6 top-0 h-1 rounded-b-full", theme.line)} />
-              {gold && <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent-dark px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-sm">Most popular</span>}
+              {gold && <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent-dark px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm">Most popular</span>}
               <span className={cn("mb-4 grid size-11 place-items-center rounded-[14px]", theme.tile)}>{gold || dark ? <Crown className="size-5" /> : <Sparkles className="size-5" />}</span>
-              <p className={cn("text-[10px] font-bold uppercase tracking-[0.12em]", dark ? "text-brand-mint" : "text-muted")}>{theme.note}</p>
+              <p className={cn("text-xs font-bold uppercase tracking-[0.12em]", dark ? "text-brand-mint" : "text-muted")}>{theme.note}</p>
               <h2 className="mt-1 text-2xl font-extrabold">{p.name}</h2>
               <p className={cn("mt-2 min-h-[60px] text-xs leading-relaxed", dark ? "text-brand-mint" : "text-muted")}>{p.tagline}</p>
               <div className="mt-4">
-                <div className="flex flex-wrap items-baseline gap-x-1"><span className={cn("text-[11px] font-bold", dark ? "text-brand-mint" : "text-muted")}>KES</span><span className="text-[clamp(27px,2.3vw,36px)] font-extrabold leading-none tracking-[-0.055em] tabular-nums">{monthly.toLocaleString("en-KE")}</span></div>
-                <p className={cn("mt-2 min-h-[42px] text-[11px] leading-relaxed", dark ? "text-brand-mint" : "text-muted")}>{p.id === "free" ? "Free forever" : period === "monthly" ? "per month · billed monthly" : `per month · KES ${total.toLocaleString("en-KE")} billed every ${per.months} months`}</p>
-                {p.id !== "free" && per.discount > 0 && <p className={cn("text-[11px] font-bold", dark ? "text-[#ffc8b2]" : "text-brand-deep")}>Save KES {((p.monthly ?? 0) * per.months - total).toLocaleString("en-KE")}</p>}
+                <div className="flex flex-wrap items-baseline gap-x-1"><span className={cn("text-xs font-bold", dark ? "text-brand-mint" : "text-muted")}>KES</span><span className="text-[clamp(27px,2.3vw,36px)] font-extrabold leading-none tracking-[-0.055em] tabular-nums">{monthly.toLocaleString("en-KE")}</span></div>
+                <p className={cn("mt-2 min-h-[42px] text-xs leading-relaxed", dark ? "text-brand-mint" : "text-muted")}>{p.id === "free" ? "Free forever" : period === "monthly" ? "per month · billed monthly" : `per month · KES ${total.toLocaleString("en-KE")} billed every ${per.months} months`}</p>
+                {p.id !== "free" && per.discount > 0 && <p className={cn("text-xs font-bold", dark ? "text-[#ffc8b2]" : "text-brand-deep")}>Save KES {((p.monthly ?? 0) * per.months - total).toLocaleString("en-KE")}</p>}
               </div>
               <div className="mt-4">
                 {p.id === "free" ? <Link href={hasCompany ? "/dashboard/company" : "/get-listed"} className={cta}>{isCurrent ? "Current plan" : hasCompany ? "Your dashboard" : "Get listed free"}</Link>
                 : <Link href={signedIn ? `/pricing/checkout?plan=${p.id}&period=${period}` : `/login?next=${encodeURIComponent(`/pricing/checkout?plan=${p.id}&period=${period}`)}`} className={cta}>{isCurrent ? `Renew ${p.name}` : `Choose ${p.name}`}</Link>}
               </div>
               <div className={cn("my-5 border-t", dark ? "border-white/15" : "border-line")} />
-              <p className={cn("mb-3 text-[11px] font-extrabold uppercase tracking-wider", dark ? "text-[#ffc8b2]" : "text-brand-deep")}>What’s included</p>
+              <p className={cn("mb-3 text-xs font-extrabold uppercase tracking-wider", dark ? "text-[#ffc8b2]" : "text-brand-deep")}>What’s included</p>
               <ul className="space-y-3 text-xs leading-relaxed">
                 {p.features.map((f) => <li key={f} className="flex items-start gap-2"><span className={cn("grid size-4 shrink-0 place-items-center rounded-full", dark ? "bg-white/10 text-[#ffc8b2]" : gold ? "bg-accent-soft text-accent-dark" : "bg-brand-mint text-brand-deep")}><Check className="size-3" /></span>{f}</li>)}
                 {p.missing?.map((f) => <li key={f} className="flex gap-2 text-muted"><X className="mt-0.5 size-4 shrink-0 text-muted" />{f}</li>)}

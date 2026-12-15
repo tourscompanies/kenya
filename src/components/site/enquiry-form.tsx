@@ -54,8 +54,8 @@ const inputStyle = "box-border w-full max-w-full min-w-0 min-h-[52px] rounded-xl
 function Field({ id, label, icon: Icon, optional, error, children }: { id: string; label: string; icon: LucideIcon; optional?: boolean; error?: string; children: ReactNode }) {
   return (
     <div className="w-full max-w-full min-w-0">
-      <Label htmlFor={id} className="mb-2 flex flex-wrap items-baseline gap-x-1.5 text-[13px] font-semibold text-ink">
-        {label}{optional ? <span className="text-[11px] font-normal text-muted">(optional)</span> : <span className="text-accent" aria-hidden="true">*</span>}
+      <Label htmlFor={id} className="mb-2 flex flex-wrap items-baseline gap-x-1.5 text-[14px] font-semibold text-ink">
+        {label}{optional ? <span className="text-xs font-normal text-muted">(optional)</span> : <span className="text-accent" aria-hidden="true">*</span>}
       </Label>
       <div className="relative w-full max-w-full min-w-0">
         <Icon className="pointer-events-none absolute left-3.5 top-[17px] size-[18px] text-brand/75" aria-hidden="true" />
@@ -238,7 +238,7 @@ export function EnquiryForm({ companyId, companyName, hotelId, vehicleId, dateLa
           {pending ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5 transition group-hover:-rotate-12 group-hover:translate-x-0.5" />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-extrabold leading-tight">{pending ? "Sending your enquiry…" : "Send enquiry"}</span>
+          <span className="block text-[16px] font-extrabold leading-tight">{pending ? "Sending your enquiry…" : "Send enquiry"}</span>
           <span className="block break-words text-xs font-medium text-white/80">to {companyName}</span>
         </span>
         <ArrowRight className="size-5 shrink-0 opacity-70 transition group-hover:translate-x-1 group-hover:opacity-100" />

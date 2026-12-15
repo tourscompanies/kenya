@@ -48,7 +48,7 @@ export default async function ContactPage({ searchParams }: ContactProps) {
         <div className="space-y-4">
           {p && (
             <div className="rounded-[24px] bg-white p-6 ring-1 ring-[#e6ebe3] md:p-8">
-              <RichText html={p.content} className="text-[15px]" />
+              <RichText html={p.content} className="text-[16px]" />
             </div>
           )}
           <div className="grid gap-3 sm:grid-cols-2">

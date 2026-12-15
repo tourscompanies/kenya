@@ -1,4 +1,4 @@
-import { BedDouble, Building2, Car, Compass, Mountain, Plane, Sun, Users, type LucideIcon } from "@/lib/icons";
+import { BedDouble, Binoculars, Briefcase, Building2, Car, Compass, Flag, Hiking, Luggage, Mountain, Palmtree, Plane, Presentation, Sun, Users, type LucideIcon } from "@/lib/icons";
 
 export const categoryIcons: Record<string, LucideIcon> = {
   compass: Compass,
@@ -9,6 +9,13 @@ export const categoryIcons: Record<string, LucideIcon> = {
   building: Building2,
   bed: BedDouble,
   users: Users,
+  binoculars: Binoculars,
+  luggage: Luggage,
+  beach: Palmtree,
+  hiking: Hiking,
+  briefcase: Briefcase,
+  flag: Flag,
+  presentation: Presentation,
 };
 
 export function CategoryIcon({ name, className }: { name: string; className?: string }) {

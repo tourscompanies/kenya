@@ -33,14 +33,14 @@ export default async function Staff() {
             <table className="w-full min-w-[1100px] text-xs">
               <thead>
                 <tr>
-                  <th className="sticky left-0 bg-white pb-3 text-left text-[11px] uppercase tracking-wider text-[#8592a3]">Permission</th>
+                  <th className="sticky left-0 bg-white pb-3 text-left text-xs uppercase tracking-wider text-[#8592a3]">Permission</th>
                   {roles.data?.map((r) => <th key={r.slug} className="px-1 pb-3 text-center font-bold" title={r.description ?? ""}>{r.name.replace(" administrator", "").replace(" manager", " mgr")}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {groups.map((grp) => (
                   <Fragment key={grp}>
-                    <tr><td colSpan={(roles.data?.length ?? 0) + 1} className="bg-[#fafbfc] px-2 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8592a3]">{grp}</td></tr>
+                    <tr><td colSpan={(roles.data?.length ?? 0) + 1} className="bg-[#fafbfc] px-2 py-1.5 text-xs font-bold uppercase tracking-wider text-[#8592a3]">{grp}</td></tr>
                     {perms.data?.filter((p) => p.grp === grp).map((p) => (
                       <tr key={p.slug} className="border-t border-[#eceef1]">
                         <td className="sticky left-0 bg-white py-1.5 pr-3">{p.name}</td>

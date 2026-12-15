@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, BedDouble, BookOpen, Building2, CarFront, ChevronRight, Compass, MapPin, Menu, Search, Trophy, UserRound, Users, X } from "@/lib/icons";
+import { ArrowRight, BedDouble, BookOpen, Building2, CarFront, ChevronRight, Compass, MapPin, Menu, Search, Trophy, UserRound, Users, X, Route } from "@/lib/icons";
 import { useSignedIn } from "./header-account";
 import { Logo } from "./logo";
 import { categoryHref, cn } from "@/lib/utils";
@@ -17,6 +17,7 @@ type Props = {
 const MAIN = [
   { href: "/companies", label: "Tour companies", icon: Building2 },
   { href: "/packages", label: "Packages & tours", icon: Compass },
+  { href: "/itineraries", label: "Itineraries (PDF)", icon: Route },
   { href: "/hotels", label: "Hotels & lodges", icon: BedDouble },
   { href: "/car-hire", label: "Car hire", icon: CarFront },
   { href: "/counties", label: "Destinations", icon: MapPin },
@@ -43,7 +44,7 @@ export function MobileNav({ categories = [], counties = [] }: Props) {
 
   return (
     <>
-      <button type="button" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 text-[11px] font-bold text-brand transition hover:bg-brand-mint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-1.5 sm:px-3 sm:text-sm xl:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
+      <button type="button" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-bold text-brand transition hover:bg-brand-mint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-1.5 sm:px-3 sm:text-sm xl:hidden" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
         <Menu className="size-5 shrink-0 sm:size-6" aria-hidden="true" />
         <span>Menu</span>
       </button>
@@ -100,10 +101,10 @@ export function MobileNav({ categories = [], counties = [] }: Props) {
 
             {categories.length > 0 && (
               <>
-                <p className="mb-2 mt-5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">Browse by category</p>
+                <p className="mb-2 mt-5 text-xs font-extrabold uppercase tracking-[0.14em] text-muted">Browse by category</p>
                 <div className="flex flex-wrap gap-2">
                   {categories.map((c) => (
-                    <Link key={c.slug} href={categoryHref(c.slug)} className="rounded-full border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-ink hover:border-brand hover:text-brand">{c.name}</Link>
+                    <Link key={c.slug} href={categoryHref(c.slug)} className="rounded-full border border-line bg-white px-3.5 py-2 text-[14px] font-semibold text-ink hover:border-brand hover:text-brand">{c.name}</Link>
                   ))}
                 </div>
               </>
@@ -111,10 +112,10 @@ export function MobileNav({ categories = [], counties = [] }: Props) {
 
             {counties.length > 0 && (
               <>
-                <p className="mb-2 mt-5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">Popular counties</p>
+                <p className="mb-2 mt-5 text-xs font-extrabold uppercase tracking-[0.14em] text-muted">Popular counties</p>
                 <div className="flex flex-wrap gap-2">
                   {counties.slice(0, 8).map((c) => (
-                    <Link key={c.slug} href={`/counties/${c.slug}`} className="inline-flex items-center gap-1 rounded-full bg-paper px-3.5 py-2 text-[13px] font-semibold text-ink ring-1 ring-line hover:text-brand">
+                    <Link key={c.slug} href={`/counties/${c.slug}`} className="inline-flex items-center gap-1 rounded-full bg-paper px-3.5 py-2 text-[14px] font-semibold text-ink ring-1 ring-line hover:text-brand">
                       <MapPin className="size-3.5 text-accent" /> {c.name}
                     </Link>
                   ))}

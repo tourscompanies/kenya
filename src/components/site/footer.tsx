@@ -26,6 +26,7 @@ const COLUMNS: { title: string; links: L[] }[] = [
   { title: "Explore", links: [
     ["/companies", "All tour companies"],
     ["/packages", "Travel packages"],
+    ["/itineraries", "Itineraries"],
     ["/hotels", "Hotels & lodges"],
     ["/car-hire", "Car hire"],
     ["/counties", "Counties"],
@@ -67,7 +68,7 @@ const TRUST: [LucideIcon, string, ReactNode][] = [
   [ShieldCheck, "Check the licence first", <>A listing is not proof of licensing. Confirm with the <a href="https://www.tra.go.ke/" target="_blank" rel="noopener" className="font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-current hover:text-accent focus-visible:text-accent">Tourism Regulatory Authority</a> before booking.</>],
 ];
 
-const linkCls = "group flex items-start gap-2 py-1.5 text-[13px] leading-relaxed text-[#cfe2dd] transition hover:text-accent focus-visible:text-accent";
+const linkCls = "group flex items-start gap-2 py-1.5 text-[14px] leading-relaxed text-[#cfe2dd] transition hover:text-accent focus-visible:text-accent";
 const dashCls = "mt-[0.62em] h-px w-3 shrink-0 bg-[#6fd0bf] transition-colors group-hover:bg-accent group-focus-visible:bg-accent";
 
 function FooterLink({ href, label, external }: { href: string; label: string; external?: boolean }) {
@@ -85,7 +86,7 @@ function FooterLink({ href, label, external }: { href: string; label: string; ex
 
 function ColTitle({ children }: { children: ReactNode }) {
   return (
-    <h3 className="mb-3 flex items-center gap-2 whitespace-nowrap text-[15px] font-extrabold text-white">
+    <h3 className="mb-3 flex items-center gap-2 whitespace-nowrap text-[16px] font-extrabold text-white">
       <span className="h-[3px] w-5 rounded-full bg-accent" aria-hidden />
       {children}
     </h3>
@@ -110,7 +111,7 @@ export async function Footer() {
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-brand shadow-[0_6px_16px_-8px_#00000080]"><Icon className="size-5" aria-hidden /></span>
               <span className="min-w-0">
                 <span className="block text-sm font-bold text-white">{title}</span>
-                <span className="mt-0.5 block text-[12.5px] leading-snug text-[#b9d0ca]">{text}</span>
+                <span className="mt-0.5 block text-[14px] leading-snug text-[#b9d0ca]">{text}</span>
               </span>
             </div>
           ))}
@@ -121,11 +122,11 @@ export async function Footer() {
         <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 xl:grid-cols-[1.4fr_1.15fr_1fr_1.05fr_1.1fr_1fr] xl:gap-6">
           <div className="col-span-2 md:col-span-3 xl:col-span-1">
             <Logo size="lg" className="w-fit max-w-full [&_img]:max-w-full [&_img]:object-contain [&_img]:brightness-0 [&_img]:invert" />
-            <p className="mt-4 max-w-[300px] text-[13px] leading-relaxed text-[#b9d0ca]">
+            <p className="mt-4 max-w-[300px] text-[14px] leading-relaxed text-[#b9d0ca]">
               An independent directory connecting travellers with tour companies, safari operators and travel agencies across Kenya.
             </p>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="mt-3 flex min-w-0 items-start gap-2 text-[13px] font-medium text-[#cfe2dd] hover:text-white"><Mail className="mt-0.5 size-4 shrink-0 text-[#6fd0bf]" aria-hidden /><span className="min-w-0 [overflow-wrap:anywhere]">{CONTACT_EMAIL}</span></a>
-            <a href={`tel:${CONTACT_PHONE}`} className="mt-2 block text-[13px] font-medium text-[#cfe2dd] hover:text-accent">{CONTACT_PHONE}</a>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="mt-3 flex min-w-0 items-start gap-2 text-[14px] font-medium text-[#cfe2dd] hover:text-white"><Mail className="mt-0.5 size-4 shrink-0 text-[#6fd0bf]" aria-hidden /><span className="min-w-0 [overflow-wrap:anywhere]">{CONTACT_EMAIL}</span></a>
+            <a href={`tel:${CONTACT_PHONE}`} className="mt-2 block text-[14px] font-medium text-[#cfe2dd] hover:text-accent">{CONTACT_PHONE}</a>
             <div className="mt-5 max-w-[380px] rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
               <h3 className="mb-2.5 flex items-center gap-2 text-sm font-bold text-white"><Mail className="size-4 text-[#6fd0bf]" aria-hidden /> Travel ideas in your inbox</h3>
               <NewsletterForm />
@@ -148,7 +149,7 @@ export async function Footer() {
           ))}
         </div>
 
-        <nav className="mt-10 flex flex-wrap gap-1.5 border-t border-white/10 pt-6 text-[12px]" aria-label="Legal">
+        <nav className="mt-10 flex flex-wrap gap-1.5 border-t border-white/10 pt-6 text-[14px]" aria-label="Legal">
           {[...LEGAL, ...pages.map((p) => [`/${p.slug}`, p.title] as const)].map(([href, label]) => (
             <Link prefetch={false} key={href} href={href} className="rounded-full bg-white/[0.05] px-3 py-1.5 text-[#c3d6c6] ring-1 ring-white/10 transition hover:bg-white/15 hover:text-accent focus-visible:text-accent">{label}</Link>
           ))}
@@ -158,7 +159,7 @@ export async function Footer() {
           <a className="underline transition-colors hover:text-accent focus-visible:text-accent" href="https://web.facebook.com/vanuelotenyo">@Vanuel Otenyo</a>. Brought to you by{" "}
           <a className="underline transition-colors hover:text-accent focus-visible:text-accent" href="https://web.facebook.com/arlingtonstudiosdesigners">Arlington Studios</a>.
         </p>
-        <div className="mt-2 grid items-center justify-items-center gap-3 text-center text-[12px] text-[#a8c2bb] lg:grid-cols-[1fr_auto_1fr]">
+        <div className="mt-2 grid items-center justify-items-center gap-3 text-center text-[14px] text-[#a8c2bb] lg:grid-cols-[1fr_auto_1fr]">
           <span className="lg:col-start-2">© {new Date().getFullYear()} Tour Companies in Kenya. Made in Kenya.</span>
           <div className="lg:justify-self-end">
             <LanguageSwitcher variant="full" dark align="end" />

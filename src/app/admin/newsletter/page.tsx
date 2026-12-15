@@ -31,7 +31,7 @@ export default async function Newsletter({ searchParams }: { searchParams: Promi
       ]}>
       <Panel>
         <table className="w-full text-sm">
-          <thead><tr className="text-left text-[11px] uppercase tracking-wider text-[#8592a3]"><th className="w-8 pb-3"><SelectAll /></th><th className="pb-3">Email</th><th className="pb-3">Source</th><th className="pb-3">Signed up</th><th className="pb-3">Status</th><th /></tr></thead>
+          <thead><tr className="text-left text-xs uppercase tracking-wider text-[#8592a3]"><th className="w-8 pb-3"><SelectAll /></th><th className="pb-3">Email</th><th className="pb-3">Source</th><th className="pb-3">Signed up</th><th className="pb-3">Status</th><th /></tr></thead>
           <tbody>
             {data?.map((s) => (
               <tr key={s.id} className="border-t border-[#eceef1]">

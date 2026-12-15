@@ -165,7 +165,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: SP
             </>
           )}
           <PageLinks page={page} pages={pages} href={href} />
-          {companies.some((c) => c.is_sample) && <p className="mt-4 text-[11px] text-[#6d796e]">Listings marked “Sample” are fictional examples, not licensed or verified businesses.</p>}
+          {companies.some((c) => c.is_sample) && <p className="mt-4 text-xs text-[#6d796e]">Listings marked “Sample” are fictional examples, not licensed or verified businesses.</p>}
         </div>
       </div>
     </>

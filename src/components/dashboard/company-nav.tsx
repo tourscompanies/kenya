@@ -22,11 +22,11 @@ export function CompanyNav({ unread }: { unread: number }) {
           const active = path === href || (!!suffix && path.startsWith(href + "/"));
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined}
-              className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold text-[#50635d] aria-[current=page]:bg-[#e0f4ed] aria-[current=page]:text-[#066659]">
+              className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold text-[#50635d] aria-[current=page]:bg-[#e0f4ed] aria-[current=page]:text-[#066659]">
               <span className="relative">
                 <Icon className="size-5" />
                 {suffix === "/enquiries" && unread > 0 && (
-                  <span className="absolute -right-3 -top-1.5 rounded-full bg-[#bf4007] px-1 text-[10px] text-white" aria-label={`${unread} new enquiries`}>{unread > 99 ? "99+" : unread}</span>
+                  <span className="absolute -right-3 -top-1.5 rounded-full bg-[#bf4007] px-1 text-xs text-white" aria-label={`${unread} new enquiries`}>{unread > 99 ? "99+" : unread}</span>
                 )}
               </span>
               {label}

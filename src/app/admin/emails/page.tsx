@@ -39,11 +39,11 @@ export default async function EmailsPage({ searchParams }: { searchParams: Promi
           <nav className="-mx-2 space-y-4">
             {groups.map((g) => (
               <div key={g}>
-                <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted">{g}</p>
+                <p className="px-2 pb-1 text-xs font-bold uppercase tracking-wider text-muted">{g}</p>
                 {items.filter((i) => i.group === g).map((i) => (
                   <Link key={i.id} href={`/admin/emails?t=${i.id}`} className={cn("block rounded-xl px-2.5 py-2 text-sm transition", i.id === current.id ? "bg-brand-mint font-bold text-brand" : "hover:bg-[#f5f8f4]")}>
                     {i.label}
-                    <span className="block text-[11.5px] font-normal text-muted">{i.when}</span>
+                    <span className="block text-xs font-normal text-muted">{i.when}</span>
                   </Link>
                 ))}
               </div>
@@ -54,7 +54,7 @@ export default async function EmailsPage({ searchParams }: { searchParams: Promi
         <div className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 ring-1 ring-[#e7ece5]">
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Subject</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">Subject</p>
               <p className="truncate font-bold">{current.subject}</p>
             </div>
             <form action={sendTestEmail}>

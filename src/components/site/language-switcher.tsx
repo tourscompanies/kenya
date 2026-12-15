@@ -42,7 +42,7 @@ export function LanguageSwitcher({ variant = "compact", dark = false, className,
         aria-label={`Language: ${cur.name}. Change language`}
         className={cn(
           "notranslate inline-flex items-center gap-1.5 rounded-full font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-brand",
-          variant === "icon" ? "size-9 justify-center ring-1" : variant === "header" ? "h-9 shrink-0 gap-1 whitespace-nowrap px-1.5 text-[10.5px] ring-1 sm:gap-1.5 sm:px-3 sm:text-[13px]" : "h-9 whitespace-nowrap px-2.5 text-[13px] ring-1",
+          variant === "icon" ? "size-9 justify-center ring-1" : variant === "header" ? "h-9 shrink-0 gap-1 whitespace-nowrap px-1.5 text-xs ring-1 sm:gap-1.5 sm:px-3 sm:text-[14px]" : "h-9 whitespace-nowrap px-2.5 text-[14px] ring-1",
           dark ? "text-white ring-white/25 hover:bg-white/10 data-[state=open]:bg-white/10" : "bg-white text-ink ring-line hover:ring-brand data-[state=open]:ring-brand",
           className,
         )}
@@ -61,7 +61,7 @@ export function LanguageSwitcher({ variant = "compact", dark = false, className,
           collisionPadding={12}
           className="notranslate z-[80] max-h-[min(70vh,520px)] w-64 overflow-y-auto rounded-2xl border border-line bg-white p-1.5 text-ink shadow-[0_18px_40px_-16px_#0b2a1c59]"
         >
-          <p className="flex items-center gap-2 px-2.5 pb-1.5 pt-1 text-[11px] font-bold uppercase tracking-wider text-muted"><Globe className="size-3.5" /> Choose language</p>
+          <p className="flex items-center gap-2 px-2.5 pb-1.5 pt-1 text-xs font-bold uppercase tracking-wider text-muted"><Globe className="size-3.5" /> Choose language</p>
           {LANGUAGES.map((l) => (
             <Dropdown.Item
               key={l.code}
@@ -72,12 +72,12 @@ export function LanguageSwitcher({ variant = "compact", dark = false, className,
               <img src={`/flags/lang/${l.flag}.svg`} alt="" width={24} height={18} loading="lazy" className="h-[18px] w-6 shrink-0 rounded-[3px] object-cover ring-1 ring-black/10" />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold leading-tight">{l.native}</span>
-                {l.native !== l.name && <span className="block text-[11px] text-muted">{l.name}</span>}
+                {l.native !== l.name && <span className="block text-xs text-muted">{l.name}</span>}
               </span>
               {l.code === lang && <Check className="size-4 text-brand" />}
             </Dropdown.Item>
           ))}
-          <p className="border-t border-line px-2.5 pb-1 pt-2 text-[11px] leading-snug text-muted">Translated automatically by Google. Company details are written by each business.</p>
+          <p className="border-t border-line px-2.5 pb-1 pt-2 text-xs leading-snug text-muted">Translated automatically by Google. Company details are written by each business.</p>
         </Dropdown.Content>
       </Dropdown.Portal>
     </Dropdown.Root>

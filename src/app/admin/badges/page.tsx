@@ -58,7 +58,7 @@ export default async function AdminBadges({ searchParams }: { searchParams: Prom
               {badges.map((b) => (
                 <div key={b.id} className="flex flex-wrap items-center gap-3 py-3">
                   <RowCheck id={b.id} label={b.name} />
-                  <span className="w-40 shrink-0"><CustomBadge b={b} size="md" className={b.active ? "" : "opacity-50"} /><span className="mt-1 block text-[11px] text-muted">{counts.get(b.id) ?? 0} businesses{!b.active && " · hidden"}</span></span>
+                  <span className="w-40 shrink-0"><CustomBadge b={b} size="md" className={b.active ? "" : "opacity-50"} /><span className="mt-1 block text-xs text-muted">{counts.get(b.id) ?? 0} businesses{!b.active && " · hidden"}</span></span>
                   <Form b={b} />
                 </div>
               ))}

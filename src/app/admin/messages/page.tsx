@@ -44,16 +44,16 @@ export default async function Messages({ searchParams }: { searchParams: Promise
         { op: "delete", label: "Delete", tone: "danger", confirm: "Permanently delete {n} messages?" },
       ]}>
         <Panel>
-          <div className="mb-2 flex items-center gap-2 border-b border-[#eceef1] pb-2 text-[11px] font-bold uppercase tracking-wider text-[#8592a3]"><SelectAll /> Select all</div>
+          <div className="mb-2 flex items-center gap-2 border-b border-[#eceef1] pb-2 text-xs font-bold uppercase tracking-wider text-[#8592a3]"><SelectAll /> Select all</div>
           <ul className="divide-y divide-[#eceef1]">
             {rows.map((m) => (
               <li key={m.id} className="flex gap-3 py-4">
                 <div className="pt-1"><RowCheck id={m.id} label={m.name} /></div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <strong className="text-[15px]">{m.name}</strong>
+                    <strong className="text-[16px]">{m.name}</strong>
                     <Badge variant={m.status === "new" ? "warning" : m.status === "closed" ? "muted" : "default"}>{m.status === "new" ? "unread" : m.status}</Badge>
-                    <span className="rounded-full bg-[#f2f5f0] px-2 py-0.5 text-[11px] font-bold text-[#4f6554]">{topicLabel(m.topic)}</span>
+                    <span className="rounded-full bg-[#f2f5f0] px-2 py-0.5 text-xs font-bold text-[#4f6554]">{topicLabel(m.topic)}</span>
                     <span className="ml-auto text-xs text-muted">{formatDate(m.created_at.slice(0, 10))}</span>
                   </div>
                   {m.subject && <p className="mt-1 font-semibold">{m.subject}</p>}

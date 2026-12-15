@@ -77,6 +77,7 @@ export async function loadSitemapGroups(): Promise<Record<SitemapGroup, Metadata
     ],
     packages: [
     { url: `${base}/packages`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${base}/itineraries`, changeFrequency: "daily", priority: 0.8 },
     ...cs.filter((c) => c.tours > 0).map((c) => ({ url: `${base}/packages/${c.slug}`, changeFrequency: "weekly" as const, priority: 0.75 })),
     ...rows(packages).map((p) => ({ url: `${base}/packages/${p.slug}`, lastModified: p.updated_at ?? undefined, changeFrequency: "weekly" as const, priority: 0.8, ...img(p.cover_url) })),
     ],

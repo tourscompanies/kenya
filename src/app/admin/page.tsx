@@ -2,7 +2,7 @@ import { pendingCount } from "@/lib/admin-counts";
 import Link from "next/link";
 import {
   ArrowUpRight, Award, BadgeCheck, Building2, CalendarDays, CircleAlert, ClipboardCheck, Coins, Crown, FileCheck2, Inbox, MapPin, MessageSquareQuote,
-  Package, PieChart, Sparkles, Star, TrendingUp, Trophy, UserPlus, Users,
+  Package, PieChart, Sparkles, Star, TrendingUp, Trophy, UserPlus, Users, FileDown, LineChartUp, RepeatMoney,
 } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Initials, Panel, PanelLink, StatCard } from "@/components/dashboard/shell";
@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requirePerm } from "@/lib/viewer";
 import { dayList, resolveRange } from "@/lib/date-range";
 import { formatDate, formatKes } from "@/lib/utils";
+import { PERIODS } from "@/lib/plans";
 
 type Overview = Record<string, number> & {
   by_county: { name: string; n: number }[];
@@ -35,7 +36,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
   const can = (p: string) => v.permissions.has(p);
   const supabase = await createClient();
   // Independent queries in parallel; an optional widget failing never blocks the page.
-  const [ov, pendingCos, recentEnq, pendingRev, samples, plansPending, verifPending, claimsPending] = await Promise.all([
+  const [ov, pendingCos, recentEnq, pendingRev, samples, plansPending, verifPending, claimsPending, activePlans, itinDownloads] = await Promise.all([
     supabase.rpc("admin_overview", { from_ts: r.fromTs, to_ts: r.toTs }),
     supabase.from("companies").select("id, name, created_at, category:categories(name), location:locations(name)").eq("status", "pending").order("created_at").limit(5),
     can("enquiries.view") ? supabase.from("enquiries").select("id, name, kind, status, created_at, company:companies(name)").order("created_at", { ascending: false }).limit(5) : Promise.resolve({ data: [] }),
@@ -44,6 +45,8 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
     pendingCount("memberships"),
     pendingCount("verifications"),
     pendingCount("listing_claims"),
+    can("finance.view") ? supabase.from("memberships").select("plan, period, amount, complimentary, ends_at").eq("status", "active") : Promise.resolve({ data: [] }),
+    can("companies.view") ? supabase.from("itinerary_downloads").select("id", { count: "exact", head: true }).gte("created_at", r.fromTs).lt("created_at", r.toTs) : Promise.resolve({ count: 0 }),
   ]);
   const o = (ov.data ?? {}) as Overview;
   const days = dayList(r.fromDay, r.toDay);
@@ -53,6 +56,16 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
     return { day: d, companies: g?.companies ?? 0, customers: g?.customers ?? 0, enquiries: e?.n ?? 0 };
   });
   const first = v.fullName ? v.fullName.split(" ")[0] : "";
+
+  // Recurring revenue from active, paid plans: each payment spread over the months it covers.
+  // Lifetime deals and complimentary plans are one-off or free, so they don't count as recurring.
+  const now = Date.now();
+  const plans = ((activePlans.data ?? []) as { plan: string; period: string; amount: number | null; complimentary: boolean | null; ends_at: string | null }[])
+    .filter((m) => !m.ends_at || new Date(m.ends_at).getTime() > now);
+  const months = (p: string) => PERIODS.find((x) => x.id === p)?.months ?? 0;
+  const paying = plans.filter((m) => !m.complimentary && (m.amount ?? 0) > 0 && months(m.period) > 0);
+  const mrr = Math.round(paying.reduce((sum, m) => sum + (m.amount ?? 0) / months(m.period), 0));
+  const comp = plans.length - paying.length;
 
   // What needs a decision today, in order of urgency.
   const todo = [
@@ -106,12 +119,15 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
           <RangeFilter range={r.range} from={r.fromDay} to={r.toDay} />
         </div>
       </div>
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6 [&_p]:break-words [&_p]:tabular-nums max-sm:[&>*]:p-3 max-sm:[&_p:first-of-type]:text-xl [&_p+p]:text-[#596b62] max-sm:[&>*>div]:flex-col-reverse max-sm:[&>*>div]:gap-2">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-5 [&_p]:break-words [&_p]:tabular-nums max-sm:[&>*]:p-3 max-sm:[&_p:first-of-type]:text-xl [&_p+p]:text-[#596b62] max-sm:[&>*>div]:flex-col-reverse max-sm:[&>*>div]:gap-2">
         <StatCard icon={Building2} label="Live companies" value={n(o.companies_approved)} hint={`${n(o.companies_new)} new · ${n(o.companies_verified)} licence checked`} href="/admin/companies?status=approved" />
         <StatCard icon={Package} tone="blue" label="Listings" value={n((o.packages_published ?? 0) + (o.hotels_published ?? 0) + (o.vehicles_published ?? 0))} hint={`${n(o.packages_published)} tours · ${n(o.hotels_published)} hotels · ${n(o.vehicles_published)} cars`} href="/admin/packages" />
         <StatCard icon={Inbox} tone="accent" label="Enquiries" value={n(o.enquiries_period)} hint={`${n(o.bookings_period)} booking requests · ${n(o.enquiries_new)} unanswered`} href={can("enquiries.view") ? "/admin/enquiries" : undefined} />
         <StatCard icon={Users} tone="violet" label="Customers" value={n(o.customers_total)} hint={`${n(o.customers_new)} joined in period`} href="/admin/users?role=customer" />
         <StatCard icon={Coins} tone="amber" label="Top 100 revenue" value={formatKes(o.bids_revenue_period ?? 0)} hint={`${formatKes(o.bids_revenue_total ?? 0)} all time`} href={can("finance.view") ? "/admin/bids" : undefined} />
+        {can("finance.view") && <StatCard icon={RepeatMoney} tone="brand" label="MRR" value={formatKes(mrr)} hint={`${n(paying.length)} paying plans${comp ? ` · ${n(comp)} free or lifetime` : ""}`} href="/admin/memberships?status=active" />}
+        {can("finance.view") && <StatCard icon={LineChartUp} tone="brand" label="ARR" value={formatKes(mrr * 12)} hint="MRR × 12, at today’s plans" href="/admin/memberships?status=active" />}
+        {can("companies.view") && <StatCard icon={FileDown} tone="accent" label="Itinerary downloads" value={n(itinDownloads.count ?? 0)} hint="PDFs by signed-in travellers" href={`/admin/itineraries?range=${r.range}`} />}
         <StatCard icon={Sparkles} tone="brand" label="Newsletter" value={n(o.newsletter)} hint="Subscribed readers" href={can("marketing.manage") ? "/admin/newsletter" : undefined} />
       </div>
 
@@ -133,7 +149,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
                   <Link href={`/admin/companies/${c.id}`} className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-[#f5f8f4]">
                     <Initials name={c.name} />
                     <span className="min-w-0 flex-1"><strong className="block truncate text-sm">{c.name}</strong><span className="flex items-center gap-1 text-xs text-muted"><MapPin className="size-3" />{(c.location as unknown as { name: string } | null)?.name ?? "No town"} · {(c.category as unknown as { name: string } | null)?.name ?? "No category"}</span></span>
-                    <span className="shrink-0 text-[11px] font-semibold text-[#9aa79e]">{formatDate(c.created_at.slice(0, 10))}</span>
+                    <span className="shrink-0 text-xs font-semibold text-[#9aa79e]">{formatDate(c.created_at.slice(0, 10))}</span>
                   </Link>
                 </li>
               ))}
@@ -151,7 +167,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
                       <strong className="block truncate text-sm">{e.name}</strong>
                       <span className="block truncate text-xs text-muted">to {(e.company as { name: string } | null)?.name ?? "—"}</span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide ${e.kind === "booking" ? "bg-[#e3f4f1] text-[#0d9482]" : e.status === "new" ? "bg-[#fff4d9] text-[#b26b00]" : "bg-[#f1f3f0] text-[#7b887f]"}`}>{e.kind === "booking" ? "Booking" : e.status}</span>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide ${e.kind === "booking" ? "bg-[#e3f4f1] text-[#0d9482]" : e.status === "new" ? "bg-[#fff4d9] text-[#b26b00]" : "bg-[#f1f3f0] text-[#7b887f]"}`}>{e.kind === "booking" ? "Booking" : e.status}</span>
                   </Link>
                 </li>
               ))}
@@ -189,7 +205,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
               ] as const).map(([href, l, Icon, tone]) => (
                 <Link key={href} href={href} className="group flex flex-col items-start gap-2 rounded-2xl bg-[#f8faf7] p-3.5 ring-1 ring-[#eef2ec] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_24px_-16px_#0b2a1c59]">
                   <span className={`grid size-9 place-items-center rounded-xl ${tone}`}><Icon className="size-[18px]" /></span>
-                  <span className="text-[13px] font-bold">{l}</span>
+                  <span className="text-[14px] font-bold">{l}</span>
                 </Link>
               ))}
             </div>

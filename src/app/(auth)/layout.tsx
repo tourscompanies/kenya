@@ -18,7 +18,7 @@ function TravelPanel() {
           {([[Compass, "Explore Kenya"], [Heart, "Saved companies"], [Mail, "Your enquiries"]] as const).map(([Icon, label]) => (
             <div key={label} className="mt-2 flex items-center gap-2 rounded-lg bg-[#f2f7f5] p-2.5">
               <span className="grid size-8 shrink-0 place-items-center rounded-md bg-brand-mint text-brand"><Icon className="size-4" /></span>
-              <span className="min-w-0 text-[11px] font-semibold">{label}</span>
+              <span className="min-w-0 text-xs font-semibold">{label}</span>
               <ArrowRight className="ml-auto size-3 shrink-0 text-brand" />
             </div>
           ))}

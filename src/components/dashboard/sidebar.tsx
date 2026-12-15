@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 import {
   Award, Globe,
   BarChart3, BedDouble, Building2, CalendarDays, CarFront, ChevronDown, ChevronsLeft, Gauge, Handshake, Heart, History, Inbox, LayoutGrid,
-  FileText, Mail, Map, MessageSquareQuote, Newspaper, Package, ShieldCheck, Star, Trophy, UserRound, Users, X, type LucideIcon,
-} from "@/lib/icons";
+  FileText, Mail, Map, MessageSquareQuote, Newspaper, Package, ShieldCheck, Star, Trophy, UserRound, Users, X, FileDown, Route, type LucideIcon } from "@/lib/icons";
 import { Logo } from "@/components/site/logo";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +13,7 @@ const icons: Record<string, LucideIcon> = {
   gauge: Gauge, building: Building2, package: Package, inbox: Inbox, calendar: CalendarDays, user: UserRound, shield: ShieldCheck,
   grid: LayoutGrid, bed: BedDouble, car: CarFront, trophy: Trophy, users: Users, partners: Handshake, map: Map, reviews: MessageSquareQuote,
   heart: Heart, award: Award, chart: BarChart3, history: History, mail: Mail, star: Star, page: FileText, news: Newspaper,
+  download: FileDown, route: Route,
 };
 
 export type NavItem = { href: string; label: string; icon: string; badge?: number; exact?: boolean };
@@ -75,7 +75,7 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
                 {!mini && (
                   <button
                     onClick={() => setClosed((c) => ({ ...c, [g.label]: !c[g.label] }))}
-                    className="flex w-full items-center justify-between px-3 pb-1.5 pt-2 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#9aa79e] hover:text-[#0d9482]"
+                    className="flex w-full items-center justify-between px-3 pb-1.5 pt-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#9aa79e] hover:text-[#0d9482]"
                     aria-expanded={!isClosed}
                   >
                     {g.label}
@@ -94,14 +94,14 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
                         title={mini ? it.label : undefined}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "group relative my-0.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#4f5f55] transition hover:bg-[#f1f6f0] hover:text-[#0d9482]",
+                          "group relative my-0.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold text-[#4f5f55] transition hover:bg-[#f1f6f0] hover:text-[#0d9482]",
                           active && "bg-[#e3f4f1] font-bold text-[#0b6e61] hover:text-[#0b6e61]",
                           mini && "lg:justify-center",
                         )}
                       >
                         <Icon className={cn("size-[18px] shrink-0", active ? "text-[#0d9482]" : "text-[#8a978e] group-hover:text-[#0d9482]")} />
                         <span className={cn("flex-1 truncate", mini && "lg:hidden")}>{it.label}</span>
-                        {!!it.badge && <span className={cn("rounded-full px-2 text-[11px] font-bold", active ? "bg-[#0d9482] text-white" : "bg-[#fde3d6] text-[#c23700]", mini && "lg:absolute lg:right-2 lg:top-1 lg:px-1.5")}>{it.badge}</span>}
+                        {!!it.badge && <span className={cn("rounded-full px-2 text-xs font-bold", active ? "bg-[#0d9482] text-white" : "bg-[#fde3d6] text-[#c23700]", mini && "lg:absolute lg:right-2 lg:top-1 lg:px-1.5")}>{it.badge}</span>}
                       </Link>
                     );
                   })}

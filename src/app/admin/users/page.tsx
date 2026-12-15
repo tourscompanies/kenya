@@ -44,7 +44,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
       <Panel>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
-            <thead><tr className="text-left text-[11px] uppercase tracking-wider text-[#8592a3]">{canStaff && <th className="w-8 pb-3"><SelectAll /></th>}<th className="pb-3">Name</th><th className="pb-3">Contact</th><th className="pb-3">Account</th><th className="pb-3">Joined</th><th className="pb-3">Last seen</th>{canStaff && <th className="pb-3 text-right">Change role</th>}</tr></thead>
+            <thead><tr className="text-left text-xs uppercase tracking-wider text-[#8592a3]">{canStaff && <th className="w-8 pb-3"><SelectAll /></th>}<th className="pb-3">Name</th><th className="pb-3">Contact</th><th className="pb-3">Account</th><th className="pb-3">Joined</th><th className="pb-3">Last seen</th>{canStaff && <th className="pb-3 text-right">Change role</th>}</tr></thead>
             <tbody>
               {(data ?? []).map((u) => (
                 <tr key={u.id} className="border-t border-[#eceef1] align-top">

@@ -16,10 +16,10 @@ export function ExpertCard({ e }: { e: Expert }) {
       {e.county && <p className="mt-1 flex items-center justify-center gap-1 text-xs text-muted"><MapPin className="size-3.5" /> {e.county.name} County</p>}
       {e.specialties.length > 0 && (
         <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-          {e.specialties.slice(0, 3).map((s) => <span key={s} className="rounded bg-[#f0f4ee] px-2 py-0.5 text-[11px] text-[#4f6554]">{s}</span>)}
+          {e.specialties.slice(0, 3).map((s) => <span key={s} className="rounded bg-[#f0f4ee] px-2 py-0.5 text-xs text-[#4f6554]">{s}</span>)}
         </div>
       )}
-      {e.languages.length > 0 && <p className="mt-2 text-[11px] text-muted">Speaks {e.languages.join(", ")}</p>}
+      {e.languages.length > 0 && <p className="mt-2 text-xs text-muted">Speaks {e.languages.join(", ")}</p>}
       <div className="mt-auto space-y-2 pt-4 text-sm">
         {e.is_sample && !e.whatsapp && !e.phone ? (
           <p className="rounded-lg bg-accent-soft px-3 py-2 text-xs text-[#b83300]">Sample profile: no contact details</p>
@@ -41,7 +41,7 @@ export function ExpertCard({ e }: { e: Expert }) {
             </a>
           )}
         </div>
-        {(e.phone || e.email) && <p className="break-all text-[11px] text-muted">{[e.phone, e.email].filter(Boolean).join(" · ")}</p>}
+        {(e.phone || e.email) && <p className="break-all text-xs text-muted">{[e.phone, e.email].filter(Boolean).join(" · ")}</p>}
       </div>
     </article>
   );

@@ -34,7 +34,7 @@ export default async function GetListed() {
         <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#04302ad9_0%,#04302abf_45%,#04302ae6_100%)]" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,#04302a00_0%,#04302a80_75%)]" />
         <div className="wrap text-center">
-          <div className="mb-6 flex flex-wrap items-center justify-center gap-2 text-[13px] font-semibold">
+          <div className="mb-6 flex flex-wrap items-center justify-center gap-2 text-[14px] font-semibold">
             <Breadcrumbs tone="dark" items={[{ label: "Get listed" }]} />
             <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20"><PartyPopper className="size-3.5 text-[#f4b400]" /> Free to list · approval in 1–2 business days</span>
           </div>
@@ -59,7 +59,7 @@ export default async function GetListed() {
             const I = icons[t.icon];
             return (
               <Link key={t.slug} href={`/get-listed/${t.slug}`} className={`group relative flex flex-col rounded-[22px] border bg-white p-6 shadow-[0_18px_40px_-24px_#0b2a1c80] transition hover:-translate-y-1 hover:shadow-[0_24px_48px_-24px_#0b2a1c99] ${t.popular ? "border-accent ring-2 ring-accent/20" : "border-line"}`}>
-                {t.popular && <span className="absolute -top-3 left-5 flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white"><Star className="size-3 fill-current" /> Most listed</span>}
+                {t.popular && <span className="absolute -top-3 left-5 flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white"><Star className="size-3 fill-current" /> Most listed</span>}
                 <span className={`mb-4 grid size-12 place-items-center rounded-2xl ${t.popular ? "bg-accent-soft text-accent" : "bg-brand-mint text-brand"}`}><I className="size-6" /></span>
                 <h2 className="text-lg font-extrabold leading-snug">{t.title}</h2>
                 <p className="mt-1.5 flex-1 text-sm text-muted">{t.text}</p>

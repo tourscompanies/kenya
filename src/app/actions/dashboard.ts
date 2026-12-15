@@ -137,6 +137,7 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
     child_price: empty(d.childPrice),
     extras: parseExtras(d.extras),
     faqs: parseFaqs(d.faqs),
+    itinerary_template: d.itineraryTemplate,
     status: d.status,
   };
   if (id) {

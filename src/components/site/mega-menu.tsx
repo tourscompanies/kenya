@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, BedDouble, CarFront, ChevronDown, Compass, Newspaper, Handshake, Hourglass, MapPin, Star, Users, Trophy } from "@/lib/icons";
+import { ArrowRight, BedDouble, CarFront, ChevronDown, Compass, Newspaper, Handshake, Hourglass, MapPin, Star, Users, Trophy, Route } from "@/lib/icons";
 import { CategoryIcon } from "./icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { BedDoubleIcon, Building03Icon, Car01Icon, ChampionIcon, GridViewIcon, Location01Icon, TravelBagIcon } from "@hugeicons/core-free-icons";
@@ -19,7 +19,7 @@ type Cat = { slug: string; name: string; description: string | null; icon: strin
 type County = { slug: string; name: string; flag_url: string | null; tours: number; companies: number; hotels: number; vehicles: number };
 
 const linkCls = "flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-semibold text-[#2c3e33] hover:bg-brand-mint hover:text-brand";
-const head = "mb-2 px-2.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#8a978d]";
+const head = "mb-2 px-2.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#8a978d]";
 
 export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; counties: County[]; styles: string[] }) {
   const [open, setOpen] = useState<string | null>(null);
@@ -91,7 +91,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
               {popular.map((c) => (
                 <Link key={c.slug} href={`/counties/${c.slug}`} className={linkCls}>
                   {flag(c)}
-                  <span className="min-w-0"><span className="block truncate">{c.name}</span><span className="block text-[11px] font-normal text-muted">{c.tours} tours · {c.companies} companies</span></span>
+                  <span className="min-w-0"><span className="block truncate">{c.name}</span><span className="block text-xs font-normal text-muted">{c.tours} tours · {c.companies} companies</span></span>
                 </Link>
               ))}
             </div>
@@ -137,8 +137,9 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
     {
       id: "more", label: "More", href: "/experts",
       panel: (
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {[
+            ["/itineraries", "Itineraries", "Day-by-day trip plans you can download as a PDF", Route],
             ["/experts", "Travel experts", "Local guides and specialists by county", Users],
             ["/partners", "Our partners", "Organisations we work with", Handshake],
             ["/for-businesses", "For businesses", "How listings and enquiries work", Compass],
@@ -159,7 +160,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
   ];
 
   return (
-    <nav className="hidden items-center gap-1 whitespace-nowrap text-[13px] font-semibold xl:flex xl:flex-1 xl:justify-between 2xl:gap-2" aria-label="Main navigation" onMouseLeave={leave}>
+    <nav className="hidden items-center gap-1 whitespace-nowrap text-[14px] font-semibold xl:flex xl:flex-1 xl:justify-between 2xl:gap-2" aria-label="Main navigation" onMouseLeave={leave}>
       {menus.map((m) => (
         <div key={m.id} onMouseEnter={() => enter(m.id)}>
           <button
@@ -187,7 +188,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
       <Link
         href="/top-100-companies"
         className={cn(
-          "top100-btn group relative ml-1 flex shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] py-2 pl-2.5 pr-3 text-[13px] font-extrabold text-[#3d2600] shadow-[0_6px_18px_-6px_#e0a100] ring-2 ring-[#ffe9a8] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-6px_#e0a100]",
+          "top100-btn group relative ml-1 flex shrink-0 items-center gap-1.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] py-2 pl-2.5 pr-3 text-[14px] font-extrabold text-[#3d2600] shadow-[0_6px_18px_-6px_#e0a100] ring-2 ring-[#ffe9a8] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-6px_#e0a100]",
           path.startsWith("/top-100-companies") && "ring-[#14231a]",
         )}
       >
@@ -195,7 +196,7 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
         <span className="top100-shine pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 skew-x-[-20deg] bg-white/50" aria-hidden />
         <MenuIcon icon={ChampionIcon} size={18} className="relative text-[#7a4a00] transition group-hover:rotate-[-12deg] group-hover:scale-110" />
         <span className="relative">Top 100</span>
-        <span className="relative rounded-full bg-accent px-1.5 py-px text-[10px] font-extrabold uppercase tracking-wide text-white">Bid</span>
+        <span className="relative rounded-full bg-accent px-1.5 py-px text-xs font-extrabold uppercase tracking-wide text-white">Bid</span>
       </Link>
     </nav>
   );

@@ -38,7 +38,7 @@ export function StatCard({ label, value, hint, tone = "brand", href, icon: Icon 
     <>
       <span className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${t.bar} opacity-0 transition group-hover:opacity-100`} />
       <div className="flex items-start justify-between gap-3">
-        <span className="text-[13px] font-semibold text-[#66756b]">{label}</span>
+        <span className="text-[14px] font-semibold text-[#66756b]">{label}</span>
         {Icon ? (
           <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${t.tile}`}><Icon className="size-5" /></span>
         ) : href ? (
@@ -62,7 +62,7 @@ export function Panel({ title, action, children, className = "", icon: Icon }: {
     <section className={`min-w-0 rounded-2xl bg-white ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40] ${className}`}>
       {title && (
         <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
-          <h2 className="flex items-center gap-2 text-[15px] font-extrabold text-[#14231a]">
+          <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-[#14231a]">
             {Icon && <span className="grid size-7 place-items-center rounded-lg bg-[#e3f4f1] text-[#0d9482]"><Icon className="size-4" /></span>}
             {title}
           </h2>

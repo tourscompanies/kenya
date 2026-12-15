@@ -21,7 +21,7 @@ export function CompanyPhotoGallery({ photos, title }: { photos: Photo[]; title:
       {visible.map((p, i) => <button key={p.src} type="button" onClick={() => show(i)} aria-label={`View ${p.label}`} className={`group relative overflow-hidden bg-brand-deep text-left ${i === 0 ? "row-span-2" : "hidden md:block"} ${i === 1 || (visible.length === 3 && i === 2) ? "md:row-span-2" : ""}`}>
         <Image src={p.src} alt={p.label} fill unoptimized={isPrebuiltImage(p.src)} priority={i === 0} sizes={i === 0 ? "(max-width: 767px) 100vw, 65vw" : "25vw"} className="object-cover transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.03]" />
         {i > 0 && <span className="absolute inset-x-0 bottom-0 bg-black/65 px-3 py-2 text-xs font-bold text-white">{p.label}</span>}
-        {p.credit && <span className="absolute bottom-2 left-2 rounded bg-black/65 px-2 py-1 text-[10px] text-white">Photo: {p.credit}</span>}
+        {p.credit && <span className="absolute bottom-2 left-2 rounded bg-black/65 px-2 py-1 text-xs text-white">Photo: {p.credit}</span>}
       </button>)}
       <button type="button" onClick={() => show(0)} className="absolute bottom-3 right-3 inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-xs font-extrabold text-brand-deep shadow-md"><Images className="size-4" /> View photos ({pics.length})</button>
     </div>

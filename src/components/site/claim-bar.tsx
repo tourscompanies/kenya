@@ -78,11 +78,11 @@ export function ClaimBar(p: Props) {
               onChange={(e) => { setQ(e.target.value); setPicked(null); setOpen(true); }}
               onFocus={() => setOpen(true)}
               placeholder="Your hotel, company or agency"
-              className="w-full bg-transparent text-[15px] outline-none placeholder:text-[#8b8f86]"
+              className="w-full bg-transparent text-[16px] outline-none placeholder:text-[#8b8f86]"
               aria-label="Your hotel, company or agency"
               autoComplete="off"
             />
-            {searching ? <Loader2 className="size-4 animate-spin text-muted" /> : picked?.mine ? <span className="flex items-center gap-1 rounded-full bg-brand-mint px-2 py-0.5 text-[11px] font-bold text-brand"><BadgeCheck className="size-3.5" /> Yours</span> : <Search className="size-4 text-muted" />}
+            {searching ? <Loader2 className="size-4 animate-spin text-muted" /> : picked?.mine ? <span className="flex items-center gap-1 rounded-full bg-brand-mint px-2 py-0.5 text-xs font-bold text-brand"><BadgeCheck className="size-3.5" /> Yours</span> : <Search className="size-4 text-muted" />}
           </label>
           {open && q.trim().length >= 2 && !picked && (
             <ul className="absolute inset-x-0 top-full z-20 mt-2 max-h-80 overflow-auto rounded-2xl border border-line bg-white p-1.5 shadow-xl" role="listbox">
@@ -91,7 +91,7 @@ export function ClaimBar(p: Props) {
                   <button type="button" onClick={() => { setPicked(h); setQ(h.name); setOpen(false); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-brand-mint">
                     <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#e3f4f1] text-sm font-bold text-brand">{h.name.slice(0, 1)}</span>
                     <span className="min-w-0 flex-1"><strong className="block truncate text-sm">{h.name}</strong><span className="text-xs text-muted">{[h.category, h.place].filter(Boolean).join(" · ")}</span></span>
-                    {h.mine ? <span className="text-[11px] font-bold text-brand">Yours</span> : !h.claimed ? <span className="text-[11px] font-bold text-accent">Unclaimed</span> : null}
+                    {h.mine ? <span className="text-xs font-bold text-brand">Yours</span> : !h.claimed ? <span className="text-xs font-bold text-accent">Unclaimed</span> : null}
                   </button>
                 </li>
               )) : !searching && (
@@ -103,7 +103,7 @@ export function ClaimBar(p: Props) {
 
         <label className="relative flex h-14 items-center gap-2 rounded-2xl border border-[#e4e2da] bg-white px-4 shadow-[0_6px_20px_-14px_#0b2a1c55]">
           <Trophy className="size-4 shrink-0 text-[#f4b400]" />
-          <select value={p.board} onChange={(e) => router.push(boardPath(e.target.value, undefined, "claim"), { scroll: false })} className="w-full appearance-none bg-transparent pr-6 text-[15px] outline-none" aria-label="Board">
+          <select value={p.board} onChange={(e) => router.push(boardPath(e.target.value, undefined, "claim"), { scroll: false })} className="w-full appearance-none bg-transparent pr-6 text-[16px] outline-none" aria-label="Board">
             <option value="">Whole website (overall)</option>
             <optgroup label="Category boards">{p.categoryOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</optgroup>
             <optgroup label="County pages">{p.countyOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</optgroup>
@@ -112,9 +112,9 @@ export function ClaimBar(p: Props) {
         </label>
 
         {p.signedIn ? (
-          <button disabled={!ready || pending} className="h-14 rounded-2xl bg-accent px-7 text-[15px] font-bold text-white shadow-[0_10px_24px_-12px_#ef4300] transition hover:bg-[#d23b00] disabled:bg-[#fbd1bd] disabled:shadow-none">{pending ? "Sending…" : "Claim rank"}</button>
+          <button disabled={!ready || pending} className="h-14 rounded-2xl bg-accent px-7 text-[16px] font-bold text-white shadow-[0_10px_24px_-12px_#ef4300] transition hover:bg-[#d23b00] disabled:bg-[#fbd1bd] disabled:shadow-none">{pending ? "Sending…" : "Claim rank"}</button>
         ) : (
-          <Link href="/login?next=/top-100-companies%23claim" className="flex h-14 items-center justify-center rounded-2xl bg-accent px-7 text-[15px] font-bold text-white hover:bg-[#d23b00]">Claim rank</Link>
+          <Link href="/login?next=/top-100-companies%23claim" className="flex h-14 items-center justify-center rounded-2xl bg-accent px-7 text-[16px] font-bold text-white hover:bg-[#d23b00]">Claim rank</Link>
         )}
       </div>
 

@@ -6,7 +6,7 @@ import { CheckCircle2, Loader2, Send } from "@/lib/icons";
 import { sendContactMessage, type ContactState } from "@/app/actions/contact";
 import { CONTACT_TOPICS } from "@/lib/contact-topics";
 
-const field = "h-12 w-full rounded-xl border border-line bg-[#f8faf9] px-4 text-[15px] outline-none transition placeholder:text-[#9aa79e] focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/10";
+const field = "h-12 w-full rounded-xl border border-line bg-[#f8faf9] px-4 text-[16px] outline-none transition placeholder:text-[#9aa79e] focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/10";
 
 type CaptchaApi = {
   render: (element: HTMLElement, options: { sitekey: string; size: "compact" | "normal"; callback: (token: string) => void; "expired-callback": () => void; "error-callback": () => void }) => number;
@@ -94,7 +94,7 @@ export function ContactForm({ topic, name, email, captchaSiteKey }: { topic?: st
           {captchaError && <p role="alert" className="text-xs text-accent-dark">Verification could not load. Refresh the page or contact us by email.</p>}
         </div>
       )}
-      <button disabled={pending || (!!captchaSiteKey && !captchaToken)} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#0b7b6c,#0d9482)] text-[15px] font-bold text-white shadow-[0_12px_24px_-12px_#0d9482] transition hover:shadow-[0_14px_28px_-12px_#0d9482] disabled:opacity-70 sm:w-auto sm:px-8">
+      <button disabled={pending || (!!captchaSiteKey && !captchaToken)} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#0b7b6c,#0d9482)] text-[16px] font-bold text-white shadow-[0_12px_24px_-12px_#0d9482] transition hover:shadow-[0_14px_28px_-12px_#0d9482] disabled:opacity-70 sm:w-auto sm:px-8">
         {pending ? <><Loader2 className="size-4 animate-spin" /> Sending…</> : <><Send className="size-4" /> Send message</>}
       </button>
     </form>

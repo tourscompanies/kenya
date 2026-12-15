@@ -55,7 +55,7 @@ export function NotificationsBell() {
     <Dropdown.Root modal={false} onOpenChange={(o) => o && load()}>
       <Dropdown.Trigger className="relative grid size-10 place-items-center rounded-full hover:bg-[#f2f4f2]" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
         <Bell className="size-5 text-[#566a7f]" />
-        {unread > 0 && <span className="absolute right-1.5 top-1.5 grid min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-white">{unread > 9 ? "9+" : unread}</span>}
+        {unread > 0 && <span className="absolute right-1.5 top-1.5 grid min-w-[18px] place-items-center rounded-full bg-accent px-1 text-xs font-bold text-white">{unread > 9 ? "9+" : unread}</span>}
       </Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content align="end" sideOffset={8} className="z-50 w-[340px] overflow-hidden rounded-xl border border-line bg-white shadow-xl">
@@ -74,7 +74,7 @@ export function NotificationsBell() {
                   <Link href={n.link ?? "#"} onClick={() => !n.read_at && start(async () => { await markNotificationsRead(n.id); load(); })} className={cn("block border-b border-line px-4 py-3 text-sm outline-none last:border-0 hover:bg-[#f7f8f5] focus:bg-[#f7f8f5]", !n.read_at && "bg-brand-mint/40")}>
                     <p className="font-bold">{n.title}</p>
                     {n.body && <p className="text-xs text-muted">{n.body}</p>}
-                    <p className="mt-0.5 text-[11px] text-[#a1acb8]">{ago(n.created_at)}</p>
+                    <p className="mt-0.5 text-xs text-[#a1acb8]">{ago(n.created_at)}</p>
                   </Link>
                 </Dropdown.Item>
               ))
@@ -108,7 +108,7 @@ export function Topbar({ name, email, roleLabel, dashboards, searchAction, onMen
             <label className="flex h-11 min-w-0 w-full max-w-md items-center gap-2.5 rounded-xl bg-[#f3f5f1] px-3.5 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-[#0d9482]/40">
               <Search className="size-[18px] text-[#8a978e]" />
               <input name="q" placeholder="Search companies, listings, people…" aria-label="Search" className="min-w-0 w-full bg-transparent text-sm outline-none placeholder:text-[#9aa79e]" />
-              <kbd className="hidden rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#9aa79e] ring-1 ring-[#e7ece5] md:block">Enter</kbd>
+              <kbd className="hidden rounded-md bg-white px-1.5 py-0.5 text-xs font-bold text-[#9aa79e] ring-1 ring-[#e7ece5] md:block">Enter</kbd>
             </label>
           </form>
         ) : (
@@ -143,7 +143,7 @@ export function AccountMenu({ name, email, roleLabel, dashboards }: { name: stri
           <Dropdown.Separator className="my-1 h-px bg-line" />
           {dashboards.length > 1 && (
             <>
-              <Dropdown.Label className="px-2 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wider text-[#a1acb8]">Switch dashboard</Dropdown.Label>
+              <Dropdown.Label className="px-2 pb-1 pt-1.5 text-xs font-bold uppercase tracking-wider text-[#a1acb8]">Switch dashboard</Dropdown.Label>
               {dashboards.map((d) => (
                 <Dropdown.Item key={d.href} asChild>
                   <Link href={d.href} className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm outline-none hover:bg-[#f2f4f2] focus:bg-[#f2f4f2]"><LayoutDashboard className="size-4 text-muted" /> {d.label}</Link>
@@ -158,7 +158,7 @@ export function AccountMenu({ name, email, roleLabel, dashboards }: { name: stri
           <form action="/auth/signout" method="post">
             <button className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-accent hover:bg-accent-soft"><LogOut className="size-4" /> Sign out</button>
           </form>
-          <p className="px-2 pt-1 text-[11px] text-muted">{email}</p>
+          <p className="px-2 pt-1 text-xs text-muted">{email}</p>
         </Dropdown.Content>
       </Dropdown.Portal>
     </Dropdown.Root>

@@ -142,7 +142,7 @@ export default function HomePage() {
                 </svg>
               </span>
             </h1>
-            <p className="mt-4 max-w-[520px] text-[15px] font-medium leading-[1.7] text-[#2f4237] md:text-[16px]">
+            <p className="mt-4 max-w-[520px] text-[16px] font-medium leading-[1.7] text-[#2f4237] md:text-[16px]">
               Find safari operators, travel agencies, hotels and car hire across
               all 47 counties. Compare options and enquire directly, with no
               booking fees.
@@ -358,7 +358,7 @@ async function DirectorySections() {
                   <CategoryIcon name={c.icon} className="size-6" />
                 </span>
                 <strong className="text-sm">{c.name}</strong>
-                <small className="mt-1 text-[11px] text-muted">
+                <small className="mt-1 text-xs text-muted">
                   {c.description}
                 </small>
                 <span className="mt-auto self-end text-lg text-[#7d917f]">
@@ -446,18 +446,18 @@ async function DirectorySections() {
                     />
                   )}
                   <span
-                    className={`absolute left-3 top-3 rounded-md px-2 py-0.5 text-[11px] font-bold text-white ${["bg-brand", "bg-accent", "bg-[#5b45c9]"][i % 3]}`}
+                    className={`absolute left-3 top-3 rounded-md px-2 py-0.5 text-xs font-bold text-white ${["bg-brand", "bg-accent", "bg-[#5b45c9]"][i % 3]}`}
                   >
                     {p.is_sample ? "Sample offer" : "Featured"}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col p-4 compact:p-3">
-                  <strong className="line-clamp-1 compact:line-clamp-2 compact:text-[14.5px] compact:leading-snug">{p.title}</strong>
-                  <span className="text-xs text-muted compact:mt-0.5 compact:line-clamp-1 compact:text-[11px]">
+                  <strong className="line-clamp-1 compact:line-clamp-2 compact:text-[15px] compact:leading-snug">{p.title}</strong>
+                  <span className="text-xs text-muted compact:mt-0.5 compact:line-clamp-1 compact:text-xs">
                     {durationLabel(p.duration_days, p.duration_nights)}
                     {p.destination ? ` · ${p.destination}` : ""}
                   </span>
-                  <span className="mt-2 text-lg font-extrabold text-accent compact:text-[15px]">
+                  <span className="mt-2 text-lg font-extrabold text-accent compact:text-[16px]">
                     {p.price_from ? (
                       <>
                         <small className="mr-1 text-xs font-semibold text-muted">
@@ -554,7 +554,7 @@ async function DirectorySections() {
             ]}
           />
           {hasSamples && (
-            <p className="mt-6 text-center text-[11px] text-[#6d796e]">
+            <p className="mt-6 text-center text-xs text-[#6d796e]">
               Listings marked “Sample” are fictional examples, not licensed or
               verified businesses.
             </p>
@@ -604,7 +604,7 @@ async function DirectorySections() {
                   key={n}
                   className={`flex items-center gap-3 py-3 ${i ? "border-t border-white/10" : ""}`}
                 >
-                  <b className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-[13px]">
+                  <b className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-[14px]">
                     {n}
                   </b>
                   <span>
@@ -631,7 +631,7 @@ async function DirectorySections() {
                 <Link
                   key={l.slug}
                   href={`/companies?loc=${l.slug}`}
-                  className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-[13px] font-semibold text-[#3d5748] hover:bg-brand-mint"
+                  className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-[14px] font-semibold text-[#3d5748] hover:bg-brand-mint"
                 >
                   <MapPin className="size-4" /> {l.name} →
                 </Link>
@@ -664,10 +664,10 @@ async function DirectorySections() {
                     )}
                   </div>
                   <div className="p-5 compact:p-3">
-                    {p.category && <span className="text-[11px] font-bold uppercase tracking-wider text-accent compact:line-clamp-1">{p.category}</span>}
-                    <strong className="mt-1 line-clamp-2 block text-lg leading-snug group-hover:text-brand compact:line-clamp-3 compact:text-[14.5px]">{p.title}</strong>
+                    {p.category && <span className="text-xs font-bold uppercase tracking-wider text-accent compact:line-clamp-1">{p.category}</span>}
+                    <strong className="mt-1 line-clamp-2 block text-lg leading-snug group-hover:text-brand compact:line-clamp-3 compact:text-[15px]">{p.title}</strong>
                     {p.excerpt && <p className="mt-2 line-clamp-2 text-sm text-muted compact:hidden">{p.excerpt}</p>}
-                    <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-brand compact:mt-2 compact:text-[13px]">Read more <ArrowRight className="size-4" /></span>
+                    <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-brand compact:mt-2 compact:text-[14px]">Read more <ArrowRight className="size-4" /></span>
                   </div>
                 </Link>
               ))}
@@ -688,7 +688,7 @@ async function DirectorySections() {
               and holiday package.
             </p>
             <a
-              className="tap mt-4 inline-flex text-[13px] font-extrabold text-brand hover:underline"
+              className="tap mt-4 inline-flex text-[14px] font-extrabold text-brand hover:underline"
               href="https://www.tra.go.ke/"
               target="_blank"
               rel="noopener"
@@ -778,7 +778,7 @@ function SectionHeading({
       {link && (
         <Link
           href={link.href}
-          className="tap inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-extrabold text-brand hover:underline"
+          className="tap inline-flex items-center gap-1.5 whitespace-nowrap text-[14px] font-extrabold text-brand hover:underline"
         >
           {link.label} <ArrowRight className="size-4" />
         </Link>

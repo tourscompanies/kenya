@@ -35,7 +35,7 @@ export function PageHero({ crumb, title, text, image, children }: { crumb: Crumb
         <div className="mx-auto flex max-w-[820px] flex-col items-center">
           <Breadcrumbs items={crumb} tone="dark" />
           <h1 className="mt-5 text-[clamp(30px,4vw,52px)] font-bold leading-[1.1] tracking-[-0.02em] [text-shadow:0_2px_20px_#00000033]">{title}</h1>
-          {text && <p className="mt-3 max-w-[640px] text-[15px] leading-relaxed text-white/90 md:text-base">{text}</p>}
+          {text && <p className="mt-3 max-w-[640px] text-[16px] leading-relaxed text-white/90 md:text-base">{text}</p>}
           {children && <div className="flex w-full flex-col items-center [&>div]:justify-center">{children}</div>}
         </div>
       </div>
@@ -50,7 +50,7 @@ export function SectionTitle({ eyebrow, title, link }: { eyebrow?: string; title
         {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h2 className="mt-1.5 text-[clamp(24px,2.6vw,34px)] font-extrabold">{title}</h2>
       </div>
-      {link && <Link href={link.href} className="tap text-[13px] font-extrabold text-brand hover:underline">{link.label} →</Link>}
+      {link && <Link href={link.href} className="tap text-[14px] font-extrabold text-brand hover:underline">{link.label} →</Link>}
     </div>
   );
 }

@@ -29,14 +29,14 @@ export async function SponsoredTop({ scope, slug, where }: { scope: "overall" | 
       <div className="grid gap-3 md:grid-cols-3">
         {rows.map((r) => (
           <Link key={r.company_id} href={`/companies/${r.slug}`} className={cn("group relative flex items-center gap-3 rounded-2xl border bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-md", r.place === 1 ? "border-[#f4b400] shadow-[0_10px_30px_-16px_#f4b400]" : "border-line")}>
-            <span className={cn("absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[11px] font-extrabold text-white", r.place === 1 ? "bg-[#f4b400]" : r.place === 2 ? "bg-[#9aa5ad]" : "bg-[#c47a3d]")}>#{r.place}</span>
+            <span className={cn("absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-xs font-extrabold text-white", r.place === 1 ? "bg-[#f4b400]" : r.place === 2 ? "bg-[#9aa5ad]" : "bg-[#c47a3d]")}>#{r.place}</span>
             <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-mint font-extrabold text-brand">
               {r.logo_url ? <Image src={r.logo_url} unoptimized={isPrebuiltImage(r.logo_url)} alt={`${r.name} logo`} fill sizes="48px" className="object-cover" /> : r.name.slice(0, 1)}
             </span>
             <span className="min-w-0">
               <strong className="block truncate group-hover:text-brand">{r.name}</strong>
               <span className="block truncate text-xs text-muted">{[r.category, r.location].filter(Boolean).join(" · ")}</span>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8a5a15]">Sponsored{r.is_sample ? " · Sample" : ""}</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#8a5a15]">Sponsored{r.is_sample ? " · Sample" : ""}</span>
             </span>
           </Link>
         ))}

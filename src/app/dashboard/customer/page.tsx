@@ -129,7 +129,7 @@ export default async function CustomerHome() {
             <Suspense fallback={null}><WeatherChip town={hero?.capital ?? "Nairobi"} /></Suspense>
             {hero && (
               <Link href={`/counties/${hero.slug}`} className="group rounded-2xl bg-[#04302a]/55 p-3 pr-4 ring-1 ring-white/20 backdrop-blur-md transition hover:bg-[#04302a]/70">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#b9ece3]">Featured destination</p>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#b9ece3]">Featured destination</p>
                 <p className="flex items-center gap-1 text-lg font-extrabold">{hero.name} County <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></p>
                 <p className="text-xs text-white/75">{hero.companies} companies · {hero.hotels} stays · {hero.tours} tours</p>
               </Link>
@@ -174,7 +174,7 @@ export default async function CustomerHome() {
                   {next.travellers && <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f4f6f1] px-2.5 py-1"><Users className="size-4 text-[#0d9482]" /> {next.travellers} travellers</span>}
                 </div>
                 {/* Progress: sent → replied → closed */}
-                <ol className="mt-5 grid grid-cols-3 gap-2 text-[11px] font-bold">
+                <ol className="mt-5 grid grid-cols-3 gap-2 text-xs font-bold">
                   {["Request sent", "Company replied", "Closed"].map((s, i) => {
                     const step = STATUS[next.status as keyof typeof STATUS]?.step ?? 1;
                     return (
@@ -216,10 +216,10 @@ export default async function CustomerHome() {
                       <span className="min-w-0 flex-1">
                         <strong className="block truncate text-sm">{title(e)}</strong>
                         <span className="block truncate text-xs text-[#54665d]">{e.company?.name} · {formatDate(e.created_at.slice(0, 10))}</span>
-                        <span className={`mt-1 inline-block rounded-full px-2 py-1 text-[11px] font-semibold sm:hidden ${st.cls}`}>{st.label}</span>
+                        <span className={`mt-1 inline-block rounded-full px-2 py-1 text-xs font-semibold sm:hidden ${st.cls}`}>{st.label}</span>
                         <span aria-hidden className="mt-2 grid max-w-[220px] grid-cols-3 gap-1">{[1, 2, 3].map((k) => <span key={k} className={`h-1.5 rounded-full ${st.step >= k ? "bg-[#0d9482]" : "bg-[#e7ece5]"}`} />)}</span>
                       </span>
-                      <span className={`hidden shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold sm:block ${st.cls}`}>{st.label}</span>
+                      <span className={`hidden shrink-0 rounded-full px-2 py-0.5 text-xs font-extrabold sm:block ${st.cls}`}>{st.label}</span>
                     </Link>
                   </li>
                 );
@@ -245,7 +245,7 @@ export default async function CustomerHome() {
                   {s.image ? <Image src={s.image} unoptimized={isPrebuiltImage(s.image)} alt="" fill sizes="(max-width:768px) 50vw, 16vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={s.title} size="sm" />}
                   <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white text-[#EF4300] shadow"><Heart className="size-3.5 fill-current" /></span>
                 </div>
-                <div className="p-3"><span className="text-[11px] font-extrabold uppercase tracking-wider text-[#9aa79e]">{s.type}</span><strong className="line-clamp-2 block text-sm leading-snug">{s.title}</strong></div>
+                <div className="p-3"><span className="text-xs font-extrabold uppercase tracking-wider text-[#9aa79e]">{s.type}</span><strong className="line-clamp-2 block text-sm leading-snug">{s.title}</strong></div>
               </Link>
             ))}
           </div>
@@ -282,7 +282,7 @@ export default async function CustomerHome() {
               <h2 className="flex items-center gap-2 text-xl font-extrabold"><Crown className="size-5 text-[#e0a100]" /> Featured businesses</h2>
               <p className="text-sm text-[#54665d]">Gold and Platinum members, picked for travellers planning a trip.</p>
             </div>
-            <span className="shrink-0 rounded-full bg-[#fff4d9] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#8a5a00]">Sponsored</span>
+            <span className="shrink-0 rounded-full bg-[#fff4d9] px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#8a5a00]">Sponsored</span>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {featured.slice(0, 8).map((f) => {
@@ -291,7 +291,7 @@ export default async function CustomerHome() {
                 <Link key={f.id} href={`/companies/${f.slug}`} className="group overflow-hidden rounded-[22px] bg-white ring-1 ring-[#f1d58a] shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-20px_#e0a100]">
                   <div className="relative h-32 bg-[linear-gradient(135deg,#064b43,#0d9482)]">
                     {f.cover_url ? <Image src={f.cover_url} unoptimized={isPrebuiltImage(f.cover_url)} alt="" fill sizes="(max-width:639px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={f.name} size="sm" />}
-                    <span className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider shadow ${f.plan_level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]"}`}><Crown className="size-3" /> {f.plan_level >= 3 ? "Platinum" : "Gold"}</span>
+                    <span className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider shadow ${f.plan_level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]"}`}><Crown className="size-3" /> {f.plan_level >= 3 ? "Platinum" : "Gold"}</span>
                   </div>
                   <div className="-mt-7 px-4 pb-4">
                     <span className="relative grid size-14 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-[#e3f4f1] text-lg font-extrabold text-[#0d9482] shadow">
@@ -319,7 +319,7 @@ export default async function CustomerHome() {
             <Link key={c.slug} href={`/counties/${c.slug}`} className={`group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[24px] p-4 text-white ${i === 0 ? "md:col-span-2 md:aspect-auto" : ""}`}>
               <Image src={c.image} unoptimized={isPrebuiltImage(c.image)} alt={`${c.name} County`} fill sizes="(max-width:768px) 50vw, 25vw" className="-z-20 object-cover transition duration-700 group-hover:scale-105" />
               <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_35%,#061d0fdd_100%)]" />
-              <span className="mb-auto inline-flex w-fit items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[#14231a]"><MapPin className="size-3 text-[#EF4300]" /> {c.capital ?? c.name}</span>
+              <span className="mb-auto inline-flex w-fit items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-[#14231a]"><MapPin className="size-3 text-[#EF4300]" /> {c.capital ?? c.name}</span>
               <strong className="text-lg font-extrabold leading-tight">{c.name}</strong>
               <span className="text-xs text-white/80">{c.companies} companies · {c.hotels} stays</span>
             </Link>

@@ -48,8 +48,8 @@ export function ChoicePicker({
         <div className="flex items-start gap-3">
           {Icon && <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-mint text-brand"><Icon className="size-5" /></span>}
           <div>
-            <h3 className="text-[15px] font-bold text-[#101828]">{title}</h3>
-            {subtitle && <p className="mt-0.5 text-[13px] text-[#667085]">{subtitle}</p>}
+            <h3 className="text-[16px] font-bold text-[#101828]">{title}</h3>
+            {subtitle && <p className="mt-0.5 text-[14px] text-[#667085]">{subtitle}</p>}
           </div>
         </div>
         <span className={cn("rounded-full px-3 py-1 text-xs font-bold", picked.length ? "bg-brand-mint text-brand" : "bg-[#f2f4f7] text-[#667085]")} aria-live="polite">
@@ -73,7 +73,7 @@ export function ChoicePicker({
           return (
             <fieldset key={g.title}>
               {groups.length > 1 && (
-                <legend className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-[#344054]">{GIcon && <GIcon className="size-4 text-brand" />} {g.title}</legend>
+                <legend className="mb-2 flex items-center gap-1.5 text-[14px] font-bold text-[#344054]">{GIcon && <GIcon className="size-4 text-brand" />} {g.title}</legend>
               )}
               <div className="space-y-1.5">
                 {items.map((i) => <Option key={i} label={i} on={has(i)} onClick={() => toggle(i)} />)}
@@ -83,7 +83,7 @@ export function ChoicePicker({
         })}
         {extras.filter(match).length > 0 && (
           <fieldset>
-            <legend className="mb-2 text-[13px] font-bold text-[#344054]">Your additions</legend>
+            <legend className="mb-2 text-[14px] font-bold text-[#344054]">Your additions</legend>
             <div className="space-y-1.5">
               {extras.filter(match).map((i) => <Option key={i} label={i} on onClick={() => toggle(i)} removable />)}
             </div>

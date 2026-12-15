@@ -97,7 +97,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
             <h1 className="mt-2 text-[clamp(30px,4vw,48px)] font-bold leading-[1.08] tracking-[-0.02em]">
               {name}{verified && <VerifiedTick size={28} className="ml-2 -mt-1" />}
             </h1>
-            <p className="mt-2 flex items-center gap-1.5 text-[15px] text-[#56645b]"><MapPin className="size-4 shrink-0 text-accent" /> {where || "Kenya"} <a href="#location" className="ml-1 font-semibold text-brand underline-offset-4 hover:underline">Show on map</a></p>
+            <p className="mt-2 flex items-center gap-1.5 text-[16px] text-[#56645b]"><MapPin className="size-4 shrink-0 text-accent" /> {where || "Kenya"} <a href="#location" className="ml-1 font-semibold text-brand underline-offset-4 hover:underline">Show on map</a></p>
           </div>
           <div className="flex items-center gap-2">
             <ShareButtons url={`${siteUrl()}/hotels/${h.slug}`} title={name} />
@@ -122,9 +122,9 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
               <Fact icon={Building2} label="Listed by" value={<Link href={`/companies/${h.company.slug}`} className="hover:text-brand">{niceName(h.company.name)}</Link>} />
             </div>
             {h.description || h.summary ? (
-              <RichText html={await linkedHtml(h.description || h.summary, { self: `/hotels/${h.slug}`, avoid: [name, h.name], exclude: ["/hotels-lodges-in-kenya"], max: 3 })} className="text-[15.5px]" />
+              <RichText html={await linkedHtml(h.description || h.summary, { self: `/hotels/${h.slug}`, avoid: [name, h.name], exclude: ["/hotels-lodges-in-kenya"], max: 3 })} className="text-[16px]" />
             ) : (
-              <p className="text-[15px] text-[#56645b]">{name} is a {h.hotel_type.toLowerCase()} in {h.location?.name ?? "Kenya"}. Message the property directly for rates, availability and photos.</p>
+              <p className="text-[16px] text-[#56645b]">{name} is a {h.hotel_type.toLowerCase()} in {h.location?.name ?? "Kenya"}. Message the property directly for rates, availability and photos.</p>
             )}
           </Section>
 
@@ -136,7 +136,7 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
                     {r.photos?.[0] && (
                       <div className="relative aspect-[16/9] bg-brand-mint">
                         <Image src={r.photos[0]} alt={`${r.name} at ${name}`} fill sizes="(max-width:768px) 100vw, 420px" className="object-cover" />
-                        {r.photos.length > 1 && <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-semibold text-white">+{r.photos.length - 1} photos</span>}
+                        {r.photos.length > 1 && <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">+{r.photos.length - 1} photos</span>}
                       </div>
                     )}
                     <div className="p-4">
@@ -148,13 +148,13 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
                             <p className="text-xs text-muted">{[r.sleeps ? `Sleeps ${r.sleeps}` : "Ask for capacity", r.beds, r.units ? `${r.units} ${r.units === 1 ? "room" : "rooms"}` : null].filter(Boolean).join(" · ")}</p>
                           </div>
                         </div>
-                        <p className="text-right text-lg font-bold text-brand">{r.price ? formatKes(r.price, h.currency) : "Ask"}<span className="block text-[11px] font-medium text-muted">per night</span></p>
+                        <p className="text-right text-lg font-bold text-brand">{r.price ? formatKes(r.price, h.currency) : "Ask"}<span className="block text-xs font-medium text-muted">per night</span></p>
                       </div>
                       {r.meal_plan && <p className="mt-3 inline-flex rounded-full bg-[#ecfdf3] px-2.5 py-1 text-xs font-semibold text-brand">{r.meal_plan}</p>}
                       {r.description && <p className="mt-2 text-sm leading-relaxed text-[#56645b]">{r.description}</p>}
                       {!!r.amenities?.length && (
                         <ul className="mt-3 flex flex-wrap gap-1.5">
-                          {r.amenities.map((a) => <li key={a} className="rounded-full bg-[#f2f5f0] px-2.5 py-1 text-[11.5px] text-[#4f6554]">{a}</li>)}
+                          {r.amenities.map((a) => <li key={a} className="rounded-full bg-[#f2f5f0] px-2.5 py-1 text-xs text-[#4f6554]">{a}</li>)}
                         </ul>
                       )}
                     </div>
@@ -168,14 +168,14 @@ export default async function HotelPage({ params }: { params: Promise<{ slug: st
             <Section id="amenities" eyebrow="Facilities" title="What this place offers">
               <ul className="grid gap-x-6 gap-y-3.5 sm:grid-cols-2 md:grid-cols-3">
                 {h.amenities.map((a) => (
-                  <li key={a} className="flex items-center gap-3 text-[15px]"><span className="grid size-8 place-items-center rounded-full bg-brand-mint text-brand"><Check className="size-4" /></span>{a}</li>
+                  <li key={a} className="flex items-center gap-3 text-[16px]"><span className="grid size-8 place-items-center rounded-full bg-brand-mint text-brand"><Check className="size-4" /></span>{a}</li>
                 ))}
               </ul>
             </Section>
           )}
 
           <Section id="location" eyebrow="Location" title="Where you’ll be" action={<DirectionsButton href={directions} />}>
-            <p className="mb-4 flex items-center gap-2 text-[15px] text-[#46564d]"><MapPin className="size-4 text-accent" /> {where || "Kenya"}</p>
+            <p className="mb-4 flex items-center gap-2 text-[16px] text-[#46564d]"><MapPin className="size-4 text-accent" /> {where || "Kenya"}</p>
             {point?.lat != null && point.lng != null ? (
               <div className="overflow-hidden rounded-2xl ring-1 ring-line"><DirectoryMap height={340} points={[{ id: h.id, lat: point.lat, lng: point.lng, title: name, subtitle: where }]} /></div>
             ) : (

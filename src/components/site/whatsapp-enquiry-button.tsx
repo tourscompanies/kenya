@@ -25,7 +25,7 @@ export function WhatsAppEnquiryButton({ number, companyId, companyName, buildMes
         <WhatsAppIcon className="size-5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-extrabold leading-tight">Send enquiry on WhatsApp</span>
+        <span className="block text-[16px] font-extrabold leading-tight">Send enquiry on WhatsApp</span>
         <span className="block truncate text-xs font-medium opacity-80">{viaSite ? `via Tour Companies Kenya, about ${companyName}` : `to ${companyName}`}</span>
       </span>
       <ArrowUpRight className="size-5 shrink-0 opacity-70 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />

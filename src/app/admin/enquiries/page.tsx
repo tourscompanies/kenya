@@ -58,7 +58,7 @@ export default async function AdminEnquiries({ searchParams }: { searchParams: P
       <Panel>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-sm">
-            <thead><tr className="text-left text-[11px] uppercase tracking-wider text-[#8592a3]">{canManage && <th className="w-8 pb-3"><SelectAll /></th>}<th className="pb-3">From</th><th className="pb-3">To company</th><th className="pb-3">About</th><th className="pb-3">Trip</th><th className="pb-3">Received</th><th className="pb-3">Status</th>{canManage && <th className="pb-3 text-right">Actions</th>}</tr></thead>
+            <thead><tr className="text-left text-xs uppercase tracking-wider text-[#8592a3]">{canManage && <th className="w-8 pb-3"><SelectAll /></th>}<th className="pb-3">From</th><th className="pb-3">To company</th><th className="pb-3">About</th><th className="pb-3">Trip</th><th className="pb-3">Received</th><th className="pb-3">Status</th>{canManage && <th className="pb-3 text-right">Actions</th>}</tr></thead>
             <tbody>
               {((data ?? []) as unknown as Row[]).map((e) => (
                 <tr key={e.id} className="border-t border-[#eceef1] align-top">

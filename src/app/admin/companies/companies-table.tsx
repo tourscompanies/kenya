@@ -71,7 +71,7 @@ export function CompaniesTable({ rows, perms, lists }: { rows: CompanyRow[]; per
           <span className="block text-xs text-muted">{c.category ?? "—"} · {c.location ?? "—"}</span>
           {c.badges.length > 0 && (
             <span className="mt-1 flex flex-wrap gap-1">
-              {c.badges.map((b) => <span key={b.name} className="rounded-full px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: b.color }}>{b.name}</span>)}
+              {c.badges.map((b) => <span key={b.name} className="rounded-full px-2 py-0.5 text-xs font-bold text-white" style={{ background: b.color }}>{b.name}</span>)}
             </span>
           )}
         </div>

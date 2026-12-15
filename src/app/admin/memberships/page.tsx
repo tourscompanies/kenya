@@ -36,7 +36,7 @@ export default async function Memberships({ searchParams }: { searchParams: Prom
       <Panel>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-sm">
-            <thead><tr className="text-left text-[11px] uppercase tracking-wider text-[#8592a3]">{canManage && <th className="w-8 pb-3"><SelectAll /></th>}<th className="pb-3">Business</th><th className="pb-3">Plan</th><th className="pb-3">Amount</th><th className="pb-3">{status === "pending" ? "Requested" : "Period"}</th><th className="pb-3 text-right">{status === "pending" ? "Confirm payment" : ""}</th></tr></thead>
+            <thead><tr className="text-left text-xs uppercase tracking-wider text-[#8592a3]">{canManage && <th className="w-8 pb-3"><SelectAll /></th>}<th className="pb-3">Business</th><th className="pb-3">Plan</th><th className="pb-3">Amount</th><th className="pb-3">{status === "pending" ? "Requested" : "Period"}</th><th className="pb-3 text-right">{status === "pending" ? "Confirm payment" : ""}</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className="border-t border-[#eceef1] align-top">

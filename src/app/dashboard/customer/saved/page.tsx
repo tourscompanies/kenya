@@ -25,7 +25,7 @@ export default async function Saved() {
             <Link key={it.key} href={it.href} className="group overflow-hidden rounded-2xl bg-white shadow-[0_2px_6px_#22303e0d] transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="relative aspect-[16/10] bg-brand-mint">
                 {it.img && <Image src={it.img} alt="" fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" />}
-                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-bold">{it.type}</span>
+                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-bold">{it.type}</span>
               </div>
               <div className="p-4"><strong className="line-clamp-2 group-hover:text-brand">{it.name}</strong>{it.sub && <span className="block text-sm text-muted">{it.sub}</span>}</div>
             </Link>

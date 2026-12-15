@@ -91,7 +91,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ slug: 
               {specs.map(([Icon, l, val]) => (
                 <div key={l} className="rounded-xl bg-white p-3.5">
                   <Icon className="size-4 text-brand" />
-                  <p className="mt-1.5 text-[11px] font-bold uppercase tracking-wider text-muted">{l}</p>
+                  <p className="mt-1.5 text-xs font-bold uppercase tracking-wider text-muted">{l}</p>
                   <p className="text-sm font-bold">{val || "—"}</p>
                 </div>
               ))}

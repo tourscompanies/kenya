@@ -48,7 +48,7 @@ export function ContentForm({ kind, row, userId, categories = [] }: { kind: "pag
           <div className="rounded-xl border border-line bg-[#fafbf9] p-4">
             <p className="truncate text-xs text-[#3c6e4e]">tourcompaniesinkenya.co.ke{path}</p>
             <p className="truncate text-[17px] text-[#1a0dab]">{metaTitle || title || "Page title"} | Tour Companies Kenya</p>
-            <p className="line-clamp-2 text-[13px] text-[#4d5156]">{metaDesc || row?.excerpt || "Add a meta description so Google shows a helpful summary."}</p>
+            <p className="line-clamp-2 text-[14px] text-[#4d5156]">{metaDesc || row?.excerpt || "Add a meta description so Google shows a helpful summary."}</p>
           </div>
         </div>
       </div>

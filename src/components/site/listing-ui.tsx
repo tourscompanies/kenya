@@ -9,7 +9,7 @@ export function Section({ id, eyebrow, title, children, className, action }: { i
     <section id={id} className={cn("scroll-mt-36 rounded-[24px] bg-white p-6 shadow-[0_10px_30px_-24px_#0b2a1c66] ring-1 ring-[#e8ece5] md:p-8", className)}>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          {eyebrow && <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">{eyebrow}</p>}
+          {eyebrow && <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">{eyebrow}</p>}
           <h2 className="mt-1 text-[22px] font-bold tracking-[-0.01em] md:text-[26px]">{title}</h2>
         </div>
         {action}
@@ -26,8 +26,8 @@ export function Fact({ icon: Icon, label, value }: { icon: React.ComponentType<{
     <div className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-[#f5f8f3] p-3 sm:gap-3 sm:p-3.5">
       <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-brand shadow-sm max-[389px]:hidden sm:size-10"><Icon className="size-4 sm:size-5" /></span>
       <span className="min-w-0">
-        <span className="block text-[10.5px] font-semibold uppercase tracking-wider text-muted sm:text-[11px]">{label}</span>
-        <span className="line-clamp-2 block text-[13px] font-bold leading-snug [overflow-wrap:anywhere] sm:text-sm">{value}</span>
+        <span className="block text-xs font-semibold uppercase tracking-wider text-muted sm:text-xs">{label}</span>
+        <span className="line-clamp-2 block text-[14px] font-bold leading-snug [overflow-wrap:anywhere] sm:text-sm">{value}</span>
       </span>
     </div>
   );
@@ -54,7 +54,7 @@ export function MobileActionBar({ price, priceNote, phone, whatsapp, message, en
     <div data-bottom-cta className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 pt-3 shadow-[0_-10px_30px_-18px_#0005] backdrop-blur lg:hidden">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          {price ? <><p className="truncate text-base font-bold leading-tight">{price}</p><p className="text-[11px] text-muted">{priceNote}</p></> : <p className="text-sm font-bold">No booking fees</p>}
+          {price ? <><p className="truncate text-base font-bold leading-tight">{price}</p><p className="text-xs text-muted">{priceNote}</p></> : <p className="text-sm font-bold">No booking fees</p>}
         </div>
         {phone && <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} aria-label="Call" className="grid size-11 place-items-center rounded-full border border-line text-brand"><Phone className="size-5" /></a>}
         {wa ? (

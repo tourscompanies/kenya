@@ -27,7 +27,7 @@ export default async function AuditLog({ searchParams }: { searchParams: Promise
       <Panel>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
-            <thead><tr className="text-left text-[11px] uppercase tracking-wider text-[#8592a3]"><th className="pb-3">When</th><th className="pb-3">Staff member</th><th className="pb-3">Action</th><th className="pb-3">Record</th><th className="pb-3">Details</th></tr></thead>
+            <thead><tr className="text-left text-xs uppercase tracking-wider text-[#8592a3]"><th className="pb-3">When</th><th className="pb-3">Staff member</th><th className="pb-3">Action</th><th className="pb-3">Record</th><th className="pb-3">Details</th></tr></thead>
             <tbody>
               {((data ?? []) as unknown as Row[]).map((a) => (
                 <tr key={a.id} className="border-t border-[#eceef1] align-top">
@@ -35,7 +35,7 @@ export default async function AuditLog({ searchParams }: { searchParams: Promise
                   <td className="py-2.5">{a.actor?.full_name || a.actor?.email || "—"}</td>
                   <td className="py-2.5 font-semibold">{a.action.replace(/[._]/g, " ")}</td>
                   <td className="py-2.5 text-xs text-muted">{a.entity}{a.entity_id ? ` · ${a.entity_id.slice(0, 8)}` : ""}</td>
-                  <td className="max-w-xs truncate py-2.5 font-mono text-[11px] text-muted" title={JSON.stringify(a.details)}>{Object.keys(a.details ?? {}).length ? JSON.stringify(a.details) : ""}</td>
+                  <td className="max-w-xs truncate py-2.5 font-mono text-xs text-muted" title={JSON.stringify(a.details)}>{Object.keys(a.details ?? {}).length ? JSON.stringify(a.details) : ""}</td>
                 </tr>
               ))}
             </tbody>

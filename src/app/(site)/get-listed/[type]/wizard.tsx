@@ -12,7 +12,7 @@ type Loc = { id: number; name: string; kind: string; county_id: number | null };
 const icons = { compass: Compass, bed: BedDouble, car: Car, plane: Plane, users: Users };
 
 const input = "h-11 w-full rounded-xl border border-[#dfe5de] bg-white px-3.5 text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10";
-const label = "mb-1.5 block text-[13px] font-bold text-[#2c3e33]";
+const label = "mb-1.5 block text-[14px] font-bold text-[#2c3e33]";
 
 export function ListingWizard({ type, counties, locations, hotelTypes, signedIn, ownsCompany, defaultEmail, categories }: {
   type: ListingType; categories: { slug: string; name: string }[]; counties: County[]; locations: Loc[]; hotelTypes: string[]; signedIn: boolean; ownsCompany: { name: string } | null; defaultEmail: string;
@@ -109,7 +109,7 @@ export function ListingWizard({ type, counties, locations, hotelTypes, signedIn,
             );
           })}
         </ol>
-        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 rounded-xl border border-line bg-white px-4 py-2.5 text-[13px] text-[#46564d]">
+        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 rounded-xl border border-line bg-white px-4 py-2.5 text-[14px] text-[#46564d]">
           {["Free to list", "Reviewed by our team", "Edit or hide it any time"].map((x) => <span key={x} className="flex items-center gap-1.5"><ShieldCheck className="size-4 text-brand" />{x}</span>)}
         </div>
 
@@ -253,7 +253,7 @@ export function ListingWizard({ type, counties, locations, hotelTypes, signedIn,
                   {d.phone && <span className="flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white"><Phone className="size-4" /> Call {d.phone}</span>}
                   {(d.whatsapp || /^(\+?254|0)[17]/.test(d.phone.replace(/\s/g, ""))) && <span className="flex h-10 items-center rounded-xl bg-[#25d366] px-4 text-sm font-bold text-white">WhatsApp</span>}
                 </div>
-                {d.description && <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-[#3f5146]">{d.description}</p>}
+                {d.description && <p className="mt-5 whitespace-pre-line text-[16px] leading-relaxed text-[#3f5146]">{d.description}</p>}
                 {[["Services", d.services], ["Amenities", d.amenities], ["Destinations", d.destinations]].map(([t, list]) => (list as string[]).length > 0 && (
                   <div key={t as string} className="mt-5">
                     <h3 className="mb-2 font-extrabold">{t as string}</h3>
@@ -338,7 +338,7 @@ function Field({ label: l, hint, className, children, group }: { label: string; 
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={cn("flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition", on ? "border-brand bg-brand text-white" : "border-[#dfe5de] bg-white text-[#2c3e33] hover:border-brand")}>
+    <button type="button" aria-pressed={on} onClick={onClick} className={cn("flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-[14px] font-semibold transition", on ? "border-brand bg-brand text-white" : "border-[#dfe5de] bg-white text-[#2c3e33] hover:border-brand")}>
       {on && <Check className="size-3.5" />}{children}
     </button>
   );
@@ -355,7 +355,7 @@ function TagPicker({ label: l, options, value, onChange }: { label: string; opti
       <div className="flex flex-wrap gap-2">
         {all.map((x) => <Chip key={x} on={value.includes(x)} onClick={() => toggle(x)}>{x}{value.includes(x) && !options.includes(x) && <X className="size-3" />}</Chip>)}
         <span className="flex items-center gap-1 rounded-full border border-dashed border-[#c9d3c9] bg-white pl-3 pr-1">
-          <input value={custom} onChange={(e) => setCustom(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} placeholder="Add your own" maxLength={60} className="w-28 bg-transparent py-1.5 text-[13px] outline-none" aria-label={`Add ${l.toLowerCase()}`} />
+          <input value={custom} onChange={(e) => setCustom(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} placeholder="Add your own" maxLength={60} className="w-28 bg-transparent py-1.5 text-[14px] outline-none" aria-label={`Add ${l.toLowerCase()}`} />
           <button type="button" onClick={add} className="grid size-7 place-items-center rounded-full bg-brand-mint text-brand" aria-label="Add"><Plus className="size-3.5" /></button>
         </span>
       </div>

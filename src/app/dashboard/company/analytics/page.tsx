@@ -68,7 +68,7 @@ export default async function CompanyAnalytics({ searchParams }: { searchParams:
       <Panel title="Listings by views">
         {rows.length ? (
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-[11px] uppercase tracking-wider text-[#8592a3]"><th className="pb-3">Listing</th><th className="pb-3">Type</th><th className="pb-3 text-right">Views</th><th className="pb-3 text-right">Contact clicks</th></tr></thead>
+            <thead><tr className="text-left text-xs uppercase tracking-wider text-[#8592a3]"><th className="pb-3">Listing</th><th className="pb-3">Type</th><th className="pb-3 text-right">Views</th><th className="pb-3 text-right">Contact clicks</th></tr></thead>
             <tbody>
               {rows.map((x) => (
                 <tr key={x.id} className="border-t border-[#eceef1]"><td className="py-2.5 font-semibold">{x.title}</td><td className="py-2.5 text-xs text-muted">{x.kind === "vehicle" ? "car hire" : x.kind}</td><td className="py-2.5 text-right">{x.views}</td><td className="py-2.5 text-right">{x.clicks}</td></tr>

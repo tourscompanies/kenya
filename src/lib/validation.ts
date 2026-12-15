@@ -90,6 +90,7 @@ export const packageSchema = z.object({
   childPrice: z.coerce.number().int().min(0).optional().or(z.literal("")),
   extras: list,
   faqs: list,
+  itineraryTemplate: z.enum(["safari", "minimal", "journal"]).default("safari"),
   status: z.enum(["draft", "published"]),
 });
 

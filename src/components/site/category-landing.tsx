@@ -105,7 +105,7 @@ export async function CategoryLanding({ cat }: { cat: CategoryPage }) {
           <div>
             <span className="eyebrow">About this category</span>
             <h2 className="mb-4 mt-2 text-[clamp(26px,2.6vw,34px)] font-extrabold">Finding {lower} in Kenya</h2>
-            <div className="space-y-4 text-[15px] leading-relaxed text-[#46564b]">{paragraphs.map((p) => <p key={p.slice(0, 30)}>{p}</p>)}</div>
+            <div className="space-y-4 text-[16px] leading-relaxed text-[#46564b]">{paragraphs.map((p) => <p key={p.slice(0, 30)}>{p}</p>)}</div>
           </div>
           <div className="grid content-start gap-3">
             {[
@@ -130,7 +130,7 @@ export async function CategoryLanding({ cat }: { cat: CategoryPage }) {
             <h2 className="mb-4 text-2xl font-extrabold">{cat.name} by county</h2>
             <div className="flex flex-wrap gap-2.5">
               {counties.slice(0, 24).map(([slug, { name, n }]) => (
-                <Link key={slug} href={`/companies?cat=${cat.slug}&county=${slug}`} className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-[13px] font-semibold text-[#3d5748] hover:border-brand hover:bg-brand-mint">
+                <Link key={slug} href={`/companies?cat=${cat.slug}&county=${slug}`} className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-[14px] font-semibold text-[#3d5748] hover:border-brand hover:bg-brand-mint">
                   <MapPin className="size-4 text-accent" /> {name} <span className="rounded-full bg-[#eef2ec] px-2 text-xs text-muted">{n}</span>
                 </Link>
               ))}

@@ -44,7 +44,7 @@ export function ArticleReaderNav({ sections }: { sections: ArticleSection[] }) {
       </details>
       <aside className="hidden lg:block">
         <div className="sticky top-[calc(var(--site-header-height)+24px)] max-h-[75vh] overflow-y-auto rounded-2xl border border-line bg-white p-4">
-          <p className="mb-3 px-3 text-[11px] font-extrabold uppercase tracking-[0.15em] text-brand">In this guide</p>
+          <p className="mb-3 px-3 text-xs font-extrabold uppercase tracking-[0.15em] text-brand">In this guide</p>
           <nav aria-label="Article sections" className="space-y-1">{links}</nav>
         </div>
       </aside>

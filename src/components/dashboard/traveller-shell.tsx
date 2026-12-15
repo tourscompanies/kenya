@@ -30,7 +30,7 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
               href={n.href}
               aria-current={active(n) ? "page" : undefined}
               className={cn(
-                "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold transition",
+                "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold transition",
                 active(n) ? "bg-[linear-gradient(135deg,#0b7b6c,#0d9482)] text-white shadow-[0_10px_20px_-12px_#0d9482]" : "text-[#4f5f55] hover:bg-[#f1f6f0] hover:text-[#0d9482]",
               )}
             >
@@ -38,7 +38,7 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
               {n.label}
             </Link>
           ))}
-          <Link href="/companies" className="group mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#4f5f55] transition hover:bg-[#f1f6f0] hover:text-[#0d9482]">
+          <Link href="/companies" className="group mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold text-[#4f5f55] transition hover:bg-[#f1f6f0] hover:text-[#0d9482]">
             <Compass className="size-[18px] text-[#8a978e] group-hover:text-[#0d9482]" /> Explore Kenya
           </Link>
         </nav>
@@ -78,7 +78,7 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
 
       <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-line bg-white px-1.5 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_#0b2a1c14] lg:hidden" aria-label="Traveller menu">
         {NAV.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-2 text-[11px] font-bold transition", active(n) ? "bg-[#0d9482] text-white" : "text-[#56645b]")}>
+          <Link key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-2 text-xs font-bold transition", active(n) ? "bg-[#0d9482] text-white" : "text-[#56645b]")}>
             <n.icon className="size-5" />
             {n.short ?? n.label}
           </Link>

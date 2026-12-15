@@ -130,7 +130,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
                         <strong className="block truncate text-sm">{e.name}</strong>
                         <span className="block truncate text-xs text-muted">{about}{e.travellers ? ` · ${e.travellers} pax` : ""}{e.travel_date ? ` · ${formatDate(e.travel_date)}` : ""}</span>
                       </span>
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide ${e.status === "new" ? "bg-[#fff4d9] text-[#b26b00]" : e.status === "replied" ? "bg-[#e3f4f1] text-[#0d9482]" : "bg-[#f1f3f0] text-[#7b887f]"}`}>{e.status === "new" ? "Reply" : e.status}</span>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide ${e.status === "new" ? "bg-[#fff4d9] text-[#b26b00]" : e.status === "replied" ? "bg-[#e3f4f1] text-[#0d9482]" : "bg-[#f1f3f0] text-[#7b887f]"}`}>{e.status === "new" ? "Reply" : e.status}</span>
                     </Link>
                   </li>
                 );
@@ -179,7 +179,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
             ] as const).map(([href, l, Icon, tone]) => (
               <Link key={href} href={href} className="flex flex-col items-center gap-2 rounded-2xl bg-[#f8faf7] p-3 text-center ring-1 ring-[#eef2ec] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_24px_-16px_#0b2a1c59]">
                 <span className={`grid size-10 place-items-center rounded-xl ${tone}`}><Icon className="size-5" /></span>
-                <span className="text-[13px] font-bold">{l}</span>
+                <span className="text-[14px] font-bold">{l}</span>
               </Link>
             ))}
           </div>

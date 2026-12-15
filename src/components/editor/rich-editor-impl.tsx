@@ -100,7 +100,7 @@ export function RichEditor({ name, label, hint, defaultValue, placeholder = "Sta
           <Toolbar editor={editor} compact={compact} busy={busy} onLink={openLink} onAlt={() => editor && setPop({ kind: "alt", value: (editor.getAttributes("image").alt as string) ?? "" })} onImage={() => (userId ? fileRef.current?.click() : setPop({ kind: "image", value: "https://", alt: "" }))} />
           {pop && (
             <div className="flex flex-wrap items-center gap-2 border-b border-line bg-[#f3faf8] px-3 py-2">
-              <span className="text-[12px] font-semibold text-[#344054]">{pop.kind === "link" ? "Link address" : pop.kind === "image" ? "Image link" : "Alt text"}</span>
+              <span className="text-[14px] font-semibold text-[#344054]">{pop.kind === "link" ? "Link address" : pop.kind === "image" ? "Image link" : "Alt text"}</span>
               <input
                 autoFocus
                 value={pop.value}
@@ -124,7 +124,7 @@ export function RichEditor({ name, label, hint, defaultValue, placeholder = "Sta
         <div className="px-4 py-3" style={{ ["--editor-min" as string]: `${minHeight}px` }}>
           <EditorContent editor={editor} />
         </div>
-        <div className="flex items-center justify-between rounded-b-xl border-t border-line bg-[#fafbf9] px-3 py-1.5 text-[11px] text-muted">
+        <div className="flex items-center justify-between rounded-b-xl border-t border-line bg-[#fafbf9] px-3 py-1.5 text-xs text-muted">
           <span>{words} {words === 1 ? "word" : "words"}</span>
           <span className="hidden sm:inline">{h1s > 1 ? "This page’s title is already its Heading 1; use Heading 2 for sections." : "Tip: Ctrl+B bold · Ctrl+I italic · Ctrl+K link"}</span>
         </div>
@@ -173,7 +173,7 @@ function Toolbar({ editor, compact, busy, onImage, onLink, onAlt }: { editor: Ed
         value={s.style}
         onMouseDown={(e) => e.stopPropagation()}
         onChange={(e) => { const v = e.target.value; if (v === "p") c().setParagraph().run(); else c().setHeading({ level: Number(v) as 1 | 2 | 3 | 4 | 5 | 6 }).run(); }}
-        className="h-8 rounded-lg border border-line bg-white px-2 text-[13px] font-semibold text-[#344054] outline-none focus:border-brand"
+        className="h-8 rounded-lg border border-line bg-white px-2 text-[14px] font-semibold text-[#344054] outline-none focus:border-brand"
       >
         {STYLES.filter(([v]) => !compact || v === "p" || v === "3").map(([v, l]) => <option key={v} value={v}>{compact && v === "3" ? "Subheading" : l}</option>)}
       </select>
@@ -207,7 +207,7 @@ function Toolbar({ editor, compact, busy, onImage, onLink, onAlt }: { editor: Ed
           <Btn on={s.code} label="Code block" onClick={() => c().toggleCodeBlock().run()}><Code /></Btn>
           <Btn on={s.table} label="Insert table" onClick={() => c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><Columns3 /></Btn>
           {s.table && (
-            <span className="flex items-center gap-0.5 rounded-lg bg-white px-1 text-[11px] font-semibold text-[#3d4a42] ring-1 ring-line">
+            <span className="flex items-center gap-0.5 rounded-lg bg-white px-1 text-xs font-semibold text-[#3d4a42] ring-1 ring-line">
               <button type="button" className="rounded px-1.5 py-1 hover:text-brand" onMouseDown={(e) => e.preventDefault()} onClick={() => c().addRowAfter().run()}>+ Row</button>
               <button type="button" className="rounded px-1.5 py-1 hover:text-brand" onMouseDown={(e) => e.preventDefault()} onClick={() => c().addColumnAfter().run()}>+ Column</button>
               <button type="button" className="rounded px-1.5 py-1 hover:text-brand" onMouseDown={(e) => e.preventDefault()} onClick={() => c().deleteRow().run()}>− Row</button>

@@ -115,7 +115,7 @@ export function BookTourCard(p: Props) {
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <Label>Departure calendar</Label>
-                <span className="text-[11px] text-muted">Coloured dots show availability</span>
+                <span className="text-xs text-muted">Coloured dots show availability</span>
               </div>
               <div className="rounded-2xl bg-[#f5f6ec] p-3 sm:p-5">
                 <div className="mb-3 flex items-center justify-between">
@@ -124,7 +124,7 @@ export function BookTourCard(p: Props) {
                   <button type="button" onClick={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label="Next month" className="grid size-8 place-items-center rounded-full border border-line bg-white hover:border-brand hover:text-brand"><ChevronRight className="size-4" /></button>
                 </div>
                 <div className="grid grid-cols-7 gap-1 text-center">
-                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <span key={day} className="py-1 text-[10px] font-bold text-muted">{day}</span>)}
+                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <span key={day} className="py-1 text-xs font-bold text-muted">{day}</span>)}
                   {calendarCells.map((day, i) => {
                     if (!day) return <span key={`blank-${i}`} aria-hidden className="h-11 sm:h-14" />;
                     const iso = `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -140,7 +140,7 @@ export function BookTourCard(p: Props) {
                     );
                   })}
                 </div>
-                <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-muted">
+                <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                   <span className="flex items-center gap-1"><i className="size-1.5 rounded-full bg-[#278451]" /> Available</span>
                   <span className="flex items-center gap-1"><i className="size-1.5 rounded-full bg-[#db8a23]" /> Limited</span>
                   <span className="flex items-center gap-1"><i className="size-1.5 rounded-full bg-[#b9b9b9]" /> Sold out</span>
@@ -149,7 +149,7 @@ export function BookTourCard(p: Props) {
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {upcoming.map(d => <button key={d.id} type="button" disabled={d.seats_left <= 0} aria-pressed={depId === d.id} onClick={() => { setDepId(d.id); const value = new Date(d.start_date + "T12:00:00"); setCalendarMonth(new Date(value.getFullYear(), value.getMonth(), 1)); }} className={cn("min-w-0 rounded-xl border p-3 text-left transition", depId === d.id ? "border-brand-deep bg-brand-deep text-white" : d.seats_left <= 0 ? "cursor-not-allowed border-dashed border-line bg-paper text-muted opacity-70" : "border-line bg-white hover:border-brand")}>
                   <span className="block text-xs font-bold sm:text-sm">{formatRange(d.start_date, d.end_date)}</span>
-                  <span className="mt-1 block text-[11px]">{seatsLabel(d.seats_left)} · {formatKes(d.price ?? p.adultPrice, p.currency)}</span>
+                  <span className="mt-1 block text-xs">{seatsLabel(d.seats_left)} · {formatKes(d.price ?? p.adultPrice, p.currency)}</span>
                 </button>)}
               </div>
             </div>
@@ -246,7 +246,7 @@ export function BookTourCard(p: Props) {
       <aside className="min-w-0 overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_12px_32px_#075e5314] lg:sticky lg:top-[calc(var(--site-header-height)+64px)]">
         {p.coverUrl && <div className="relative aspect-[16/9] overflow-hidden"><Image src={p.coverUrl} alt={p.title} fill sizes="340px" className="object-cover" /></div>}
         <div className="p-5 sm:p-6">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">Trip summary</p>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Trip summary</p>
           <h3 className="mt-2 text-xl font-extrabold leading-tight text-brand-deep">{p.title}</h3>
           <div className="mt-3 space-y-2 text-xs text-muted">
             {p.destination && <p className="flex items-center gap-2"><MapPin className="size-4 shrink-0 text-accent" />{p.destination}</p>}
@@ -269,7 +269,7 @@ export function BookTourCard(p: Props) {
             {p.operator.logo ? <Image src={p.operator.logo} alt={`${p.operator.name} logo`} fill sizes="48px" className="object-cover" /> : p.operator.name.slice(0, 1)}
           </span>
           <div className="min-w-0 text-sm">
-            <p className="text-[11px] text-muted">Your tour operator</p>
+            <p className="text-xs text-muted">Your tour operator</p>
             <p className="truncate font-extrabold">{p.operator.name}</p>
             {p.operator.tagline && <p className="truncate text-xs text-muted">{p.operator.tagline}</p>}
             <div className="mt-0.5 flex gap-3 text-xs font-bold text-brand">

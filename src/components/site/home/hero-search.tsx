@@ -16,7 +16,7 @@ const TABS = [
 
 const field = "flex min-w-0 h-[52px] items-center gap-2.5 rounded-xl border border-[#e3e7e1] bg-white px-3.5 focus-within:border-brand";
 const ctrl = "w-full min-w-0 border-0 bg-transparent text-sm font-semibold text-ink outline-none";
-const lbl = "block text-[11px] font-semibold text-muted";
+const lbl = "block text-xs font-semibold text-muted";
 
 /** Travelora-style tabbed search: each tab searches its own listing page. */
 export function HeroSearch({ counties, categories }: { counties: County[]; categories: Category[] }) {
