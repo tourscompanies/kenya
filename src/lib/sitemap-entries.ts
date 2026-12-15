@@ -36,8 +36,8 @@ export async function loadSitemapGroups(): Promise<Record<SitemapGroup, Metadata
     allRows((from, to) => sb.from("posts").select("slug, updated_at, published_at, cover_url").eq("status", "published").order("slug").range(from, to)),
     sb.rpc("county_stats", { only_featured: false }),
     // Shop products are optional: a failure here never breaks the sitemap.
-    sb.from("shop_products").select("slug, updated_at, image_url, gallery").eq("published", true).order("slug").limit(2000).then((r) => r, () => ({ data: null })),
-    sb.from("shop_categories").select("slug, updated_at").eq("published", true).order("sort").then((r) => r, () => ({ data: null })),
+    sb.from("shop_products").select("slug, updated_at, image_url, gallery, category_id").eq("published", true).order("slug").limit(2000).then((r) => r, () => ({ data: null })),
+    sb.from("shop_categories").select("id, slug, created_at").eq("published", true).order("sort").then((r) => r, () => ({ data: null })),
   ]);
   type CS = { slug: string; image_url: string | null; tours: number; hotels: number; vehicles: number; companies: number };
   const cs = (counties.data ?? []) as CS[];
@@ -99,11 +99,16 @@ export async function loadSitemapGroups(): Promise<Record<SitemapGroup, Metadata
     ],
     // Safari Shop: listing, category views, every published product with all its photos, and the policy page.
     shop: (shop.data ?? []).length ? [
-    { url: `${base}/shop`, changeFrequency: "daily", priority: 0.8 },
-    ...((shopCats.data ?? []) as { slug: string; updated_at: string }[]).map((c) => ({ url: `${base}/shop?category=${c.slug}`, lastModified: c.updated_at, changeFrequency: "weekly" as const, priority: 0.6 })),
+    { url: `${base}/shop`, lastModified: ((shop.data ?? []) as { updated_at: string }[]).reduce((m, p) => (p.updated_at > m ? p.updated_at : m), ""), changeFrequency: "daily", priority: 0.8 },
     ...((shop.data ?? []) as { slug: string; updated_at: string; image_url: string | null; gallery: string[] | null }[]).map((p) => ({ url: `${base}/shop/${p.slug}`, lastModified: p.updated_at, changeFrequency: "weekly" as const, priority: 0.7, ...img(p.image_url, ...(p.gallery ?? [])) })),
     { url: `${base}/shop/delivery-returns`, changeFrequency: "yearly", priority: 0.3 },
     ] : [],
+    // Shop categories get their own sitemap, like product_cat-sitemap.xml on WooCommerce stores.
+    "shop-categories": (shop.data ?? []).length ? ((shopCats.data ?? []) as { id: string; slug: string; created_at: string }[]).map((c) => {
+      // A category page changes when one of its products changes.
+      const newest = ((shop.data ?? []) as { category_id: string | null; updated_at: string }[]).filter((p) => p.category_id === c.id).reduce((m, p) => (p.updated_at > m ? p.updated_at : m), c.created_at);
+      return { url: `${base}/shop?category=${c.slug}`, lastModified: newest, changeFrequency: "weekly" as const, priority: 0.6 };
+    }) : [],
     companies: [
     { url: `${base}/companies`, changeFrequency: "daily", priority: 0.9 },
     ...(companies.data ?? []).map((c) => ({ url: `${base}/companies/${c.slug}`, lastModified: c.updated_at, changeFrequency: "weekly" as const, priority: 0.8, ...img(c.cover_url, c.logo_url) })),
@@ -121,4 +126,4 @@ export async function loadSitemapGroups(): Promise<Record<SitemapGroup, Metadata
   return groups;
 }
 
-export const sitemapGroups = unstable_cache(loadSitemapGroups, ["sitemap-groups-v3"], { revalidate: 3600 });
+export const sitemapGroups = unstable_cache(loadSitemapGroups, ["sitemap-groups-v4"], { revalidate: 3600 });

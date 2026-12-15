@@ -23,7 +23,21 @@ export function renderSitemap(entries: MetadataRoute.Sitemap): string {
   return output.join("\n") + "\n";
 }
 
+/** Newest lastmod among a child sitemap's entries, so the index tells crawlers which sitemaps changed. */
+export function newestLastmod(entries: MetadataRoute.Sitemap): string | null {
+  let max = 0;
+  for (const e of entries) {
+    const t = e.lastModified ? new Date(e.lastModified).getTime() : NaN;
+    if (Number.isFinite(t) && t > max) max = t;
+  }
+  return max ? new Date(max).toISOString() : null;
+}
+
 /** Lastmod in an index describes the child sitemap itself; omit it when no reliable timestamp exists. */
-export function renderSitemapIndex(urls: string[]): string {
-  return ['<?xml version="1.0" encoding="UTF-8"?>', '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls.map(url => "  <sitemap>\n    <loc>" + escapeXml(url) + "</loc>\n  </sitemap>"), "</sitemapindex>", ""].join("\n");
+export function renderSitemapIndex(items: (string | { url: string; lastmod?: string | null })[]): string {
+  const rows = items.map((it) => {
+    const { url, lastmod } = typeof it === "string" ? { url: it, lastmod: null } : it;
+    return "  <sitemap>\n    <loc>" + escapeXml(url) + "</loc>" + (lastmod ? "\n    <lastmod>" + lastmod + "</lastmod>" : "") + "\n  </sitemap>";
+  });
+  return ['<?xml version="1.0" encoding="UTF-8"?>', '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...rows, "</sitemapindex>", ""].join("\n");
 }
