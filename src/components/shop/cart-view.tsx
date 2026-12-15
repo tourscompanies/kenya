@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Minus, Package, Plus, ShoppingBag, Trash2 } from "@/lib/icons";
 import { ksh, removeFromCart, setCartQty, useCart } from "./cart";
+import { SHOP_POLICY } from "@/lib/shop-policy";
 
 export function CartView() {
   const items = useCart();
@@ -46,12 +47,13 @@ export function CartView() {
         <h2 className="text-lg font-extrabold text-ink">Order summary</h2>
         <dl className="mt-3 grid gap-2 text-sm">
           <div className="flex justify-between"><dt className="text-muted">Items ({count})</dt><dd className="font-bold">{ksh(total)}</dd></div>
-          <div className="flex justify-between"><dt className="text-muted">Delivery</dt><dd className="font-semibold text-muted">Confirmed with your order</dd></div>
-          <div className="mt-2 flex justify-between border-t border-sand-200 pt-3 text-base"><dt className="font-bold">Total</dt><dd className="text-xl font-extrabold">{ksh(total)}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-muted">Delivery in Kenya</dt><dd className="text-right font-bold">{total >= SHOP_POLICY.freeOver ? <span className="text-brand-700">Free</span> : ksh(SHOP_POLICY.deliveryFee)}</dd></div>
+          <div className="mt-2 flex justify-between border-t border-sand-200 pt-3 text-base"><dt className="font-bold">Total with delivery</dt><dd className="text-xl font-extrabold">{ksh(total + (total >= SHOP_POLICY.freeOver ? 0 : SHOP_POLICY.deliveryFee))}</dd></div>
+          {total < SHOP_POLICY.freeOver && <p className="text-xs font-semibold text-brand-700">Add {ksh(SHOP_POLICY.freeOver - total)} more for free delivery, or pick up free at Mountain Mall.</p>}
         </dl>
         <Link href="/shop/checkout" className="mt-4 flex h-12 items-center justify-center gap-2 rounded-full bg-accent-500 font-bold text-white hover:bg-accent-600">Checkout <ArrowRight className="size-4" /></Link>
         <Link href="/shop" className="mt-2 flex h-11 items-center justify-center rounded-full font-bold text-brand-700 hover:bg-brand-50">Keep shopping</Link>
-        <p className="mt-2 text-center text-xs text-muted">Prices are checked again when you place the order.</p>
+        <p className="mt-2 text-center text-xs text-muted">Prices are checked again when you place the order. <Link href="/shop/delivery-returns" className="underline">Delivery and returns</Link></p>
       </aside>
     </div>
   );

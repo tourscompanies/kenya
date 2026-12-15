@@ -11,7 +11,7 @@ import { cn, formatKes } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 type Order = {
   id: string; reference: string; name: string; phone: string; email: string | null; delivery_method: string; area: string | null; address: string | null;
-  notes: string | null; items: { name: string; qty: number; unit: number }[]; amount: number; channel: "paystack" | "whatsapp"; status: string; staff_note: string | null; created_at: string;
+  notes: string | null; delivery_fee: number; items: { name: string; qty: number; unit: number }[]; amount: number; channel: "paystack" | "whatsapp"; status: string; staff_note: string | null; created_at: string;
 };
 const STATUSES = ["pending", "paid", "confirmed", "dispatched", "completed", "cancelled"];
 const FILTERS: [string, string][] = [["open", "Open"], ["", "All"], ["completed", "Completed"], ["cancelled", "Cancelled"]];
@@ -70,7 +70,8 @@ export default async function ShopOrders({ searchParams }: { searchParams: Promi
                   </div>
                   <ul className="text-sm">
                     {o.items.map((i, n) => <li key={n} className="flex justify-between gap-3 py-0.5"><span>{i.qty} × {i.name}</span><span className="font-semibold">{formatKes(i.unit * i.qty)}</span></li>)}
-                    <li className="mt-1 flex justify-between border-t border-[#eceef1] pt-1.5 font-bold"><span>Items total</span><span>{formatKes(o.amount)}</span></li>
+                    {o.delivery_method === "delivery" && <li className="flex justify-between gap-3 py-0.5 text-muted"><span>Delivery</span><span>{o.delivery_fee ? formatKes(o.delivery_fee) : "Free"}</span></li>}
+                    <li className="mt-1 flex justify-between border-t border-[#eceef1] pt-1.5 font-bold"><span>Total</span><span>{formatKes(o.amount)}</span></li>
                   </ul>
                   <form action={setShopOrderStatus} className="grid gap-2">
                     <input type="hidden" name="id" value={o.id} />

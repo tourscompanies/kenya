@@ -17,7 +17,7 @@ export function OrderStatus({ tone, title, body, reference, amount, items, wa }:
       {reference && (
         <dl className="mt-6 grid gap-2 rounded-2xl bg-[#f6f8f6] p-4 text-left text-sm">
           <div className="flex justify-between gap-3"><dt className="text-muted">Order</dt><dd className="font-mono font-bold text-ink">{reference}</dd></div>
-          {amount ? <div className="flex justify-between gap-3"><dt className="text-muted">Items total</dt><dd className="font-bold text-ink">{formatKes(amount)}</dd></div> : null}
+          {amount ? <div className="flex justify-between gap-3"><dt className="text-muted">Total paid or due</dt><dd className="font-bold text-ink">{formatKes(amount)}</dd></div> : null}
           {items?.length ? <div className="border-t border-sand-200 pt-2">{items.map((i) => <p key={i.name} className="text-ink">{i.qty} × {i.name}</p>)}</div> : null}
         </dl>
       )}

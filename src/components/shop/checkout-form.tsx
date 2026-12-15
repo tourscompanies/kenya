@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Lock, MessageCircle, Package, ShoppingBag, Truck, Store } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { clearCart, ksh, useCart } from "./cart";
+import { SHOP_POLICY, deliveryFee } from "@/lib/shop-policy";
 
 type Busy = null | "paystack" | "whatsapp";
 const input = "h-12 w-full rounded-xl border border-sand-200 bg-white px-3.5 text-[15px] outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10";
@@ -16,7 +17,9 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState("");
   const [fallback, setFallback] = useState<string | null>(null);
-  const total = items.reduce((n, x) => n + x.price * x.qty, 0);
+  const itemsTotal = items.reduce((n, x) => n + x.price * x.qty, 0);
+  const fee = deliveryFee(itemsTotal, method);
+  const total = itemsTotal + fee;
   const count = items.reduce((n, x) => n + x.qty, 0);
 
   async function submit(channel: "paystack" | "whatsapp", form: HTMLFormElement) {
@@ -79,7 +82,7 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
           <legend className="sr-only">Delivery</legend>
           <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink"><span className="grid size-7 place-items-center rounded-full bg-brand-600 text-sm text-white">2</span>Delivery</h2>
           <div className="mt-4 grid grid-cols-2 gap-2.5">
-            {([["delivery", Truck, "Deliver to me", "Cost and time confirmed with you"], ["pickup", Store, "I will pick up", "We share the pickup point"]] as const).map(([v, Icon, t, d]) => (
+            {([["delivery", Truck, "Deliver to me", itemsTotal >= SHOP_POLICY.freeOver ? "Free anywhere in Kenya, 1 to 3 days" : `KSh ${SHOP_POLICY.deliveryFee} anywhere in Kenya, 1 to 3 days`], ["pickup", Store, "Pick up free", "Mountain Mall, Thika Road, Nairobi"]] as const).map(([v, Icon, t, d]) => (
               <button key={v} type="button" onClick={() => setMethod(v)} aria-pressed={method === v}
                 className={cn("flex flex-col items-start gap-1 rounded-2xl p-3.5 text-left ring-2 transition", method === v ? "bg-brand-50 ring-brand-600" : "bg-white ring-sand-200 hover:ring-brand-300")}>
                 <Icon className={cn("size-5", method === v ? "text-brand-700" : "text-muted")} />
@@ -115,9 +118,9 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
           ))}
         </ul>
         <dl className="mt-4 grid gap-2 border-t border-sand-200 pt-4 text-sm">
-          <div className="flex justify-between"><dt className="text-muted">Items ({count})</dt><dd className="font-bold">{ksh(total)}</dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-muted">Delivery</dt><dd className="text-right font-semibold text-muted">{method === "pickup" ? "Pickup" : "Confirmed with you"}</dd></div>
-          <div className="flex justify-between pt-1 text-base"><dt className="font-bold">Total now</dt><dd className="text-xl font-extrabold">{ksh(total)}</dd></div>
+          <div className="flex justify-between"><dt className="text-muted">Items ({count})</dt><dd className="font-bold">{ksh(itemsTotal)}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-muted">Delivery</dt><dd className="text-right font-bold">{fee === 0 ? <span className="text-brand-700">Free</span> : ksh(fee)}</dd></div>
+          <div className="flex justify-between pt-1 text-base"><dt className="font-bold">Total</dt><dd className="text-xl font-extrabold">{ksh(total)}</dd></div>
         </dl>
 
         {error && <p role="alert" className="mt-4 rounded-xl bg-accent-50 p-3 text-sm font-semibold text-accent-700">{error}</p>}
@@ -135,7 +138,7 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
           </button>
         </div>
         <p className="mt-3 text-center text-xs leading-relaxed text-muted">
-          {payReady ? "Payments are processed by Paystack. We never see your card or M-Pesa PIN. " : ""}On WhatsApp our team confirms stock, delivery and the final total before you pay.
+          {payReady ? "Payments are processed by Paystack. We never see your card or M-Pesa PIN. " : ""}On WhatsApp our team confirms stock before you pay. {method === "pickup" ? `Pickup: ${SHOP_POLICY.pickup}. ` : `Free delivery on orders over KSh ${SHOP_POLICY.freeOver.toLocaleString("en-KE")}. `}<a href="/shop/delivery-returns" className="font-semibold text-brand-700 underline">Delivery and returns</a>
         </p>
       </aside>
 

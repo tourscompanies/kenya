@@ -23,7 +23,7 @@ const Body = z.object({
 });
 
 type Order = {
-  reference: string; amount: number; name: string; phone: string; email: string | null;
+  reference: string; amount: number; items_total: number; delivery_fee: number; name: string; phone: string; email: string | null;
   delivery_method: "delivery" | "pickup"; area: string | null; address: string | null; notes: string | null;
   lines: { slug: string; name: string; unit: number; qty: number }[];
 };
@@ -35,11 +35,13 @@ function orderMessage(o: Order) {
     `Hello, I would like to place this order from the Safari Shop.`,
     `Order: ${o.reference}`, "",
     ...o.lines.map((l) => `• ${l.qty} × ${l.name}: ${ksh(l.unit * l.qty)}`), "",
-    `Total for items: ${ksh(o.amount)}`,
-    o.delivery_method === "delivery" ? `Delivery to: ${[o.area, o.address].filter(Boolean).join(", ")}` : "I will pick up the order.",
+    `Items: ${ksh(o.items_total)}`,
+    o.delivery_method === "delivery" ? `Delivery: ${o.delivery_fee ? ksh(o.delivery_fee) : "Free"}` : "Pickup: Free",
+    `Total: ${ksh(o.amount)}`,
+    o.delivery_method === "delivery" ? `Delivery to: ${[o.area, o.address].filter(Boolean).join(", ")}` : "I will pick up the order at Mountain Mall, Thika Road.",
     `Name: ${o.name}`, `Phone: +${o.phone}`,
     o.notes ? `Note: ${o.notes}` : "",
-    "", `Please confirm availability, delivery cost and the final total.`,
+    "", `Please confirm availability.`,
     `${siteUrl()}/shop/checkout/sent?reference=${o.reference}`,
   ].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n");
 }
@@ -59,7 +61,7 @@ export async function POST(req: Request) {
   }
   const o = data as Order;
 
-  const delivery = o.delivery_method === "delivery" ? `Delivery: ${[o.area, o.address].filter(Boolean).join(", ")}` : "Pickup";
+  const delivery = o.delivery_method === "delivery" ? `Delivery (${o.delivery_fee ? ksh(o.delivery_fee) : "free"}): ${[o.area, o.address].filter(Boolean).join(", ")}` : "Pickup at Mountain Mall";
   await sendShopOrderToStaff({ reference: o.reference, amount: o.amount, channel, name: o.name, phone: o.phone, email: o.email, delivery, notes: o.notes, lines: o.lines }).catch(() => false);
 
   if (channel === "whatsapp") {

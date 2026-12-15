@@ -7,7 +7,7 @@ import { AddToCart, BuyNow } from "@/components/shop/cart";
 import { ProductCard } from "@/components/shop/product-card";
 import { ProductGallery } from "@/components/shop/product-gallery";
 import { JsonLd, SITE_NAME, abs, schemaImage } from "@/lib/schema";
-import { descriptionBlocks, inStock, loadShopProduct, loadShopProducts, savePct, shopWhatsapp, unitPrice } from "@/lib/shop";
+import { SHOP_POLICY, descriptionBlocks, inStock, loadShopProduct, loadShopProducts, savePct, shopWhatsapp, unitPrice } from "@/lib/shop";
 import { formatKes, siteUrl } from "@/lib/utils";
 
 export const revalidate = 120;
@@ -49,6 +49,23 @@ export default async function ProductPage({ params }: { params: Params }) {
       "@type": "Offer", url: abs(`/shop/${p.slug}`), priceCurrency: "KES", price,
       availability: available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition", seller: { "@type": "Organization", name: SITE_NAME },
+      ...(p.sale_price ? { priceSpecification: { "@type": "UnitPriceSpecification", priceType: "https://schema.org/StrikethroughPrice", price: p.price, priceCurrency: "KES" } } : {}),
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", value: price >= SHOP_POLICY.freeOver ? 0 : SHOP_POLICY.deliveryFee, currency: "KES" },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "KE" },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+          transitTime: { "@type": "QuantitativeValue", minValue: SHOP_POLICY.transitDays[0], maxValue: SHOP_POLICY.transitDays[1], unitCode: "DAY" },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy", applicableCountry: "KE",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: SHOP_POLICY.returnDays,
+        returnMethod: ["https://schema.org/ReturnInStore", "https://schema.org/ReturnByMail"],
+        returnFees: "https://schema.org/ReturnShippingFees", refundType: "https://schema.org/StoreCreditRefund",
+      },
     },
   };
 
@@ -86,10 +103,11 @@ export default async function ProductPage({ params }: { params: Params }) {
           </div>
 
           <ul className="mt-6 grid gap-2.5 rounded-2xl bg-white p-4 text-sm ring-1 ring-sand-200">
-            {[[Lock, "Pay with M-Pesa or card through Paystack, or order on WhatsApp"], [Truck, "Delivery cost and time are confirmed with your order"], [ShieldCheck, "Questions before you buy? Chat with us on WhatsApp"]].map(([Icon, t]) => {
+            {[[Truck, `Delivery anywhere in Kenya in 1 to 3 days: KSh ${SHOP_POLICY.deliveryFee}, free over KSh 10,000. Free pickup on Thika Road`], [ShieldCheck, `${SHOP_POLICY.returnDays}-day returns on unused items, ${SHOP_POLICY.warrantyDays}-day cover on faults`], [Lock, "Pay with M-Pesa or card through Paystack, or order on WhatsApp"]].map(([Icon, t]) => {
               const I = Icon as typeof Truck;
               return <li key={t as string} className="flex items-start gap-2.5 text-[#46564f]"><I className="mt-0.5 size-4 shrink-0 text-brand-600" />{t as string}</li>;
             })}
+            <li><Link href="/shop/delivery-returns" className="text-sm font-bold text-brand-700 hover:underline">Delivery and returns policy</Link></li>
           </ul>
 
           {p.features?.length > 0 && (

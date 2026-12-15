@@ -31,6 +31,7 @@ export const Palette = sprite("Palette");
 export const ShoppingCart = sprite("ShoppingCart");
 export const ShoppingBag = sprite("ShoppingBag");
 export const Truck = sprite("Truck");
+export const RotateCcw = sprite("RotateCcw");
 export const ArrowLeft = sprite("ArrowLeft");
 export const ArrowRight = sprite("ArrowRight");
 export const ArrowUpRight = sprite("ArrowUpRight");

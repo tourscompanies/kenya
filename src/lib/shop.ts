@@ -51,3 +51,5 @@ export function descriptionBlocks(text: string | null | undefined) {
   }
   return blocks;
 }
+
+export { SHOP_POLICY, deliveryFee, merchantImage } from "./shop-policy";

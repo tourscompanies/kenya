@@ -123,6 +123,7 @@
  "Repeat": "SwitchHorizontal01",
  "RepeatMoney": "Repeat04",
  "Rocket": "Rocket01",
+ "RotateCcw": "ReverseLeft",
  "Route": "hi:Route01Icon",
  "Search": "SearchLg",
  "SearchX": "SearchRefraction",
