@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${p.title} — ${durationLabel(p.duration_days, p.duration_nights)}`,
     description: p.summary || toPlain(p.description, 155),
     alternates: canonicalAlt(`/packages/${p.slug}`),
-    openGraph: { images: p.cover_url ? [p.cover_url] : undefined },
+    openGraph: { images: schemaImage(p.cover_url) ? [schemaImage(p.cover_url)!] : undefined },
     robots: p.is_sample ? { index: false } : undefined,
   };
 }
@@ -123,37 +123,37 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
       <Track view="package_view" package={p.id} />
 
       <div className="wrap pt-5">
-        <Breadcrumbs className="mb-4" items={[{ href: "/packages", label: "Tours" }, ...(p.destination ? [{ label: p.destination }] : []), { label: p.title }]} />
+        <Breadcrumbs mobileLabel="Package details" className="mb-4" items={[{ href: "/packages", label: "Tours" }, ...(p.destination ? [{ label: p.destination }] : []), { label: p.title }]} />
         <PackageHero
           images={[p.cover_url ?? "", ...(p.gallery ?? [])]}
           title={p.title}
           videoUrl={p.video_url}
           overlay={
             <>
-              <div className="mb-4 flex flex-wrap items-center gap-2 text-xs font-bold">
+              <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-bold">
                 {p.featured && <span className="rounded-md bg-brand px-2.5 py-1 uppercase tracking-wider">Featured</span>}
                 {p.is_sample && <span className="rounded-md bg-[#fff0d8] px-2.5 py-1 uppercase tracking-wider text-[#825813]">Sample offer</span>}
                 {avg ? (
-                  <a href="#reviews" className="flex items-center gap-1 rounded-md bg-white/15 px-2.5 py-1 backdrop-blur"><Star className="size-3.5 fill-[#f4b400] text-[#f4b400]" /> {avg.toFixed(1)} · {reviewCount} {reviewCount === 1 ? "review" : "reviews"}</a>
+                  <a href="#reviews" className="flex items-center gap-1 rounded-full bg-brand-mint px-3 py-1 text-brand-deep"><Star className="size-3.5 fill-[#f4b400] text-[#f4b400]" /> {avg.toFixed(1)} · {reviewCount} {reviewCount === 1 ? "review" : "reviews"}</a>
                 ) : (
-                  <a href="#reviews" className="rounded-md bg-white/15 px-2.5 py-1 backdrop-blur hover:bg-white/25">No reviews yet</a>
+                  <a href="#reviews" className="rounded-full bg-[#edf0e8] px-3 py-1 text-[#405848] hover:bg-brand-mint">No reviews yet</a>
                 )}
               </div>
-              <h1 className="text-[clamp(34px,4.6vw,62px)] font-extrabold leading-[1.04] tracking-[-0.04em]">{p.title}</h1>
-              <p className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/90">
-                {p.destination && <><MapPin className="size-4" /> {p.destination} <span className="mx-1 size-1 rounded-full bg-white/70" /></>}
-                By <Link href={`/companies/${p.company.slug}`} className="font-bold text-white underline-offset-4 hover:underline">{p.company.name}</Link>
+              <h1 className="break-words text-[clamp(27px,4vw,52px)] font-extrabold leading-[1.12] tracking-[-0.035em] text-[#20382a]">{p.title}</h1>
+              <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+                {p.destination && <><MapPin className="size-4" /> {p.destination} <span className="mx-1 size-1 rounded-full bg-[#a8b6a8]" /></>}
+                By <Link href={`/companies/${p.company.slug}`} className="font-bold text-brand-deep underline-offset-4 hover:underline">{p.company.name}</Link>
               </p>
-              {p.summary && <p className="mt-3 max-w-[620px] text-[15px] leading-relaxed text-white/85 md:text-base">{p.summary}</p>}
+              {p.summary && <p className="mt-3 max-w-[760px] text-[15px] leading-relaxed text-[#526458] md:text-base">{p.summary}</p>}
             </>
           }
-          actions={<div className="flex gap-2"><FavouriteButton kind="package" id={p.id} label className="h-10 rounded-xl border-0 px-4" /><ShareButtons url={url} title={p.title} /></div>}
+          actions={<div className="flex flex-wrap items-center gap-3"><FavouriteButton kind="package" id={p.id} label className="h-10 rounded-full border border-line px-4 text-ink" /><ShareButtons url={url} title={p.title} /></div>}
           facts={
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
-              {meta.map(([Icon, label, value]) => (
-                <div key={label} className="flex items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e3f4f1] text-brand"><Icon className="size-5" /></span>
-                  <div className="min-w-0"><dt className="text-xs text-muted">{label}</dt><dd className="truncate text-sm font-bold">{value ?? "—"}</dd></div>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
+              {meta.filter(([, , value]) => value != null).map(([Icon, label, value]) => (
+                <div key={label} className="flex min-w-0 items-start gap-2.5">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#e3f4f1] text-brand"><Icon className="size-5" /></span>
+                  <div className="min-w-0"><dt className="text-xs text-muted">{label}</dt><dd className="break-words text-sm font-bold leading-snug">{value}</dd></div>
                 </div>
               ))}
             </dl>
@@ -161,12 +161,29 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
         />
       </div>
 
-      <JumpNav sections={sectionList} pills />
+      <JumpNav sections={sectionList} pills scrollControls />
 
       <div className="wrap grid items-start gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-10">
         <div className="min-w-0 space-y-10">
           <Panel id="overview" num={num()} kicker="About this tour" title="Overview">
             <RichText html={await linkedHtml(p.description, { self: `/packages/${p.slug}`, avoid: [p.title], max: 3 })} className="text-[16px] leading-[1.8] text-[#3f5146] md:text-[17px]" />
+            {itinerary.length > 0 && (
+              <div className="mt-7 rounded-2xl border border-[#dce5d9] bg-[#f5f7ef] p-5">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-lg font-extrabold text-[#20382a]">Route at a glance</h3>
+                  <a href="#itinerary" className="text-sm font-bold text-brand hover:underline">Full itinerary →</a>
+                </div>
+                <ol className="grid gap-2 sm:grid-cols-2">
+                  {itinerary.slice(0, 6).map((day) => (
+                    <li key={day.day} className="flex min-w-0 items-start gap-3 rounded-xl bg-white p-3">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-mint text-xs font-bold text-brand-deep">{day.day}</span>
+                      <span className="min-w-0 break-words text-sm font-semibold leading-snug">{day.title}</span>
+                    </li>
+                  ))}
+                </ol>
+                {itinerary.length > 6 && <p className="mt-3 text-xs text-muted">See all {itinerary.length} days in the full itinerary.</p>}
+              </div>
+            )}
             {p.highlights.length > 0 && (
               <>
                 <h3 className="mb-3 mt-7 text-base font-extrabold">Trip highlights</h3>
