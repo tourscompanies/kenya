@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BedDouble, Building2, CarFront, Compass, Heart, Home, MapPin, Search, Trophy, UserRound, X, type LucideIcon } from "@/lib/icons";
+import { BedDouble, Building2, CarFront, Compass, Heart, Home, MapPin, Route, Search, Sparkles, Trophy, UserRound, X, type LucideIcon } from "@/lib/icons";
 import { useSignedIn } from "./header-account";
 import { cn } from "@/lib/utils";
 
@@ -15,11 +15,14 @@ const QUICK: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/car-hire", label: "Car hire", icon: CarFront },
   { href: "/counties", label: "Destinations", icon: MapPin },
   { href: "/top-100-companies", label: "Top 100", icon: Trophy },
+  { href: "/itineraries", label: "Itineraries", icon: Route },
+  { href: "/itinerary-builder", label: "Trip builder", icon: Sparkles },
 ];
 
 /**
- * Phone-only bottom bar: Home, Companies, a raised Search button, Saved and Account.
- * It stays fixed across the full viewport and steps aside on pages with their own enquiry bar.
+ * Phone-only bottom bar: a floating, frosted pill with Home, Companies, a raised Search button, Saved and Account.
+ * Each tab has an icon and a label; the active tab sits in a soft teal pill.
+ * It steps aside on pages with their own enquiry bar.
  */
 export function BottomNav() {
   const path = usePathname();
@@ -83,9 +86,9 @@ export function BottomNav() {
               <input ref={input} name="q" enterKeyHint="search" placeholder="Maasai Mara, Diani, a company…" aria-label="Search" className="h-13 w-full bg-transparent text-[16px] outline-none placeholder:text-[#9aa79e]" />
             </label>
           </form>
-          <div className="mt-4 grid grid-cols-3 gap-2 pb-5">
+          <div className="mt-4 grid grid-cols-4 gap-2 pb-5">
             {QUICK.map((q) => (
-              <Link key={q.href} href={q.href} onClick={() => setSearch(false)} className="flex flex-col items-center gap-1.5 rounded-2xl bg-paper px-2 py-3 text-center text-[14px] font-semibold text-ink ring-1 ring-line active:scale-[0.97]">
+              <Link key={q.href} href={q.href} onClick={() => setSearch(false)} className="flex flex-col items-center gap-1.5 rounded-2xl bg-paper px-1 py-3 text-center text-[12.5px] font-semibold leading-tight text-ink ring-1 ring-line active:scale-[0.97]">
                 <span className="grid size-10 place-items-center rounded-xl bg-brand-mint text-brand"><q.icon className="size-5" /></span>
                 {q.label}
               </Link>
@@ -94,27 +97,24 @@ export function BottomNav() {
         </div>
       </div>}
 
-      <nav
-        aria-label="Quick menu"
-        className="fixed inset-x-0 bottom-0 z-[35] border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_#0b2a1c14] lg:hidden"
-      >
-        <div className="">
-          <div className="grid h-16 grid-cols-5 items-center bg-white">
+      <nav aria-label="Quick menu" className="pointer-events-none fixed inset-x-0 bottom-0 z-[35] px-3 pb-[max(10px,env(safe-area-inset-bottom))] lg:hidden">
+        <div className="pointer-events-auto relative mx-auto max-w-[440px] rounded-[28px] bg-white/90 shadow-[0_20px_44px_-18px_#064a4280,0_2px_10px_#064a4212] ring-1 ring-brand-100/90 backdrop-blur-xl">
+          <div className="grid h-[66px] grid-cols-5 items-stretch px-1.5">
             {left.map((it) => <Tab key={it.label} item={it} active={!search && it.match(path)} />)}
-            <span aria-hidden />
+            <span className="flex items-end justify-center pb-2 text-[11px] font-bold text-brand-800" aria-hidden>{search ? "Close" : "Search"}</span>
             {right.map((it) => <Tab key={it.label} item={it} active={!search && it.match(path)} />)}
           </div>
+          <button
+            type="button"
+            onClick={() => setSearch((s) => !s)}
+            aria-label={search ? "Close search" : "Search"}
+            aria-expanded={search}
+            className="absolute left-1/2 top-0 grid size-[58px] -translate-x-1/2 -translate-y-[38%] place-items-center rounded-full bg-[radial-gradient(circle_at_30%_25%,#3bae9d,#0d9482_45%,#086157)] text-white shadow-[0_12px_24px_-10px_#086157,inset_0_1px_0_#ffffff40] ring-[5px] ring-white transition active:scale-95"
+          >
+            {search ? <X className="size-6" /> : <Search className="size-6" />}
+            {!search && <span aria-hidden className="absolute right-1 top-1 size-3 rounded-full bg-accent-500 ring-2 ring-white" />}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setSearch((s) => !s)}
-          aria-label={search ? "Close search" : "Search"}
-          aria-expanded={search}
-          className="absolute left-1/2 top-0 grid size-[54px] -translate-x-1/2 -translate-y-[28%] place-items-center rounded-full bg-[linear-gradient(145deg,#12a892,#0b7b6c)] text-white shadow-[0_10px_22px_-8px_#0d9482cc] transition active:scale-95"
-        >
-          {search ? <X className="size-6" /> : <Search className="size-6" />}
-        </button>
-        {search && <span className="absolute bottom-2 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-brand" aria-hidden />}
       </nav>
     </>
   );
@@ -122,10 +122,11 @@ export function BottomNav() {
 
 function Tab({ item, active }: { item: Item; active: boolean }) {
   return (
-    <Link href={item.href} aria-current={active ? "page" : undefined} className="relative flex h-full flex-col items-center justify-center pb-1" title={item.label}>
-      <item.icon className={cn("size-6 transition", active ? "text-brand" : "text-[#a3ada7]")} />
-      <span className="sr-only">{item.label}</span>
-      <span className={cn("absolute bottom-2 size-1.5 rounded-full bg-brand transition", active ? "scale-100" : "scale-0")} aria-hidden />
+    <Link href={item.href} aria-current={active ? "page" : undefined} className="group flex flex-col items-center justify-center gap-0.5 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
+      <span className={cn("grid h-8 w-12 place-items-center rounded-full transition-colors duration-200", active ? "bg-brand-50 text-brand-700" : "text-[#8b9691] group-active:bg-sand")}>
+        <item.icon className={cn("size-[22px] transition-transform duration-200", active && "scale-105")} />
+      </span>
+      <span className={cn("max-w-full truncate px-0.5 text-[11px] leading-tight", active ? "font-extrabold text-brand-800" : "font-semibold text-[#6b7772]")}>{item.label}</span>
     </Link>
   );
 }

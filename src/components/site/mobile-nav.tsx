@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, BedDouble, BookOpen, Building2, CarFront, ChevronRight, Compass, MapPin, Menu, Search, Trophy, UserRound, Users, X, Route } from "@/lib/icons";
+import { ArrowRight, BedDouble, BookOpen, Building2, CarFront, ChevronRight, Compass, MapPin, Menu, Search, Trophy, UserRound, Users, X, Route, Sparkles } from "@/lib/icons";
 import { useSignedIn } from "./header-account";
 import { Logo } from "./logo";
 import { categoryHref, cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ const MAIN = [
   { href: "/companies", label: "Tour companies", icon: Building2 },
   { href: "/packages", label: "Packages & tours", icon: Compass },
   { href: "/itineraries", label: "Itineraries (PDF)", icon: Route },
+  { href: "/itinerary-builder", label: "Itinerary builder", icon: Sparkles },
   { href: "/hotels", label: "Hotels & lodges", icon: BedDouble },
   { href: "/car-hire", label: "Car hire", icon: CarFront },
   { href: "/counties", label: "Destinations", icon: MapPin },

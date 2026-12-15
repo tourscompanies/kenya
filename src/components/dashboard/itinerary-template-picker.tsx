@@ -14,7 +14,7 @@ const lines = (v: FormDataEntryValue | null) => String(v ?? "").split("\n").map(
 const num = (v: FormDataEntryValue | null) => (v === null || v === "" ? null : Number(v));
 
 /** The package form as it is right now (unsaved changes included), as an itinerary. */
-function readForm(form: HTMLFormElement, company: PickerCompany, colours: { primary: string; accent: string }, images: ItineraryImages, route: string[]): ItineraryView {
+export function readForm(form: HTMLFormElement, company: PickerCompany, colours: { primary: string; accent: string }, images: ItineraryImages, route: string[]): ItineraryView {
   const fd = new FormData(form);
   let itinerary: { day: number; title: string; text: string; stay?: string | null; meals?: Meal[] }[] = [];
   try {
@@ -86,7 +86,15 @@ function PhotoSlot({ label, value, photos, onChange }: { label: string; value: s
   );
 }
 
-export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultAccent, defaultImages, defaultRoute, company }: { defaultValue?: string | null; defaultPrimary?: string | null; defaultAccent?: string | null; defaultImages?: unknown; defaultRoute?: string[] | null; company?: PickerCompany | null }) {
+export type DesignState = { layout: LayoutId; primary: string; accent: string; images: ItineraryImages; route: string[] };
+
+/** `copy` changes the wording for the public itinerary builder; `onDesignChange` reports the design choices. */
+export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultAccent, defaultImages, defaultRoute, company, copy, onDesignChange, hideFullPreview }: {
+  defaultValue?: string | null; defaultPrimary?: string | null; defaultAccent?: string | null; defaultImages?: unknown; defaultRoute?: string[] | null; company?: PickerCompany | null;
+  copy?: { title?: string; intro?: string; photosHelp?: string; photosEmpty?: string; previewNote?: string };
+  onDesignChange?: (d: DesignState) => void;
+  hideFullPreview?: boolean;
+}) {
   const [images, setImages] = useState<ItineraryImages>(() => parseImages(defaultImages ?? null));
   const [route, setRoute] = useState<string[]>(() => (defaultRoute ?? []).filter(Boolean));
   const [stopInput, setStopInput] = useState("");
@@ -98,13 +106,14 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const co: PickerCompany = company ?? { name: "Your company", logo_url: null, phone: null, email: null, whatsapp: null, website: null, licence_verified: false };
+  const coKey = JSON.stringify(co);
   const custom = primary.toLowerCase() !== BRAND.primary.toLowerCase() || accent.toLowerCase() !== BRAND.accent.toLowerCase();
 
   const refresh = useCallback(() => {
     const form = ref.current?.closest("form");
     if (form) { setView(readForm(form, co, { primary, accent }, images, route)); setPhotos(formPhotos(form)); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [primary, accent, co.name, images, route]);
+  }, [primary, accent, coKey, images, route]);
 
   // Keep the previews in step with the form while the company types.
   useEffect(() => {
@@ -127,6 +136,9 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
   }, [open]);
 
   const name = LAYOUTS.find((l) => l.id === picked)?.name;
+  const report = useRef(onDesignChange);
+  report.current = onDesignChange;
+  useEffect(() => { report.current?.({ layout: picked, primary, accent, images, route }); }, [picked, primary, accent, images, route]);
   const setDay = (i: number, u: string | null) => setImages((x) => { const days = [...(x.days ?? [])]; while (days.length <= i) days.push(null); days[i] = u; return { ...x, days }; });
   const addStop = () => {
     const raw = stopInput.trim();
@@ -147,10 +159,10 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
 
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="flex items-center gap-2 text-lg font-extrabold"><FileDown className="size-5 text-brand" /> Itinerary design</h3>
-          <p className="mt-1 max-w-xl text-sm text-muted">Travellers can open this trip as a designed itinerary and save it as a PDF. Pick a layout and your colours; the previews use what you’ve typed above.</p>
+          <h3 className="flex items-center gap-2 text-lg font-extrabold"><FileDown className="size-5 text-brand" /> {copy?.title ?? "Itinerary design"}</h3>
+          <p className="mt-1 max-w-xl text-sm text-muted">{copy?.intro ?? "Travellers can open this trip as a designed itinerary and save it as a PDF. Pick a layout and your colours; the previews use what you’ve typed above."}</p>
         </div>
-        <button type="button" onClick={() => { refresh(); setOpen(true); }} className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-800 px-5 text-sm font-bold text-white hover:bg-brand-900"><Eye className="size-4" /> Full preview</button>
+        {!hideFullPreview && <button type="button" onClick={() => { refresh(); setOpen(true); }} className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-800 px-5 text-sm font-bold text-white hover:bg-brand-900"><Eye className="size-4" /> Full preview</button>}
       </div>
 
       {/* Colours */}
@@ -189,8 +201,8 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
       {/* Photos: what goes where */}
       <div className="mb-5 rounded-2xl border border-sand-200 p-4">
         <h4 className="font-extrabold">Photos in the itinerary</h4>
-        <p className="mb-2 text-xs text-muted">Choose which of this package’s photos goes on the cover, in the feature spot and on each day. “Auto” lets us pick. Add photos in the Cover photo and Gallery fields above.</p>
-        {photos.length === 0 ? <p className="rounded-xl bg-sand p-3 text-sm text-muted">Add a cover photo or gallery photos to choose where they go.</p> : (
+        <p className="mb-2 text-xs text-muted">{copy?.photosHelp ?? "Choose which of this package’s photos goes on the cover, in the feature spot and on each day. “Auto” lets us pick. Add photos in the Cover photo and Gallery fields above."}</p>
+        {photos.length === 0 ? <p className="rounded-xl bg-sand p-3 text-sm text-muted">{copy?.photosEmpty ?? "Add a cover photo or gallery photos to choose where they go."}</p> : (
           <div className="divide-y divide-dashed divide-sand-200">
             <PhotoSlot label="Cover" value={images.cover} photos={photos} onChange={(u) => setImages((x) => ({ ...x, cover: u }))} />
             <PhotoSlot label="Feature photo" value={images.feature} photos={photos} onChange={(u) => setImages((x) => ({ ...x, feature: u }))} />
@@ -262,7 +274,7 @@ export function ItineraryTemplatePicker({ defaultValue, defaultPrimary, defaultA
           </div>
           <div className="flex-1 overflow-y-auto bg-sand py-6" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
             <ItineraryDocument v={view} layout={picked} />
-            <p className="mt-4 text-center text-sm text-muted">Preview of “{name}”. Save the package to keep this design and colours.</p>
+            <p className="mt-4 text-center text-sm text-muted">{copy?.previewNote ?? `Preview of “${name}”. Save the package to keep this design and colours.`}</p>
           </div>
         </div>
       )}

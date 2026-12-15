@@ -15,7 +15,9 @@ export type FormState = { ok?: boolean; message?: string; errors?: Record<string
 /** Photo choices for the itinerary, or null when everything is automatic. */
 function imageChoices(raw: string | undefined) {
   const x = parseImages(raw ?? "");
-  const days = (x.days ?? []).map((d) => d ?? null);
+  const keep = (u: string | null | undefined) => (u && !u.startsWith("blob:") ? u : null); // never store in-browser photos
+  x.cover = keep(x.cover); x.feature = keep(x.feature);
+  const days = (x.days ?? []).map((d) => keep(d));
   while (days.length && !days[days.length - 1]) days.pop();
   return x.cover || x.feature || days.length ? { cover: x.cover ?? null, feature: x.feature ?? null, days } : null;
 }

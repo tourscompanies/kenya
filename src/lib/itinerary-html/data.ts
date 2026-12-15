@@ -33,7 +33,8 @@ export const isHex = (s: unknown): s is string => typeof s === "string" && /^#[0
 /** Which photo goes where, chosen by the company. Empty means "pick automatically". */
 export type ItineraryImages = { cover?: string | null; feature?: string | null; days?: (string | null)[] };
 
-const okUrl = (u: unknown): u is string => typeof u === "string" && u.length < 600 && (/^https?:\/\/[^\s"'()<>]+$/.test(u) || /^\/[^\s"'()<>]*$/.test(u));
+// blob: URLs are photos chosen in the public itinerary builder; they live only in that browser tab.
+const okUrl = (u: unknown): u is string => typeof u === "string" && u.length < 600 && (/^https?:\/\/[^\s"'()<>]+$/.test(u) || /^\/[^\s"'()<>]*$/.test(u) || /^blob:https?:\/\/[^\s"'()<>]+$/.test(u));
 
 /** Reads stored or posted image choices, keeping only safe URLs. */
 export function parseImages(x: unknown): ItineraryImages {
