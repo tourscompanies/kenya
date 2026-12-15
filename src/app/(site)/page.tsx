@@ -1,3 +1,4 @@
+import { BadgeFeatured } from "@/components/site/badge-featured";
 import { Suspense } from "react";
 import Link from "next/link";
 import { preload } from "react-dom";
@@ -372,6 +373,7 @@ async function DirectorySections() {
       <section className="bg-white section-space" id="featured">
         <div className="wrap space-y-10">
           <FeaturedListings />
+          <BadgeFeatured />
           <SponsoredTop scope="overall" where="tour companies in Kenya" />
         </div>
       </section>
