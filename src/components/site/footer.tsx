@@ -1,5 +1,6 @@
 import { getCategories } from "@/lib/queries";
 import Link from "next/link";
+import { SocialIcon } from "./social-icon";
 import type { ReactNode } from "react";
 import { Logo } from "./logo";
 import { NewsletterForm } from "./newsletter-form";
@@ -22,6 +23,18 @@ const LEGAL = [
 const FIXED = new Set(["about-us", "how-it-works", "faq", "contact-us", "partner-with-us", "responsible-tourism", "list-your-business", "advertise", "listing-policy", "verification-policy", ...LEGAL.map(([h]) => h.slice(1))]);
 
 type L = [href: string, label: string, external?: boolean];
+
+/** Payment marks shown in the footer (Visa and Mastercard from Coloured Icons, Amex from Simple Icons). */
+const PAYMENTS: [file: string, label: string][] = [["visa.svg", "Visa"], ["mastercard.svg", "Mastercard"], ["amex.svg", "American Express"], ["mpesa.png", "M-Pesa"]];
+const SITE_SHARE = encodeURIComponent("https://www.tourcompaniesinkenya.co.ke");
+const SHARE_TEXT = encodeURIComponent("Find trusted tour companies, safari packages and itineraries in Kenya");
+const SHARE: [network: string, label: string, href: string][] = [
+  ["whatsapp", "Share on WhatsApp", `https://wa.me/?text=${SHARE_TEXT}%20${SITE_SHARE}`],
+  ["facebook", "Share on Facebook", `https://www.facebook.com/sharer/sharer.php?u=${SITE_SHARE}`],
+  ["x", "Share on X", `https://x.com/intent/post?url=${SITE_SHARE}&text=${SHARE_TEXT}`],
+  ["linkedin", "Share on LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${SITE_SHARE}`],
+  ["telegram", "Share on Telegram", `https://t.me/share/url?url=${SITE_SHARE}&text=${SHARE_TEXT}`],
+];
 const COLUMNS: { title: string; links: L[] }[] = [
   { title: "Explore", links: [
     ["/companies", "All tour companies"],
@@ -151,7 +164,34 @@ export async function Footer() {
           ))}
         </div>
 
-        <nav className="mt-10 flex flex-wrap gap-1.5 border-t border-white/10 pt-6 text-[14px]" aria-label="Legal">
+        <div className="mt-10 flex flex-col gap-6 border-t border-white/10 pt-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="mb-2.5 text-[13px] font-bold uppercase tracking-[0.12em] text-[#9fe3d2]">Pay securely with</p>
+            <ul className="flex flex-wrap gap-2" aria-label="Payment methods we accept">
+              {PAYMENTS.map(([file, label]) => (
+                <li key={file} className="grid h-11 w-[76px] place-items-center rounded-xl bg-white px-2 shadow-[0_6px_16px_-10px_#00000080] ring-1 ring-white/20">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- small static payment logo */}
+                  <img src={`/payments/${file}`} alt={label} title={label} width={60} height={28} loading="lazy" className="h-7 w-auto max-w-[60px] object-contain" />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="mb-2.5 text-[13px] font-bold uppercase tracking-[0.12em] text-[#9fe3d2] md:text-right">Share Tour Companies in Kenya</p>
+            <ul className="flex flex-wrap gap-2 md:justify-end" aria-label="Share this website">
+              {SHARE.map(([network, label, href]) => (
+                <li key={network}>
+                  <a href={href} target="_blank" rel="noopener" aria-label={label} title={label}
+                    className="grid size-11 place-items-center rounded-full bg-white shadow-[0_6px_16px_-10px_#00000080] ring-1 ring-white/20 transition hover:-translate-y-0.5 hover:ring-[#9fe3d2]">
+                    <SocialIcon network={network} size={24} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <nav className="mt-6 flex flex-wrap gap-1.5 border-t border-white/10 pt-6 text-[14px]" aria-label="Legal">
           {[...LEGAL, ...pages.map((p) => [`/${p.slug}`, p.title] as const)].map(([href, label]) => (
             <Link prefetch={false} key={href} href={href} className="rounded-full bg-white/[0.05] px-3 py-1.5 text-[#c3d6c6] ring-1 ring-white/10 transition hover:bg-white/15 hover:text-accent focus-visible:text-accent">{label}</Link>
           ))}

@@ -1,6 +1,6 @@
 /**
- * Colour social logos (from github.com/gauravghongde/social-icons; X and TikTok badges drawn to match from
- * Simple Icons, CC0). Files live in /public/social.
+ * Colour social logos from Coloured Icons (github.com/dheereshag/coloured-icons, MIT). Pinterest and
+ * Tripadvisor come from the earlier set. Files live in /public/social.
  */
 export const SOCIAL_NETWORKS: Record<string, string> = {
   facebook: "Facebook",
