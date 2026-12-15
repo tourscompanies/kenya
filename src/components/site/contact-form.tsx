@@ -16,7 +16,7 @@ function captchaApi() {
   return (window as Window & { grecaptcha?: CaptchaApi }).grecaptcha;
 }
 
-export function ContactForm({ topic, name, email, captchaSiteKey }: { topic?: string; name?: string; email?: string; captchaSiteKey?: string }) {
+export function ContactForm({ topic, name, email, captchaSiteKey, subject, message, submitLabel }: { topic?: string; name?: string; email?: string; captchaSiteKey?: string; subject?: string; message?: string; submitLabel?: string }) {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendContactMessage, undefined);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaReady, setCaptchaReady] = useState(false);
@@ -79,11 +79,11 @@ export function ContactForm({ topic, name, email, captchaSiteKey }: { topic?: st
       </div>
       <label className="block">
         <span className="mb-1.5 block text-sm font-bold">Subject <span className="font-normal text-muted">(optional)</span></span>
-        <input name="subject" maxLength={200} defaultValue={f.subject ?? ""} className={field} />
+        <input name="subject" maxLength={200} defaultValue={f.subject ?? subject ?? ""} className={field} />
       </label>
       <label className="block">
         <span className="mb-1.5 block text-sm font-bold">Message</span>
-        <textarea name="message" required minLength={10} maxLength={5000} rows={6} defaultValue={f.message ?? ""} placeholder="How can we help?" className={field + " h-auto min-h-[150px] py-3 leading-relaxed"} />
+        <textarea name="message" required minLength={10} maxLength={5000} rows={6} defaultValue={f.message ?? message ?? ""} placeholder="How can we help?" className={field + " h-auto min-h-[150px] py-3 leading-relaxed"} />
       </label>
       <p className="text-xs text-muted">Please don’t include passwords, card details or identity documents. By sending, you agree we may use your details to reply, as described in our <Link href="/privacy-policy" className="font-semibold text-brand hover:underline">Privacy Policy</Link>.</p>
       {captchaSiteKey && (
@@ -95,7 +95,7 @@ export function ContactForm({ topic, name, email, captchaSiteKey }: { topic?: st
         </div>
       )}
       <button disabled={pending || (!!captchaSiteKey && !captchaToken)} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#0b7b6c,#0d9482)] text-[16px] font-bold text-white shadow-[0_12px_24px_-12px_#0d9482] transition hover:shadow-[0_14px_28px_-12px_#0d9482] disabled:opacity-70 sm:w-auto sm:px-8">
-        {pending ? <><Loader2 className="size-4 animate-spin" /> Sending…</> : <><Send className="size-4" /> Send message</>}
+        {pending ? <><Loader2 className="size-4 animate-spin" /> Sending…</> : <><Send className="size-4" /> {submitLabel ?? "Send message"}</>}
       </button>
     </form>
   );
