@@ -28,7 +28,7 @@ export function PackageCard({ p }: { p: PackageResult }) {
           {p.destination && <span className="inline-flex min-w-0 items-center gap-1 text-muted"><MapPin className="size-3.5 shrink-0 text-accent-500" /><span className="truncate">{p.destination}</span></span>}
         </div>
         <h3 className="mb-1.5 text-lg font-extrabold leading-snug tracking-tight text-ink compact:mb-1 compact:text-[15px]">
-          <Link prefetch={false} href={`/packages/${p.slug}`} className="line-clamp-2 after:absolute after:inset-0 after:rounded-[26px] focus-visible:outline-none focus-visible:after:rounded-[26px] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand">{title}</Link>
+          <Link href={`/packages/${p.slug}`} className="line-clamp-2 after:absolute after:inset-0 after:rounded-[26px] focus-visible:outline-none focus-visible:after:rounded-[26px] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand">{title}</Link>
         </h3>
         <p className="mb-3 line-clamp-1 text-xs text-muted compact:mb-1 compact:text-xs">By <strong className="font-semibold text-ink">{p.company_name}</strong></p>
         {p.summary && <p className="line-clamp-2 text-[14px] leading-relaxed text-muted compact:hidden">{p.summary}</p>}

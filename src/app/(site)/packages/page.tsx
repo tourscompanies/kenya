@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withCovers } from "@/lib/cover";
 import { canonicalAlt } from "@/lib/utils";
 import { listHref } from "@/lib/county-slugs";
 import { CleanGetForm } from "@/components/site/clean-get-form";
@@ -72,7 +73,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
       off: (page - 1) * PER_PAGE,
     }),
   ]);
-  const packages = (res.data ?? []) as PackageResult[];
+  const packages = withCovers(res.data as PackageResult[] | null);
   const total = packages[0]?.total ?? 0;
   const styleCounts = new Map(((styles.data ?? []) as { travel_style: string; n: number }[]).map(s => [s.travel_style, s.n]));
   const allStyles = [...new Set([...TRAVEL_STYLES, ...styleCounts.keys()])];

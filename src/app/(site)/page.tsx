@@ -1,4 +1,5 @@
 import { BadgeFeatured } from "@/components/site/badge-featured";
+import { withCovers } from "@/lib/cover";
 import { Suspense } from "react";
 import Link from "next/link";
 import { preload } from "react-dom";
@@ -318,9 +319,9 @@ async function DirectorySections() {
       .limit(3),
   ]);
   const posts = (postsRes.data ?? []) as { slug: string; title: string; excerpt: string | null; cover_url: string | null; category: string | null }[];
-  const deals = ((dealsRes.data ?? []) as PackageResult[]).length
-    ? (dealsRes.data as PackageResult[])
-    : ((packagesRes.data ?? []) as PackageResult[]).slice(0, 3);
+  const deals = withCovers(dealsRes.data as PackageResult[] | null).length
+    ? withCovers(dealsRes.data as PackageResult[] | null)
+    : withCovers(packagesRes.data as PackageResult[] | null).slice(0, 3);
   const popular = [...counties]
     .sort(
       (a, b) =>
@@ -331,7 +332,7 @@ async function DirectorySections() {
     .slice(0, 10);
   const hotels = (hotelsRes.data ?? []) as unknown as Hotel[];
   const vehicles = (vehiclesRes.data ?? []) as unknown as Vehicle[];
-  const packages = (packagesRes.data ?? []) as PackageResult[];
+  const packages = withCovers(packagesRes.data as PackageResult[] | null);
   const iconFor = (slug: string | null) =>
     categories.find((c) => c.slug === slug)?.icon;
   const hasSamples =

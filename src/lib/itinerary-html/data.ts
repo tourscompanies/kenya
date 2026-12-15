@@ -51,7 +51,7 @@ export function parseImages(x: unknown): ItineraryImages {
 export type ItineraryView = {
   title: string; summary: string; overview: string; destination: string | null; duration: string; days: number; style: string | null;
   price: string | null; groupMax: number | null; minAge: number | null; highlights: string[];
-  plan: { day: number; title: string; text: string }[]; inclusions: string[]; exclusions: string[]; goodToKnow: string[];
+  plan: { day: number; title: string; text: string; stay: string | null; meals: ("breakfast" | "lunch" | "dinner")[] }[]; inclusions: string[]; exclusions: string[]; goodToKnow: string[];
   cover: string | null; photos: string[]; url: string;
   /** The company's own picks: the feature photo and a photo per day (null = automatic). */
   feature: string | null; dayPhotos: (string | null)[];
@@ -63,7 +63,7 @@ export type ItineraryView = {
 type Pkg = {
   slug: string; title: string; summary: string | null; description: string | null; destination: string | null; travel_style: string | null;
   duration_days: number; duration_nights: number; price_from: number | null; currency: string; group_size_max: number | null; min_age: number | null;
-  highlights: string[] | null; itinerary: { day: number; title: string; text: string }[] | null; inclusions: string[] | null; exclusions: string[] | null;
+  highlights: string[] | null; itinerary: { day: number; title: string; text: string; stay?: string | null; meals?: string[] | null }[] | null; inclusions: string[] | null; exclusions: string[] | null;
   good_to_know: string[] | null; cover_url: string | null; gallery: string[] | null; is_sample?: boolean;
   itinerary_primary?: string | null; itinerary_accent?: string | null;
   itinerary_images?: unknown; itinerary_route?: string[] | null;
@@ -83,7 +83,7 @@ export function toView(p: Pkg, c: Co, opts: { preparedFor?: string | null; siteU
   const picks = parseImages(p.itinerary_images);
   const cover = picks.cover || p.cover_url;
   const gallery = Array.from(new Set([p.cover_url, ...(p.gallery ?? [])].filter((g): g is string => !!g))).filter((g) => g !== cover);
-  const plan = (p.itinerary ?? []).filter((d) => d && (d.title || d.text)).map((d, i) => ({ day: d.day || i + 1, title: dayTitle(d.title, d.day || i + 1), text: strip(d.text ?? "") }));
+  const plan = (p.itinerary ?? []).filter((d) => d && (d.title || d.text)).map((d, i) => ({ day: d.day || i + 1, title: dayTitle(d.title, d.day || i + 1), text: strip(d.text ?? ""), stay: d.stay?.trim() || null, meals: (d.meals ?? []).filter((m): m is "breakfast" | "lunch" | "dinner" => ["breakfast", "lunch", "dinner"].includes(m)) }));
   return {
     title: tripTitle(p.title, c.name),
     summary: (p.summary ?? "").trim(),

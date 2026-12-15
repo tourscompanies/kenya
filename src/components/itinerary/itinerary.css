@@ -118,6 +118,13 @@
 .itin .dtext p { font-size: 14px; }
 .itin .dpic { border-radius: 12px; min-height: 104px; background-size: cover; background-position: center; background-color: var(--soft); }
 
+/* Overnight and meals under a day */
+.itin .daymeta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 7px; font-size: 12px; font-weight: 700; color: var(--deep); }
+.itin .daymeta span { display: inline-flex; align-items: center; gap: 5px; }
+.itin .daymeta .ico { width: 18px; height: 18px; padding: 3px; background: var(--soft); }
+.itin .daymeta .dm-meals .ico { background: var(--soft-2); stroke: var(--accent); }
+.itin .cover .daymeta, .itin .booking .daymeta { color: inherit; }
+
 /* Day cards (poster and coastal layouts) */
 .itin .daygrid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 12px; }
 .itin .day { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; break-inside: avoid; }
@@ -411,6 +418,7 @@
 .itin.paged .ppage.end .booking { margin-top: auto; }
 .itin.paged .ppage .pad:first-child { padding-top: 0; }
 .itin.paged .bookbtn { display: none !important; }
+.itin.paged .daymeta { font-size: 8.2pt; margin-top: 4px; }
 .itin.paged.planner .pl-collage { grid-template-rows: 46mm 46mm; }
 .itin.paged.planner .pl-title h1 { font-size: 44px; }
 .itin.paged.planner .pl-script { font-size: 30px; }
@@ -472,6 +480,7 @@
   .itin.paged .booking { padding-top: 6mm; padding-bottom: 6mm; }
   .itin.paged .footer { padding-top: 3mm; padding-bottom: 4mm; }
   .itin.paged .bookbtn { display: none !important; }
+.itin.paged .daymeta { font-size: 8.2pt; margin-top: 4px; }
 
 @media print {
   html, body { margin: 0 !important; padding: 0 !important; }

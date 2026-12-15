@@ -6,6 +6,7 @@ import { PLACE_NAMES, findPlace } from "@/lib/itinerary-html/places";
 import { KenyaRouteMap } from "@/components/itinerary/kenya-route-map";
 import { ItineraryDocument } from "@/components/itinerary/itinerary-document";
 import { cn } from "@/lib/utils";
+import type { Meal } from "@/lib/types";
 
 export type PickerCompany = { name: string; logo_url: string | null; phone: string | null; email: string | null; whatsapp: string | null; website: string | null; licence_verified: boolean };
 
@@ -15,10 +16,11 @@ const num = (v: FormDataEntryValue | null) => (v === null || v === "" ? null : N
 /** The package form as it is right now (unsaved changes included), as an itinerary. */
 function readForm(form: HTMLFormElement, company: PickerCompany, colours: { primary: string; accent: string }, images: ItineraryImages, route: string[]): ItineraryView {
   const fd = new FormData(form);
-  const itinerary = lines(fd.get("itinerary")).map((l, i) => {
-    const c = l.indexOf(":");
-    return { day: i + 1, title: c > 0 ? l.slice(0, c).trim() : l, text: c > 0 ? l.slice(c + 1).trim() : "" };
-  });
+  let itinerary: { day: number; title: string; text: string; stay?: string | null; meals?: Meal[] }[] = [];
+  try {
+    itinerary = (JSON.parse(String(fd.get("itineraryJson") || "[]")) as { title: string; text: string; stay?: string; meals?: Meal[] }[])
+      .map((d, i) => ({ day: i + 1, title: d.title || `Day ${i + 1}`, text: d.text ?? "", stay: d.stay || null, meals: d.meals ?? [] }));
+  } catch { /* keep empty */ }
   return toView({
     slug: "preview",
     title: String(fd.get("title") || "") || "Your trip title",
@@ -33,7 +35,7 @@ function readForm(form: HTMLFormElement, company: PickerCompany, colours: { prim
     group_size_max: num(fd.get("groupSizeMax")),
     min_age: num(fd.get("minAge")),
     highlights: lines(fd.get("highlights")),
-    itinerary: itinerary.length ? itinerary : [{ day: 1, title: "Add your days in the Itinerary box above", text: "One day per line, as “Title: what happens”." }],
+    itinerary: itinerary.length ? itinerary : [{ day: 1, title: "Add your days in the day-by-day plan above", text: "Each day’s title and what happens appear here." }],
     inclusions: lines(fd.get("inclusions")),
     exclusions: lines(fd.get("exclusions")),
     good_to_know: lines(fd.get("goodToKnow")),

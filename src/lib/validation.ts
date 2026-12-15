@@ -81,6 +81,7 @@ export const packageSchema = z.object({
   goodToKnow: list,
   suits: list,
   itinerary: list,
+  itineraryJson: z.string().max(80000).optional().default(""),
   coverUrl: url,
   gallery: list,
   minAge: z.coerce.number().int().min(0).max(99).optional().or(z.literal("")),
@@ -124,6 +125,24 @@ export function parseSuits(lines: string[]) {
   });
 }
 /** "Title: text" lines → [{day, title, text}] */
+const DAY_MEALS = ["breakfast", "lunch", "dinner"] as const;
+/** Days from the day-by-day editor (JSON). Empty days are dropped; up to 30 days. */
+export function parseDays(json: string | undefined | null) {
+  let raw: unknown;
+  try { raw = JSON.parse(json || "[]"); } catch { return []; }
+  if (!Array.isArray(raw)) return [];
+  const clean = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
+  const text = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, n) : "");
+  return raw.slice(0, 30)
+    .map((d) => {
+      const o = (d ?? {}) as Record<string, unknown>;
+      const meals = Array.isArray(o.meals) ? DAY_MEALS.filter((m) => (o.meals as unknown[]).includes(m)) : [];
+      return { title: clean(o.title, 120), text: text(o.text, 2000), stay: clean(o.stay, 120) || null, meals };
+    })
+    .filter((d) => d.title || d.text)
+    .map((d, i) => ({ day: i + 1, ...d, title: d.title || `Day ${i + 1}` }));
+}
+
 export function parseItinerary(lines: string[]) {
   return parseSuits(lines).map((s, i) => ({ day: i + 1, ...s }));
 }

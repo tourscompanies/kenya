@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { ChevronLeft } from "@/lib/icons";
+import { ChevronRight, Home } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { JsonLd, breadcrumbLd } from "@/lib/schema";
 
 export type Crumb = { href?: string; label: string };
 
 /**
- * One breadcrumb style for the whole site.
- * - Phone: a single "‹ Parent" back link (the nearest step with a link), so it never wraps.
- * - Tablet and up: a plain one-line trail with "/" separators. Middle steps collapse to "…" when the trail
- *   is long, and the current page truncates instead of wrapping.
+ * One breadcrumb style for the whole site: a compact pill trail in the brand colours.
+ * - Home is a round icon button; steps are separated by small chevrons; the current page is a teal pill.
+ * - Phone: Home, the nearest linked parent and the current page (with "…" when steps are hidden),
+ *   on one line that never wraps; the current page truncates. Tap targets are at least 36px tall.
+ * - Tablet and up: the full trail; very long trails keep Home, the last two steps and the current page.
  * "dark" sits on photos and coloured headers, "light" on plain pages.
  * The full trail is always in BreadcrumbList JSON-LD for search engines.
  * `mobileLabel` is kept for older callers and no longer used.
@@ -18,33 +19,45 @@ export function Breadcrumbs({ items, tone = "light", className }: { items: Crumb
   const dark = tone === "dark";
   const all: Crumb[] = [{ href: "/", label: "Home" }, ...items];
   const last = all.length - 1;
-  const parent = [...all.slice(0, last)].reverse().find((c) => c.href) ?? all[0];
-  // Long trails: keep Home, the last two ancestors and the current page.
-  const collapse = all.length > 5;
-  const shown = collapse ? [all[0], { label: "…" } as Crumb, ...all.slice(-3)] : all;
+  const parentIndex = (() => { for (let i = last - 1; i > 0; i--) if (all[i].href) return i; return 0; })();
+  // Tablet+: collapse very long trails.
+  const wide: (Crumb & { i: number })[] = all.length > 5 ? [{ ...all[0], i: 0 }, { label: "…", i: -1 }, ...all.slice(-3).map((c, k) => ({ ...c, i: all.length - 3 + k }))] : all.map((c, i) => ({ ...c, i }));
+  // Phone: Home, … (if steps are skipped), parent, current.
+  const phone = new Set([0, parentIndex, last]);
+  const skipped = parentIndex > 1;
 
-  const link = dark ? "text-white hover:text-white/80" : "text-brand-deep hover:text-brand";
-  const sep = dark ? "text-white/50" : "text-[#9aa39f]";
+  const shell = dark ? "bg-black/25 ring-white/20 backdrop-blur-md" : "bg-white ring-brand-100 shadow-[0_6px_18px_-14px_#064a4266]";
+  const linkCls = dark ? "text-white hover:bg-white/15" : "text-brand-800 hover:bg-brand-50";
+  const chev = dark ? "text-white/55" : "text-brand-300";
+  const currentCls = dark ? "bg-white text-brand-800" : "bg-brand-600 text-white";
 
   return (
-    <nav aria-label="Breadcrumb" className={cn("max-w-full text-sm", className)}>
+    <nav aria-label="Breadcrumb" className={cn("max-w-full", className)}>
       <JsonLd data={breadcrumbLd(items)} />
-      <Link href={parent.href!} className={cn("inline-flex min-h-10 items-center gap-1 font-bold sm:hidden", link)}>
-        <ChevronLeft className="size-4 shrink-0" aria-hidden />
-        <span className="max-w-[70vw] truncate">{parent.label}</span>
-      </Link>
-      <ol className={cn("hidden min-w-0 max-w-full items-center gap-2 whitespace-nowrap sm:flex", dark ? "text-white/85" : "text-[#4a5753]")}>
-        {shown.map((c, i) => {
-          const current = i === shown.length - 1;
+      <ol className={cn("inline-flex max-w-full min-w-0 items-center gap-0.5 rounded-full p-1 text-[13px] font-semibold ring-1 sm:text-sm", shell)}>
+        {wide.map((c, k) => {
+          const isHome = c.i === 0;
+          const current = c.i === last;
+          const onPhone = c.i === -1 ? false : phone.has(c.i);
           return (
-            <li key={`${c.label}-${i}`} className={cn("flex items-center gap-2", current ? "min-w-0" : "shrink-0")}>
-              {i > 0 && <span aria-hidden className={sep}>/</span>}
+            <li key={`${c.label}-${k}`} className={cn("flex min-w-0 items-center gap-0.5", current ? "min-w-0 shrink" : "shrink-0", !onPhone && "hidden sm:flex")}>
+              {k > 0 && <ChevronRight aria-hidden className={cn("size-3.5 shrink-0", chev)} />}
+              {/* Phone only: "…" between Home and the parent when steps are hidden */}
+              {isHome && skipped && <span aria-hidden className={cn("order-last flex items-center gap-0.5 sm:hidden", chev)}><ChevronRight className="size-3.5" /><span className="px-1">…</span></span>}
               {current ? (
-                <span aria-current="page" className="truncate">{c.label}</span>
+                <span aria-current="page" className={cn("inline-flex h-9 min-w-0 items-center truncate rounded-full px-3.5 font-bold sm:h-8", currentCls)}>
+                  <span className="truncate">{c.label}</span>
+                </span>
+              ) : isHome ? (
+                <Link href="/" aria-label="Home" className={cn("grid size-9 shrink-0 place-items-center rounded-full transition-colors sm:size-8", dark ? "bg-white/15 text-white hover:bg-white/25" : "bg-brand-50 text-brand-700 hover:bg-brand-100")}>
+                  <Home className="size-4" />
+                </Link>
               ) : c.href ? (
-                <Link href={c.href} className={cn("max-w-[200px] truncate font-semibold", link)}>{c.label}</Link>
+                <Link href={c.href} className={cn("inline-flex h-9 max-w-[38vw] items-center rounded-full px-2.5 transition-colors sm:h-8 sm:max-w-[220px]", linkCls)}>
+                  <span className="truncate">{c.label}</span>
+                </Link>
               ) : (
-                <span className="max-w-[200px] truncate">{c.label}</span>
+                <span className={cn("inline-flex h-9 max-w-[38vw] items-center px-2 sm:h-8 sm:max-w-[220px]", dark ? "text-white/80" : "text-muted")}><span className="truncate">{c.label}</span></span>
               )}
             </li>
           );

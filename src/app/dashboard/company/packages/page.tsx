@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withCovers } from "@/lib/cover";
 import Image from "next/image";
 import { Plus } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
@@ -19,11 +20,12 @@ export default async function PackagesDashboard() {
       </>
     );
   const today = new Date().toISOString().slice(0, 10);
-  const { data: packages } = await supabase
+  const { data: packageRows } = await supabase
     .from("packages")
     .select("id, slug, title, status, cover_url, duration_days, duration_nights, price_from, currency, departures(start_date)")
     .eq("company_id", company.id)
     .order("created_at", { ascending: false });
+  const packages = withCovers(packageRows);
   return (
     <>
       <PageTitle title="Packages & dates" text="Create itineraries, publish tours to the public directory and manage departure dates.">

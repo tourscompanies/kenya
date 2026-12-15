@@ -1,4 +1,5 @@
 import { AdminListings, type AdminListingRow } from "@/components/dashboard/admin-listings";
+import { coverSrc } from "@/lib/cover";
 import { createClient } from "@/lib/supabase/server";
 import { requirePerm } from "@/lib/viewer";
 import { durationLabel, formatKes } from "@/lib/utils";
@@ -20,7 +21,7 @@ export default async function AdminList({ searchParams }: { searchParams: Promis
   const { data, count } = await q.range((page - 1) * PER, page * PER - 1);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const rows: AdminListingRow[] = ((data ?? []) as any[]).map((r) => ({
-    id: r.id, slug: r.slug, name: r.title, status: r.status, cover_url: r.cover_url,
+    id: r.id, slug: r.slug, name: r.title, status: r.status, cover_url: coverSrc(r.id, r.cover_url),
     sub: [durationLabel(r.duration_days, r.duration_nights), formatKes(r.price_from, r.currency)].join(" · "),
     company: r.company?.name ?? null, companyId: r.company?.id ?? null, companyLive: r.company?.status === "approved", featured: !!r.featured,
   }));

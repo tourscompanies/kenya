@@ -5,7 +5,7 @@ import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { companySchema, departureSchema, hotelSchema, packageSchema, parseExtras, parseFaqs, parseItinerary, parseRooms, parseSuits, vehicleSchema } from "@/lib/validation";
+import { companySchema, departureSchema, hotelSchema, packageSchema, parseExtras, parseDays, parseFaqs, parseItinerary, parseRooms, parseSuits, vehicleSchema } from "@/lib/validation";
 import { slugify } from "@/lib/utils";
 import { cleanRich } from "@/lib/rich-text";
 import { inPreview } from "@/lib/preview";
@@ -141,7 +141,7 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
     exclusions: d.exclusions,
     good_to_know: d.goodToKnow,
     suits: parseSuits(d.suits),
-    itinerary: parseItinerary(d.itinerary),
+    itinerary: d.itineraryJson ? parseDays(d.itineraryJson) : parseItinerary(d.itinerary),
     cover_url: empty(d.coverUrl),
     gallery: d.gallery,
     min_age: empty(d.minAge),

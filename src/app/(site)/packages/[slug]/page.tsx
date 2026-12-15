@@ -16,6 +16,7 @@ import { ReviewForm } from "@/components/site/review-form";
 import { PackageCard } from "@/components/site/package-card";
 import { DirectoryMap } from "@/components/site/map";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
+import { coverSrc, withCovers } from "@/lib/cover";
 import type { Departure, Extra, Faq, ItineraryDay, PackageResult, Suit } from "@/lib/types";
 import { cn, durationLabel, formatDate, formatKes, formatRange, siteUrl, whatsappFor, canonicalAlt, tripTitle } from "@/lib/utils";
 import { toPlain } from "@/lib/rich-text";
@@ -38,7 +39,8 @@ const getPackage = cache(async (slug: string) => {
     .eq("status", "published")
     .eq("company.status", "approved")
     .maybeSingle();
-  return data;
+  // An embedded (data:) cover is served from its own short, cacheable address instead of inside the page.
+  return data ? { ...data, cover_url: coverSrc(data.id, data.cover_url) } : data;
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -79,10 +81,10 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
   const avg = rating?.[0]?.average ? Number(rating[0].average) : null;
   const reviewCount = Number(rating?.[0]?.reviews ?? 0);
   const point = (coords as { lat: number; lng: number }[] | null)?.[0];
-  let others = ((related ?? []) as PackageResult[]).filter((x) => x.id !== p.id);
+  let others = withCovers(related as PackageResult[] | null).filter((x) => x.id !== p.id);
   if (others.length < 4) {
     const { data: more } = await supabase.rpc("search_packages", { style: p.travel_style ?? null, lim: 6 });
-    others = [...others, ...((more ?? []) as PackageResult[]).filter((x) => x.id !== p.id && !others.some((o) => o.id === x.id))];
+    others = [...others, ...withCovers(more as PackageResult[] | null).filter((x) => x.id !== p.id && !others.some((o) => o.id === x.id))];
   }
   others = others.slice(0, 4);
   const url = `${siteUrl()}/packages/${p.slug}`;

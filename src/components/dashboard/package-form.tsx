@@ -1,4 +1,5 @@
 "use client";
+import { DayPlanEditor } from "./day-plan-editor";
 import { ItineraryTemplatePicker, type PickerCompany } from "./itinerary-template-picker";
 import { useActionState } from "react";
 import { locationGroups } from "@/lib/locations";
@@ -58,10 +59,10 @@ export function PackageForm({ p, locations, userId, companyApproved, admin, comp
         <div className="grid gap-4 md:grid-cols-2">
           <AreaField name="highlights" label="Highlights (one per line)" rows={4} defaultValue={(p?.highlights ?? []).join("\n")} state={state} />
           <AreaField name="goodToKnow" label="Good to know (one per line)" rows={4} defaultValue={(p?.good_to_know ?? []).join("\n")} state={state} />
-          <div className="md:col-span-2"><ChoicePicker name="inclusions" title="What’s included" subtitle="Tick everything the price covers." icon={CheckCircle2} groups={PACKAGE_INCLUSION_GROUPS} defaultValue={p?.inclusions ?? []} customLabel="Add inclusion" customPlaceholder="e.g. Maasai Mara conservancy night" /></div>
-          <div className="md:col-span-2"><ChoicePicker name="exclusions" title="Not included" subtitle="Be clear about park fees, flights and tips." icon={XCircle} groups={PACKAGE_EXCLUSION_GROUPS} defaultValue={p?.exclusions ?? []} compact customLabel="Add exclusion" customPlaceholder="e.g. Camera fees" /></div>
+          <div className="md:col-span-2"><ChoicePicker name="inclusions" title="What’s included" subtitle="Tick everything the price covers." icon={CheckCircle2} groups={PACKAGE_INCLUSION_GROUPS} defaultValue={p?.inclusions ?? []} customLabel="Add inclusion" customPlaceholder="e.g. Maasai Mara conservancy night, Sundowner" /></div>
+          <div className="md:col-span-2"><ChoicePicker name="exclusions" title="Not included" subtitle="Be clear about park fees, flights and tips." icon={XCircle} groups={PACKAGE_EXCLUSION_GROUPS} defaultValue={p?.exclusions ?? []} compact customFirst customLabel="Add your own “not included” items" customPlaceholder="e.g. Camera fees, Balloon safari, Visa" /></div>
         </div>
-        <AreaField name="itinerary" label="Itinerary (one day per line, “Title: what happens”)" rows={5} defaultValue={(p?.itinerary ?? []).map((d) => `${d.title}: ${d.text}`).join("\n")} state={state} placeholder={"Nairobi to the Mara: Morning pick-up, arrive for lunch and an evening game drive.\nFull day in the reserve: …"} />
+        <DayPlanEditor defaultValue={p?.itinerary} />
         <ItineraryTemplatePicker defaultValue={p?.itinerary_template} defaultPrimary={p?.itinerary_primary} defaultAccent={p?.itinerary_accent} defaultImages={p?.itinerary_images} defaultRoute={p?.itinerary_route} company={company ?? (admin ? { name: admin.companies.find((c) => c.id === admin.companyId)?.name ?? "The company", logo_url: null, phone: null, email: null, whatsapp: null, website: null, licence_verified: false } : null)} />
         <AreaField name="extras" label="Optional extras (one per line, “Name: price: person or booking”)" rows={3} defaultValue={(p?.extras ?? []).map((e) => `${e.name}: ${e.price}: ${e.per}`).join("\n")} state={state} placeholder={"Hot-air balloon safari: 55000: person\nPrivate vehicle upgrade: 15000: booking"} hint="Travellers can tick these in the booking box; the total updates automatically." />
         <AreaField name="faqs" label="FAQ (one per line, “Question? Answer”)" rows={3} defaultValue={(p?.faqs ?? []).map((f) => `${f.q} ${f.a}`).join("\n")} state={state} placeholder="Are park fees included? No, they are paid separately." />

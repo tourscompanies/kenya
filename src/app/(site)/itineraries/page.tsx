@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withCovers } from "@/lib/cover";
 import Link from "next/link";
 import { canonicalAlt } from "@/lib/utils";
 import { TRAVEL_STYLES } from "@/lib/constants";
@@ -59,7 +60,7 @@ export default async function ItinerariesPage({ searchParams }: { searchParams: 
       sort: sp.sort || "recommended", lim: PER_PAGE, off: (page - 1) * PER_PAGE,
     }),
   ]);
-  const items = (res.data ?? []) as ItineraryResult[];
+  const items = withCovers(res.data as ItineraryResult[] | null);
   const total = Number(items[0]?.total ?? 0);
   const pages = Math.ceil(total / PER_PAGE);
   const styleCounts = new Map(((styles.data ?? []) as { travel_style: string; n: number }[]).map((s) => [s.travel_style, s.n]));

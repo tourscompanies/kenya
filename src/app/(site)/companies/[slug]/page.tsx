@@ -1,4 +1,5 @@
 import { Track } from "@/components/site/track";
+import { withCovers } from "@/lib/cover";
 import { FavouriteButton } from "@/components/site/favourite-button";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -86,7 +87,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const remainingBadges = customBadges.slice(3);
   const planLevel = own.get(c.id)?.plan ?? 0;
   const verified = !!c.verified_until && new Date(c.verified_until) > new Date();
-  const packages = (pk ?? []) as PackageResult[];
+  const packages = withCovers(pk as PackageResult[] | null);
   const photos = [
     ...(c.cover_url ? [{ src: String(c.cover_url), label: niceName(c.name), credit: c.cover_source ? String(c.cover_source) : undefined }] : []),
     ...packages.filter(p => p.cover_url && !p.is_sample).slice(0, 8).map(p => ({ src: p.cover_url!, label: `Tour package: ${p.title}` })),
@@ -131,7 +132,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       <Track view="company_view" company={c.id} />
 
       <section className="border-b border-line bg-white"><div className="wrap pt-4 sm:pt-6">
-        <Breadcrumbs className="mb-3 [&_ol]:flex-nowrap [&_ol]:overflow-x-auto [&_ol]:rounded-xl [&_ol]:shadow-none [&_ol]:[scrollbar-width:none] [&_li]:shrink-0" items={[{ href: "/companies", label: "Tour companies" }, ...(c.category ? [{ href: categoryHref(c.category.slug), label: c.category.name }] : []), { label: name }]} />
+        <Breadcrumbs className="mb-3" items={[{ href: "/companies", label: "Tour companies" }, ...(c.category ? [{ href: categoryHref(c.category.slug), label: c.category.name }] : []), { label: name }]} />
         <div className="relative">
           <CompanyPhotoGallery photos={photos} title={name} />
           <div className="absolute right-3 top-3 z-10 sm:right-5 sm:top-5">

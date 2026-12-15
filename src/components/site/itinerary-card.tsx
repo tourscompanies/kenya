@@ -32,7 +32,7 @@ export function ItineraryCard({ it }: { it: ItineraryResult }) {
       <div className="flex flex-1 flex-col px-3 pb-3 pt-4 compact:px-1.5 compact:pb-1.5 compact:pt-2.5">
         {it.travel_style && <span className="mb-2 max-w-full self-start truncate rounded-full bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700 compact:mb-1.5 compact:px-2">{it.travel_style}</span>}
         <h3 className="text-lg font-extrabold leading-snug tracking-tight text-ink compact:text-[15px]">
-          <Link prefetch={false} href={`/packages/${it.slug}#itinerary`} className="line-clamp-2 after:absolute after:inset-0 after:rounded-[26px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-brand-400">{title}</Link>
+          <Link href={`/packages/${it.slug}#itinerary`} className="line-clamp-2 after:absolute after:inset-0 after:rounded-[26px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-brand-400">{title}</Link>
         </h3>
         <p className="mt-1.5 flex min-w-0 items-center gap-2 text-sm text-muted compact:gap-1.5 compact:text-xs">
           <span className="relative grid size-6 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-100 text-[10px] font-extrabold text-brand-800">

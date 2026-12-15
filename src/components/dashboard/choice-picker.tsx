@@ -12,10 +12,12 @@ const norm = (s: string) => s.trim().toLowerCase();
  * Writes the chosen items to one hidden field, one per line, so the server keeps reading it like the old text box.
  */
 export function ChoicePicker({
-  name, title, subtitle, icon: Icon, groups, defaultValue = [], max = 40, customLabel = "Add your own", customPlaceholder = "Type and press Enter", error, compact = false,
+  name, title, subtitle, icon: Icon, groups, defaultValue = [], max = 40, customLabel = "Add your own", customPlaceholder = "Type and press Enter", error, compact = false, customFirst = false,
 }: {
   name: string; title: string; subtitle?: string; icon?: LucideIcon; groups: ChoiceGroup[]; defaultValue?: string[]; max?: number;
   customLabel?: string; customPlaceholder?: string; error?: string; compact?: boolean;
+  /** Show the "add your own" box at the top with a label (for lists where custom items are common). */
+  customFirst?: boolean;
 }) {
   const known = useMemo(() => new Map(groups.flatMap((g) => g.items.map((i) => [norm(i), i] as const))), [groups]);
   // Keep the catalogue spelling for known items; anything else is a custom item
@@ -30,16 +32,43 @@ export function ChoicePicker({
     if (picked.length >= max) return setNote(`You can choose up to ${max}.`);
     setPicked((x) => [...x, v]);
   };
+  // Several items can be added at once, separated by commas, semicolons or new lines.
   const addCustom = () => {
-    const v = custom.trim().replace(/\s+/g, " ");
-    if (!v) return;
-    if (v.length > 60) return setNote("Keep it under 60 characters.");
-    const canonical = known.get(norm(v)) ?? v;
-    if (!has(canonical)) toggle(canonical);
+    const parts = custom.split(/[,;\n]/).map((v) => v.trim().replace(/\s+/g, " ")).filter(Boolean);
+    if (!parts.length) return;
+    if (parts.some((v) => v.length > 80)) return setNote("Keep each item under 80 characters.");
+    setNote(null);
+    setPicked((x) => {
+      const next = [...x];
+      for (const v of parts) {
+        const canonical = known.get(norm(v)) ?? v;
+        if (next.some((p) => norm(p) === norm(canonical))) continue;
+        if (next.length >= max) { setNote(`You can choose up to ${max}.`); break; }
+        next.push(canonical);
+      }
+      return next;
+    });
     setCustom("");
   };
   const extras = picked.filter((p) => !known.has(norm(p)));
   const match = (i: string) => !q || norm(i).includes(norm(q));
+
+  const customBox = (
+    <div className={cn("flex flex-wrap items-center gap-2", customFirst ? "mt-4 rounded-xl bg-accent-50/60 p-3 ring-1 ring-accent-100" : "mt-5 border-t border-[#eef2f6] pt-4")}>
+      {customFirst ? <label htmlFor={`${name}-custom`} className="w-full text-sm font-bold text-ink">{customLabel} <span className="font-normal text-muted">· separate several with commas</span></label> : <label className="sr-only" htmlFor={`${name}-custom`}>{customLabel}</label>}
+      <input
+        id={`${name}-custom`}
+        value={custom}
+        onChange={(e) => setCustom(e.target.value)}
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom(); } }}
+        placeholder={customPlaceholder}
+        className="h-11 min-w-0 flex-1 rounded-xl border border-[#e2e8f0] bg-white px-3.5 text-sm outline-none transition focus:border-brand focus:shadow-[0_0_0_4px_#0d948222]"
+      />
+      <button type="button" onClick={addCustom} className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-brand px-4 text-sm font-bold text-brand transition hover:bg-brand hover:text-white">
+        <Plus className="size-4" /> {customFirst ? "Add" : customLabel}
+      </button>
+    </div>
+  );
 
   return (
     <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 md:p-6">
@@ -56,6 +85,8 @@ export function ChoicePicker({
           {picked.length} selected
         </span>
       </header>
+
+      {customFirst && customBox}
 
       {!compact && (
         <label className="mt-4 flex h-11 items-center gap-2.5 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-3.5 transition focus-within:border-brand focus-within:bg-white focus-within:shadow-[0_0_0_4px_#0d948222]">
@@ -94,20 +125,7 @@ export function ChoicePicker({
         <p className="mt-4 text-sm text-[#667085]">Nothing matches “{q}”. Add it as your own below.</p>
       )}
 
-      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#eef2f6] pt-4">
-        <label className="sr-only" htmlFor={`${name}-custom`}>{customLabel}</label>
-        <input
-          id={`${name}-custom`}
-          value={custom}
-          onChange={(e) => setCustom(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom(); } }}
-          placeholder={customPlaceholder}
-          className="h-11 min-w-0 flex-1 rounded-xl border border-[#e2e8f0] px-3.5 text-sm outline-none transition focus:border-brand focus:shadow-[0_0_0_4px_#0d948222]"
-        />
-        <button type="button" onClick={addCustom} className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-brand px-4 text-sm font-bold text-brand transition hover:bg-brand hover:text-white">
-          <Plus className="size-4" /> {customLabel}
-        </button>
-      </div>
+      {!customFirst && customBox}
       {(note || error) && <p className="mt-2 text-xs font-semibold text-[#d02228]" role="alert">{note || error}</p>}
     </section>
   );

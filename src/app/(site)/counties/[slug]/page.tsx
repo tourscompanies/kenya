@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { withCovers } from "@/lib/cover";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -46,7 +47,7 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
     supabase.from("experts").select("*, county:counties(name, slug)").eq("county_id", c.id).order("popular", { ascending: false }).order("sort").limit(4),
     getCategories(),
   ]);
-  const packages = (pk.data ?? []) as PackageResult[];
+  const packages = withCovers(pk.data as PackageResult[] | null);
   const companies = (co.data ?? []) as CompanyResult[];
   const badges = await getBadges(companies.map((c) => c.id));
   const hotels = (ho.data ?? []) as unknown as Hotel[];

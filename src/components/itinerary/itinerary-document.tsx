@@ -21,6 +21,8 @@ const ICONS = {
   pin: "M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Zm-8-2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z",
   mtn: "m2 21 10-17 10 17H2Zm5 0 5-8 5 8",
   tag: "M3 7h18v12H3zM3 11h18m-5 4h2",
+  bed: "M2 18V6m0 8h20v4M2 10h7a3 3 0 0 1 3 3v1m10 0v-2a4 4 0 0 0-4-4h-6M6 10.5a1.5 1.5 0 1 0 0-3",
+  meal: "M7 3v8m-3-8v5a3 3 0 0 0 6 0V3M7 11v10m10-18c-2 1-3 3.5-3 7h3v11m0-18v18",
   users: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1m7-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm13 9v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8",
 };
 
@@ -74,6 +76,18 @@ const routeLabel = (v: ItineraryView) => {
   return v.destination ?? "";
 };
 
+const MEAL_SHORT = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner" } as const;
+/** Where the night is spent and which meals are included, under a day's text. */
+function DayMeta({ d }: { d: ItineraryView["plan"][number] }) {
+  if (!d.stay && !d.meals.length) return null;
+  return (
+    <p className="daymeta">
+      {d.stay && <span className="dm-stay"><Ico d={ICONS.bed} />{d.stay}</span>}
+      {d.meals.length > 0 && <span className="dm-meals"><Ico d={ICONS.meal} />{d.meals.map((m) => MEAL_SHORT[m]).join(" · ")}</span>}
+    </p>
+  );
+}
+
 /** Day by day as a timeline: numbered marker, the day's story and a photo. */
 function DayRows({ v, pic }: Ctx) {
   const photo = (i: number) => v.dayPhotos[i] ?? pic(i + 1);
@@ -82,7 +96,7 @@ function DayRows({ v, pic }: Ctx) {
       {v.plan.map((d, i) => (
         <li key={i} className="drow">
           <div className="dmark" aria-hidden="true"><span>Day</span><b>{String(d.day).padStart(2, "0")}</b></div>
-          <div className="dtext"><h3>{d.title}</h3>{d.text && <p>{d.text}</p>}</div>
+          <div className="dtext"><h3>{d.title}</h3>{d.text && <p>{d.text}</p>}<DayMeta d={d} /></div>
           <div className="dpic" role="img" aria-label={`Day ${d.day}: ${d.title}`} style={{ backgroundImage: cssUrl(photo(i)) }} />
         </li>
       ))}
@@ -145,6 +159,7 @@ function DayGrid({ v, pic, reverse }: Ctx & { reverse?: boolean }) {
             <div className="daynum">Day {String(d.day).padStart(2, "0")}</div>
             <h3>{d.title}</h3>
             {d.text && <p>{d.text}</p>}
+            <DayMeta d={d} />
           </div>
           {reverse && <div className="pic" role="img" aria-label={`Day ${d.day}`} style={{ backgroundImage: cssUrl(photo(i)) }} />}
         </article>
@@ -375,7 +390,7 @@ function Corporate(c: Ctx) {
         <Head eyebrow="Schedule" title="Daily schedule" />
         <table className="schedule">
           <thead><tr><th>Day</th><th>Route / activity</th><th>Programme</th></tr></thead>
-          <tbody>{v.plan.map((d, i) => <tr key={i}><td>{String(d.day).padStart(2, "0")}</td><td><b>{d.title}</b></td><td>{d.text}</td></tr>)}</tbody>
+          <tbody>{v.plan.map((d, i) => <tr key={i}><td>{String(d.day).padStart(2, "0")}</td><td><b>{d.title}</b></td><td>{d.text}<DayMeta d={d} /></td></tr>)}</tbody>
         </table>
       </section>
       <RouteSection v={v} />
@@ -466,6 +481,7 @@ function Planner(c: Ctx) {
                 <h3 className="pl-dayh">Day {d.day}</h3>
                 <span className="pl-pill">{d.title}</span>
                 {d.text && <p>{d.text}</p>}
+                <DayMeta d={d} />
               </div>
               <div className="pl-polas" aria-hidden="true">
                 <figure style={{ backgroundImage: cssUrl(photo(i)) }} />

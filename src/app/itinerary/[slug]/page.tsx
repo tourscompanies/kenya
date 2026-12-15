@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
 import { siteUrl } from "@/lib/utils";
 import { isLayout, LAYOUTS, toView } from "@/lib/itinerary-html/data";
+import { coverSrc } from "@/lib/cover";
 import { PrintPages } from "@/components/itinerary/print-pages";
 import { ItineraryDocument } from "@/components/itinerary/itinerary-document";
 import { ItineraryToolbar } from "@/components/itinerary/itinerary-toolbar";
@@ -43,7 +44,7 @@ export default async function ItineraryPage({ params, searchParams }: { params: 
     if (!count) await supabase.from("itinerary_downloads").insert({ package_id: p.id, company_id: p.company_id, user_id: viewer.id, template: layout });
   }
 
-  const v = toView(p, company, { preparedFor: owner ? null : viewer.fullName || null, siteUrl: siteUrl() });
+  const v = toView({ ...p, cover_url: coverSrc(p.id, p.cover_url) }, company, { preparedFor: owner ? null : viewer.fullName || null, siteUrl: siteUrl() });
   const name = LAYOUTS.find((l) => l.id === layout)?.name ?? "";
   return (
     <div className="min-h-screen bg-sand print:bg-white">

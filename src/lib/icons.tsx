@@ -23,6 +23,10 @@ function sprite(name: keyof typeof MAP): LucideIcon {
   return C;
 }
 
+export const ArrowUp = sprite("ArrowUp");
+export const ArrowDown = sprite("ArrowDown");
+export const Copy = sprite("Copy");
+export const UtensilsCrossed = sprite("UtensilsCrossed");
 export const ArrowLeft = sprite("ArrowLeft");
 export const ArrowRight = sprite("ArrowRight");
 export const ArrowUpRight = sprite("ArrowUpRight");

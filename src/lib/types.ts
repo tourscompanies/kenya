@@ -24,7 +24,9 @@ export type PackageResult = {
 
 export type Departure = { id: string; start_date: string; end_date: string; seats_total: number; seats_left: number; price: number | null };
 export type Suit = { title: string; text: string };
-export type ItineraryDay = { day: number; title: string; text: string };
+export type Meal = "breakfast" | "lunch" | "dinner";
+/** One day of a trip. `stay` (where the night is spent) and `meals` are optional extras. */
+export type ItineraryDay = { day: number; title: string; text: string; stay?: string | null; meals?: Meal[] };
 
 export type CountyStat = {
   id: number; slug: string; name: string; description: string | null; image_url: string | null; featured: boolean;
