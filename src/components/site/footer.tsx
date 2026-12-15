@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "./logo";
 import { NewsletterForm } from "./newsletter-form";
-import { CONTACT_EMAIL, categoryHref } from "@/lib/utils";
+import { CONTACT_EMAIL, CONTACT_PHONE, categoryHref } from "@/lib/utils";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
 import { BadgeCheck, Mail, MessageCircle, ShieldCheck, type LucideIcon } from "@/lib/icons";
@@ -41,6 +41,7 @@ const COLUMNS: { title: string; links: L[] }[] = [
     ["/get-listed", "Get listed"],
     ["/for-businesses", "How listings work"],
     ["/pricing", "Pricing & featured plans"],
+    ["/badge", "Featured partner badge"],
     ["/top-100-companies", "Claim a top rank"],
     ["/list-your-business", "Why list with us"],
     ["/advertise", "Advertise with us"],
@@ -124,6 +125,7 @@ export async function Footer() {
               An independent directory connecting travellers with tour companies, safari operators and travel agencies across Kenya.
             </p>
             <a href={`mailto:${CONTACT_EMAIL}`} className="mt-3 flex min-w-0 items-start gap-2 text-[13px] font-medium text-[#cfe2dd] hover:text-white"><Mail className="mt-0.5 size-4 shrink-0 text-[#6fd0bf]" aria-hidden /><span className="min-w-0 [overflow-wrap:anywhere]">{CONTACT_EMAIL}</span></a>
+            <a href={`tel:${CONTACT_PHONE}`} className="mt-2 block text-[13px] font-medium text-[#cfe2dd] hover:text-accent">{CONTACT_PHONE}</a>
             <div className="mt-5 max-w-[380px] rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
               <h3 className="mb-2.5 flex items-center gap-2 text-sm font-bold text-white"><Mail className="size-4 text-[#6fd0bf]" aria-hidden /> Travel ideas in your inbox</h3>
               <NewsletterForm />
