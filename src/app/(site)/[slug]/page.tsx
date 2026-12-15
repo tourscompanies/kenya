@@ -1,3 +1,5 @@
+import BadgePage from "@/components/site/badge-programme";
+import FeaturedPartnersPage from "@/components/site/featured-partners-page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
@@ -23,6 +25,8 @@ async function load(slug: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const slug = (await params).slug;
+  if (slug === "badge") return { title: "Featured Partner Badge", description: "Add the Tour Companies in Kenya partner badge to your website and request one month of featured placement.", alternates: canonicalAlt(`${siteUrl()}/badge`) };
+  if (slug === "featured-partners") return { title: "Featured Partners", description: "Explore featured tourism business partners on Tour Companies in Kenya.", alternates: canonicalAlt(`${siteUrl()}/featured-partners`) };
   const cat = await loadCategoryPage(slug);
   if (cat) {
     const title = `${categoryTitle(cat)}: compare and enquire free`;
@@ -50,8 +54,10 @@ function pageLd(p: Page) {
 }
 
 /** Pages written in Admin → Pages (About us, Terms, Privacy and so on), and category landing pages (/{category}-in-kenya). */
-export default async function ContentPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ContentPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }) {
   const slug = (await params).slug;
+  if (slug === "badge") return <BadgePage />;
+  if (slug === "featured-partners") return <FeaturedPartnersPage searchParams={searchParams} />;
   const cat = await loadCategoryPage(slug);
   if (cat) return <CategoryLanding cat={cat} />;
   const p = await load(slug);
