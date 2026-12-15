@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Images, Play, X } from "@/lib/icons";
 import { InitialsCover } from "@/components/site/initials-cover";
 
-/** Full-width photo banner with the title over it, a fact strip with two thumbnails, and a photo viewer. */
+/** Photo first on phones (title below it); title then a photo grid on wider screens; a fact strip; and a photo viewer. */
 export function PackageHero({ images, title, videoUrl, overlay, actions, facts }: {
   images: string[]; title: string; videoUrl?: string | null; overlay: React.ReactNode; actions: React.ReactNode; facts: React.ReactNode;
 }) {
@@ -22,22 +22,37 @@ export function PackageHero({ images, title, videoUrl, overlay, actions, facts }
 
   return (
     <>
-      <header className="mb-5 flex flex-col gap-4 px-0.5 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col">
+      <header className="order-2 mb-4 mt-4 flex flex-col gap-4 px-0.5 md:order-1 md:mt-0 md:mb-5 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0 max-w-[850px]">{overlay}</div>
         <div className="flex shrink-0 flex-wrap items-center gap-3 text-ink">{actions}</div>
       </header>
-      <div className="relative overflow-hidden rounded-[24px] bg-[#183a28] shadow-[0_12px_30px_-18px_#193c2570] md:rounded-[30px]">
-        <div className="relative aspect-[16/10] min-h-[180px] md:aspect-auto md:h-[clamp(270px,34vw,470px)]">
-          {pics[0] ? <Image src={pics[0]} alt={title} fill priority sizes="(max-width: 767px) 100vw, 1320px" className="object-cover" /> : <InitialsCover name={title} size="xl" />}
-        </div>
+      <div className="relative order-1 overflow-hidden rounded-[22px] bg-[#183a28] md:order-2 md:rounded-[26px]">
+        {pics.length >= 3 ? (
+          <div className="grid aspect-[16/10] min-h-[200px] gap-1.5 md:aspect-auto md:h-[clamp(300px,34vw,460px)] md:grid-cols-4 md:grid-rows-2">
+            <button type="button" onClick={() => setOpen(0)} aria-label="Open photos" className="relative md:col-span-2 md:row-span-2">
+              <Image src={pics[0]} alt={title} fill priority sizes="(max-width: 767px) 100vw, 660px" className="object-cover" />
+            </button>
+            {pics.slice(1, 5).map((src, i) => (
+              <button key={src} type="button" onClick={() => setOpen(i + 1)} aria-label={`Open photo ${i + 2}`} className={`relative hidden md:block ${pics.length < 5 && i === pics.length - 2 ? "md:col-span-2" : ""} ${pics.length === 3 ? "md:col-span-2" : ""}`}>
+                <Image src={src} alt="" fill sizes="330px" className="object-cover" />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="relative aspect-[16/10] min-h-[200px] md:aspect-auto md:h-[clamp(270px,34vw,460px)]">
+            {pics[0] ? <Image src={pics[0]} alt={title} fill priority sizes="(max-width: 767px) 100vw, 1320px" className="object-cover" /> : <InitialsCover name={title} size="xl" />}
+          </div>
+        )}
         {pics.length > 0 && (
-          <button type="button" onClick={() => setOpen(0)} className="absolute bottom-3 right-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-ink shadow-md hover:bg-brand-mint md:bottom-5 md:right-5">
-            <Images className="size-4" /> {pics.length} {pics.length === 1 ? "photo" : "photos"}
+          <button type="button" onClick={() => setOpen(0)} className="absolute bottom-3 right-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-white/95 px-4 text-sm font-bold text-ink shadow-md hover:bg-brand-mint md:bottom-5 md:right-5">
+            <Images className="size-4" /> {pics.length > 1 ? `All ${pics.length} photos` : "1 photo"}
           </button>
         )}
         {videoUrl && <a href={videoUrl} target="_blank" rel="noopener" className="absolute bottom-3 left-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-ink"><Play className="size-4" /> Video</a>}
       </div>
-      <div className="mt-4 rounded-[22px] border border-[#dedfd5] bg-white p-4 shadow-[0_6px_20px_-16px_#193c2570] sm:p-5">{facts}</div>
+      </div>
+      <div className="mt-1 rounded-[20px] border border-[#e4e1d8] bg-white p-4 sm:p-5 md:mt-4">{facts}</div>
 
       {open != null && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90" role="dialog" aria-modal="true" aria-label={`${title} photos`} onClick={close}>

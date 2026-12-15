@@ -116,3 +116,11 @@ export function categoryHref(slug: string) {
 export function canonicalAlt(path: string) {
   return { canonical: path, languages: { "en-KE": path, "x-default": path } };
 }
+
+/** Package titles are often stored as "Trip name · Operator"; drop the operator when it is shown separately. */
+export function tripTitle(title: string, company?: string | null) {
+  if (!company) return title;
+  const esc = company.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const cut = title.replace(new RegExp(`\\s*[·|–—-]\\s*${esc}\\s*$`, "i"), "").trim();
+  return cut || title;
+}

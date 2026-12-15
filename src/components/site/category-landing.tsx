@@ -35,8 +35,11 @@ export async function CategoryLanding({ cat }: { cat: CategoryPage }) {
     supabase.from("companies").select("cover_url, location:locations(county:counties(slug, name))").eq("status", "approved").contains("category_ids", [cat.id]).limit(3000),
     supabase.from("categories").select("slug, name, icon").order("sort"),
   ]);
-  const companies = (list ?? []) as CompanyResult[];
-  const total = companies[0]?.total ?? 0;
+  // Featured members already show in their own row above; don't repeat them in the main list.
+  const { data: feat } = await supabase.rpc("featured_members", { min_level: 2, county_slug: null, cat_slug: cat.slug, lim: 4 });
+  const featuredIds = new Set(((feat ?? []) as { id: string }[]).map((f) => f.id));
+  const companies = ((list ?? []) as CompanyResult[]).filter((c) => !featuredIds.has(c.id));
+  const total = (list as CompanyResult[] | null)?.[0]?.total ?? 0;
   const badges = await getBadges(companies.map((c) => c.id));
   const counts = new Map<string, { name: string; n: number }>();
   let cover: string | null = null;
@@ -76,7 +79,29 @@ export async function CategoryLanding({ cat }: { cat: CategoryPage }) {
       </PageHero>
 
       <div className="wrap section-space">
-        <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-8">
+          <FeaturedListings category={cat.slug} categoryName={cat.name} hideEmpty />
+          <SponsoredTop scope="category" slug={cat.slug} where={`in ${cat.name}`} />
+        </div>
+
+        <section className="mt-12" aria-labelledby="list-title">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <h2 id="list-title" className="text-[clamp(22px,2.6vw,34px)] font-extrabold">{total > SHOW ? `Top ${lower}` : `All ${lower}`}</h2>
+            {total > SHOW && <Link href={`/companies?cat=${cat.slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline">View all {total.toLocaleString()} <ArrowRight className="size-4" /></Link>}
+          </div>
+          {companies.length ? (
+            <div className="grid section-gap sm:grid-cols-2 xl:grid-cols-3">{companies.map((c) => <CompanyCard key={c.id} c={c} badges={badges.get(c.id)} icon={cat.icon} />)}</div>
+          ) : (
+            <div className="rounded-[22px] bg-white p-10 text-center ring-1 ring-[#e6ebe3]">
+              <h3 className="text-xl font-bold">No {lower} listed yet</h3>
+              <p className="mt-1 text-sm text-muted">Run one? Be the first to list your business here.</p>
+              <Link href="/get-listed" className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-white">List your business <ArrowRight className="size-4" /></Link>
+            </div>
+          )}
+          <PageLinks page={1} pages={Math.ceil(total / SHOW)} href={({ page }) => page ? `/companies?cat=${cat.slug}&page=${page}` : categoryHref(cat.slug)} />
+        </section>
+
+        <section className="mt-14 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div>
             <span className="eyebrow">About this category</span>
             <h2 className="mb-4 mt-2 text-[clamp(26px,2.6vw,34px)] font-extrabold">Finding {lower} in Kenya</h2>
@@ -98,28 +123,6 @@ export async function CategoryLanding({ cat }: { cat: CategoryPage }) {
               );
             })}
           </div>
-        </section>
-
-        <div className="mt-12 space-y-8">
-          <FeaturedListings category={cat.slug} categoryName={cat.name} hideEmpty />
-          <SponsoredTop scope="category" slug={cat.slug} where={`in ${cat.name}`} />
-        </div>
-
-        <section className="mt-12" aria-labelledby="list-title">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <h2 id="list-title" className="text-[clamp(26px,2.6vw,34px)] font-extrabold">{total > SHOW ? `Top ${SHOW} ${lower}` : `All ${lower}`}</h2>
-            {total > SHOW && <Link href={`/companies?cat=${cat.slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:underline">View all {total.toLocaleString()} <ArrowRight className="size-4" /></Link>}
-          </div>
-          {companies.length ? (
-            <div className="grid section-gap sm:grid-cols-2 xl:grid-cols-3">{companies.map((c) => <CompanyCard key={c.id} c={c} badges={badges.get(c.id)} icon={cat.icon} />)}</div>
-          ) : (
-            <div className="rounded-[22px] bg-white p-10 text-center ring-1 ring-[#e6ebe3]">
-              <h3 className="text-xl font-bold">No {lower} listed yet</h3>
-              <p className="mt-1 text-sm text-muted">Run one? Be the first to list your business here.</p>
-              <Link href="/get-listed" className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-white">List your business <ArrowRight className="size-4" /></Link>
-            </div>
-          )}
-          <PageLinks page={1} pages={Math.ceil(total / SHOW)} href={({ page }) => page ? `/companies?cat=${cat.slug}&page=${page}` : categoryHref(cat.slug)} />
         </section>
 
         {counties.length > 1 && (

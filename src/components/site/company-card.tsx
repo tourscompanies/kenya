@@ -49,7 +49,7 @@ export function CompanyCard({ c, icon, badges }: { c: CompanyResult; icon?: stri
           </div>
         )}
         <p className="mt-1 flex items-center gap-1 text-[13px] text-muted compact:text-[12px]">
-          <MapPin className="size-3.5 shrink-0 text-accent" /> <span className="truncate">{c.location ?? "Kenya"}, Kenya</span>
+          <MapPin className="size-3.5 shrink-0 text-accent" /> <span className="truncate">{c.location && c.location.toLowerCase() !== "kenya" ? `${c.location}, Kenya` : "Kenya"}</span>
           {c.distance_km != null && <span className="shrink-0">· {Math.round(c.distance_km)} km</span>}
         </p>
         {about && <p className="compact:hidden mt-3 line-clamp-2 text-[13px] leading-relaxed text-[#56645b]">{about}</p>}

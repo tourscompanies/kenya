@@ -70,24 +70,32 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
 
   return (
     <>
-      <section className="relative isolate mb-6 overflow-hidden rounded-3xl bg-[#083e36] text-white">
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[url('/hero/hero-safari-1024.avif')] bg-cover bg-[70%_52%]" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#073e36] via-[#073e36]/85 to-[#073e36]/30 md:via-[#073e36]/70 md:to-transparent" />
-        <div className="p-6 md:px-8 md:py-7">
-          <p className="flex items-center gap-2 text-xs font-medium text-[#e0f6ed]">
-            <CalendarDays className="size-4" />
-            {new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Nairobi" })}
-          </p>
-          <h1 className="mt-3 max-w-xl text-3xl font-bold tracking-tight [overflow-wrap:anywhere] md:text-4xl">{greeting()}{first ? `, ${first}` : ""}</h1>
-          <p className="mt-2 text-sm text-white/95">
-            {incomplete ? "Some dashboard figures are unavailable. Refresh to try again." :
-              waiting ? `${n(waiting)} ${waiting === 1 ? "item needs" : "items need"} your attention.` : "You're all caught up for now."}
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
-            {todo[0] && <Link href={todo[0].href} className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-[#08473c] hover:bg-[#e3f4f1]">Review tasks <ArrowUpRight className="size-4" /></Link>}
-            <Link href="/" className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-[#073e36]/60 px-4 py-3 hover:bg-[#073e36]">View website <ArrowUpRight className="size-4" /></Link>
-          </div>
-        </div>
+      <header className="mb-5">
+        <p className="flex items-center gap-2 text-xs font-medium text-[#66756b]">
+          <CalendarDays className="size-4" />
+          {new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Nairobi" })}
+        </p>
+        <h1 className="mt-1 text-[clamp(24px,3vw,32px)] font-extrabold tracking-tight [overflow-wrap:anywhere]">{greeting()}{first ? `, ${first}` : ""}</h1>
+      </header>
+
+      {/* What needs a decision comes first */}
+      <section className="mb-7" aria-labelledby="todo-title">
+        <h2 id="todo-title" className="mb-3 text-lg font-extrabold tracking-tight text-[#123f35]">
+          {incomplete ? "Some figures are unavailable. Refresh to try again." : waiting ? <>Needs your decision <span className="text-[#c23700]">· {n(waiting)}</span></> : "You’re all caught up"}
+        </h2>
+        {todo.length > 0 && (
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+            {todo.map(({ href, icon: Icon, label, n: count }, i) => (
+              <li key={href}>
+                <Link href={href} className={`group flex h-full flex-col gap-1 rounded-2xl bg-white p-4 ring-1 transition hover:-translate-y-0.5 ${i < 2 ? "ring-[#f6c9b4]" : "ring-[#e7ece5]"}`}>
+                  <span className="flex items-center justify-between"><strong className="text-[28px] font-extrabold leading-none tabular-nums">{n(count)}</strong><Icon className="size-5 text-[#147865]" /></span>
+                  <span className="text-sm font-semibold first-letter:uppercase">{label}</span>
+                  <span className="mt-auto flex items-center gap-1 pt-1 text-xs font-bold text-[#0b7a6b]">Open <ArrowUpRight className="size-3.5" /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {sp.denied && <p className="mb-4 flex items-center gap-2 rounded-xl bg-accent-soft p-3 text-sm text-[#b83300]"><CircleAlert className="size-4" /> Your staff role doesn’t include that page.</p>}
@@ -98,31 +106,13 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
           <RangeFilter range={r.range} from={r.fromDay} to={r.toDay} />
         </div>
       </div>
-      <div className="mb-6 grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(290px,1fr)]">
-        <div className="grid self-stretch grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 [&_p]:break-words [&_p]:tabular-nums max-sm:[&>*]:p-3 max-sm:[&_p:first-of-type]:text-xl [&_p+p]:text-[#596b62] max-sm:[&>*>div]:flex-col-reverse max-sm:[&>*>div]:gap-2">
-          <StatCard icon={Building2} label="Live companies" value={n(o.companies_approved)} hint={`${n(o.companies_new)} new · ${n(o.companies_verified)} licence checked`} href="/admin/companies?status=approved" />
-          <StatCard icon={Package} tone="blue" label="Listings" value={n((o.packages_published ?? 0) + (o.hotels_published ?? 0) + (o.vehicles_published ?? 0))} hint={`${n(o.packages_published)} tours · ${n(o.hotels_published)} hotels · ${n(o.vehicles_published)} cars`} href="/admin/packages" />
-          <StatCard icon={Inbox} tone="accent" label="Enquiries" value={n(o.enquiries_period)} hint={`${n(o.bookings_period)} booking requests · ${n(o.enquiries_new)} unanswered`} href={can("enquiries.view") ? "/admin/enquiries" : undefined} />
-          <StatCard icon={Users} tone="violet" label="Customers" value={n(o.customers_total)} hint={`${n(o.customers_new)} joined in period`} href="/admin/users?role=customer" />
-          <StatCard icon={Coins} tone="amber" label="Top 100 revenue" value={formatKes(o.bids_revenue_period ?? 0)} hint={`${formatKes(o.bids_revenue_total ?? 0)} all time`} href={can("finance.view") ? "/admin/bids" : undefined} />
-          <StatCard icon={Sparkles} tone="brand" label="Newsletter" value={n(o.newsletter)} hint="Subscribed readers" href={can("marketing.manage") ? "/admin/newsletter" : undefined} />
-        </div>
-        <Panel title="Needs attention" icon={ClipboardCheck} className="self-stretch" action={<span className="rounded-full bg-[#fff1e7] px-3 py-1 text-xs font-bold text-[#a3390a]">{n(waiting)}</span>}>
-          {todo.length ? (
-            <ul className="-my-2 divide-y divide-[#edf1ef]">
-              {todo.map(({ href, icon: Icon, label, n: count }) => (
-                <li key={href}>
-                  <Link href={href} className="group flex items-center gap-3 rounded-lg py-2.5 text-[13px] font-medium hover:bg-[#f4faf8]">
-                    <Icon className="size-4 shrink-0 text-[#147865]" />
-                    <span className="flex-1 first-letter:uppercase">{label}</span>
-                    <strong className="tabular-nums">{n(count)}</strong>
-                    <ArrowUpRight className="size-4 text-[#83958e] group-hover:text-brand" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : <EmptyState icon={FileCheck2} text={incomplete ? "Could not load all tasks." : "No pending tasks."} />}
-        </Panel>
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6 [&_p]:break-words [&_p]:tabular-nums max-sm:[&>*]:p-3 max-sm:[&_p:first-of-type]:text-xl [&_p+p]:text-[#596b62] max-sm:[&>*>div]:flex-col-reverse max-sm:[&>*>div]:gap-2">
+        <StatCard icon={Building2} label="Live companies" value={n(o.companies_approved)} hint={`${n(o.companies_new)} new · ${n(o.companies_verified)} licence checked`} href="/admin/companies?status=approved" />
+        <StatCard icon={Package} tone="blue" label="Listings" value={n((o.packages_published ?? 0) + (o.hotels_published ?? 0) + (o.vehicles_published ?? 0))} hint={`${n(o.packages_published)} tours · ${n(o.hotels_published)} hotels · ${n(o.vehicles_published)} cars`} href="/admin/packages" />
+        <StatCard icon={Inbox} tone="accent" label="Enquiries" value={n(o.enquiries_period)} hint={`${n(o.bookings_period)} booking requests · ${n(o.enquiries_new)} unanswered`} href={can("enquiries.view") ? "/admin/enquiries" : undefined} />
+        <StatCard icon={Users} tone="violet" label="Customers" value={n(o.customers_total)} hint={`${n(o.customers_new)} joined in period`} href="/admin/users?role=customer" />
+        <StatCard icon={Coins} tone="amber" label="Top 100 revenue" value={formatKes(o.bids_revenue_period ?? 0)} hint={`${formatKes(o.bids_revenue_total ?? 0)} all time`} href={can("finance.view") ? "/admin/bids" : undefined} />
+        <StatCard icon={Sparkles} tone="brand" label="Newsletter" value={n(o.newsletter)} hint="Subscribed readers" href={can("marketing.manage") ? "/admin/newsletter" : undefined} />
       </div>
 
       {/* Growth + categories */}

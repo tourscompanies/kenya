@@ -217,6 +217,7 @@ export default async function CustomerHome() {
                         <strong className="block truncate text-sm">{title(e)}</strong>
                         <span className="block truncate text-xs text-[#54665d]">{e.company?.name} · {formatDate(e.created_at.slice(0, 10))}</span>
                         <span className={`mt-1 inline-block rounded-full px-2 py-1 text-[11px] font-semibold sm:hidden ${st.cls}`}>{st.label}</span>
+                        <span aria-hidden className="mt-2 grid max-w-[220px] grid-cols-3 gap-1">{[1, 2, 3].map((k) => <span key={k} className={`h-1.5 rounded-full ${st.step >= k ? "bg-[#0d9482]" : "bg-[#e7ece5]"}`} />)}</span>
                       </span>
                       <span className={`hidden shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold sm:block ${st.cls}`}>{st.label}</span>
                     </Link>
@@ -229,6 +230,32 @@ export default async function CustomerHome() {
           )}
         </section>
       </div>
+
+      {/* Saved */}
+      <section>
+        <div className="mb-3 flex items-end justify-between">
+          <div><h2 className="text-xl font-extrabold">Saved for later</h2><p className="text-sm text-[#54665d]">Places you tapped the heart on.</p></div>
+          {saved.length > 0 && <Link href="/dashboard/customer/saved" className="text-sm font-bold text-[#0d9482] hover:underline">View all {saved.length} →</Link>}
+        </div>
+        {savedCards.length ? (
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+            {savedCards.map((s) => (
+              <Link key={s.key} href={s.href} className="group overflow-hidden rounded-2xl bg-white ring-1 ring-[#e7ece5] transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-20px_#0b2a1c59]">
+                <div className="relative aspect-[4/3] bg-[#e3f4f1]">
+                  {s.image ? <Image src={s.image} unoptimized={isPrebuiltImage(s.image)} alt="" fill sizes="(max-width:768px) 50vw, 16vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={s.title} size="sm" />}
+                  <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white text-[#EF4300] shadow"><Heart className="size-3.5 fill-current" /></span>
+                </div>
+                <div className="p-3"><span className="text-[11px] font-extrabold uppercase tracking-wider text-[#9aa79e]">{s.type}</span><strong className="line-clamp-2 block text-sm leading-snug">{s.title}</strong></div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 ring-1 ring-[#e7ece5]">
+            <p className="flex items-center gap-3 text-sm text-[#56645b]"><span className="grid size-10 place-items-center rounded-full bg-[#fdeee6] text-[#EF4300]"><Heart className="size-5" /></span> Tap the heart on any tour, hotel or company to keep it here.</p>
+            <Link href="/companies" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#EF4300] px-4 text-sm font-bold text-white hover:bg-[#d23b00]">Start exploring <ArrowRight className="size-4" /></Link>
+          </div>
+        )}
+      </section>
 
       <div className="grid grid-cols-1 gap-4 rounded-3xl bg-[#073e36] p-4 text-white sm:grid-cols-2 sm:p-6">
         <HeroRotator
@@ -280,32 +307,6 @@ export default async function CustomerHome() {
           </div>
         </section>
       )}
-
-      {/* Saved */}
-      <section>
-        <div className="mb-3 flex items-end justify-between">
-          <div><h2 className="text-xl font-extrabold">Saved for later</h2><p className="text-sm text-[#54665d]">Places you tapped the heart on.</p></div>
-          {saved.length > 0 && <Link href="/dashboard/customer/saved" className="text-sm font-bold text-[#0d9482] hover:underline">View all {saved.length} →</Link>}
-        </div>
-        {savedCards.length ? (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
-            {savedCards.map((s) => (
-              <Link key={s.key} href={s.href} className="group overflow-hidden rounded-2xl bg-white ring-1 ring-[#e7ece5] transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-20px_#0b2a1c59]">
-                <div className="relative aspect-[4/3] bg-[#e3f4f1]">
-                  {s.image ? <Image src={s.image} unoptimized={isPrebuiltImage(s.image)} alt="" fill sizes="(max-width:768px) 50vw, 16vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={s.title} size="sm" />}
-                  <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white text-[#EF4300] shadow"><Heart className="size-3.5 fill-current" /></span>
-                </div>
-                <div className="p-3"><span className="text-[11px] font-extrabold uppercase tracking-wider text-[#9aa79e]">{s.type}</span><strong className="line-clamp-2 block text-sm leading-snug">{s.title}</strong></div>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 ring-1 ring-[#e7ece5]">
-            <p className="flex items-center gap-3 text-sm text-[#56645b]"><span className="grid size-10 place-items-center rounded-full bg-[#fdeee6] text-[#EF4300]"><Heart className="size-5" /></span> Tap the heart on any tour, hotel or company to keep it here.</p>
-            <Link href="/companies" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#EF4300] px-4 text-sm font-bold text-white hover:bg-[#d23b00]">Start exploring <ArrowRight className="size-4" /></Link>
-          </div>
-        )}
-      </section>
 
       {/* Destinations */}
       <section>

@@ -75,28 +75,22 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
   return (
     <>
       <PaymentNotice reference={(await searchParams).reference} />
-      {/* Business banner */}
-      <section className="relative isolate mb-5 overflow-hidden rounded-3xl bg-[#063f37] text-white">
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[url('/hero/hero-safari-1024.avif')] bg-cover bg-[65%_52%]" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#053e36] via-[#073e36]/85 to-[#053e36]/30 sm:via-[#073e36]/70 sm:to-transparent" />
-        <div className="flex flex-col items-start gap-5 p-5 sm:p-8">
-          <div className="flex min-w-0 max-w-full items-start gap-3 sm:items-center sm:gap-5">
-            <span className="relative grid size-11 sm:size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white text-xl font-extrabold text-[#0d9482] ring-4 ring-white/20">
-              {company.logo_url ? <Image src={company.logo_url} alt="" fill sizes="64px" className="object-cover" /> : company.name.slice(0, 2).toUpperCase()}
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-white/90">Welcome back{first ? `, ${first}` : ""}</p>
-              <h1 className="mt-1 flex items-center gap-2 text-[clamp(20px,2.6vw,32px)] font-bold tracking-tight leading-tight">{company.name}{verified && <VerifiedTick size={24} className="max-sm:[&_[role=tooltip]]:left-auto max-sm:[&_[role=tooltip]]:right-0 max-sm:[&_[role=tooltip]]:translate-x-0" />}</h1>
-              <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold">
-                <span className={`rounded-full px-2.5 py-1 ${company.status === "approved" ? "bg-white text-[#0d9482]" : "bg-[#fff4d9] text-[#8a5a00]"}`}>● {statusText[company.status as keyof typeof statusText]}</span>
-                <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1"><Crown className="size-3.5" /> {planName} plan</span>
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2 max-[360px]:[&_a]:px-2">
-            {company.status === "approved" && <Link href={`/companies/${company.slug}`} target="_blank" className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#073e36]/70 px-3 text-xs font-semibold ring-1 ring-white/25 hover:bg-white/25">View profile <ExternalLink className="size-4" /></Link>}
-            <Link href="/dashboard/company/packages/new" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-3 text-xs font-bold text-[#065d52] hover:bg-[#e3f4f1]"><Plus className="size-4" /> Add a tour</Link>
-          </div>
+      {/* Business header: compact, so enquiries and numbers sit above the fold */}
+      <section className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-[#e7ece5] sm:gap-4 sm:p-5">
+        <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#e3f4f1] text-base font-extrabold text-[#0d9482] sm:size-14">
+          {company.logo_url ? <Image src={company.logo_url} alt="" fill sizes="56px" className="object-cover" /> : company.name.slice(0, 2).toUpperCase()}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs text-[#66756b]">Welcome back{first ? `, ${first}` : ""}</p>
+          <h1 className="flex items-center gap-1.5 truncate text-[clamp(18px,2.2vw,26px)] font-extrabold leading-tight tracking-tight">{company.name}{verified && <VerifiedTick size={20} className="max-sm:[&_[role=tooltip]]:left-auto max-sm:[&_[role=tooltip]]:right-0 max-sm:[&_[role=tooltip]]:translate-x-0" />}</h1>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs font-bold">
+            <span className={company.status === "approved" ? "text-[#0b6e61]" : "text-[#8a5a00]"}>● {statusText[company.status as keyof typeof statusText]}</span>
+            <span className="text-[#66756b]">· {planName} plan</span>
+          </p>
+        </div>
+        <div className="flex w-full gap-2 sm:w-auto">
+          {company.status === "approved" && <Link href={`/companies/${company.slug}`} target="_blank" className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-[#d9d6cc] px-3 text-sm font-semibold hover:border-[#0d9482] sm:flex-none">View profile <ExternalLink className="size-4" /></Link>}
+          <Link href="/dashboard/company/packages/new" className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#0d9482] px-4 text-sm font-bold text-white hover:bg-[#0b7b6c] sm:flex-none"><Plus className="size-4" /> Add a tour</Link>
         </div>
       </section>
 
@@ -105,6 +99,14 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
           <CircleAlert className="size-5 shrink-0 text-[#b26b00]" />
           <p>{company.status === "pending" ? "Your profile is waiting for review. You can add packages and dates now; they’ll go live when your company is approved." : "Your profile needs changes before it can go live. Update it and save to send it for review again."}</p>
         </div>
+      )}
+
+      {(newEnq.count ?? 0) > 0 && (
+        <Link href="/dashboard/company/enquiries" className="mb-4 flex items-center gap-4 rounded-2xl bg-[#14231f] p-4 text-white transition hover:bg-[#1d302b] sm:p-5">
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#EF4300] text-xl font-extrabold">{newEnq.count}</span>
+          <span className="min-w-0 flex-1"><strong className="block text-base sm:text-lg">{newEnq.count === 1 ? "Enquiry waiting for your reply" : "Enquiries waiting for your reply"}</strong><span className="block text-sm text-[#c9d4d0]">Quick replies win more bookings.</span></span>
+          <ArrowRight className="size-5 shrink-0" />
+        </Link>
       )}
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 [&_p+p]:text-[#53685f] max-sm:[&>*]:p-3 max-sm:[&>*>div]:flex-col-reverse max-sm:[&>*>div]:gap-2 max-sm:[&_p:first-of-type]:text-2xl">
@@ -159,20 +161,15 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
       </div>
 
       <div className="grid gap-5 xl:grid-cols-3">
-        <Link href="/pricing" className="group relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#ffd76a,#f4b400_55%,#e08a00)] p-5 text-[#3d2600] shadow-[0_16px_32px_-20px_#e08a00]">
-          <Crown className="absolute -right-3 -top-3 size-24 text-white/25" aria-hidden />
-          <p className="text-xs font-extrabold uppercase tracking-[0.14em]">Your plan · {planName}</p>
-          <p className="mt-1 text-xl font-extrabold">{level >= 2 ? "You’re featured" : "Get featured"}</p>
-          <p className="mt-1 text-sm text-[#5c3d00]">{latestPlan.data?.status === "pending" ? `${latestPlan.data.plan} requested, awaiting payment.` : latestPlan.data?.ends_at ? `Renews by ${formatDate(latestPlan.data.ends_at.slice(0, 10))}.` : level >= 2 ? "Your badge and featured placement are live." : "Gold and Platinum appear first with a plan badge."}</p>
-          <span className="mt-3 inline-flex items-center gap-1 text-sm font-extrabold">See plans <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
-        </Link>
-        <Link href="/dashboard/company/top-100" className="group relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#b83300,#EF4300)] p-5 text-white shadow-[0_16px_32px_-20px_#EF4300]">
-          <Trophy className="absolute -right-3 -top-3 size-24 text-white/15" aria-hidden />
-          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-white/80">Top 100</p>
-          <p className="mt-1 text-xl font-extrabold">Claim a top rank</p>
-          <p className="mt-1 text-sm text-white/80">Bid for a place on the overall, category or county board.</p>
-          <span className="mt-3 inline-flex items-center gap-1 text-sm font-extrabold">Place a bid <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
-        </Link>
+        <div className="rounded-2xl bg-white p-5 ring-1 ring-[#e7ece5] xl:col-span-2">
+          <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#66756b]">Your plan · {planName}</p>
+          <p className="mt-1 text-lg font-extrabold">{level >= 2 ? "You’re featured" : "Get seen first"}</p>
+          <p className="mt-1 text-sm text-[#56645b]">{latestPlan.data?.status === "pending" ? `${latestPlan.data.plan} requested, awaiting payment.` : latestPlan.data?.ends_at ? `Renews by ${formatDate(latestPlan.data.ends_at.slice(0, 10))}.` : level >= 2 ? "Your badge and featured placement are live." : "Gold and Platinum businesses show first with a plan badge. Or bid for a place in the Top 100."}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/pricing" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#d9d6cc] px-4 text-sm font-bold hover:border-[#0d9482]"><Crown className="size-4 text-[#b26b00]" /> See plans</Link>
+            <Link href="/dashboard/company/top-100" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#d9d6cc] px-4 text-sm font-bold hover:border-[#0d9482]"><Trophy className="size-4 text-[#EF4300]" /> Top 100 bid</Link>
+          </div>
+        </div>
         <Panel title="Add a listing" icon={Plus}>
           <div className="grid grid-cols-3 gap-1 sm:gap-2.5">
             {([

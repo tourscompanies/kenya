@@ -42,18 +42,18 @@ export async function Header() {
         </div>
       </div>
       <header className="sticky top-0 z-40 border-b border-line bg-white">
-        <div className="site-header-row relative mx-auto flex h-[var(--site-header-height)] w-full max-w-[1240px] items-center justify-between gap-2 px-4 max-[380px]:flex-wrap max-[380px]:content-center max-[380px]:gap-y-1.5 sm:gap-3 md:w-[calc(100%_-_2*var(--page-gutter))] md:px-0 xl:justify-start xl:gap-3 2xl:max-w-[1440px] 2xl:gap-5">
+        <div className="site-header-row relative mx-auto flex h-[var(--site-header-height)] w-full max-w-[1240px] items-center justify-between gap-2 px-4 sm:gap-3 md:w-[calc(100%_-_2*var(--page-gutter))] md:px-0 xl:justify-start xl:gap-3 2xl:max-w-[1440px] 2xl:gap-5">
           <span className="flex min-w-0 shrink-0 items-center gap-3 sm:gap-4">
             <MobileNav categories={categories.map((c) => ({ slug: c.slug, name: c.name }))} counties={[...counties].sort((a, b) => b.companies - a.companies).slice(0, 8).map((c) => ({ slug: c.slug, name: c.name }))} />
             <Logo size="header" className="min-h-11 py-1 max-[419px]:[&_img]:h-6" />
           </span>
 <MegaMenu categories={categories} counties={counties} styles={styles} />
-          <div className="site-header-actions ml-auto flex shrink-0 items-center gap-1.5 max-[380px]:w-full max-[380px]:justify-end sm:gap-2 md:gap-3.5 xl:ml-0 xl:gap-2">
-            <Link href="/top-100-companies" className="relative flex h-9 shrink-0 items-center gap-0.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] px-1.5 text-[10px] font-extrabold sm:px-3 sm:text-xs text-[#3d2600] ring-2 ring-[#ffe9a8] xl:hidden">
+          <div className="site-header-actions ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 md:gap-3.5 xl:ml-0 xl:gap-2">
+            <Link href="/top-100-companies" aria-label="Top 100 companies" className="relative flex h-10 min-w-10 shrink-0 items-center justify-center gap-0.5 overflow-hidden rounded-full bg-[linear-gradient(135deg,#ffd76a,#f4b400_45%,#e08a00)] px-2 text-xs font-extrabold sm:h-9 sm:px-3 text-[#3d2600] ring-2 ring-[#ffe9a8] xl:hidden">
               <span className="top100-ping pointer-events-none absolute inset-0 rounded-full" aria-hidden />
-              <Trophy className="relative size-3.5 shrink-0 text-[#7a4a00] sm:size-4" /> <span className="relative whitespace-nowrap">Top 100</span>
+              <Trophy className="relative size-3.5 shrink-0 text-[#7a4a00] sm:size-4" /> <span className="relative hidden whitespace-nowrap sm:inline">Top 100</span>
             </Link>
-            <LanguageSwitcher variant="header" className="lg:hidden" />
+            <LanguageSwitcher variant="header" className="max-sm:hidden lg:hidden" />
             <HeaderAccount />
           </div>
         </div>

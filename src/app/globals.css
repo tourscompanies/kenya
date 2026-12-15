@@ -46,7 +46,7 @@
     scroll-padding-top: calc(var(--site-header-height) + 24px);
     overflow-x: clip; /* safety net: nothing can push the page sideways on phones */
   }
-  @media (width < 380px) { html { --site-header-height: 104px; } }
+  @media (width < 40rem) { html { --site-header-height: 60px; } }
   @media (width >= 48rem) { html { --page-gutter: 24px; } }
   @media (width >= 64rem) { html { --page-gutter: 32px; --site-header-height: 76px; } }
   body {

@@ -27,7 +27,10 @@ function isActive(path: string, it: NavItem) {
 export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: boolean; onClose: () => void }) {
   const path = usePathname();
   const [mini, setMini] = useState(false);
-  const [closed, setClosed] = useState<Record<string, boolean>>({});
+  // Long menus start folded: a group opens when it holds the current page or something waiting (a badge).
+  const [closed, setClosed] = useState<Record<string, boolean>>(() =>
+    groups.length > 4 ? Object.fromEntries(groups.slice(1).filter((g) => !g.items.some((it) => !!it.badge)).map((g) => [g.label, true])) : {},
+  );
   useEffect(() => {
     try {
       setMini(localStorage.getItem("tck.sidebar.mini") === "1");
@@ -92,13 +95,13 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
                         aria-current={active ? "page" : undefined}
                         className={cn(
                           "group relative my-0.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#4f5f55] transition hover:bg-[#f1f6f0] hover:text-[#0d9482]",
-                          active && "bg-[linear-gradient(135deg,#0b7b6c,#0d9482)] text-white shadow-[0_10px_20px_-12px_#0d9482] hover:text-white",
+                          active && "bg-[#e3f4f1] font-bold text-[#0b6e61] hover:text-[#0b6e61]",
                           mini && "lg:justify-center",
                         )}
                       >
-                        <Icon className={cn("size-[18px] shrink-0", active ? "text-white" : "text-[#8a978e] group-hover:text-[#0d9482]")} />
+                        <Icon className={cn("size-[18px] shrink-0", active ? "text-[#0d9482]" : "text-[#8a978e] group-hover:text-[#0d9482]")} />
                         <span className={cn("flex-1 truncate", mini && "lg:hidden")}>{it.label}</span>
-                        {!!it.badge && <span className={cn("rounded-full px-2 text-[11px] font-bold", active ? "bg-white text-[#0d9482]" : "bg-[#EF4300] text-white", mini && "lg:absolute lg:right-2 lg:top-1 lg:px-1.5")}>{it.badge}</span>}
+                        {!!it.badge && <span className={cn("rounded-full px-2 text-[11px] font-bold", active ? "bg-[#0d9482] text-white" : "bg-[#fde3d6] text-[#c23700]", mini && "lg:absolute lg:right-2 lg:top-1 lg:px-1.5")}>{it.badge}</span>}
                       </Link>
                     );
                   })}

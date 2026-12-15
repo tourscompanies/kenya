@@ -35,7 +35,7 @@ export async function FeaturedListings({ county, countyName, category, categoryN
     <section aria-label={title}>
       <div className="mb-5 flex items-end justify-between gap-4">
         <h2 className="flex items-center gap-2.5 text-[clamp(24px,2.6vw,34px)] font-extrabold tracking-[-0.02em]"><Sparkles className="size-6 text-[#e0a100]" /> {title}</h2>
-        <Link href="/pricing" className="tap whitespace-nowrap text-sm font-bold text-accent hover:underline">Get featured →</Link>
+        <span className="flex items-center gap-3"><span className="rounded-md border border-line px-2 py-0.5 text-xs font-bold text-muted">Sponsored</span><Link href="/pricing" className="tap whitespace-nowrap text-sm font-bold text-accent hover:underline">Get featured →</Link></span>
       </div>
       <div className={isHomepage ? "grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4" : "phone-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4"}>
         {rows.map((r) => (

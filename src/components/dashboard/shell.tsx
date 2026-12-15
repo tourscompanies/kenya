@@ -25,8 +25,9 @@ const TONES = {
   brand: { tile: "bg-[#e3f4f1] text-[#0d9482]", bar: "from-[#0d9482] to-[#14b8a0]" },
   accent: { tile: "bg-[#fdeee6] text-[#EF4300]", bar: "from-[#EF4300] to-[#ff6a2b]" },
   amber: { tile: "bg-[#fff4d9] text-[#b26b00]", bar: "from-[#e0a100] to-[#f6c445]" },
-  blue: { tile: "bg-[#e8f1fe] text-[#2f6fd6]", bar: "from-[#2f6fd6] to-[#62a0ff]" },
-  violet: { tile: "bg-[#f0ebfe] text-[#6d4ad8]", bar: "from-[#6d4ad8] to-[#9b7bff]" },
+  // Kept for older callers; drawn in brand-neutral colours so dashboards stay on-brand.
+  blue: { tile: "bg-[#f1f0eb] text-[#14231f]", bar: "from-[#14231f] to-[#4a5753]" },
+  violet: { tile: "bg-[#f1f0eb] text-[#14231f]", bar: "from-[#14231f] to-[#4a5753]" },
 } as const;
 export type Tone = keyof typeof TONES;
 
@@ -48,7 +49,7 @@ export function StatCard({ label, value, hint, tone = "brand", href, icon: Icon 
       {hint && <p className="mt-2 text-xs leading-snug text-[#7b887f]">{hint}</p>}
     </>
   );
-  const cls = "group relative block min-w-0 overflow-hidden rounded-2xl bg-white p-5 ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]";
+  const cls = "group relative block min-w-0 overflow-hidden rounded-2xl bg-white p-5 ring-1 ring-[#e7ece5]";
   return href ? (
     <Link href={href} className={`${cls} transition hover:-translate-y-0.5 hover:shadow-[0_1px_2px_#0b2a1c0a,0_16px_32px_-18px_#0b2a1c59]`}>{body}</Link>
   ) : (
