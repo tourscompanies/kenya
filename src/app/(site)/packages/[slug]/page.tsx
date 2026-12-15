@@ -291,7 +291,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
         <Kicker>Availability</Kicker>
         <H2>Dates & booking</H2>
         <BookTourCard
-          coverUrl={p.cover_url} destination={p.destination} duration={durationLabel(p.duration_days, p.duration_nights)} packageId={p.id} title={title} url={url} companyId={p.company.id} companyName={p.company.name} isSample={p.is_sample}
+          coverUrl={p.cover_url} destination={p.destination} duration={durationLabel(p.duration_days, p.duration_nights)} days={p.duration_days} packageId={p.id} title={title} url={url} companyId={p.company.id} companyName={p.company.name} isSample={p.is_sample}
           whatsapp={whatsappFor(p.company.whatsapp, p.company.phone)} currency={p.currency} adultPrice={p.price_from} youthPrice={p.youth_price} childPrice={p.child_price}
           minAge={p.min_age} groupSizeMax={p.group_size_max} extras={extras} departures={departures} initialDeparture={dep}
           operator={{ name: p.company.name, slug: p.company.slug, tagline: p.company.tagline, logo: p.company.logo_url }}

@@ -54,7 +54,7 @@ export function seatsLabel(left: number) {
   if (left <= 0) return "Sold out";
   if (left === 1) return "One place left";
   if (left <= 3) return `${["", "One", "Two", "Three"][left]} places left`;
-  return "Available";
+  return `${left} places left`;
 }
 
 /** Normalises a Kenyan phone number for wa.me links: 0712 345 678 → 254712345678. */

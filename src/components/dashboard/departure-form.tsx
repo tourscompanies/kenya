@@ -31,10 +31,12 @@ export function DepartureForm({ packageId, days, groupSize }: { packageId: strin
           }}
         />
         <TextField ref={endRef} name="endDate" type="date" label="End" required state={state} />
-        <TextField name="seatsTotal" type="number" min={0} label="Places" required defaultValue={groupSize ?? 10} state={state} />
-        <TextField name="seatsLeft" type="number" min={0} label="Places left" required defaultValue={groupSize ?? 10} state={state} />
+        <TextField name="seatsTotal" type="number" min={0} label="Total places" required defaultValue={groupSize ?? 10} state={state}
+          onChange={(e) => { const left = e.currentTarget.form?.elements.namedItem("seatsLeft") as HTMLInputElement | null; if (left && Number(left.value) > Number(e.target.value)) left.value = e.target.value; }} />
+        <TextField name="seatsLeft" type="number" min={0} label="Places left to book" required defaultValue={groupSize ?? 10} state={state} />
         <TextField name="price" type="number" min={0} label="Price (optional)" placeholder="Uses ‘from’ price" state={state} />
       </div>
+      <p className="text-xs text-muted">Travellers see “Places left to book” on the calendar: 3 or fewer shows as “Three places left” in orange, 0 shows as Sold out. Update it whenever you take a booking.</p>
       <Button type="submit" size="sm" disabled={pending}><Plus /> {pending ? "Adding…" : "Add departure"}</Button>
     </form>
   );

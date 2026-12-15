@@ -19,7 +19,7 @@ type Props = {
   packageId: string; title: string; url: string; companyId: string; companyName: string; isSample: boolean;
   whatsapp: string | null; currency: string; adultPrice: number | null; youthPrice: number | null; childPrice: number | null;
   minAge: number | null; groupSizeMax: number | null; extras: Extra[]; departures: Departure[]; initialDeparture?: string;
-  coverUrl?: string | null; destination?: string | null; duration?: string;
+  coverUrl?: string | null; destination?: string | null; duration?: string; days?: number;
   operator?: { name: string; slug: string; tagline: string | null; logo: string | null };
 };
 
@@ -75,8 +75,14 @@ export function BookTourCard(p: Props) {
   const cap = Math.max(1, Math.min(dep ? dep.seats_left : 50, p.groupSizeMax ?? 50));
   const extrasTotal = p.extras.filter((e) => chosen.includes(e.name)).reduce((s, e) => s + e.price * (e.per === "booking" ? 1 : people), 0);
   const total = adultPrice != null ? adults * adultPrice + youths * (youthPrice ?? 0) + children * (childPrice ?? 0) + extrasTotal : null;
-  const dateText = dep ? formatRange(dep.start_date, dep.end_date) : date || "Flexible";
-  const ready = !p.isSample && people > 0 && people <= cap && (upcoming.length ? !!dep && dep.seats_left >= people : true);
+  // Flexible trips: the traveller picks any start day and the whole trip is highlighted.
+  const tripDays = Math.max(1, p.days ?? 1);
+  const addDays = (iso: string, n: number) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const flexEnd = date ? addDays(date, tripDays - 1) : "";
+  const thisMonth = new Date(`${today}T12:00:00`);
+  const atFirstMonth = !upcoming.length && calendarMonth.getFullYear() * 12 + calendarMonth.getMonth() <= thisMonth.getFullYear() * 12 + thisMonth.getMonth();
+  const dateText = dep ? formatRange(dep.start_date, dep.end_date) : date ? formatRange(date, flexEnd) : "Choose a start date";
+  const ready = !p.isSample && people > 0 && people <= cap && (upcoming.length ? !!dep && dep.seats_left >= people : !!date);
 
   const summary = [
     `Hello ${p.companyName.split(" —")[0]}, I'd like to book: ${p.title}`,
@@ -116,12 +122,11 @@ export function BookTourCard(p: Props) {
         </div>
       ) : step === "tickets" ? (
         <div className="p-5 sm:p-8">
-          <StepTitle n={1} title="Choose your departure" text={upcoming.length ? "Dates with a dot have places left. Sold-out dates are greyed out." : "This trip runs on dates you choose. Pick when you’d like to start."} />
-          {upcoming.length ? (
+          <StepTitle n={1} title={upcoming.length ? "Choose your departure" : "Pick your start date"} text={upcoming.length ? "Dates with a dot have places left. Sold-out dates are greyed out." : `This trip runs on dates you choose. Tap a day to start your ${tripDays}-day trip.`} />
             <div className="mt-5">
               <div className="rounded-[22px] bg-sand p-3 sm:p-6">
                 <div className="mb-4 flex items-center justify-between">
-                  <button type="button" onClick={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))} aria-label="Previous month" className="grid size-10 place-items-center rounded-full bg-white text-ink ring-1 ring-sand-200 hover:ring-brand-400"><ChevronLeft className="size-4" /></button>
+                  <button type="button" disabled={atFirstMonth} onClick={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))} aria-label="Previous month" className="grid size-10 place-items-center rounded-full bg-white text-ink ring-1 ring-sand-200 hover:ring-brand-400 disabled:opacity-40"><ChevronLeft className="size-4" /></button>
                   <p className="font-extrabold text-ink">{calendarMonth.toLocaleDateString("en-KE", { month: "long", year: "numeric" })}</p>
                   <button type="button" onClick={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label="Next month" className="grid size-10 place-items-center rounded-full bg-white text-ink ring-1 ring-sand-200 hover:ring-brand-400"><ChevronRight className="size-4" /></button>
                 </div>
@@ -130,6 +135,19 @@ export function BookTourCard(p: Props) {
                   {calendarCells.map((day, i) => {
                     if (!day) return <span key={`blank-${i}`} aria-hidden className="h-12 sm:h-14" />;
                     const iso = `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                    if (!upcoming.length) {
+                      const past = iso < today;
+                      const start = iso === date, end = iso === flexEnd, inTrip = !!date && iso > date && iso < flexEnd;
+                      return (
+                        <button key={iso} type="button" disabled={past} onClick={() => setDate(iso)} aria-pressed={start}
+                          aria-label={past ? iso : `Start on ${new Date(`${iso}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`}
+                          className={cn("relative flex h-12 items-center justify-center text-sm transition sm:h-14",
+                            start || end ? "z-[1] rounded-xl bg-brand-800 font-bold text-white shadow-[0_8px_18px_-8px_#064a42]" : inTrip ? "bg-brand-100 font-semibold text-brand-900" : past ? "cursor-not-allowed rounded-xl text-[#c3c7c1]" : "rounded-xl font-semibold text-ink hover:bg-white")}>
+                          {day}
+                          {start && <span className="absolute bottom-1.5 size-1.5 rounded-full bg-white sm:bottom-2" />}
+                        </button>
+                      );
+                    }
                     const departure = departuresByDate.get(iso);
                     const soldOut = !!departure && departure.seats_left <= 0;
                     const selected = departure?.id === depId;
@@ -139,19 +157,36 @@ export function BookTourCard(p: Props) {
                         aria-label={departure ? `${formatRange(departure.start_date, departure.end_date)}, ${seatsLabel(departure.seats_left)}` : iso}
                         className={cn("relative flex h-12 flex-col items-center justify-center rounded-xl text-sm transition sm:h-14",
                           selected ? "bg-brand-800 font-bold text-white shadow-[0_8px_18px_-8px_#064a42]" : soldOut ? "cursor-not-allowed text-[#b9bdb6] line-through" : departure ? "font-bold text-ink hover:bg-white" : "cursor-default text-[#8b948f]")}>
-                        {day}
-                        {departure && <span className={cn("absolute bottom-1.5 size-1.5 rounded-full sm:bottom-2", selected ? "bg-white" : soldOut ? "bg-[#c9ccc6]" : limited ? "bg-accent-500" : "bg-brand-500")} />}
+                        <span className={cn(departure && "sm:-mt-2")}>{day}</span>
+                        {departure && <span className={cn("absolute bottom-1.5 size-1.5 rounded-full sm:hidden", selected ? "bg-white" : soldOut ? "bg-[#c9ccc6]" : limited ? "bg-accent-500" : "bg-brand-500")} />}
+                        {departure && <span className={cn("absolute bottom-1.5 hidden items-center gap-1 text-[11px] font-bold no-underline sm:flex", selected ? "text-white/90" : soldOut ? "text-[#b9bdb6]" : limited ? "text-accent-600" : "text-brand-600")}><i className={cn("size-1.5 rounded-full", selected ? "bg-white" : soldOut ? "bg-[#c9ccc6]" : limited ? "bg-accent-500" : "bg-brand-500")} />{soldOut ? "Full" : `${departure.seats_left} left`}</span>}
                       </button>
                     );
                   })}
                 </div>
+                {!upcoming.length ? (
+                  <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-muted">
+                    <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-[3px] bg-brand-800" /> Start and end</span>
+                    <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-[3px] bg-brand-100" /> Your trip</span>
+                  </div>
+                ) : (
                 <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-muted">
                   <span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-brand-500" /> Departure</span>
                   <span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-accent-500" /> Limited places</span>
                   <span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-[#c9ccc6]" /> Sold out</span>
                 </div>
+                )}
               </div>
-              <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+              {!upcoming.length && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-sand-200 px-4 py-3">
+                  <span>
+                    <span className="block text-[15px] font-bold text-ink">{date ? formatRange(date, flexEnd) : "No date chosen yet"}</span>
+                    <span className="text-xs font-semibold text-muted">{date ? `${tripDays} ${tripDays === 1 ? "day" : "days"} · the operator confirms availability` : "Tap a day on the calendar"}</span>
+                  </span>
+                  {p.groupSizeMax ? <span className="rounded-full bg-accent-50 px-3 py-1 text-xs font-bold text-accent-700">Up to {p.groupSizeMax} travellers</span> : null}
+                </div>
+              )}
+              {upcoming.length > 0 && <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
                 {upcoming.map((d) => {
                   const selected = depId === d.id, sold = d.seats_left <= 0, few = !sold && d.seats_left <= 3;
                   return (
@@ -165,14 +200,8 @@ export function BookTourCard(p: Props) {
                     </button>
                   );
                 })}
-              </div>
+              </div>}
             </div>
-          ) : (
-            <div className="mt-5 max-w-xs">
-              <Label htmlFor="bk-date">Preferred start date</Label>
-              <Input id="bk-date" type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} />
-            </div>
-          )}
 
           <div className="mt-8">
             <StepTitle n={2} title="Who’s travelling" text={p.minAge ? `Minimum age ${p.minAge}.` : "Prices are per person."} />
