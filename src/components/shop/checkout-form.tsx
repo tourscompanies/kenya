@@ -138,7 +138,7 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
           </button>
         </div>
         <p className="mt-3 text-center text-xs leading-relaxed text-muted">
-          {payReady ? "Payments are processed by Paystack. We never see your card or M-Pesa PIN. " : ""}On WhatsApp our team confirms stock before you pay. {method === "pickup" ? `Pickup: ${SHOP_POLICY.pickup}. ` : `Free delivery on orders over KSh ${SHOP_POLICY.freeOver.toLocaleString("en-KE")}. `}<a href="/shop/delivery-returns" className="font-semibold text-brand-700 underline">Delivery and returns</a>
+          {payReady ? "Payments are processed by Paystack. We never see your card or M-Pesa PIN. " : ""}On WhatsApp our team confirms stock before you pay. {method === "pickup" ? `Pickup: ${SHOP_POLICY.pickup}. ` : `Free delivery on orders over KSh ${SHOP_POLICY.freeOver.toLocaleString("en-KE")}. `}<Link href="/shop/delivery-returns" className="font-semibold text-brand-700 underline">Delivery and returns</Link>
         </p>
       </aside>
 
