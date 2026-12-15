@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { requirePerm } from "@/lib/viewer";
-import { MessageCircle } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { setShopOrderStatus } from "@/app/actions/shop";
@@ -66,7 +66,7 @@ export default async function ShopOrders({ searchParams }: { searchParams: Promi
                     <p className="mt-1 text-muted">{o.delivery_method === "pickup" ? "Pickup" : `Delivery: ${[o.area, o.address].filter(Boolean).join(", ")}`}</p>
                     {o.notes && <p className="mt-1 rounded-lg bg-[#f7f8f5] p-2 text-[13px]">“{o.notes}”</p>}
                     <a href={`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${o.name.split(" ")[0]}, about your order ${o.reference}:`)}`} target="_blank" rel="noopener"
-                      className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-[#178a45] hover:underline"><MessageCircle className="size-4" />WhatsApp the customer</a>
+                      className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-[#178a45] hover:underline"><WhatsAppIcon className="size-4" />WhatsApp the customer</a>
                   </div>
                   <ul className="text-sm">
                     {o.items.map((i, n) => <li key={n} className="flex justify-between gap-3 py-0.5"><span>{i.qty} × {i.name}</span><span className="font-semibold">{formatKes(i.unit * i.qty)}</span></li>)}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import Link from "next/link";
-import { Lock, MessageCircle, Package, SearchX, ShieldCheck, ShoppingBag, Truck } from "@/lib/icons";
+import { Lock, Package, SearchX, ShieldCheck, ShoppingBag, Truck } from "@/lib/icons";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { ProductCard } from "@/components/shop/product-card";
 import { JsonLd, itemListLd, webPageLd } from "@/lib/schema";
@@ -66,7 +67,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SP }) {
             {cat?.description || "Bags, optics, clothing and trip essentials, picked for game drives, beach days and long road trips."}
           </p>
           <ul className="mt-6 flex flex-wrap gap-2 text-[13px] font-semibold">
-            {[[MessageCircle, "Order on WhatsApp"], [Lock, "M-Pesa or card via Paystack"], [Truck, "Free delivery over KSh 10,000"]].map(([Icon, t]) => {
+            {[[WhatsAppIcon, "Order on WhatsApp"], [Lock, "M-Pesa or card via Paystack"], [Truck, "Free delivery over KSh 10,000"]].map(([Icon, t]) => {
               const I = Icon as typeof Truck;
               return <li key={t as string} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15"><I className="size-4 text-[#9fe3d2]" />{t as string}</li>;
             })}
@@ -120,7 +121,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SP }) {
 
         <section className="mt-12 grid gap-3 sm:grid-cols-3">
           {[
-            [MessageCircle, "Order on WhatsApp", "Send your cart to our team and we confirm stock, delivery and the total with you."],
+            [WhatsAppIcon, "Order on WhatsApp", "Send your cart to our team and we confirm stock, delivery and the total with you."],
             [ShieldCheck, "Pay securely", "Pay with M-Pesa or card through Paystack. We never see your card details."],
             [Package, "Delivery or free pickup", "KSh 400 anywhere in Kenya in 1 to 3 days, free over KSh 10,000. Free pickup at Mountain Mall, Thika Road."],
           ].map(([Icon, t, d]) => {

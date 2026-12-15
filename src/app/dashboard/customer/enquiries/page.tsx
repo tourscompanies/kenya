@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { MessageCircle, Phone } from "@/lib/icons";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
+import { Phone } from "@/lib/icons";
 import { PageTitle, Panel } from "@/components/dashboard/shell";
 import { Badge } from "@/components/ui/badge";
 import { getAuthUser } from "@/lib/supabase/server";
@@ -34,7 +35,7 @@ export default async function MyEnquiries() {
                     </p>
                   </div>
                   <div className="flex gap-2">
-                    {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#25d366] px-3 text-sm font-bold text-white"><MessageCircle className="size-4" /> WhatsApp</a>}
+                    {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#25d366] px-3 text-sm font-bold text-white"><WhatsAppIcon className="size-4" /> WhatsApp</a>}
                     {e.company?.phone && <a href={`tel:${e.company.phone}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-bold"><Phone className="size-4" /> Call</a>}
                   </div>
                 </div>

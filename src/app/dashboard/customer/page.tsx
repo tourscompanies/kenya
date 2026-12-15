@@ -1,4 +1,5 @@
 import Form from "next/form";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { Suspense } from "react";
 import Image from "next/image";
 import { isPrebuiltImage } from "@/lib/image-delivery";
@@ -187,7 +188,7 @@ export default async function CustomerHome() {
                 </ol>
                 <div className="mt-auto flex flex-wrap gap-2 pt-5">
                   {wa && (
-                    <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${next.company?.name}, about my request: ${title(next)}`)}`} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#25d366] px-4 text-sm font-bold text-white hover:bg-[#1ebe5b]"><MessageCircle className="size-4" /> Chat on WhatsApp</a>
+                    <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${next.company?.name}, about my request: ${title(next)}`)}`} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#25d366] px-4 text-sm font-bold text-white hover:bg-[#1ebe5b]"><WhatsAppIcon className="size-4" /> Chat on WhatsApp</a>
                   )}
                   <Link href={href(next)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#f1f5f0] px-4 text-sm font-bold text-[#0d9482] hover:bg-[#d5eee9]">View listing <ArrowRight className="size-4" /></Link>
                 </div>

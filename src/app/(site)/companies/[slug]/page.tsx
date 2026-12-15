@@ -1,4 +1,5 @@
 import { Track } from "@/components/site/track";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { withCovers } from "@/lib/cover";
 import { FavouriteButton } from "@/components/site/favourite-button";
 import type { Metadata } from "next";
@@ -229,7 +230,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-brand">Direct contact</p><h2 className="mb-5 text-xl font-extrabold tracking-tight text-brand-deep">Contact {name}</h2>
                 <ul className="space-y-3 text-sm">
                   {c.phone && <li><a className="flex min-w-0 items-center gap-2.5 hover:text-brand" href={`tel:${c.phone.replace(/\s/g, "")}`}><Phone className="size-4 shrink-0 text-brand" /> <span className="min-w-0 [overflow-wrap:anywhere]">{c.phone}</span></a></li>}
-                  {!c.phone && c.whatsapp && <li><a className="flex items-center gap-2.5 hover:text-brand" href={`https://wa.me/${c.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener"><MessageCircle className="size-4 shrink-0 text-brand" /> WhatsApp</a></li>}
+                  {!c.phone && c.whatsapp && <li><a className="flex items-center gap-2.5 hover:text-brand" href={`https://wa.me/${c.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener"><WhatsAppIcon className="size-4 shrink-0 text-brand" /> WhatsApp</a></li>}
                   {c.email && <li><a className="flex min-w-0 items-center gap-2.5 hover:text-brand" href={`mailto:${c.email}`}><Mail className="size-4 shrink-0 text-brand" /> <span className="min-w-0 [overflow-wrap:anywhere]">{c.email}</span></a></li>}
                   {c.website && <li><a className="flex min-w-0 items-center gap-2.5 hover:text-brand" href={c.website} data-track="website" target="_blank" rel="noopener nofollow"><Globe className="size-4 shrink-0 text-brand" /> <span className="min-w-0 [overflow-wrap:anywhere]">{c.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span></a></li>}
                 </ul>

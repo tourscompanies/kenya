@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, Lock, MessageCircle, ShieldCheck, Truck } from "@/lib/icons";
+import { Check, Lock, ShieldCheck, Truck } from "@/lib/icons";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { AddToCart, BuyNow } from "@/components/shop/cart";
 import { ProductCard } from "@/components/shop/product-card";
@@ -107,7 +108,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <AddToCart full item={item} disabled={!available} />
             <BuyNow item={item} disabled={!available} />
             <a href={wa} target="_blank" rel="noopener" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#1fa855] font-bold text-white hover:bg-[#178a45] sm:col-span-2">
-              <MessageCircle className="size-5" />Order on WhatsApp
+              <WhatsAppIcon className="size-5" />Order on WhatsApp
             </a>
           </div>
 
@@ -166,7 +167,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       {/* Phone: sticky buy bar in place of the bottom menu */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-sand-200 bg-white px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_#0b2a1c14] sm:hidden">
         <div className="flex items-center gap-2">
-          <a href={wa} target="_blank" rel="noopener" aria-label="Order on WhatsApp" className="grid size-12 shrink-0 place-items-center rounded-full bg-[#1fa855] text-white"><MessageCircle className="size-5" /></a>
+          <a href={wa} target="_blank" rel="noopener" aria-label="Order on WhatsApp" className="grid size-12 shrink-0 place-items-center rounded-full bg-[#1fa855] text-white"><WhatsAppIcon className="size-5" /></a>
           <AddToCart item={item} disabled={!available} className="size-12" />
           <BuyNow item={item} disabled={!available} className="flex-1" />
         </div>

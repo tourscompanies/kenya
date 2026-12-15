@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import Link from "next/link";
-import { MapPin, MessageCircle, RotateCcw, ShieldCheck, Truck } from "@/lib/icons";
+import { MapPin, RotateCcw, ShieldCheck, Truck } from "@/lib/icons";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { JsonLd, webPageLd } from "@/lib/schema";
 import { SHOP_POLICY, shopWhatsapp } from "@/lib/shop";
@@ -65,10 +66,10 @@ export default function DeliveryReturns() {
           </section>
 
           <section className={block}>
-            <h2 className={h2}><span className={icon}><MessageCircle className="size-5" /></span>Start a return</h2>
+            <h2 className={h2}><span className={icon}><WhatsAppIcon className="size-5" /></span>Start a return</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-[#3d4d47]">Message us on WhatsApp with your order number (it starts with TCK-SHOP) and a photo of the item.</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <a href={wa} target="_blank" rel="noopener" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#1fa855] px-5 font-bold text-white"><MessageCircle className="size-5" />WhatsApp us</a>
+              <a href={wa} target="_blank" rel="noopener" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#1fa855] px-5 font-bold text-white"><WhatsAppIcon className="size-5" />WhatsApp us</a>
               <Link href="/shop" className="inline-flex h-11 items-center rounded-full px-5 font-bold text-brand-700 ring-1 ring-sand-200">Back to the shop</Link>
             </div>
           </section>

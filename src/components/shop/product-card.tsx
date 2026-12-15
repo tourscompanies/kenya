@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MessageCircle, Package } from "@/lib/icons";
+import { Package } from "@/lib/icons";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { inStock, savePct, shopWhatsapp, unitPrice, type ShopProduct } from "@/lib/shop";
 import { formatKes, siteUrl } from "@/lib/utils";
 import { AddToCart, BuyNow } from "./cart";
@@ -56,7 +57,7 @@ export function ProductCard({ p, priority }: { p: ShopProduct; priority?: boolea
           )}
           <AddToCart item={item} disabled={!available} className="size-[42px] rounded-[9px] max-sm:size-[36px]" />
           <a href={wa} target="_blank" rel="noopener" aria-label={`Order ${p.name} on WhatsApp`}
-            className="grid size-[42px] shrink-0 place-items-center rounded-[9px] bg-[#1fa855] text-white transition-colors hover:bg-[#178a45] max-sm:size-[36px]"><MessageCircle className="size-5 max-sm:size-[18px]" /></a>
+            className="grid size-[42px] shrink-0 place-items-center rounded-[9px] bg-[#1fa855] text-white transition-colors hover:bg-[#178a45] max-sm:size-[36px]"><WhatsAppIcon className="size-[22px] max-sm:size-5" /></a>
         </div>
       </div>
     </article>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import Link from "next/link";
 import { BookOpen, Building2, Clock, Mail, MessageCircle } from "@/lib/icons";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -54,7 +55,7 @@ export default async function ContactPage({ searchParams }: ContactProps) {
           <div className="grid gap-3 sm:grid-cols-2">
             <a href={`tel:${CONTACT_PHONE}`} className={card + " hover:ring-brand"}><span className={icon + " bg-brand-mint text-brand"}><MessageCircle className="size-5" /></span><span><strong className="block text-sm">Phone</strong><span className="text-sm text-muted">{CONTACT_PHONE}</span></span></a>
             {email && <a href={`mailto:${email}`} className={card + " hover:ring-brand"}><span className={icon + " bg-brand-mint text-brand"}><Mail className="size-5" /></span><span className="min-w-0"><strong className="block text-sm">Email</strong><span className="break-all text-sm text-muted">{email}</span></span></a>}
-            {wa && <a href={wa} target="_blank" rel="noopener" className={card + " hover:ring-[#25d366]"}><span className={icon + " bg-[#e7f9ee] text-[#128c4b]"}><MessageCircle className="size-5" /></span><span><strong className="block text-sm">WhatsApp</strong><span className="text-sm text-muted">Chat with our team</span></span></a>}
+            {wa && <a href={wa} target="_blank" rel="noopener" className={card + " hover:ring-[#25d366]"}><span className={icon + " bg-[#e7f9ee] text-[#128c4b]"}><WhatsAppIcon className="size-5" /></span><span><strong className="block text-sm">WhatsApp</strong><span className="text-sm text-muted">Chat with our team</span></span></a>}
             <Link href="/faq" className={card + " hover:ring-brand"}><span className={icon + " bg-[#e7f0fb] text-[#2f6fd6]"}><BookOpen className="size-5" /></span><span><strong className="block text-sm">FAQ</strong><span className="text-sm text-muted">Quick answers to common questions</span></span></Link>
             <Link href="/get-listed" className={card + " hover:ring-accent"}><span className={icon + " bg-accent-soft text-accent"}><Building2 className="size-5" /></span><span><strong className="block text-sm">Get listed</strong><span className="text-sm text-muted">Add your tourism business free</span></span></Link>
           </div>

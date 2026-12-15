@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Check, Clock, MessageCircle, X } from "@/lib/icons";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
+import { Check, Clock, X } from "@/lib/icons";
 import { formatKes } from "@/lib/utils";
 
 type Tone = "ok" | "wait" | "bad";
@@ -22,7 +23,7 @@ export function OrderStatus({ tone, title, body, reference, amount, items, wa }:
         </dl>
       )}
       <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
-        {wa && <a href={wa} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#1fa855] font-bold text-white sm:col-span-2"><MessageCircle className="size-5" />Chat with us on WhatsApp</a>}
+        {wa && <a href={wa} target="_blank" rel="noopener" className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#1fa855] font-bold text-white sm:col-span-2"><WhatsAppIcon className="size-5" />Chat with us on WhatsApp</a>}
         <Link href="/shop" className="flex h-12 items-center justify-center rounded-full bg-brand-600 font-bold text-white hover:bg-brand-700">Keep shopping</Link>
         <Link href="/" className="flex h-12 items-center justify-center rounded-full font-bold text-brand-700 ring-1 ring-sand-200 hover:bg-brand-50">Back to home</Link>
       </div>

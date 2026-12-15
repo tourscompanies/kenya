@@ -1,8 +1,9 @@
 "use client";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Lock, MessageCircle, Package, ShoppingBag, Truck, Store } from "@/lib/icons";
+import { Lock, Package, ShoppingBag, Truck, Store } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { clearCart, ksh, useCart } from "./cart";
 import { SHOP_POLICY, deliveryFee } from "@/lib/shop-policy";
@@ -124,7 +125,7 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
         </dl>
 
         {error && <p role="alert" className="mt-4 rounded-xl bg-accent-50 p-3 text-sm font-semibold text-accent-700">{error}</p>}
-        {fallback && <a href={fallback} target="_blank" rel="noopener" className="mt-2 flex h-12 items-center justify-center gap-2 rounded-full bg-[#1fa855] font-bold text-white"><MessageCircle className="size-5" />Finish on WhatsApp</a>}
+        {fallback && <a href={fallback} target="_blank" rel="noopener" className="mt-2 flex h-12 items-center justify-center gap-2 rounded-full bg-[#1fa855] font-bold text-white"><WhatsAppIcon className="size-5" />Finish on WhatsApp</a>}
 
         <div className="mt-4 hidden gap-2.5 lg:grid">
           {payReady && (
@@ -134,7 +135,7 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
           )}
           <button type="button" disabled={!!busy} onClick={(e) => submit("whatsapp", e.currentTarget.form!)}
             className="flex items-center justify-center gap-2 rounded-full bg-[#1fa855] py-3.5 font-bold text-white hover:bg-[#178a45] disabled:opacity-60">
-            <MessageCircle className="size-5" />{busy === "whatsapp" ? "Saving your order…" : "Order on WhatsApp"}
+            <WhatsAppIcon className="size-5" />{busy === "whatsapp" ? "Saving your order…" : "Order on WhatsApp"}
           </button>
         </div>
         <p className="mt-3 text-center text-xs leading-relaxed text-muted">
@@ -147,7 +148,7 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
         <div className="mx-auto flex max-w-xl gap-2">
           <button type="button" disabled={!!busy} onClick={(e) => submit("whatsapp", e.currentTarget.form!)} aria-label="Order on WhatsApp"
             className={cn("flex h-12 items-center justify-center gap-2 rounded-full bg-[#1fa855] font-bold text-white disabled:opacity-60", payReady ? "w-12 shrink-0" : "flex-1")}>
-            <MessageCircle className="size-5" />{!payReady && (busy ? "Saving…" : `Order on WhatsApp · ${ksh(total)}`)}
+            <WhatsAppIcon className="size-5" />{!payReady && (busy ? "Saving…" : `Order on WhatsApp · ${ksh(total)}`)}
           </button>
           {payReady && (
             <button type="submit" disabled={!!busy} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent-500 font-bold text-white disabled:opacity-60">

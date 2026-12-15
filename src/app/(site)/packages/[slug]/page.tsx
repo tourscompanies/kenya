@@ -1,4 +1,5 @@
 import { PageLinks } from "@/components/site/page-links";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { Track } from "@/components/site/track";
 import { FavouriteButton } from "@/components/site/favourite-button";
 import type { Metadata } from "next";
@@ -6,7 +7,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { ArrowRight, CalendarDays, Check, CircleAlert, Clock, Compass, Languages, MapPin, MessageCircle, ShieldCheck, Sparkles, Star, UserRound, Users, X } from "@/lib/icons";
+import { ArrowRight, CalendarDays, Check, CircleAlert, Clock, Compass, Languages, MapPin, ShieldCheck, Sparkles, Star, UserRound, Users, X } from "@/lib/icons";
 import { PackageHero } from "@/components/site/package-hero";
 import { JumpNav } from "@/components/site/jump-nav";
 import { BookTourCard } from "@/components/site/book-tour-card";
@@ -413,7 +414,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
           <p className="text-xl font-extrabold leading-tight text-ink">{formatKes(p.price_from, p.currency)}</p>
         </div>
         <span className="flex items-center gap-2">
-          {wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hi, I'm interested in "${title}" (${url})`)}`} target="_blank" rel="noopener" aria-label="Ask on WhatsApp" className="grid size-12 place-items-center rounded-full border border-sand-200 text-[#128c4a]"><MessageCircle className="size-5" /></a>}
+          {wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hi, I'm interested in "${title}" (${url})`)}`} target="_blank" rel="noopener" aria-label="Ask on WhatsApp" className="grid size-12 place-items-center rounded-full border border-sand-200 text-[#128c4a]"><WhatsAppIcon className="size-5" /></a>}
           <a href="#dates" className="flex h-12 items-center gap-1.5 rounded-full bg-brand-800 px-5 text-sm font-bold text-white">Book now <ArrowRight className="size-4" /></a>
         </span>
       </div>
