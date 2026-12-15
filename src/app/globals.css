@@ -29,6 +29,29 @@
   --color-cream: #f6f6ee;
   --color-line: #e5e7df;
 
+  /* Brand shade scales: teal (primary) and orange (secondary). Use these instead of one-off hex values. */
+  --color-brand-50: #eef8f6;
+  --color-brand-100: #d5efea;
+  --color-brand-200: #abdfd6;
+  --color-brand-300: #74c8bb;
+  --color-brand-400: #3bae9d;
+  --color-brand-500: #0d9482;
+  --color-brand-600: #0b7b6c;
+  --color-brand-700: #086157;
+  --color-brand-800: #064a42;
+  --color-brand-900: #053a34;
+  --color-accent-50: #fff4ee;
+  --color-accent-100: #ffe4d5;
+  --color-accent-200: #ffc4a6;
+  --color-accent-300: #ff9c6c;
+  --color-accent-400: #f86d34;
+  --color-accent-500: #ef4300;
+  --color-accent-600: #d23b00;
+  --color-accent-700: #a82f00;
+  /* Warm page background used on trip pages */
+  --color-sand: #f6f5ee;
+  --color-sand-200: #ebe8dc;
+
   /* shadcn/ui tokens mapped to the brand */
   --color-background: #fafbf9;
   --color-foreground: #1a3027;

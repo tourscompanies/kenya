@@ -2,7 +2,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Minus, Plus, MapPin, Clock } from "@/lib/icons";
+import { ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronRight, Minus, Plus } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,15 +25,15 @@ type Props = {
 
 function Counter({ label, hint, price, value, onChange, min = 0, max }: { label: string; hint: string; price: string; value: number; onChange: (n: number) => void; min?: number; max: number }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-2.5">
+    <div className="flex items-center justify-between gap-3 py-3.5">
       <div>
         <p className="text-sm font-bold">{label} <span className="font-normal text-muted">{hint}</span></p>
         <p className="text-xs text-muted">{price}</p>
       </div>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} className="grid size-8 place-items-center rounded-full border border-line bg-[#e9f6f3] text-brand transition hover:border-brand disabled:opacity-30" aria-label={`Fewer ${label.toLowerCase()}`}><Minus className="size-3.5" /></button>
+        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} className="grid size-9 place-items-center rounded-full bg-white text-brand-700 ring-1 ring-sand-200 transition hover:ring-brand-400 disabled:opacity-30" aria-label={`Fewer ${label.toLowerCase()}`}><Minus className="size-3.5" /></button>
         <span className="w-5 text-center font-bold" aria-live="polite">{value}</span>
-        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} className="grid size-8 place-items-center rounded-full border border-line bg-[#e9f6f3] text-brand transition hover:border-brand disabled:opacity-30" aria-label={`More ${label.toLowerCase()}`}><Plus className="size-3.5" /></button>
+        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} className="grid size-9 place-items-center rounded-full bg-white text-brand-700 ring-1 ring-sand-200 transition hover:ring-brand-400 disabled:opacity-30" aria-label={`More ${label.toLowerCase()}`}><Plus className="size-3.5" /></button>
       </div>
     </div>
   );
@@ -94,100 +94,116 @@ export function BookTourCard(p: Props) {
     defaultValues: { companyId: p.companyId, packageId: p.packageId, name: "", email: "", phone: "", travellers: 1, message: "", website: "" },
   });
 
+  const stepIndex = step === "tickets" ? 0 : step === "details" ? 1 : 2;
+  const priceLine = (n: number, price: number | null | undefined) => (price != null ? `${n} × ${formatKes(price, p.currency)}` : String(n));
+
   return (
     <div id="book" className="scroll-mt-40">
-      <nav aria-label="Booking progress" className="mb-5 flex flex-wrap items-center gap-2.5 text-sm font-bold">
-        {["Dates & travellers", "Your details", "Request sent"].map((label, i) => <span key={label} aria-current={(step === "tickets" ? 0 : step === "details" ? 1 : 2) === i ? "step" : undefined} className={cn("inline-flex items-center gap-1.5 rounded-full px-4 py-2.5", (step === "tickets" ? 0 : step === "details" ? 1 : 2) === i ? "bg-brand-deep text-white" : "bg-[#e8ece5] text-muted")}><span className="grid size-6 place-items-center rounded-full bg-white/20 text-xs">{i + 1}</span>{label}</span>)}
+      <nav aria-label="Booking progress" className="mb-5 flex flex-wrap items-center gap-2 text-sm font-bold">
+        {["Dates", "Your details", "Request sent"].map((label, i) => (
+          <span key={label} aria-current={stepIndex === i ? "step" : undefined} className={cn("inline-flex items-center gap-2 rounded-full py-2 pl-2 pr-4", stepIndex === i ? "bg-brand-900 text-white" : stepIndex > i ? "bg-brand-100 text-brand-800" : "bg-white text-muted ring-1 ring-sand-200")}>
+            <span className={cn("grid size-6 place-items-center rounded-full text-xs", stepIndex === i ? "bg-white text-brand-900" : stepIndex > i ? "bg-brand-600 text-white" : "bg-sand text-ink")}>{stepIndex > i ? <Check className="size-3.5" /> : i + 1}</span>{label}
+          </span>
+        ))}
       </nav>
-      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,340px)]">
-      <div className="min-w-0 rounded-[24px] border border-[#dedfd5] bg-white shadow-[0_8px_26px_#075e5309]">
+      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
+      <div className="min-w-0 rounded-[28px] bg-white ring-1 ring-sand-200">
       {step === "done" ? (
-        <div className="p-5 text-center sm:p-7" role="status">
-          <CheckCircle2 className="mx-auto mb-2 size-10 text-brand" />
-          <p className="text-lg font-extrabold">Booking request sent</p>
-          <p className="mt-1 text-sm text-muted">{p.companyName} will confirm availability and send payment details to your email. Nothing has been charged.</p>
+        <div className="p-8 text-center sm:p-12" role="status">
+          <span className="mx-auto mb-4 grid size-16 place-items-center rounded-full bg-brand-100 text-brand-700"><CheckCircle2 className="size-8" /></span>
+          <p className="text-2xl font-extrabold tracking-tight">Booking request sent</p>
+          <p className="mx-auto mt-2 max-w-md text-muted">{p.companyName} will confirm availability and send payment details to your email. Nothing has been charged.</p>
         </div>
       ) : step === "tickets" ? (
         <div className="p-5 sm:p-8">
-          <h2 className="mb-2 text-[25px] font-extrabold tracking-tight text-brand-deep">Choose your departure</h2>
-          <p className="mb-5 text-sm text-muted">Select a date and the number of travellers to calculate your estimate.</p>
+          <StepTitle n={1} title="Choose your departure" text={upcoming.length ? "Dates with a dot have places left. Sold-out dates are greyed out." : "This trip runs on dates you choose. Pick when you’d like to start."} />
           {upcoming.length ? (
-            <div>
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <Label>Departure calendar</Label>
-                <span className="text-xs text-muted">Coloured dots show availability</span>
-              </div>
-              <div className="rounded-2xl bg-[#f5f6ec] p-3 sm:p-5">
-                <div className="mb-3 flex items-center justify-between">
-                  <button type="button" onClick={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))} aria-label="Previous month" className="grid size-8 place-items-center rounded-full border border-line bg-white hover:border-brand hover:text-brand"><ChevronLeft className="size-4" /></button>
-                  <p className="text-sm font-extrabold">{calendarMonth.toLocaleDateString("en-KE", { month: "long", year: "numeric" })}</p>
-                  <button type="button" onClick={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label="Next month" className="grid size-8 place-items-center rounded-full border border-line bg-white hover:border-brand hover:text-brand"><ChevronRight className="size-4" /></button>
+            <div className="mt-5">
+              <div className="rounded-[22px] bg-sand p-3 sm:p-6">
+                <div className="mb-4 flex items-center justify-between">
+                  <button type="button" onClick={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))} aria-label="Previous month" className="grid size-10 place-items-center rounded-full bg-white text-ink ring-1 ring-sand-200 hover:ring-brand-400"><ChevronLeft className="size-4" /></button>
+                  <p className="font-extrabold text-ink">{calendarMonth.toLocaleDateString("en-KE", { month: "long", year: "numeric" })}</p>
+                  <button type="button" onClick={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))} aria-label="Next month" className="grid size-10 place-items-center rounded-full bg-white text-ink ring-1 ring-sand-200 hover:ring-brand-400"><ChevronRight className="size-4" /></button>
                 </div>
                 <div className="grid grid-cols-7 gap-1 text-center">
-                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <span key={day} className="py-1 text-xs font-bold text-muted">{day}</span>)}
+                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <span key={day} className="pb-2 text-xs font-semibold text-muted">{day}</span>)}
                   {calendarCells.map((day, i) => {
-                    if (!day) return <span key={`blank-${i}`} aria-hidden className="h-11 sm:h-14" />;
+                    if (!day) return <span key={`blank-${i}`} aria-hidden className="h-12 sm:h-14" />;
                     const iso = `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
                     const departure = departuresByDate.get(iso);
                     const soldOut = !!departure && departure.seats_left <= 0;
                     const selected = departure?.id === depId;
                     const limited = !!departure && !soldOut && departure.seats_left <= 3;
                     return (
-                      <button key={iso} type="button" disabled={!departure || soldOut} onClick={() => departure && setDepId(departure.id)} aria-pressed={selected} aria-label={departure ? `${formatRange(departure.start_date, departure.end_date)}, ${seatsLabel(departure.seats_left)}` : iso} className={cn("relative flex h-11 sm:h-14 flex-col items-center justify-center rounded-xl text-xs font-bold transition", selected ? "bg-brand text-white" : soldOut ? "cursor-not-allowed text-[#aab0aa]" : departure ? "bg-white text-ink ring-1 ring-line hover:ring-brand" : "cursor-default text-[#aab0aa]")}>
+                      <button key={iso} type="button" disabled={!departure || soldOut} onClick={() => departure && setDepId(departure.id)} aria-pressed={selected}
+                        aria-label={departure ? `${formatRange(departure.start_date, departure.end_date)}, ${seatsLabel(departure.seats_left)}` : iso}
+                        className={cn("relative flex h-12 flex-col items-center justify-center rounded-xl text-sm transition sm:h-14",
+                          selected ? "bg-brand-800 font-bold text-white shadow-[0_8px_18px_-8px_#064a42]" : soldOut ? "cursor-not-allowed text-[#b9bdb6] line-through" : departure ? "font-bold text-ink hover:bg-white" : "cursor-default text-[#8b948f]")}>
                         {day}
-                        {departure && <span className={cn("mt-0.5 size-1 rounded-full", selected ? "bg-white" : soldOut ? "bg-[#b9b9b9]" : limited ? "bg-[#db8a23]" : "bg-[#278451]")} />}
+                        {departure && <span className={cn("absolute bottom-1.5 size-1.5 rounded-full sm:bottom-2", selected ? "bg-white" : soldOut ? "bg-[#c9ccc6]" : limited ? "bg-accent-500" : "bg-brand-500")} />}
                       </button>
                     );
                   })}
                 </div>
-                <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
-                  <span className="flex items-center gap-1"><i className="size-1.5 rounded-full bg-[#278451]" /> Available</span>
-                  <span className="flex items-center gap-1"><i className="size-1.5 rounded-full bg-[#db8a23]" /> Limited</span>
-                  <span className="flex items-center gap-1"><i className="size-1.5 rounded-full bg-[#b9b9b9]" /> Sold out</span>
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-muted">
+                  <span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-brand-500" /> Departure</span>
+                  <span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-accent-500" /> Limited places</span>
+                  <span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-[#c9ccc6]" /> Sold out</span>
                 </div>
               </div>
-              <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                {upcoming.map(d => <button key={d.id} type="button" disabled={d.seats_left <= 0} aria-pressed={depId === d.id} onClick={() => { setDepId(d.id); const value = new Date(d.start_date + "T12:00:00"); setCalendarMonth(new Date(value.getFullYear(), value.getMonth(), 1)); }} className={cn("min-w-0 rounded-xl border p-3 text-left transition", depId === d.id ? "border-brand-deep bg-brand-deep text-white" : d.seats_left <= 0 ? "cursor-not-allowed border-dashed border-line bg-paper text-muted opacity-70" : "border-line bg-white hover:border-brand")}>
-                  <span className="block text-xs font-bold sm:text-sm">{formatRange(d.start_date, d.end_date)}</span>
-                  <span className="mt-1 block text-xs">{seatsLabel(d.seats_left)} · {formatKes(d.price ?? p.adultPrice, p.currency)}</span>
-                </button>)}
+              <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                {upcoming.map((d) => {
+                  const selected = depId === d.id, sold = d.seats_left <= 0, few = !sold && d.seats_left <= 3;
+                  return (
+                    <button key={d.id} type="button" disabled={sold} aria-pressed={selected} onClick={() => { setDepId(d.id); const v = new Date(d.start_date + "T12:00:00"); setCalendarMonth(new Date(v.getFullYear(), v.getMonth(), 1)); }}
+                      className={cn("min-w-0 rounded-2xl border-[1.5px] px-4 py-3 text-left transition", selected ? "border-brand-800 bg-brand-800 text-white" : sold ? "cursor-not-allowed border-dashed border-sand-200 bg-sand/60 text-muted" : "border-sand-200 bg-white hover:border-brand-400")}>
+                      <span className={cn("block text-[15px] font-bold", sold && "text-muted")}>{formatRange(d.start_date, d.end_date)}</span>
+                      <span className={cn("mt-0.5 flex justify-between gap-2 text-xs font-semibold", selected ? "text-white/80" : few ? "text-accent-600" : "text-muted")}>
+                        <span>{seatsLabel(d.seats_left)}</span>
+                        {!sold && <span className={selected ? "text-white" : "text-ink"}>{formatKes(d.price ?? p.adultPrice, p.currency)}</span>}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ) : (
-            <div>
-              <Label htmlFor="bk-date">Preferred date</Label>
+            <div className="mt-5 max-w-xs">
+              <Label htmlFor="bk-date">Preferred start date</Label>
               <Input id="bk-date" type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
           )}
 
-          <div className="mt-4 divide-y divide-line border-y border-line">
-            <Counter label="Adults" hint={p.youthPrice != null ? "18+" : p.childPrice != null ? "13+" : ""} price={formatKes(adultPrice, p.currency)} value={adults} onChange={setAdults} max={cap - youths - children} />
-            {p.youthPrice != null && <Counter label="Youth" hint="13–17" price={formatKes(youthPrice, p.currency)} value={youths} onChange={setYouths} max={cap - adults - children} />}
-            {p.childPrice != null && <Counter label="Children" hint={`${p.minAge ?? 0}–12`} price={formatKes(childPrice, p.currency)} value={children} onChange={setChildren} max={cap - adults - youths} />}
+          <div className="mt-8">
+            <StepTitle n={2} title="Who’s travelling" text={p.minAge ? `Minimum age ${p.minAge}.` : "Prices are per person."} />
+            <div className="mt-3 divide-y divide-sand-200 rounded-[20px] bg-sand px-4">
+              <Counter label="Adults" hint={p.youthPrice != null ? "18+" : p.childPrice != null ? "13+" : ""} price={formatKes(adultPrice, p.currency)} value={adults} onChange={setAdults} max={cap - youths - children} />
+              {p.youthPrice != null && <Counter label="Youth" hint="13–17" price={formatKes(youthPrice, p.currency)} value={youths} onChange={setYouths} max={cap - adults - children} />}
+              {p.childPrice != null && <Counter label="Children" hint={`${p.minAge ?? 0}–12`} price={formatKes(childPrice, p.currency)} value={children} onChange={setChildren} max={cap - adults - youths} />}
+            </div>
           </div>
-          {p.minAge ? <p className="mt-2 text-xs text-muted">Minimum age {p.minAge}.</p> : null}
 
           {p.extras.length > 0 && (
-            <fieldset className="mt-4">
-              <legend className="mb-2 text-sm font-extrabold">Add extras</legend>
-              <div className="space-y-2">
-                {p.extras.map((e) => (
-                  <label key={e.name} className="flex cursor-pointer items-start gap-2.5 text-sm">
-                    <input type="checkbox" className="mt-0.5 size-4 accent-[#0d9482]" checked={chosen.includes(e.name)} onChange={(ev) => setChosen((c) => (ev.target.checked ? [...c, e.name] : c.filter((x) => x !== e.name)))} />
-                    <span className="flex-1">{e.name}</span>
-                    <span className="whitespace-nowrap text-xs font-bold text-muted">{formatKes(e.price, p.currency)} / {e.per}</span>
-                  </label>
-                ))}
+            <fieldset className="mt-8">
+              <legend className="w-full"><StepTitle n={3} title="Add extras" text="Optional, added to your estimate." /></legend>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {p.extras.map((e) => {
+                  const on = chosen.includes(e.name);
+                  return (
+                    <label key={e.name} className={cn("flex cursor-pointer items-start gap-3 rounded-2xl border-[1.5px] p-3.5 text-sm transition", on ? "border-brand-500 bg-brand-50" : "border-sand-200 hover:border-brand-300")}>
+                      <input type="checkbox" className="mt-0.5 size-4 accent-[#0d9482]" checked={on} onChange={(ev) => setChosen((c) => (ev.target.checked ? [...c, e.name] : c.filter((x) => x !== e.name)))} />
+                      <span className="flex-1 font-semibold">{e.name}<span className="block text-xs font-normal text-muted">{formatKes(e.price, p.currency)} per {e.per}</span></span>
+                    </label>
+                  );
+                })}
               </div>
             </fieldset>
           )}
-
-
         </div>
       ) : (
         <form
           noValidate
-          className="space-y-4 p-5 sm:p-7"
+          className="space-y-4 p-5 sm:p-8"
           onSubmit={handleSubmit((v) =>
             start(async () => {
               if (!ready) { setServerError("Check your selected departure and traveller count."); return; }
@@ -201,34 +217,33 @@ export function BookTourCard(p: Props) {
             }),
           )}
         >
-          <button type="button" onClick={() => changeStep("tickets")} className="text-sm font-bold text-brand hover:underline">← Change dates & travellers</button>
-          <div className="rounded-xl bg-[#e9f6f3] p-3 text-sm">
-            <p className="font-bold">{dateText}</p>
-            <p className="text-muted">{people} traveller{people === 1 ? "" : "s"}{chosen.length ? ` · ${chosen.length} extra${chosen.length === 1 ? "" : "s"}` : ""} · {formatKes(total, p.currency)}</p>
-          </div>
-          {p.isSample && <p className="rounded-lg bg-accent-soft p-3 text-xs text-[#b83300]">This is a sample offer, so nothing will be sent.</p>}
+          <button type="button" onClick={() => changeStep("tickets")} className="inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:underline"><ChevronLeft className="size-4" /> Change dates & travellers</button>
+          <StepTitle n={2} title="Your details" text="The operator replies to you directly to confirm." />
+          {p.isSample && <p className="rounded-xl bg-accent-50 p-3 text-sm text-accent-700">This is a sample offer, so nothing will be sent.</p>}
           <div className="hidden" aria-hidden><input tabIndex={-1} autoComplete="off" {...register("website")} /></div>
-          <div>
-            <Label htmlFor="bk-name">Full name</Label>
-            <Input id="bk-name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
-            {errors.name && <p className="mt-1 text-xs text-accent">{errors.name.message}</p>}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <Label htmlFor="bk-name">Full name</Label>
+              <Input id="bk-name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
+              {errors.name && <p className="mt-1 text-xs text-accent-600">{errors.name.message}</p>}
+            </div>
+            <div>
+              <Label htmlFor="bk-email">Email</Label>
+              <Input id="bk-email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
+              {errors.email && <p className="mt-1 text-xs text-accent-600">{errors.email.message}</p>}
+            </div>
+            <div>
+              <Label htmlFor="bk-phone">Phone / WhatsApp</Label>
+              <Input id="bk-phone" type="tel" autoComplete="tel" placeholder="+254…" aria-invalid={!!errors.phone} {...register("phone")} />
+              {errors.phone && <p className="mt-1 text-xs text-accent-600">{errors.phone.message}</p>}
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="bk-msg">Notes (optional)</Label>
+              <Textarea id="bk-msg" rows={3} placeholder="Pick-up point, dietary needs, room arrangement…" {...register("message")} />
+            </div>
           </div>
-          <div>
-            <Label htmlFor="bk-email">Email</Label>
-            <Input id="bk-email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
-            {errors.email && <p className="mt-1 text-xs text-accent">{errors.email.message}</p>}
-          </div>
-          <div>
-            <Label htmlFor="bk-phone">Phone / WhatsApp</Label>
-            <Input id="bk-phone" type="tel" autoComplete="tel" placeholder="+254…" aria-invalid={!!errors.phone} {...register("phone")} />
-            {errors.phone && <p className="mt-1 text-xs text-accent">{errors.phone.message}</p>}
-          </div>
-          <div>
-            <Label htmlFor="bk-msg">Notes (optional)</Label>
-            <Textarea id="bk-msg" rows={3} placeholder="Pick-up point, dietary needs, room arrangement…" {...register("message")} />
-          </div>
-          {serverError && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#b83300]" role="alert">{serverError}</p>}
-          <Button type="submit" variant="accent" className="h-12 w-full rounded-xl" disabled={pending}>{pending ? "Sending…" : "Send booking request"}</Button>
+          {serverError && <p className="rounded-xl bg-accent-50 p-3 text-sm text-accent-700" role="alert">{serverError}</p>}
+          <Button type="submit" className="h-[52px] w-full rounded-full bg-brand-800 text-[15px] hover:bg-brand-900" disabled={pending}>{pending ? "Sending…" : "Send booking request"} {!pending && <ArrowRight />}</Button>
           {waNum && (
             <WhatsAppEnquiryButton
               number={waNum}
@@ -243,43 +258,57 @@ export function BookTourCard(p: Props) {
         </form>
       )}
       </div>
-      <aside className="min-w-0 overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_12px_32px_#075e5314] lg:sticky lg:top-[calc(var(--site-header-height)+64px)]">
-        {p.coverUrl && <div className="relative aspect-[16/9] overflow-hidden"><Image src={p.coverUrl} alt={p.title} fill sizes="340px" className="object-cover" /></div>}
-        <div className="p-5 sm:p-6">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Trip summary</p>
-          <h3 className="mt-2 text-xl font-extrabold leading-tight text-brand-deep">{p.title}</h3>
-          <div className="mt-3 space-y-2 text-xs text-muted">
-            {p.destination && <p className="flex items-center gap-2"><MapPin className="size-4 shrink-0 text-accent" />{p.destination}</p>}
-            {p.duration && <p className="flex items-center gap-2"><Clock className="size-4 shrink-0 text-brand" />{p.duration}</p>}
-          </div>
-          <dl className="mt-5 space-y-3 border-y border-line py-4 text-sm">
-            <div className="flex justify-between gap-3"><dt className="text-muted">Departure</dt><dd className="text-right font-semibold">{dateText}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-muted">Travellers</dt><dd className="text-right font-semibold">{people}</dd></div>
-            {chosen.length > 0 && <div className="flex justify-between gap-3"><dt className="text-muted">Extras</dt><dd className="font-semibold">{formatKes(extrasTotal, p.currency)}</dd></div>}
+
+      {/* Summary card: the trip, the total and the next step stay in view */}
+      <aside className="min-w-0 overflow-hidden rounded-[28px] bg-white shadow-[0_24px_60px_-30px_#064a4240] ring-1 ring-sand-200 lg:sticky lg:top-[calc(var(--site-header-height)+76px)]">
+        {p.coverUrl && <div className="relative aspect-[16/9] overflow-hidden"><Image src={p.coverUrl} alt={p.title} fill sizes="360px" className="object-cover" /></div>}
+        <div className="p-6">
+          <h3 className="text-xl font-extrabold leading-tight tracking-tight text-ink">{p.title}</h3>
+          <p className="mt-1 text-sm text-muted">{[p.destination, p.duration].filter(Boolean).join(" · ")}</p>
+          <dl className="mt-5 space-y-2.5 border-t border-sand-200 pt-4 text-sm">
+            <div className="flex justify-between gap-3"><dt className="text-muted">Departure</dt><dd className="text-right font-bold text-ink">{dateText}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Adults</dt><dd className="text-right font-bold text-ink">{priceLine(adults, adultPrice)}</dd></div>
+            {youths > 0 && <div className="flex justify-between gap-3"><dt className="text-muted">Youth</dt><dd className="text-right font-bold text-ink">{priceLine(youths, youthPrice)}</dd></div>}
+            {children > 0 && <div className="flex justify-between gap-3"><dt className="text-muted">Children</dt><dd className="text-right font-bold text-ink">{priceLine(children, childPrice)}</dd></div>}
+            {chosen.length > 0 && <div className="flex justify-between gap-3"><dt className="text-muted">Extras</dt><dd className="font-bold text-ink">{formatKes(extrasTotal, p.currency)}</dd></div>}
           </dl>
-          {dep && people > cap && <p role="alert" className="mt-3 rounded-xl bg-accent-soft p-3 text-xs text-accent-dark">Only {cap} places are available for this departure. Reduce the number of travellers to continue.</p>}
-          <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2" aria-live="polite"><span className="text-sm font-bold">Total estimate</span><strong className="text-2xl font-extrabold tracking-tight text-brand-deep">{formatKes(total, p.currency)}</strong></div>
-          {step === "tickets" && <Button type="button" className="mt-5 h-12 w-full rounded-full" disabled={!ready} onClick={() => changeStep("details")}>Continue to your details <ArrowRight /></Button>}
-          {step !== "done" && wa && <a href={ready ? wa : undefined} target="_blank" rel="noopener" aria-disabled={!ready} className={cn("mt-3 flex min-h-11 items-center justify-center gap-2 rounded-full border border-brand text-sm font-bold text-brand", !ready && "pointer-events-none opacity-50")}><WhatsAppIcon className="size-5" /> Enquire via WhatsApp</a>}
-          <p className="mt-3 text-xs leading-relaxed text-muted">{p.isSample ? "Sample offer. Booking is unavailable." : "No payment is taken here. The tour operator confirms availability and the final price before payment."}</p>
+          {dep && people > cap && <p role="alert" className="mt-3 rounded-xl bg-accent-50 p-3 text-xs text-accent-700">Only {cap} places are available for this departure. Reduce the number of travellers to continue.</p>}
+          <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 border-t border-sand-200 pt-4" aria-live="polite">
+            <span className="font-bold text-ink">Total estimate</span>
+            <strong className="text-[28px] font-extrabold tracking-[-0.03em] text-ink">{formatKes(total, p.currency)}</strong>
+          </div>
+          {step === "tickets" && <Button type="button" className="mt-5 h-[52px] w-full rounded-full bg-brand-800 text-[15px] hover:bg-brand-900" disabled={!ready} onClick={() => changeStep("details")}>Continue to your details <ArrowRight /></Button>}
+          {step !== "done" && wa && <a href={ready ? wa : undefined} target="_blank" rel="noopener" aria-disabled={!ready} className={cn("mt-2.5 flex h-[50px] items-center justify-center gap-2 rounded-full border-[1.5px] border-sand-200 text-sm font-bold text-ink hover:border-brand-500", !ready && "pointer-events-none opacity-50")}><WhatsAppIcon className="size-5" /> Enquire via WhatsApp</a>}
+          <p className="mt-3 text-xs leading-relaxed text-muted">{p.isSample ? "Sample offer. Booking is unavailable." : "No payment yet. The operator confirms availability and the final price before you pay."}</p>
         </div>
-      {p.operator && (
-        <div className="flex items-center gap-3 border-t border-line bg-[#e9f6f3] px-6 py-4">
-          <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-brand text-lg font-bold text-white">
-            {p.operator.logo ? <Image src={p.operator.logo} alt={`${p.operator.name} logo`} fill sizes="48px" className="object-cover" /> : p.operator.name.slice(0, 1)}
-          </span>
-          <div className="min-w-0 text-sm">
-            <p className="text-xs text-muted">Your tour operator</p>
-            <p className="truncate font-extrabold">{p.operator.name}</p>
-            {p.operator.tagline && <p className="truncate text-xs text-muted">{p.operator.tagline}</p>}
-            <div className="mt-0.5 flex gap-3 text-xs font-bold text-brand">
-              <Link href={`/companies/${p.operator.slug}`} className="hover:underline">View profile →</Link>
-              <Link href={`/companies/${p.operator.slug}#enquire`} className="hover:underline">Ask a question</Link>
+        {p.operator && (
+          <div className="flex items-center gap-3 border-t border-sand-200 bg-sand/60 px-6 py-4">
+            <span className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-700 font-bold text-white">
+              {p.operator.logo ? <Image src={p.operator.logo} alt={`${p.operator.name} logo`} fill sizes="44px" className="object-cover" /> : p.operator.name.slice(0, 1)}
+            </span>
+            <div className="min-w-0 text-sm">
+              <p className="text-xs text-muted">Your tour operator</p>
+              <p className="truncate font-extrabold text-ink">{p.operator.name}</p>
+              <div className="mt-0.5 flex gap-3 text-xs font-bold text-brand-700">
+                <Link href={`/companies/${p.operator.slug}`} className="hover:underline">View profile</Link>
+                <Link href={`/companies/${p.operator.slug}#enquire`} className="hover:underline">Ask a question</Link>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
       </aside>
+      </div>
+    </div>
+  );
+}
+
+function StepTitle({ n, title, text }: { n: number; title: string; text?: string }) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-800 text-sm font-extrabold text-white">{n}</span>
+      <div>
+        <h3 className="text-xl font-extrabold tracking-tight text-ink">{title}</h3>
+        {text && <p className="mt-0.5 text-sm text-muted">{text}</p>}
       </div>
     </div>
   );

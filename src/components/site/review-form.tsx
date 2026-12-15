@@ -73,7 +73,7 @@ export function ReviewForm({ packageId }: { packageId: string }) {
         {errors.body && <p className="mt-1 text-xs text-accent">{errors.body.message}</p>}
       </div>
       {err && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#b83300]" role="alert">{err}</p>}
-      <Button type="submit" disabled={pending}>{pending ? "Posting…" : "Post review"}</Button>
+      <Button type="submit" disabled={pending} className="h-12 rounded-full bg-brand-800 px-6 hover:bg-brand-900">{pending ? "Posting…" : "Post review"}</Button>
       <p className="text-xs text-muted">Reviews are checked before they’re published.</p>
     </form>
   );

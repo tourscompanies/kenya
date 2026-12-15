@@ -2,16 +2,13 @@ import { cn } from "@/lib/utils";
 
 /** Gradient backgrounds for listings without a photo. Picked from the name, so a listing always gets the same one. */
 const GRADIENTS = [
-  "linear-gradient(135deg,#0f3b5f 0%,#2a8a9a 100%)", // deep blue to teal
-  "linear-gradient(135deg,#ff7a45 0%,#ffb27a 100%)", // orange
-  "linear-gradient(135deg,#0b7b6c 0%,#22a35a 100%)", // brand green
-  "linear-gradient(135deg,#8f1a20 0%,#e0484f 100%)", // brand red
-  "linear-gradient(135deg,#3b2a78 0%,#7b61d1 100%)", // purple
-  "linear-gradient(135deg,#9a6400 0%,#f0b429 100%)", // gold
-  "linear-gradient(135deg,#123c2b 0%,#5c8f4e 100%)", // forest
-  "linear-gradient(135deg,#7a2e5c 0%,#d86a9c 100%)", // plum
-  "linear-gradient(135deg,#1d4e89 0%,#4f9ce0 100%)", // sky
-  "linear-gradient(135deg,#5a3d22 0%,#c08a52 100%)", // savanna brown
+  // Only brand shades: teal (primary) and orange (secondary).
+  "linear-gradient(135deg,#053a34 0%,#0d9482 100%)", // deep teal to teal
+  "linear-gradient(135deg,#086157 0%,#3bae9d 100%)", // teal to light teal
+  "linear-gradient(135deg,#a82f00 0%,#ef4300 100%)", // deep orange to orange
+  "linear-gradient(135deg,#d23b00 0%,#ff9c6c 100%)", // orange to peach
+  "linear-gradient(135deg,#064a42 0%,#ef4300 130%)", // teal into orange
+  "linear-gradient(135deg,#0b7b6c 0%,#74c8bb 100%)", // teal to mint
 ];
 
 const SKIP = new Set(["the", "and", "of", "&", "-", "ltd", "limited", "co", "company"]);

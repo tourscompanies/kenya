@@ -2,16 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { canonicalAlt } from "@/lib/utils";
 import { TRAVEL_STYLES } from "@/lib/constants";
-import { FileDown, Route, SearchX, ShieldCheck, Wallet } from "@/lib/icons";
-import { Button } from "@/components/ui/button";
+import { Clock, Compass, FileDown, MapPin, Route, Search, SearchX, ShieldCheck, Wallet } from "@/lib/icons";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { FilterPanel } from "@/components/site/filter-panel";
-import { Input } from "@/components/ui/input";
 import { AutoSubmitSelect } from "@/components/site/auto-submit-select";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { getCounties } from "@/lib/queries";
 import { PageLinks } from "@/components/site/page-links";
 import { JsonLd, itemListLd, webPageLd } from "@/lib/schema";
-import { PageHero } from "@/components/site/page-hero";
 import { ItineraryCard, type ItineraryResult } from "@/components/site/itinerary-card";
 
 export const revalidate = 120;
@@ -73,70 +71,89 @@ export default async function ItinerariesPage({ searchParams }: { searchParams: 
     return `/itineraries${p.size ? `?${p}` : ""}`;
   };
 
+  const chip = (name: string, value: string, label: string, on: boolean) => (
+    <label key={name + value} className="cursor-pointer">
+      <input type="radio" name={name} value={value} defaultChecked={on} className="peer sr-only" />
+      <span className="inline-flex min-h-10 items-center rounded-full border-[1.5px] border-sand-200 bg-white px-3.5 text-sm font-semibold text-ink transition peer-checked:border-brand-800 peer-checked:bg-brand-800 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400 hover:border-brand-400">{label}</span>
+    </label>
+  );
+
   return (
-    <>
+    <div className="bg-sand">
       <JsonLd data={[webPageLd("CollectionPage", "/itineraries", "Kenya itineraries"), itemListLd("Kenya itineraries", items.map((i) => ({ url: `/packages/${i.slug}`, name: i.title, image: i.cover_url })))]} />
-      <PageHero crumb={[{ label: "Itineraries" }]} title="Itineraries for your Kenya trip" text="Day-by-day plans from Kenyan tour companies. Compare routes and budgets, then download a designed PDF to keep or share." />
 
-      <div className="wrap mt-5 grid gap-3 sm:grid-cols-3">
-        {([
-          [Route, "Every day planned", "See exactly where each day goes before you enquire."],
-          [FileDown, "Free PDF download", "Sign in once and keep any itinerary offline."],
-          [ShieldCheck, "Straight from operators", "Ask for their TRA licence before you pay."],
-        ] as const).map(([Icon, t, d]) => (
-          <div key={t} className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-mint text-brand"><Icon className="size-5" /></span>
-            <span><strong className="block">{t}</strong><span className="text-sm text-muted">{d}</span></span>
+      <header className="wrap pb-8 pt-6 sm:pt-8">
+        <Breadcrumbs className="mb-5" items={[{ label: "Itineraries" }]} />
+        <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+          <div>
+            <p className="mb-3 flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.16em] text-ink before:h-0.5 before:w-7 before:rounded-full before:bg-accent-500 before:content-['']">Day-by-day trip plans</p>
+            <h1 className="text-[clamp(34px,5vw,60px)] font-extrabold leading-[1.02] tracking-[-0.04em] text-ink">Itineraries for your <span className="text-brand-600">Kenya trip</span></h1>
+            <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-[#46564f]">Compare routes, days and budgets from Kenyan tour companies, then download a designed PDF to keep or share.</p>
           </div>
-        ))}
-      </div>
+          <form action="/itineraries" method="get" className="flex items-center gap-2 rounded-full bg-white p-1.5 pl-5 shadow-[0_18px_40px_-24px_#064a4259] ring-1 ring-sand-200">
+            {Object.entries(sp).filter(([k, v]) => k !== "q" && k !== "page" && v).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+            <Search className="size-5 shrink-0 text-muted" />
+            <input name="q" defaultValue={sp.q} placeholder="Maasai Mara, beach, 5 days…" aria-label="Search itineraries" className="h-12 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-[#8b948f]" />
+            <button className="h-12 shrink-0 rounded-full bg-brand-800 px-5 text-sm font-bold text-white hover:bg-brand-900">Search</button>
+          </form>
+        </div>
+        <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-[#46564f]">
+          {([[Route, "Every day planned"], [FileDown, "Free PDF with a traveller account"], [ShieldCheck, "Straight from the operator"]] as const).map(([Icon, t]) => (
+            <li key={t} className="flex items-center gap-2"><span className="grid size-8 place-items-center rounded-full bg-white text-brand-600 ring-1 ring-sand-200"><Icon className="size-4" /></span>{t}</li>
+          ))}
+        </ul>
+      </header>
 
-      <div className="wrap grid section-gap section-space lg:grid-cols-[270px_minmax(0,1fr)]">
+      <div className="wrap grid gap-8 pb-16 lg:grid-cols-[290px_minmax(0,1fr)]">
         <aside>
           <FilterPanel active={active}>
-            <form action="/itineraries" method="get" className="space-y-5 rounded-[22px] bg-white p-5 ring-1 ring-[#e6ebe3] lg:sticky lg:top-24">
+            <form action="/itineraries" method="get" className="space-y-6 rounded-[24px] bg-white p-5 ring-1 ring-sand-200 lg:sticky lg:top-24">
               {sp.sort && <input type="hidden" name="sort" value={sp.sort} />}
-              <Input name="q" defaultValue={sp.q} placeholder="Search itineraries" aria-label="Search itineraries" />
-              <Filter label="Budget per person" icon={<Wallet className="size-4 text-brand" />}>
-                {BUDGETS.map(([v, l]) => <Radio key={v} name="budget" value={v} label={l} checked={(sp.budget ?? "") === v} />)}
+              {sp.q && <input type="hidden" name="q" value={sp.q} />}
+              <Filter label="Budget per person" icon={<Wallet className="size-4 text-brand-600" />}>
+                <div className="flex flex-wrap gap-2">{BUDGETS.map(([v, l]) => chip("budget", v, l.replace("KSh ", ""), (sp.budget ?? "") === v))}</div>
               </Filter>
-              <Filter label="Trip length">
-                {LENGTHS.map(([v, l]) => <Radio key={v} name="length" value={v} label={l} checked={(sp.length ?? "") === v} />)}
+              <Filter label="Trip length" icon={<Clock className="size-4 text-brand-600" />}>
+                <div className="flex flex-wrap gap-2">{LENGTHS.map(([v, l]) => chip("length", v, l, (sp.length ?? "") === v))}</div>
               </Filter>
-              <Filter label="County">
-                <select name="county" defaultValue={sp.county ?? ""} className="h-11 w-full rounded-lg border border-input bg-white px-2 text-sm" aria-label="County">
+              <Filter label="County" icon={<MapPin className="size-4 text-brand-600" />}>
+                <select name="county" defaultValue={sp.county ?? ""} className="h-12 w-full rounded-xl border-[1.5px] border-sand-200 bg-white px-3 text-[15px] font-semibold" aria-label="County">
                   <option value="">All counties</option>
                   {counties.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
                 </select>
               </Filter>
               {allStyles.length > 0 && (
-                <Filter label="Trip type">
-                  <Radio name="style" value="" label="All types" checked={!sp.style} />
-                  {allStyles.map((s) => <Radio key={s} name="style" value={s} label={`${s} (${styleCounts.get(s)})`} checked={sp.style === s} />)}
+                <Filter label="Trip type" icon={<Compass className="size-4 text-brand-600" />}>
+                  <div className="flex flex-wrap gap-2">
+                    {chip("style", "", "All", !sp.style)}
+                    {allStyles.map((st) => chip("style", st, `${st} · ${styleCounts.get(st)}`, sp.style === st))}
+                  </div>
                 </Filter>
               )}
-              <Button type="submit" className="w-full">Apply filters</Button>
-              {active > 0 && <Link href="/itineraries" className="block text-center text-sm font-bold text-brand hover:underline">Clear all filters</Link>}
-              <p className="text-xs text-muted">Prices in US dollars are shown in their own currency and compared in KSh at an approximate rate.</p>
+              <div className="space-y-2 border-t border-dashed border-sand-200 pt-5">
+                <button className="h-12 w-full rounded-full bg-brand-800 text-[15px] font-bold text-white hover:bg-brand-900">Show itineraries</button>
+                {active > 0 && <Link href="/itineraries" className="flex h-11 items-center justify-center rounded-full text-sm font-bold text-brand-700 hover:bg-brand-50">Clear all filters</Link>}
+              </div>
+              <p className="text-xs leading-relaxed text-muted">Dollar prices show as listed and are compared in KSh at an approximate rate.</p>
             </form>
           </FilterPanel>
         </aside>
 
         <div>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted"><strong className="text-ink">{total}</strong> {total === 1 ? "itinerary" : "itineraries"} found</p>
+            <p className="text-[15px] text-muted"><strong className="text-ink">{total}</strong> {total === 1 ? "itinerary" : "itineraries"}{sp.q ? <> for “<strong className="text-ink">{sp.q}</strong>”</> : null}</p>
             <form action="/itineraries" method="get" className="flex items-center gap-2 text-sm">
               {Object.entries(sp).filter(([k, v]) => k !== "sort" && k !== "page" && v).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-              <label htmlFor="sort" className="text-muted">Sort by</label>
+              <label htmlFor="sort" className="text-muted">Sort</label>
               <AutoSubmitSelect id="sort" name="sort" defaultValue={sp.sort ?? "recommended"} options={[["recommended", "Recommended"], ["popular", "Most downloaded"], ["price_asc", "Price: low to high"], ["price_desc", "Price: high to low"], ["duration", "Shortest first"]]} />
             </form>
           </div>
           {items.length === 0 ? (
-            <div className="rounded-2xl border border-line bg-white p-10 text-center">
-              <SearchX className="mx-auto mb-3 size-8 text-muted" />
-              <h2 className="text-xl font-extrabold">No itineraries match</h2>
-              <p className="mt-1 text-sm text-muted">Try a wider budget or a different trip length.</p>
-              <Button asChild variant="outline" className="mt-4"><Link href="/itineraries">Clear filters</Link></Button>
+            <div className="rounded-[24px] bg-white p-12 text-center ring-1 ring-sand-200">
+              <span className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-sand text-muted"><SearchX className="size-7" /></span>
+              <h2 className="text-2xl font-extrabold tracking-tight">No itineraries match</h2>
+              <p className="mt-1 text-muted">Try a wider budget or a different trip length.</p>
+              <Link href="/itineraries" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand-800 px-5 text-sm font-bold text-white">Clear filters</Link>
             </div>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">{items.map((it) => <ItineraryCard key={it.id} it={it} />)}</div>
@@ -144,24 +161,15 @@ export default async function ItinerariesPage({ searchParams }: { searchParams: 
           <PageLinks page={page} pages={pages} href={href} />
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
 function Filter({ label, icon, children }: { label: string; icon?: React.ReactNode; children: React.ReactNode }) {
   return (
     <fieldset>
-      <legend className="mb-2 flex items-center gap-1.5 text-sm font-extrabold">{icon}{label}</legend>
-      <div className="space-y-0.5 text-sm">{children}</div>
+      <legend className="mb-3 flex items-center gap-2 text-[15px] font-extrabold text-ink">{icon}{label}</legend>
+      {children}
     </fieldset>
-  );
-}
-
-function Radio({ name, value, label, checked }: { name: string; value: string; label: string; checked: boolean }) {
-  return (
-    <label className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 transition hover:bg-[#f2f5f0] has-[:checked]:bg-brand-mint has-[:checked]:font-semibold has-[:checked]:text-brand">
-      <input type="radio" name={name} value={value} defaultChecked={checked} className="size-4 accent-[#0d9482]" />
-      {label}
-    </label>
   );
 }
