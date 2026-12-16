@@ -63,6 +63,7 @@ export function DepartureCard({ d, siteNumber }: { d: BoardDeparture; siteNumber
           <span className="text-[22px] font-extrabold tracking-tight">{dm.format(start)}</span>
           <span className="text-[11px] font-bold uppercase text-muted">{mon.format(start)}</span>
         </span>
+        {d.featured && !d.trip.isSample && <span className="absolute right-3 top-3 rounded-full bg-accent-500 px-2.5 py-1 text-xs font-bold text-white">★ Featured</span>}
         {d.trip.isSample && <span className="absolute right-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-accent-dark">Sample offer</span>}
         <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-ink"><Clock className="size-3.5" />{durationLabel(d.trip.days, d.trip.nights)}</span>
       </Cover>

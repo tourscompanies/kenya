@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/utils";
 import { PaymentNotice } from "@/components/dashboard/paystack";
 import Link from "next/link";
 import Image from "next/image";
@@ -17,7 +18,7 @@ import { myCompany } from "@/lib/preview";
 
 const statusText = { pending: "Waiting for review", approved: "Live on the site", rejected: "Changes needed" } as const;
 
-export default async function DashboardHome({ searchParams }: { searchParams: Promise<{ reference?: string }> }) {
+export default async function DashboardHome({ searchParams }: { searchParams: Promise<{ reference?: string; claimed?: string }> }) {
   const [supabase, viewer, own] = await Promise.all([createClient(), getViewer(), myCompany()]);
   const first = viewer?.fullName.split(" ")[0];
 
@@ -39,7 +40,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
   const monthAgo = new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10);
   // Everything in one round trip: the company id is already known from the sign-in check
   const [{ data: company }, pk, enq, newEnq, deps, stats, planLevel, latestPlan, ho, ve] = await Promise.all([
-    supabase.from("companies").select("id, name, slug, status, logo_url, cover_url, description, phone, email, whatsapp, website, verified_until, location_id, category_id").eq("id", own.id).maybeSingle(),
+    supabase.from("companies").select("id, name, slug, status, referral_code, logo_url, cover_url, description, phone, email, whatsapp, website, verified_until, location_id, category_id").eq("id", own.id).maybeSingle(),
     supabase.from("packages").select("id, status").eq("company_id", own.id),
     supabase.from("enquiries").select("id, name, email, status, kind, created_at, travellers, travel_date, package:packages(title), hotel:hotels(name), vehicle:vehicles(name)").eq("company_id", own.id).order("created_at", { ascending: false }).limit(6),
     newEnquiryCount(own.id),
@@ -75,6 +76,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
   return (
     <>
       <PaymentNotice reference={(await searchParams).reference} />
+      {(await searchParams).claimed && <p role="status" className="mb-4 rounded-xl bg-[#e3f4f1] p-4 text-sm font-semibold text-[#0b7b6c]">Your listing is now yours. Add your packages and group departure dates so travellers can book you on WhatsApp.</p>}
       {/* Business header: compact, so enquiries and numbers sit above the fold */}
       <section className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-[#e7ece5] sm:gap-4 sm:p-5">
         <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#e3f4f1] text-base font-extrabold text-[#0d9482] sm:size-14">
@@ -169,6 +171,14 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
             <Link href="/pricing" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#d9d6cc] px-4 text-sm font-bold hover:border-[#0d9482]"><Crown className="size-4 text-[#b26b00]" /> See plans</Link>
             <Link href="/dashboard/company/top-100" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#d9d6cc] px-4 text-sm font-bold hover:border-[#0d9482]"><Trophy className="size-4 text-[#EF4300]" /> Top 100 bid</Link>
           </div>
+          {company.referral_code && (
+            <div className="mt-5 rounded-xl bg-[#fff7f0] p-4 ring-1 ring-[#fbd1bd]">
+              <p className="text-sm font-extrabold">Refer a business, get a month free</p>
+              <p className="mt-1 text-xs text-[#56645b]">When a business you send pays for its first plan, you both get one extra month. Your code: <strong className="tracking-wider text-ink">{company.referral_code}</strong></p>
+              <a target="_blank" rel="noopener" href={`https://wa.me/?text=${encodeURIComponent(`I list ${company.name} on Tour Companies in Kenya, where travellers find tour companies and book on WhatsApp. Use my link and we both get a free month: ${siteUrl()}/pricing?ref=${company.referral_code}`)}`} className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#25d366] px-3 text-xs font-bold text-white">Share my link on WhatsApp</a>
+              <p className="mt-2 break-all text-xs text-muted">{siteUrl()}/pricing?ref={company.referral_code}</p>
+            </div>
+          )}
         </div>
         <Panel title="Add a listing" icon={Plus}>
           <div className="grid grid-cols-3 gap-1 sm:gap-2.5">

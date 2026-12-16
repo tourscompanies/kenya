@@ -2,17 +2,16 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { requestVerification } from "@/app/actions/verification";
-import { VERIFICATION_PRICE } from "@/lib/plans";
 import { formatKes } from "@/lib/utils";
 import { AreaField, MultiImageUpload, TextField } from "@/components/dashboard/fields";
 
-export function VerificationForm({ userId, defaultName }: { userId: string; defaultName: string }) {
+export function VerificationForm({ userId, defaultName, price }: { userId: string; defaultName: string; price: number }) {
   const [state, action, pending] = useActionState(requestVerification, undefined);
   if (state?.ok) return <p className="rounded-lg bg-brand-mint p-4 text-sm text-brand-deep" role="status">{state.message}</p>;
   return (
     <form action={action} className="space-y-4">
-      <input type="hidden" name="quotedAmount" value={VERIFICATION_PRICE} />
-      <p className="text-sm font-semibold">Annual document review fee: {formatKes(VERIFICATION_PRICE)}</p>
+      <input type="hidden" name="quotedAmount" value={price} />
+      <p className="text-sm font-semibold">{price > 0 ? <>Annual document review fee: {formatKes(price)}</> : "Free for Founding Members: we still check your documents."}</p>
       {state?.message && <p className="rounded-lg bg-accent-soft p-3 text-sm text-[#b83300]" role="alert">{state.message}</p>}
       <div className="grid gap-4 md:grid-cols-2">
         <TextField name="contactName" label="Contact person" required defaultValue={defaultName} />

@@ -9,7 +9,7 @@ export type BoardTrip = {
   id: string; slug: string; title: string; destination: string | null; locationSlug: string | null; locationName: string | null;
   days: number; nights: number; priceFrom: number | null; currency: string; cover: string | null; isSample: boolean; operator: BoardOperator;
 };
-export type BoardDeparture = { id: string; start: string; end: string; seatsTotal: number; seatsLeft: number; price: number | null; trip: BoardTrip };
+export type BoardDeparture = { id: string; start: string; end: string; seatsTotal: number; seatsLeft: number; price: number | null; featured: boolean; trip: BoardTrip };
 
 type Row = {
   id: string; slug: string; title: string; destination: string | null; duration_days: number; duration_nights: number; price_from: number | null;
@@ -33,6 +33,9 @@ export async function getBoard(type: TripType) {
     .eq("trip_type", type)
     .order("featured", { ascending: false })
     .limit(300);
+  // Paid "featured departure" slots: pinned first while active.
+  const { data: promos } = await supabase.from("departure_promotions").select("departure_id, ends_at").eq("status", "active").gt("ends_at", new Date().toISOString());
+  const featured = new Set((promos ?? []).map((x) => x.departure_id as string));
   const now = today();
   const departures: BoardDeparture[] = [];
   const undated: BoardTrip[] = [];
@@ -48,9 +51,9 @@ export async function getBoard(type: TripType) {
     };
     const upcoming = (r.departures ?? []).filter((d) => d.start_date >= now);
     if (!upcoming.length) undated.push(trip);
-    for (const d of upcoming) departures.push({ id: d.id, start: d.start_date, end: d.end_date, seatsTotal: d.seats_total, seatsLeft: d.seats_left, price: d.price ?? r.price_from, trip });
+    for (const d of upcoming) departures.push({ id: d.id, start: d.start_date, end: d.end_date, seatsTotal: d.seats_total, seatsLeft: d.seats_left, price: d.price ?? r.price_from, featured: featured.has(d.id) && d.seats_left > 0, trip });
   }
-  departures.sort((a, b) => a.start.localeCompare(b.start) || Number(a.trip.isSample) - Number(b.trip.isSample));
+  departures.sort((a, b) => Number(b.featured) - Number(a.featured) || a.start.localeCompare(b.start) || Number(a.trip.isSample) - Number(b.trip.isSample));
   undated.sort((a, b) => Number(a.isSample) - Number(b.isSample));
   return { departures, undated, today: now };
 }

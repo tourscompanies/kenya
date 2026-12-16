@@ -9,6 +9,8 @@ import { companySchema, departureSchema, hotelSchema, packageSchema, parseExtras
 import { slugify } from "@/lib/utils";
 import { cleanRich } from "@/lib/rich-text";
 import { inPreview } from "@/lib/preview";
+import { checkout } from "@/lib/paystack";
+import { PROMO_WEEK_PRICE } from "@/lib/plans";
 
 export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string[] | undefined> } | undefined;
 
@@ -356,4 +358,22 @@ export async function deleteListing(fd: FormData) {
   revalidatePath(base);
   revalidatePath(table === "hotels" ? "/hotels" : "/car-hire");
   redirect(base);
+}
+
+/** Owner asks to feature a departure (pinned first on /group-safaris or /hikes) for 1–8 weeks, then pays on Paystack. */
+export async function requestPromotion(fd: FormData) {
+  if (await inPreview()) return;
+  const { supabase, user } = await requireUser();
+  const weeks = Math.min(8, Math.max(1, Math.round(Number(fd.get("weeks")) || 1)));
+  const departureId = String(fd.get("departureId") ?? "");
+  const packageId = String(fd.get("packageId") ?? "");
+  const { data: company } = await supabase.from("companies").select("id").eq("owner_id", user.id).maybeSingle();
+  if (!company) redirect("/dashboard/company");
+  const { data: open } = await supabase.from("departure_promotions").select("id").eq("departure_id", departureId).in("status", ["pending", "active"]).limit(1).maybeSingle();
+  if (open) redirect(`/dashboard/company/packages/${packageId}?promo=exists`);
+  const { data: promo, error } = await supabase.from("departure_promotions")
+    .insert({ company_id: company.id, departure_id: departureId, weeks, amount: weeks * PROMO_WEEK_PRICE }).select("id, amount").single();
+  if (error || !promo) redirect(`/dashboard/company/packages/${packageId}?promo=failed`);
+  if (process.env.PAYSTACK_SECRET_KEY) await checkout("promo", promo.id, promo.amount, user.email);
+  redirect(`/dashboard/company/packages/${packageId}?promo=requested`);
 }

@@ -14,25 +14,29 @@ export type VerifyState = { ok?: boolean; message?: string } | undefined;
 /** Owner applies for the blue tick. The fee is set here from the price list, never from the browser. */
 export async function requestVerification(_: VerifyState, fd: FormData): Promise<VerifyState> {
   if (await inPreview()) return { message: "Preview mode is read-only: nothing is saved while you view another company’s dashboard." };
-  if (Number(fd.get("quotedAmount")) !== VERIFICATION_PRICE) return { message: "The verification fee has changed. Reload this page before applying." };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/dashboard/company/verification");
   const { data: company } = await supabase.from("companies").select("id, status").eq("owner_id", user.id).maybeSingle();
   if (!company) return { message: "Create or claim your company profile first." };
+  // Founding Members get the fee waived; documents are still checked.
+  const { data: founding } = await supabase.from("memberships").select("id").eq("company_id", company.id).eq("founding", true).eq("status", "active").limit(1).maybeSingle();
+  const price = founding ? 0 : VERIFICATION_PRICE;
+  if (Number(fd.get("quotedAmount")) !== price) return { message: "The verification fee has changed. Reload this page before applying." };
   const docs = String(fd.get("documents") ?? "").split("\n").map((s) => s.trim()).filter((s) => /^https:\/\//.test(s)).slice(0, 8);
   if (docs.length < 1) return { message: "Upload at least your business registration certificate." };
   const contact = String(fd.get("contactName") ?? "").trim().slice(0, 120);
   const reg = String(fd.get("registration") ?? "").trim().slice(0, 80);
   if (!contact) return { message: "Add the name of the person we can call." };
   const { data: charge, error } = await supabase.from("verifications").insert({
-    company_id: company.id, amount: VERIFICATION_PRICE, documents: docs, contact_name: contact, registration_number: reg || null,
+    company_id: company.id, amount: price, documents: docs, contact_name: contact, registration_number: reg || null,
     note: String(fd.get("note") ?? "").trim().slice(0, 600) || null,
   }).select("id, amount").single();
   if (error) return { message: error.code === "23505" ? "You already have a request being checked." : "We couldn’t send your request. Please try again." };
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard/company/verification");
-  if (!charge || charge.amount !== VERIFICATION_PRICE) return { message: "The recorded amount differs from the current fee. No checkout was opened; contact our team." };
+  if (!charge || charge.amount !== price) return { message: "The recorded amount differs from the current fee. No checkout was opened; contact our team." };
+  if (!price) return { ok: true, message: "Request received. As a Founding Member there is no fee: we’ll check your documents, usually within 2 working days." };
   if (charge && process.env.PAYSTACK_SECRET_KEY) {
     await checkout("verification", charge.id, charge.amount, user.email);
     return { ok: true, message: "Request saved. Checkout could not open. Contact us before submitting another request." };

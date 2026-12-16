@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Sparkles } from "@/lib/icons";
 import { PricingPlans } from "./plans";
+import { FoundingOffer } from "./founding-offer";
+import { RefCapture } from "./ref-capture";
 import { getViewer } from "@/lib/viewer";
 import { createClient } from "@/lib/supabase/server";
 import { PLAN_LEVEL_NAMES } from "@/lib/plans";
@@ -43,6 +45,8 @@ export default function Pricing() {
           </div>
         </div>
       </section>
+      <RefCapture />
+      <Suspense fallback={null}><FoundingOffer /></Suspense>
       <div className="wrap pb-8 pt-12 text-center">
         <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-accent-dark">Choose your level</p>
         <h2 className="mt-2 text-[clamp(27px,3.5vw,40px)] font-extrabold text-brand-deep">A plan for every ambition</h2>
@@ -122,6 +126,8 @@ export default function Pricing() {
               ["Do you charge a commission on bookings?", "No. Membership is a marketing and visibility service. Customers contact your business directly and arrange their bookings with you."],
               ["How do annual and six-month plans work?", "Six-month memberships save 10% and yearly memberships save 20% compared with monthly billing. The total is shown before checkout."],
               ["Will I always appear on the homepage?", "Platinum and Enterprise qualify for homepage featured placement, subject to available space and staff-managed ordering. Guaranteed sponsored slots are sold separately, subject to availability."],
+              ["What is the Founding Member offer?", "Our first 100 paying members get Gold for 12 months at KSh 18,000 (normally KSh 33,600), the Verified badge fee waived, a Founding Member badge, and the same price at every renewal while they stay."],
+              ["How does the referral reward work?", "Every member has a referral code in their dashboard. When another business uses your link and pays for its first plan, both of you get one extra month free."],
               ["How do I activate a membership?", "Sign in with your business account, choose a plan and billing period, and proceed to Paystack checkout when available. Our team activates your plan after confirming payment."],
             ].map(([question, answer]) => (
               <details key={question} className="group rounded-2xl border border-line bg-white px-5 py-4">

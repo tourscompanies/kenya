@@ -9,7 +9,7 @@ import { cn, formatDate, formatKes } from "@/lib/utils";
 import { RowCheck, SelectAll } from "@/components/dashboard/bulk";
 import { BulkReview } from "@/components/dashboard/bulk-review";
 
-type Row = { id: string; plan: string; period: string; amount: number; status: string; starts_at: string | null; ends_at: string | null; payment_ref: string | null; created_at: string; complimentary: boolean; company: { name: string; slug: string; phone: string | null; email: string | null } | null };
+type Row = { id: string; plan: string; period: string; amount: number; status: string; starts_at: string | null; ends_at: string | null; payment_ref: string | null; created_at: string; complimentary: boolean; founding: boolean; referred_by: string | null; referral_bonus: boolean; company: { name: string; slug: string; phone: string | null; email: string | null } | null };
 
 export default async function Memberships({ searchParams }: { searchParams: Promise<{ check?: string; status?: string; msg?: string }> }) {
   const v = await requirePerm("finance.view");
@@ -17,7 +17,7 @@ export default async function Memberships({ searchParams }: { searchParams: Prom
   const status = ["active", "expired", "cancelled"].includes(sp.status ?? "") ? sp.status! : "pending";
   const paymentQuery = await searchParams;
   const supabase = await createClient();
-  const { data } = await supabase.from("memberships").select("id, plan, period, amount, status, starts_at, ends_at, payment_ref, created_at, complimentary, company:companies(name, slug, phone, email)").eq("status", status).order("created_at", { ascending: status === "pending" }).limit(200);
+  const { data } = await supabase.from("memberships").select("id, plan, period, amount, status, starts_at, ends_at, payment_ref, created_at, complimentary, founding, referred_by, referral_bonus, company:companies!memberships_company_id_fkey(name, slug, phone, email)").eq("status", status).order("created_at", { ascending: status === "pending" }).limit(200);
   const rows = (data ?? []) as unknown as Row[];
   const canManage = v.permissions.has("finance.manage");
   return (
@@ -42,7 +42,7 @@ export default async function Memberships({ searchParams }: { searchParams: Prom
                 <tr key={r.id} className="border-t border-[#eceef1] align-top">
                   {canManage && <td className="py-3.5"><RowCheck id={r.id} label={r.company?.name} /></td>}
                   <td className="py-3">{r.company ? <Link href={`/companies/${r.company.slug}`} target="_blank" className="font-bold hover:text-brand">{r.company.name}</Link> : "—"}<span className="block text-xs text-muted">{r.company?.phone ?? ""}{r.company?.email ? ` · ${r.company.email}` : ""}</span></td>
-                  <td className="py-3"><Badge variant={r.plan === "gold" ? "warning" : r.plan === "standard" ? "muted" : "solid"} className="capitalize">{r.plan}</Badge><span className="block pt-1 text-xs capitalize text-muted">{r.period.replace("_", " ")}</span></td>
+                  <td className="py-3"><Badge variant={r.plan === "gold" ? "warning" : r.plan === "standard" ? "muted" : "solid"} className="capitalize">{r.plan}</Badge><span className="block pt-1 text-xs capitalize text-muted">{r.period.replace("_", " ")}</span>{r.founding && <span className="block text-xs font-bold text-accent-dark">Founding Member</span>}{r.referred_by && <span className="block text-xs text-muted">Referred{r.referral_bonus ? " · +1 month added" : ""}</span>}</td>
                   <td className="py-3 font-bold">{r.complimentary ? <span className="text-[#7a4ad8]">Complimentary</span> : formatKes(r.amount)}{r.status === "pending" && <PaymentCheck kind="plan" id={r.id} amount={r.amount} check={paymentQuery.check} />}</td>
                   <td className="py-3 text-xs">{status === "pending" ? formatDate(r.created_at.slice(0, 10)) : <>{r.starts_at ? formatDate(r.starts_at.slice(0, 10)) : "—"} → {r.ends_at ? formatDate(r.ends_at.slice(0, 10)) : "lifetime"}{r.payment_ref && <span className="block text-muted">Ref {r.payment_ref}</span>}</>}</td>
                   <td className="py-3 text-right">

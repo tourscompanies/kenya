@@ -5,7 +5,7 @@ import { Resend } from "resend";
 import { render } from "react-email";
 import { EMAIL_SITE_URL, emailSiteLink } from "@/lib/email-origin";
 import {
-  BidConfirmedEmail, CompanyStatusEmail, ShopOrderToStaff, type ShopOrderEmailData, ContactReceipt, ContactToStaff, EnquiryReceipt, EnquiryToCompany, NewsletterWelcome, PlanActivatedEmail, VerificationEmail,
+  BidConfirmedEmail, CompanyStatusEmail, LeadsReportEmail, type LeadsReportData, RenewalReminderEmail, ShopOrderToStaff, type ShopOrderEmailData, ContactReceipt, ContactToStaff, EnquiryReceipt, EnquiryToCompany, NewsletterWelcome, PlanActivatedEmail, VerificationEmail,
   type EnquiryData,
 } from "@/emails/templates";
 
@@ -191,4 +191,27 @@ export async function sendShopOrderToStaff(o: ShopOrderEmailData) {
   const inbox = process.env.CONTACT_INBOX || process.env.EMAIL_REPLY_TO;
   if (!inbox) return false;
   return sendMail({ to: inbox, replyTo: o.email ?? undefined, subject: `Shop order ${o.reference} · ${o.name}`, react: <ShopOrderToStaff o={o} />, tag: "shop_order", idempotencyKey: `shop-order-${o.reference}` });
+}
+
+/* ---------- Sales ---------- */
+
+export async function sendLeadsReport(to: string, r: LeadsReportData, key: string) {
+  return sendMail({
+    to,
+    subject: `${r.companyName}: your ${r.month} report from Tour Companies in Kenya`,
+    react: <LeadsReportEmail r={r} />,
+    tag: "leads_report",
+    idempotencyKey: `leads-report/${key}`,
+  });
+}
+
+export async function sendRenewalReminder(owner: Owner, p: { key: string; companyName: string; plan: string; endsOn: string; days: number; payUrl: string; founding: boolean }) {
+  if (!owner?.email) return false;
+  return sendMail({
+    to: owner.email,
+    subject: `Your ${p.plan} plan ends on ${p.endsOn}`,
+    react: <RenewalReminderEmail name={owner.full_name} companyName={p.companyName} plan={p.plan} endsOn={p.endsOn} days={p.days} payUrl={p.payUrl} founding={p.founding} />,
+    tag: "renewal_reminder",
+    idempotencyKey: `renewal/${p.key}`,
+  });
 }

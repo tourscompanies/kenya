@@ -50,3 +50,22 @@ export async function reviewClaim(fd: FormData) {
   if (data !== "ok") redirect(`/admin/claims?msg=${encodeURIComponent(String(data))}`);
   redirect(`/admin/claims?msg=${encodeURIComponent(fd.get("decision") === "approve" ? "Claim approved. The listing is now in their company dashboard." : "Claim rejected.")}`);
 }
+
+export type QuickClaimState = { ok?: boolean; error?: string } | undefined;
+
+/** One-tap claim: the link carries a token made for this listing and sent only to its own WhatsApp number, so it is approved straight away. */
+export async function quickClaim(_: QuickClaimState, fd: FormData): Promise<QuickClaimState> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Sign in first." };
+  if (!fd.get("confirm")) return { error: "Tick the box to confirm you run this business." };
+  const { data, error } = await supabase.rpc("claim_with_token", {
+    cid: String(fd.get("companyId")), token: String(fd.get("token") ?? ""),
+    p_name: String(fd.get("fullName") ?? ""), p_phone: String(fd.get("phone") ?? ""), p_position: String(fd.get("position") ?? "") || null,
+  });
+  if (error) return { error: "We couldn’t claim this listing. Please try again or contact us." };
+  if (data !== "ok") return { error: String(data) };
+  revalidateTag(PUBLIC_DATA);
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/company?claimed=1");
+}

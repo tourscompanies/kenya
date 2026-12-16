@@ -53,9 +53,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       can("listings.feature") && { href: "/admin/listing-order", label: "Arrange listings", icon: "trophy" },
       can("finance.view") && { href: "/admin/bids", label: "Top 100 bids", icon: "trophy", badge: bids ?? 0 },
       can("finance.view") && { href: "/admin/memberships", label: "Memberships", icon: "star", badge: plans ?? 0 },
+      can("finance.view") && { href: "/admin/promotions", label: "Featured departures", icon: "star" },
     ]),
     g("Destinations", [can("destinations.manage") && { href: "/admin/counties", label: "Counties", icon: "map" }]),
     g("Customers & sales", [
+      can("companies.manage") && { href: "/admin/sales", label: "Sales pipeline", icon: "users" },
+      can("companies.manage") && { href: "/admin/reports", label: "Leads reports", icon: "mail" },
+      can("finance.view") && { href: "/admin/renewals", label: "Plan renewals", icon: "history" },
       can("customers.view") && { href: "/admin/users?role=customer", label: "Customers", icon: "users" },
       can("enquiries.view") && { href: "/admin/enquiries", label: "Enquiries", icon: "inbox" },
       can("enquiries.view") && { href: "/admin/messages", label: "Contact messages", icon: "mail", badge: messages ?? 0 },

@@ -300,3 +300,42 @@ export function ShopOrderToStaff({ o }: { o: ShopOrderEmailData }) {
     </EmailLayout>
   );
 }
+
+/* =========================================================
+   Sales: monthly leads report and renewal reminders
+   ========================================================= */
+
+export type LeadsReportData = {
+  companyName: string; month: string; views: number; whatsappClicks: number; phoneClicks: number; enquiries: number;
+  pageUrl: string; ctaUrl: string; ctaLabel: string; claimed: boolean; countyLine?: string | null; member: boolean;
+};
+
+export function LeadsReportEmail({ r }: { r: LeadsReportData }) {
+  const leads = r.whatsappClicks + r.phoneClicks + r.enquiries;
+  return (
+    <EmailLayout preview={`${r.companyName} in ${r.month}: ${r.views} views and ${leads} contacts on Tour Companies in Kenya.`} eyebrow={`Your ${r.month} report`} heading={`${r.companyName} in ${r.month}`}
+      footerNote="You’re receiving this because your business is listed on Tour Companies in Kenya. Reply STOP and we won’t send these reports again.">
+      <P>Here’s what travellers did on your listing last month.</P>
+      <Details rows={[["Profile and trip views", String(r.views)], ["WhatsApp clicks", String(r.whatsappClicks)], ["Phone clicks", String(r.phoneClicks)], ["Enquiries sent", String(r.enquiries)]]} />
+      {r.countyLine && <P>{r.countyLine}</P>}
+      <P>{r.claimed
+        ? r.member ? "Keep your packages and departure dates up to date so travellers can book straight to your WhatsApp." : "Gold members appear first on county and category pages. Our first 100 paying members get Gold for a year at KSh 18,000."
+        : "Your listing is live but unclaimed, so you can’t add prices, packages or group departure dates yet. Claiming is free and takes 2 minutes."}</P>
+      <CTA href={r.ctaUrl}>{r.ctaLabel}</CTA>
+      <Muted>See your public page: <Link href={r.pageUrl}>{r.pageUrl}</Link></Muted>
+    </EmailLayout>
+  );
+}
+
+export function RenewalReminderEmail({ name, companyName, plan, endsOn, days, payUrl, founding }: { name?: string | null; companyName: string; plan: string; endsOn: string; days: number; payUrl: string; founding: boolean }) {
+  return (
+    <EmailLayout preview={`Your ${plan} plan for ${companyName} ends on ${endsOn}.`} eyebrow="Plan renewal" heading={`Your ${plan} plan ends in ${days} days`} tone="orange"
+      footerNote="You’re receiving this because you manage this business on Tour Companies in Kenya.">
+      <Greeting name={name} />
+      <P><strong style={{ color: brand.ink }}>{companyName}</strong> keeps its {plan} benefits until <strong style={{ color: brand.ink }}>{endsOn}</strong>. Renew before then to keep your badge, featured placement and ranking without a gap.{founding ? " As a Founding Member you renew at the same KSh 18,000 a year." : ""}</P>
+      <Details rows={[["Business", companyName], ["Plan", plan], ["Ends on", endsOn]]} />
+      <CTA href={payUrl} color="orange">Renew with M-Pesa or card</CTA>
+      <Muted>Questions? Just reply to this email.</Muted>
+    </EmailLayout>
+  );
+}

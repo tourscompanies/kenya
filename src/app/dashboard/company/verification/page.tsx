@@ -11,6 +11,8 @@ export default async function VerificationPage() {
   const { supabase, user, profile } = await getSessionProfile();
   const { data: c } = await supabase.from("companies").select("id, name, verified_until").eq(...(await companyKey(user!.id))).maybeSingle();
   const { data: reqs } = c ? await supabase.from("verifications").select("id, status, amount, created_at, review_note, valid_until").eq("company_id", c.id).order("created_at", { ascending: false }).limit(5) : { data: [] };
+  const { data: founding } = c ? await supabase.from("memberships").select("id").eq("company_id", c.id).eq("founding", true).eq("status", "active").limit(1).maybeSingle() : { data: null };
+  const price = founding ? 0 : VERIFICATION_PRICE;
   const live = !!c?.verified_until && new Date(c.verified_until) > new Date();
   const pending = reqs?.find((r) => r.status === "pending");
   const soon = live && new Date(c!.verified_until!).getTime() - Date.now() < 30 * 86400000;
@@ -27,14 +29,14 @@ export default async function VerificationPage() {
                 <p className="text-sm text-muted">
                   {live ? `Your tick is live until ${formatDate(c!.verified_until!.slice(0, 10))}.${soon ? " Renew now so it doesn’t lapse." : ""}`
                     : pending ? "Our team will check your payment and documents."
-                    : `${formatKes(VERIFICATION_PRICE)} per year. Hover the tick to see what travellers see.`}
+                    : `${price ? formatKes(price) + " per year" : "Included in your Founding Membership"}. Hover the tick to see what travellers see.`}
                 </p>
               </div>
             </div>
           </Panel>
           {(!live || soon) && !pending && c && (
             <Panel title={live ? "Renew your badge" : "Apply"}>
-              <VerificationForm userId={user!.id} defaultName={profile?.full_name ?? ""} />
+              <VerificationForm userId={user!.id} defaultName={profile?.full_name ?? ""} price={price} />
             </Panel>
           )}
           {!c && <Panel><p className="text-sm text-muted">Create or claim your company profile first.</p></Panel>}

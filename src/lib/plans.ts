@@ -53,3 +53,16 @@ export const VERIFICATION_DOCS = [
   "KRA PIN certificate of the business",
   "A photo of your office, vehicle or property with your signage",
 ];
+
+/** Founding Member offer: Gold for 12 months at this price, Verified fee waived, for the first FOUNDING_LIMIT members. Must match private.founding_price() in the database. */
+export const FOUNDING_PRICE = 18000;
+export const FOUNDING_LIMIT = 100;
+export const FOUNDING_FEATURES = [
+  "Gold plan for 12 months: featured placement, Gold badge, unlimited packages and departures",
+  "Verified blue tick included (normally KSh 5,000)",
+  "“Founding Member” badge on your profile while you stay",
+  "The same KSh 18,000 price at every renewal",
+  "Your group departures shared in our weekly Facebook and WhatsApp roundup",
+];
+/** Featured departure: pinned first on /group-safaris or /hikes. Must match the departure_promotions insert policy. */
+export const PROMO_WEEK_PRICE = 500;

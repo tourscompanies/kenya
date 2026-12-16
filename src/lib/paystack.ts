@@ -2,7 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { siteUrl } from "@/lib/utils";
 
-export const tables = { plan: "memberships", bid: "rank_claims", verification: "verifications" } as const;
+export const tables = { plan: "memberships", bid: "rank_claims", verification: "verifications", promo: "departure_promotions" } as const;
 export type Charge = keyof typeof tables;
 
 export function paymentRef(kind: Charge, id: string) {

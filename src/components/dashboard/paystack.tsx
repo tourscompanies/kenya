@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function PaymentNotice({ reference }: { reference?: string }) {
   if (typeof reference !== "string") return null;
-  const match = /^TCK-(plan|bid|verification)-([a-f0-9-]{36})$/.exec(reference);
+  const match = /^TCK-(plan|bid|verification|promo)-([a-f0-9-]{36})$/.exec(reference);
   if (!match) return null;
   const sb = await createClient();
   const { data: { user } } = await sb.auth.getUser();

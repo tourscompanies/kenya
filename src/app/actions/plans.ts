@@ -4,7 +4,8 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_DATA } from "@/lib/supabase/public";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { PERIODS, priceFor, type Period, type PlanId } from "@/lib/plans";
+import { FOUNDING_PRICE, PERIODS, priceFor, type Period, type PlanId } from "@/lib/plans";
+import { cookies } from "next/headers";
 import { sendPlanActivated } from "@/lib/email";
 import { formatDate } from "@/lib/utils";
 
@@ -15,7 +16,9 @@ export async function requestPlan(_: PlanState, fd: FormData): Promise<PlanState
   const period = String(fd.get("period")) as Period;
   if (!["standard", "gold", "platinum", "enterprise"].includes(plan)) return { message: "Choose a plan." };
   if (!PERIODS.some((p) => p.id === period)) return { message: "Choose a billing period." };
-  const amount = priceFor(plan, period);
+  const founding = fd.get("founding") === "1";
+  if (founding && (plan !== "gold" || period !== "yearly")) return { message: "The Founding Member offer is Gold for 12 months." };
+  const amount = founding ? FOUNDING_PRICE : priceFor(plan, period);
   if (Number(fd.get("quotedAmount")) !== amount || amount <= 0) return { message: "Pricing has changed. Reload the pricing page and review the current amount before continuing." };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -24,9 +27,16 @@ export async function requestPlan(_: PlanState, fd: FormData): Promise<PlanState
   if (!company) return { message: "List or claim your business first, then choose a plan." };
   const { data: open } = await supabase.from("memberships").select("id").eq("company_id", company.id).eq("status", "pending").maybeSingle();
   if (open) return { message: "You already have a plan request waiting. Contact us if you need help completing payment." };
+  if (founding) {
+    const [{ data: left }, { data: renewing }] = await Promise.all([supabase.rpc("founding_places_left"), supabase.rpc("is_founding_company", { cid: company.id })]);
+    if (Number(left ?? 0) <= 0 && !renewing) return { message: "All 100 Founding Member places are taken. Choose a regular plan instead." };
+  }
+  // A referral code from /pricing?ref=CODE (kept in a cookie) gives both companies a free month on the first paid plan.
+  const refCode = (await cookies()).get("tck_ref")?.value;
+  const { data: referrer } = refCode ? await supabase.rpc("company_by_referral", { code: refCode }) : { data: null };
   // the amount is set here from the price list, never from the browser
-  const { data: charge, error } = await supabase.from("memberships").insert({ company_id: company.id, plan, period, amount }).select("id, amount").single();
-  if (error) return { message: "We couldn’t record your request. Reload the pricing page and try again." };
+  const { data: charge, error } = await supabase.from("memberships").insert({ company_id: company.id, plan, period, amount, founding, referred_by: referrer && referrer !== company.id ? referrer : null }).select("id, amount").single();
+  if (error) return { message: error.message.includes("Founding") ? error.message : "We couldn’t record your request. Reload the pricing page and try again." };
   if (!charge || charge.amount !== amount) return { message: "The recorded amount differs from the price shown. No checkout was opened; contact our team." };
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard/company");

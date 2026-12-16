@@ -71,7 +71,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const supabase = await createClient();
   const selectedIds: number[] = c.category_ids ?? (c.category_id ? [c.category_id] : []);
   // Fetch independent profile data concurrently.
-  const [{ data: pk }, { data: pt }, own, { data: hotelRows }, { data: similarRows }, { data: categoryRows }] = await Promise.all([
+  const [{ data: pk }, { data: pt }, own, { data: hotelRows }, { data: similarRows }, { data: categoryRows }, { data: foundingRows }] = await Promise.all([
     supabase.rpc("search_packages", { company: c.slug, lim: 50 }),
     supabase.rpc("company_coords", { cid: c.id }),
     getBadges([c.id]),
@@ -80,7 +80,9 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       ? supabase.from("companies").select("id, slug, name, tagline, description, logo_url, cover_url, services, destinations, licence_verified, featured, is_sample, category:categories(name, slug), location:locations(name, slug)").eq("status", "approved").overlaps("category_ids", selectedIds).neq("id", c.id).not("cover_url", "is", null).limit(3)
       : Promise.resolve({ data: [] }),
     selectedIds.length ? supabase.from("categories").select("id, name, slug").in("id", selectedIds) : Promise.resolve({ data: [] }),
+    supabase.rpc("founding_members_in", { ids: [c.id] }),
   ]);
+  const founding = ((foundingRows ?? []) as unknown[]).length > 0;
   const assignedCategories = selectedIds.flatMap((id) => (categoryRows ?? []).filter((cat) => cat.id === id));
   const customBadges = own.get(c.id)?.custom ?? [];
   // Keep the main profile badge row compact; staff-configured sort order determines priority.
@@ -153,6 +155,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 {c.category && <Link href={categoryHref(c.category.slug)} className="rounded-full bg-brand-mint px-2.5 py-1 text-xs font-bold text-brand-deep hover:text-brand">{c.category.name}</Link>}
                 {planLevel >= 1 && <PlanBadge level={planLevel} />}
+                {founding && <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent-soft px-2.5 py-0.5 text-xs font-bold text-accent-dark" title="One of our first 100 paying members">★ Founding Member</span>}
                 {primaryBadges.map(b => <CustomBadge key={b.slug} b={b} size="md" className="max-w-full whitespace-normal break-words" />)}
                 {c.is_sample && <Badge variant="sample">Sample listing</Badge>}
               </div>
