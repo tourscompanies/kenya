@@ -27,14 +27,42 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
     const t = sp.q.replace(/[%_,()*]/g, " ").trim().slice(0, 80);
     if (t) q = q.or(`full_name.ilike.%${t}%,email.ilike.%${t}%,phone.ilike.%${t}%`);
   }
-  const [{ data, count }, roles] = await Promise.all([q, supabase.from("admin_roles").select("slug, name").order("sort")]);
+  // Account totals for the summary cards and tab labels (head-only counts: no rows are downloaded).
+  const head = { count: "exact" as const, head: true };
+  const monthAgo = new Date(Date.now() - 30 * 86400000).toISOString();
+  const [{ data, count }, roles, all, customers, companies, staff, recent] = await Promise.all([
+    q,
+    supabase.from("admin_roles").select("slug, name").order("sort"),
+    supabase.from("profiles").select("id", head),
+    supabase.from("profiles").select("id", head).eq("role", "customer"),
+    supabase.from("profiles").select("id", head).eq("role", "company"),
+    supabase.from("profiles").select("id", head).eq("role", "admin"),
+    supabase.from("profiles").select("id", head).gte("created_at", monthAgo),
+  ]);
+  const totals: Record<string, number> = { "": all.count ?? 0, customer: customers.count ?? 0, company: companies.count ?? 0, admin: staff.count ?? 0 };
   const canStaff = v.permissions.has("staff.manage");
   const tabs = canAll ? [["", "All"], ["customer", "Customers"], ["company", "Company owners"], ["admin", "Staff"]] : [];
   return (
     <>
       <PageTitle title={role === "customer" && !canAll ? "Customers" : "Users"} text="Accounts registered on the site. Only a super administrator can change account types or staff roles." />
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
+        {([
+          ["Total users", totals[""], "Every account on the website"],
+          ["Customers", totals.customer, "Travellers"],
+          ["Company owners", totals.company, "Businesses managing a listing"],
+          ["Staff", totals.admin, "Admin accounts"],
+          ["New in 30 days", recent.count ?? 0, "Signed up this month"],
+        ] as const).filter(([l]) => canAll || l === "Customers").map(([label, n, hint]) => (
+          <div key={label} className="rounded-xl bg-white p-4 shadow-[0_2px_6px_#22303e0d]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#8592a3]">{label}</p>
+            <p className="mt-1 text-2xl font-extrabold tabular-nums text-ink">{Number(n).toLocaleString("en-KE")}</p>
+            <p className="text-xs text-muted">{hint}</p>
+          </div>
+        ))}
+      </div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        {tabs.map(([val, l]) => <Link key={val} href={val ? `?role=${val}` : "?"} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", (role ?? "") === val ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>)}
+        {tabs.map(([val, l]) => <Link key={val} href={val ? `?role=${val}` : "?"} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", (role ?? "") === val ? "bg-brand text-white" : "bg-white text-muted")}>{l} · {(totals[val] ?? 0).toLocaleString("en-KE")}</Link>)}
+        {sp.q && <span className="text-sm text-muted">{(count ?? 0).toLocaleString("en-KE")} {count === 1 ? "match" : "matches"} for “{sp.q}”</span>}
         <Form action="/admin/users" prefetch={false} className="ml-auto flex gap-2">
           {role && <input type="hidden" name="role" value={role} />}
           <input name="q" defaultValue={sp.q} placeholder="Name, email or phone" className="h-9 rounded-lg border border-line bg-white px-3 text-sm" aria-label="Search users" />
