@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, BedDouble, BookOpen, Building2, CarFront, ChevronRight, Compass, MapPin, Menu, Search, Trophy, UserRound, Users, X, Route, Sparkles, ShoppingBag } from "@/lib/icons";
+import { ArrowRight, BedDouble, BookOpen, Building2, CarFront, ChevronRight, Compass, MapPin, Menu, Search, Trophy, UserRound, Users, X, Route, Sparkles, ShoppingBag, Ticket, Mountain } from "@/lib/icons";
 import { useSignedIn } from "./header-account";
 import { Logo } from "./logo";
 import { categoryHref, cn } from "@/lib/utils";
@@ -17,6 +17,8 @@ type Props = {
 const MAIN = [
   { href: "/companies", label: "Tour companies", icon: Building2 },
   { href: "/packages", label: "Packages & tours", icon: Compass },
+  { href: "/group-safaris", label: "Group joining safaris", icon: Ticket },
+  { href: "/hikes", label: "Group hikes", icon: Mountain },
   { href: "/itineraries", label: "Itineraries (PDF)", icon: Route },
   { href: "/itinerary-builder", label: "Itinerary builder", icon: Sparkles },
   { href: "/shop", label: "Safari shop", icon: ShoppingBag },

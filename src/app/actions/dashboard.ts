@@ -134,6 +134,7 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
     destination: empty(d.destination),
     location_id: empty(d.locationId),
     travel_style: empty(d.travelStyle),
+    trip_type: d.tripType,
     duration_days: d.durationDays,
     duration_nights: d.durationNights,
     price_from: empty(d.priceFrom),
@@ -169,6 +170,8 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
     revalidatePath(`/packages/${data.slug}`);
     revalidatePath(base);
     revalidatePath("/packages", "layout");
+    revalidatePath("/group-safaris");
+    revalidatePath("/hikes");
     return { ok: true, message: d.status === "published" ? "Saved and published." : "Saved as a draft." };
   }
   const slug = await uniqueSlug(supabase, "packages", d.title);

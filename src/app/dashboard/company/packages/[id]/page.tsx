@@ -8,7 +8,8 @@ import { DepartureForm } from "@/components/dashboard/departure-form";
 import { deleteDeparture, deletePackage, updateSeats } from "@/app/actions/dashboard";
 import { getSessionProfile } from "@/lib/supabase/server";
 import { getLocations } from "@/lib/queries";
-import { formatKes, formatRange, seatsLabel } from "@/lib/utils";
+import { formatKes, formatRange, seatsLabel, siteUrl } from "@/lib/utils";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { myCompany } from "@/lib/preview";
 
 export default async function EditPackage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
@@ -34,6 +35,7 @@ export default async function EditPackage({ params, searchParams }: { params: Pr
       </PageTitle>
       <PackageForm p={p as PackageValues} locations={await getLocations()} userId={user!.id} companyApproved={company.status === "approved"} company={(await supabase.from("companies").select("name, logo_url, phone, email, whatsapp, website, licence_verified").eq("id", company.id).maybeSingle()).data} />
       <Panel title="Departure dates" className="mt-6">
+        {p.trip_type !== "private" && <p className="mb-4 rounded-xl bg-brand-mint/50 p-3 text-sm">Upcoming dates with seats left appear on the public <Link href={p.trip_type === "hike" ? "/hikes" : "/group-safaris"} target="_blank" className="font-bold text-brand hover:underline">{p.trip_type === "hike" ? "Hikes" : "Group Safaris"}</Link> page. Use <strong>Share</strong> to post a date in WhatsApp or Facebook groups. Travellers book straight to your WhatsApp.</p>}
         <DepartureForm packageId={p.id} days={p.duration_days} groupSize={p.group_size_max} />
         <div className="mt-6 overflow-x-auto">
           {deps.length ? (
@@ -55,6 +57,12 @@ export default async function EditPackage({ params, searchParams }: { params: Pr
                       </form>
                     </td>
                     <td className="py-3 text-right">
+                      {d.end_date >= today && d.seats_left > 0 && p.status === "published" && (
+                        <a target="_blank" rel="noopener" className="mb-1 inline-flex items-center gap-1 text-xs font-bold text-[#0b7b6c] hover:underline"
+                          href={`https://wa.me/?text=${encodeURIComponent(`${p.title}\n${formatRange(d.start_date, d.end_date)} · ${formatKes(d.price ?? p.price_from, p.currency)} per person · ${seatsLabel(d.seats_left)}\nBook your seat: ${siteUrl()}/packages/${p.slug}?dep=${d.id}`)}`}>
+                          <WhatsAppIcon className="size-3.5" /> Share
+                        </a>
+                      )}
                       <form action={deleteDeparture}>
                         <input type="hidden" name="id" value={d.id} />
                         <input type="hidden" name="packageId" value={p.id} />

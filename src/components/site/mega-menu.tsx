@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, BedDouble, CarFront, ChevronDown, Compass, Newspaper, Handshake, Hourglass, MapPin, Star, Users, Trophy, Route, Sparkles, ShoppingBag } from "@/lib/icons";
+import { ArrowRight, BedDouble, CarFront, ChevronDown, Compass, Newspaper, Handshake, Hourglass, MapPin, Star, Users, Trophy, Route, Sparkles, ShoppingBag, Mountain } from "@/lib/icons";
 import { CategoryIcon } from "./icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { BedDoubleIcon, Building03Icon, Car01Icon, ChampionIcon, GridViewIcon, Location01Icon, TravelBagIcon } from "@hugeicons/core-free-icons";
@@ -72,6 +72,9 @@ export function MegaMenu({ categories, counties, styles }: { categories: Cat[]; 
           <div>
             <p className={head}>Trip length</p>
             {[["3", "Up to 3 days"], ["7", "Up to a week"], ["14", "Up to 2 weeks"]].map(([d, l]) => <Link key={d} href={`/packages?max_days=${d}`} className={linkCls}><Hourglass className="size-4 text-brand" />{l}</Link>)}
+            <p className={`${head} mt-4`}>Join a group</p>
+            <Link href="/group-safaris" className={linkCls}><Users className="size-4 text-brand" />Group joining safaris</Link>
+            <Link href="/hikes" className={linkCls}><Mountain className="size-4 text-brand" />Group hikes</Link>
           </div>
           <div>
             <p className={head}>Tours by county</p>

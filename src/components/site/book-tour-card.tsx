@@ -6,7 +6,6 @@ import { ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronRight, Minus, Plus
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { WhatsAppEnquiryButton } from "./whatsapp-enquiry-button";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import { enquirySchema, type EnquiryInput } from "@/lib/validation";
 import { submitEnquiry } from "@/app/actions/enquiry";
@@ -17,7 +16,7 @@ import { cn, formatKes, formatRange, seatsLabel } from "@/lib/utils";
 
 type Props = {
   packageId: string; title: string; url: string; companyId: string; companyName: string; isSample: boolean;
-  whatsapp: string | null; currency: string; adultPrice: number | null; youthPrice: number | null; childPrice: number | null;
+  whatsapp: string | null; siteWhatsapp?: string | null; currency: string; adultPrice: number | null; youthPrice: number | null; childPrice: number | null;
   minAge: number | null; groupSizeMax: number | null; extras: Extra[]; departures: Departure[]; initialDeparture?: string;
   coverUrl?: string | null; destination?: string | null; duration?: string; days?: number;
   operator?: { name: string; slug: string; tagline: string | null; logo: string | null };
@@ -59,6 +58,7 @@ export function BookTourCard(p: Props) {
     document.getElementById("book")?.scrollIntoView({ block: "start", behavior: "auto" });
   }
   const [serverError, setServerError] = useState<string | null>(null);
+  const [sentWa, setSentWa] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   const dep = upcoming.find((d) => d.id === depId);
@@ -84,18 +84,23 @@ export function BookTourCard(p: Props) {
   const dateText = dep ? formatRange(dep.start_date, dep.end_date) : date ? formatRange(date, flexEnd) : "Choose a start date";
   const ready = !p.isSample && people > 0 && people <= cap && (upcoming.length ? !!dep && dep.seats_left >= people : !!date);
 
+  const operatorName = p.companyName.split(" —")[0];
+  // Bookings finish on WhatsApp: the operator's own number, or the site's number when they have none.
+  const waNum = p.isSample ? null : p.whatsapp ?? p.siteWhatsapp ?? null;
+  const viaSite = !p.whatsapp;
   const summary = [
-    `Hello ${p.companyName.split(" —")[0]}, I'd like to book: ${p.title}`,
+    viaSite ? `Hello Tour Companies Kenya, I'd like to book with ${operatorName}: ${p.title}` : `Hello ${operatorName}, I found you on Tour Companies Kenya. I'd like to book: ${p.title}`,
     `Date: ${dateText}`,
     `Travellers: ${adults} adult${adults === 1 ? "" : "s"}${youths ? `, ${youths} youth` : ""}${children ? `, ${children} child${children === 1 ? "" : "ren"}` : ""}`,
     chosen.length ? `Extras: ${chosen.join(", ")}` : "",
     total != null ? `Estimated total: ${formatKes(total, p.currency)}` : "",
     p.url,
   ].filter(Boolean).join("\n");
-  const waNum = p.isSample ? null : p.whatsapp;
   const wa = waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(summary)}` : null;
+  const bookingMessage = (v: { name?: string; phone?: string; email?: string; message?: string }) =>
+    [summary, "", v.name && `Name: ${v.name}`, v.phone && `Phone: ${v.phone}`, v.email && `Email: ${v.email}`, v.message && `Notes: ${v.message}`].filter((x): x is string => typeof x === "string").join("\n").replace(/\n{3,}/g, "\n\n");
 
-  const { register, handleSubmit, getValues, formState: { errors } } = useForm<EnquiryInput>({
+  const { register, handleSubmit, formState: { errors } } = useForm<EnquiryInput>({
     resolver: zodResolver(enquirySchema),
     defaultValues: { companyId: p.companyId, packageId: p.packageId, name: "", email: "", phone: "", travellers: 1, message: "", website: "" },
   });
@@ -117,8 +122,9 @@ export function BookTourCard(p: Props) {
       {step === "done" ? (
         <div className="p-8 text-center sm:p-12" role="status">
           <span className="mx-auto mb-4 grid size-16 place-items-center rounded-full bg-brand-100 text-brand-700"><CheckCircle2 className="size-8" /></span>
-          <p className="text-2xl font-extrabold tracking-tight">Booking request sent</p>
-          <p className="mx-auto mt-2 max-w-md text-muted">{p.companyName} will confirm availability and send payment details to your email. Nothing has been charged.</p>
+          <p className="text-2xl font-extrabold tracking-tight">{sentWa ? "Finish your booking on WhatsApp" : "Booking request sent"}</p>
+          <p className="mx-auto mt-2 max-w-md text-muted">{sentWa ? `Your booking details are already typed into WhatsApp. Press send so ${viaSite ? "our team" : operatorName} can confirm your seat. Nothing has been charged.` : `${p.companyName} will confirm availability and send payment details to your email. Nothing has been charged.`}</p>
+          {sentWa && <a href={sentWa} target="_blank" rel="noopener" className="mx-auto mt-6 inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#25d366] px-6 text-[15px] font-bold text-white hover:bg-[#1ebe5a]"><WhatsAppIcon className="size-5" /> Open WhatsApp again</a>}
         </div>
       ) : step === "tickets" ? (
         <div className="p-5 sm:p-8">
@@ -236,13 +242,21 @@ export function BookTourCard(p: Props) {
           onSubmit={handleSubmit((v) =>
             start(async () => {
               if (!ready) { setServerError("Check your selected departure and traveller count."); return; }
+              if (waNum && !v.phone) { setServerError("Add your phone or WhatsApp number so the operator can reach you."); return; }
               setServerError(null);
               const r = await submitEnquiry({
                 ...v, companyId: p.companyId, packageId: p.packageId, departureId: dep?.id ?? "", travelDate: dep ? "" : date,
                 kind: "booking", adults, youths, children, extras: chosen, travellers: Math.max(1, people),
               });
-              if (r.ok) setStep("done");
-              else setServerError(r.error);
+              if (!r.ok) { setServerError(r.error); return; }
+              setStep("done");
+              if (waNum) {
+                // The request is saved in the operator's dashboard; WhatsApp opens with every detail typed in.
+                const url = `https://wa.me/${waNum}?text=${encodeURIComponent(bookingMessage(v))}`;
+                setSentWa(url);
+                try { navigator.sendBeacon?.("/api/track", JSON.stringify({ event: "whatsapp_click", company: p.companyId })); } catch { /* analytics only */ }
+                window.location.assign(url);
+              }
             }),
           )}
         >
@@ -262,7 +276,7 @@ export function BookTourCard(p: Props) {
               {errors.email && <p className="mt-1 text-xs text-accent-600">{errors.email.message}</p>}
             </div>
             <div>
-              <Label htmlFor="bk-phone">Phone / WhatsApp</Label>
+              <Label htmlFor="bk-phone">Phone / WhatsApp{waNum ? "" : " (optional)"}</Label>
               <Input id="bk-phone" type="tel" autoComplete="tel" placeholder="+254…" aria-invalid={!!errors.phone} {...register("phone")} />
               {errors.phone && <p className="mt-1 text-xs text-accent-600">{errors.phone.message}</p>}
             </div>
@@ -272,18 +286,8 @@ export function BookTourCard(p: Props) {
             </div>
           </div>
           {serverError && <p className="rounded-xl bg-accent-50 p-3 text-sm text-accent-700" role="alert">{serverError}</p>}
-          <Button type="submit" className="h-[52px] w-full rounded-full bg-brand-800 text-[15px] hover:bg-brand-900" disabled={pending}>{pending ? "Sending…" : "Send booking request"} {!pending && <ArrowRight />}</Button>
-          {waNum && (
-            <WhatsAppEnquiryButton
-              number={waNum}
-              companyId={p.companyId}
-              companyName={p.companyName.split(" —")[0]}
-              buildMessage={() => {
-                const v = getValues();
-                return [summary, v.name && `Name: ${v.name}`, v.phone && `Phone: ${v.phone}`, v.email && `Email: ${v.email}`, v.message && `\n${v.message}`].filter(Boolean).join("\n");
-              }}
-            />
-          )}
+          <Button type="submit" className="h-[52px] w-full rounded-full bg-brand-800 text-[15px] hover:bg-brand-900" disabled={pending}>{pending ? "Opening WhatsApp…" : waNum ? <><WhatsAppIcon className="size-5" /> Book on WhatsApp</> : <>Send booking request <ArrowRight /></>}</Button>
+          {waNum && <p className="text-center text-xs text-muted">We save your request, then open WhatsApp with your trip details filled in{viaSite ? ". Our team passes it to the operator." : ` for ${operatorName}.`}</p>}
         </form>
       )}
       </div>

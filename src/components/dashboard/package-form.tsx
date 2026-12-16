@@ -9,7 +9,7 @@ import { AreaField, FormNotice, ImageUpload, MultiImageUpload, SelectField, Text
 import { ChoicePicker } from "./choice-picker";
 import { LANGUAGE_CHOICES, PACKAGE_EXCLUSION_GROUPS, PACKAGE_INCLUSION_GROUPS } from "@/lib/choices";
 import { CheckCircle2, Languages, XCircle } from "@/lib/icons";
-import { TRAVEL_STYLES } from "@/lib/constants";
+import { TRAVEL_STYLES, TRIP_TYPES } from "@/lib/constants";
 import type { Extra, Faq, ItineraryDay, Location, Suit } from "@/lib/types";
 import { RichEditor } from "@/components/editor/rich-editor";
 
@@ -17,7 +17,7 @@ export type AdminTarget = { companies: { id: string; name: string }[]; companyId
 
 export type PackageValues = {
   id: string; title: string; summary: string | null; description: string | null; destination: string | null; location_id: number | null;
-  travel_style: string | null; duration_days: number; duration_nights: number; price_from: number | null; group_size_max: number | null;
+  travel_style: string | null; trip_type?: string | null; duration_days: number; duration_nights: number; price_from: number | null; group_size_max: number | null;
   highlights: string[]; inclusions: string[]; exclusions: string[]; good_to_know: string[]; suits: Suit[]; itinerary: ItineraryDay[];
   cover_url: string | null; status: "draft" | "published"; gallery: string[]; min_age: number | null; languages: string[];
   video_url: string | null; youth_price: number | null; child_price: number | null; extras: Extra[]; faqs: Faq[];
@@ -47,6 +47,7 @@ export function PackageForm({ p, locations, userId, companyApproved, admin, comp
           <TextField name="destination" label="Destination" defaultValue={p?.destination ?? ""} placeholder="Maasai Mara" state={state} />
           <SelectField name="locationId" label="Destination and county" hint="Choose the main tour destination so your package appears in the correct county." defaultValue={p?.location_id ?? ""} state={state} options={[["", "None"]]} groups={locationGroups(locations).map((g) => ({ label: g.label, options: g.options.map((o) => [o.id, o.label] as [number, string]) }))} />
           <SelectField name="travelStyle" label="Travel style" hint="Used by the public travel style filter." defaultValue={p?.travel_style ?? ""} state={state} options={[["", "Choose…"], ...TRAVEL_STYLES.map((s) => [s, s] as [string, string])]} />
+          <SelectField name="tripType" label="Trip type" hint="Group joining and hikes also appear on the Group Safaris and Hikes pages with your departure dates." defaultValue={p?.trip_type ?? "private"} state={state} options={TRIP_TYPES.map(([v, l]) => [v, l] as [string, string])} />
           <TextField name="durationDays" type="number" min={1} label="Days" required defaultValue={p?.duration_days ?? 3} state={state} />
           <TextField name="durationNights" type="number" min={0} label="Nights" required defaultValue={p?.duration_nights ?? 2} state={state} />
           <TextField name="groupSizeMax" type="number" min={1} label="Max group size" defaultValue={p?.group_size_max ?? ""} state={state} />

@@ -71,6 +71,7 @@ export const packageSchema = z.object({
   destination: z.string().trim().max(120).optional().or(z.literal("")),
   locationId: z.coerce.number().int().positive().optional().or(z.literal("")),
   travelStyle: z.string().trim().max(60).optional().or(z.literal("")),
+  tripType: z.enum(["private", "group_joining", "hike"]).default("private"),
   durationDays: z.coerce.number().int().min(1).max(60),
   durationNights: z.coerce.number().int().min(0).max(60),
   priceFrom: z.coerce.number().int().min(0).max(100_000_000).optional().or(z.literal("")),

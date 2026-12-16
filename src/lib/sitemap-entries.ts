@@ -57,6 +57,8 @@ export async function loadSitemapGroups(): Promise<Record<SitemapGroup, Metadata
   const groups: Record<SitemapGroup, MetadataRoute.Sitemap> = {
     static: [
     { url: `${base}/`, changeFrequency: "daily", priority: 1, ...img("/brand/logo.webp") },
+    { url: `${base}/group-safaris`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${base}/hikes`, changeFrequency: "daily", priority: 0.7 },
     { url: `${base}/experts`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${base}/contact-us`, changeFrequency: "yearly", priority: 0.4 },
     ...["/for-businesses", "/get-listed", "/pricing", "/partners", "/plan-safari"].map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" as const, priority: 0.5 })),
