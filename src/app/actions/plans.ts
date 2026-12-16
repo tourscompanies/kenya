@@ -1,4 +1,5 @@
 "use server";
+import { paystackReady } from "@/lib/paystack-key";
 import { checkout } from "@/lib/paystack";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_DATA } from "@/lib/supabase/public";
@@ -40,7 +41,7 @@ export async function requestPlan(_: PlanState, fd: FormData): Promise<PlanState
   if (!charge || charge.amount !== amount) return { message: "The recorded amount differs from the price shown. No checkout was opened; contact our team." };
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard/company");
-  if (charge && process.env.PAYSTACK_SECRET_KEY) {
+  if (charge && paystackReady()) {
     await checkout("plan", charge.id, charge.amount, user.email);
     return { ok: true, message: "Request saved. Checkout could not open. Contact us before submitting another request." };
   }

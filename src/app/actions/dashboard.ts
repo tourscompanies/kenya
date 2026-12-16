@@ -1,4 +1,5 @@
 "use server";
+import { paystackReady } from "@/lib/paystack-key";
 import { parseImages } from "@/lib/itinerary-html/data";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_DATA } from "@/lib/supabase/public";
@@ -374,6 +375,6 @@ export async function requestPromotion(fd: FormData) {
   const { data: promo, error } = await supabase.from("departure_promotions")
     .insert({ company_id: company.id, departure_id: departureId, weeks, amount: weeks * PROMO_WEEK_PRICE }).select("id, amount").single();
   if (error || !promo) redirect(`/dashboard/company/packages/${packageId}?promo=failed`);
-  if (process.env.PAYSTACK_SECRET_KEY) await checkout("promo", promo.id, promo.amount, user.email);
+  if (paystackReady()) await checkout("promo", promo.id, promo.amount, user.email);
   redirect(`/dashboard/company/packages/${packageId}?promo=requested`);
 }

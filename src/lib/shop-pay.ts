@@ -1,9 +1,10 @@
 import "server-only";
 import { siteUrl } from "@/lib/utils";
+import { paystackKey, paystackReady } from "@/lib/paystack-key";
 
 /* Paystack for shop orders. The secret key lives only in the hosting environment (PAYSTACK_SECRET_KEY). */
-const KEY = () => process.env.PAYSTACK_SECRET_KEY ?? "";
-export const shopPayReady = () => /^sk_(live|test)_[A-Za-z0-9]+$/.test(KEY());
+const KEY = paystackKey;
+export const shopPayReady = paystackReady;
 export const SHOP_REF = /^TCK-SHOP-\d{6}-[A-F0-9]{6}$/;
 
 async function call(path: string, body?: object) {

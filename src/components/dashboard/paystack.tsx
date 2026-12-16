@@ -1,3 +1,4 @@
+import { paystackReady } from "@/lib/paystack-key";
 import Link from "next/link";
 import { paymentRef, receipt, tables, type Charge } from "@/lib/paystack";
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +19,7 @@ export async function PaymentNotice({ reference }: { reference?: string }) {
 }
 
 export async function PaymentCheck({ kind, id, amount, check }: { kind: Charge; id: string; amount: number; check?: string }) {
-  if (!process.env.PAYSTACK_SECRET_KEY || amount <= 0) return null;
+  if (!paystackReady() || amount <= 0) return null;
   const reference = paymentRef(kind, id);
   if (check !== id) return <Link prefetch={false} className="block text-xs text-brand underline" href={`?status=pending&check=${id}#check-${id}`}>Check Paystack</Link>;
   return <span id={`check-${id}`} className="block max-w-56 break-words text-xs">{await receipt(reference, amount)} {reference}</span>;

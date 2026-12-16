@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { siteUrl } from "@/lib/utils";
+import { paystackKey } from "@/lib/paystack-key";
 
 export const tables = { plan: "memberships", bid: "rank_claims", verification: "verifications", promo: "departure_promotions" } as const;
 export type Charge = keyof typeof tables;
@@ -10,7 +11,7 @@ export function paymentRef(kind: Charge, id: string) {
 }
 
 async function paystack(path: string, body?: object) {
-  const key = process.env.PAYSTACK_SECRET_KEY;
+  const key = paystackKey();
   if (!key) return null;
   try {
     const res = await fetch("https://api.paystack.co/transaction/" + path, {

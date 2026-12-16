@@ -1,4 +1,5 @@
 "use server";
+import { paystackReady } from "@/lib/paystack-key";
 import { checkout } from "@/lib/paystack";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_DATA } from "@/lib/supabase/public";
@@ -37,7 +38,7 @@ export async function requestVerification(_: VerifyState, fd: FormData): Promise
   revalidatePath("/dashboard/company/verification");
   if (!charge || charge.amount !== price) return { message: "The recorded amount differs from the current fee. No checkout was opened; contact our team." };
   if (!price) return { ok: true, message: "Request received. As a Founding Member there is no fee: we’ll check your documents, usually within 2 working days." };
-  if (charge && process.env.PAYSTACK_SECRET_KEY) {
+  if (charge && paystackReady()) {
     await checkout("verification", charge.id, charge.amount, user.email);
     return { ok: true, message: "Request saved. Checkout could not open. Contact us before submitting another request." };
   }

@@ -1,4 +1,5 @@
 "use server";
+import { paystackReady } from "@/lib/paystack-key";
 import { checkout } from "@/lib/paystack";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_DATA } from "@/lib/supabase/public";
@@ -50,7 +51,7 @@ export async function placeBid(_: BidState, fd: FormData): Promise<BidState> {
   if (error) return { message: "We couldn’t record your bid. Please try again." };
   revalidateTag(PUBLIC_DATA);
   revalidatePath("/dashboard/company/top-100");
-  if (charge && process.env.PAYSTACK_SECRET_KEY) {
+  if (charge && paystackReady()) {
     await checkout("bid", charge.id, charge.amount, user.email);
     return { ok: true, message: "Request saved. Checkout could not open. Contact us before submitting another request." };
   }

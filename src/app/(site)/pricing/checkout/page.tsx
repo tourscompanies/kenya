@@ -1,3 +1,4 @@
+import { paystackReady } from "@/lib/paystack-key";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -40,7 +41,7 @@ export default async function MembershipCheckout({ searchParams }: { searchParam
             {v.company ? <>
               <h2 className="text-lg font-bold">Payment details</h2>
               <p className="mt-2 break-all text-sm text-muted">Account: {v.email}</p>
-              <CheckoutForm plan={plan.id} period={period.id} founding={founding} amount={amount} onlinePayment={!!process.env.PAYSTACK_SECRET_KEY} />
+              <CheckoutForm plan={plan.id} period={period.id} founding={founding} amount={amount} onlinePayment={paystackReady()} />
             </> : <>
               <h2 className="text-lg font-bold">Link your business</h2>
               <p className="mt-2 text-sm text-muted">Your plan is selected. Before payment, create a business listing, claim an existing listing or ask our team to assign it to your account. Membership benefits must be linked to a business.</p>
