@@ -18,7 +18,7 @@ async function call(path: string, body?: object) {
   } catch { return null; }
 }
 
-/** Starts a payment for an order; returns the Paystack checkout URL, or null. */
+/** Starts a payment for an order; returns the Paystack checkout URL and the access code the pop-up uses, or null. */
 export async function startShopPayment(o: { reference: string; amount: number; email: string | null; phone: string; name: string }) {
   if (!shopPayReady() || !SHOP_REF.test(o.reference) || !(o.amount > 0)) return null;
   const data = await call("initialize", {
@@ -29,7 +29,9 @@ export async function startShopPayment(o: { reference: string; amount: number; e
     metadata: { order_reference: o.reference, phone: o.phone, name: o.name, cancel_action: `${siteUrl()}/shop/checkout` },
   });
   const url = data?.authorization_url;
-  return typeof url === "string" && url.startsWith("https://checkout.paystack.com/") ? url : null;
+  if (typeof url !== "string" || !url.startsWith("https://checkout.paystack.com/")) return null;
+  const access = typeof data?.access_code === "string" && /^[A-Za-z0-9_-]{6,64}$/.test(data.access_code) ? data.access_code : null;
+  return { url, access };
 }
 
 export type ShopPayState = { state: "paid" | "pending" | "failed" | "unknown"; test?: boolean; channel?: string; paidAt?: string | null };

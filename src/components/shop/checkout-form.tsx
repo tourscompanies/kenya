@@ -1,6 +1,6 @@
 "use client";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Lock, Package, ShoppingBag, Truck, Store } from "@/lib/icons";
@@ -9,6 +9,23 @@ import { clearCart, ksh, useCart } from "./cart";
 import { SHOP_POLICY, deliveryFee } from "@/lib/shop-policy";
 
 type Busy = null | "paystack" | "whatsapp";
+type Popup = { resumeTransaction: (code: string, cb: { onSuccess?: () => void; onCancel?: () => void; onError?: () => void }) => void };
+declare global { interface Window { PaystackPop?: new () => Popup } }
+
+/** Loads Paystack's pop-up script once. Resolves false if it can't load (then we fall back to the Paystack page). */
+let popupScript: Promise<boolean> | null = null;
+function loadPaystack(): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  if (window.PaystackPop) return Promise.resolve(true);
+  popupScript ??= new Promise<boolean>((resolve) => {
+    const s = document.createElement("script");
+    s.src = "https://js.paystack.co/v2/inline.js"; s.async = true;
+    s.onload = () => resolve(!!window.PaystackPop);
+    s.onerror = () => { popupScript = null; resolve(false); };
+    document.head.appendChild(s);
+  });
+  return popupScript;
+}
 const input = "h-12 w-full rounded-xl border border-sand-200 bg-white px-3.5 text-[15px] outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10";
 
 /** One-page checkout: contact, delivery or pickup, summary, then pay with Paystack or send the order on WhatsApp. */
@@ -18,16 +35,22 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState("");
   const [fallback, setFallback] = useState<string | null>(null);
+  // A cancelled pop-up keeps its order: paying again with the same cart reopens it instead of making a new order.
+  const open = useRef<{ key: string; reference: string; access: string; url: string } | null>(null);
   const itemsTotal = items.reduce((n, x) => n + x.price * x.qty, 0);
   const fee = deliveryFee(itemsTotal, method);
   const total = itemsTotal + fee;
   const count = items.reduce((n, x) => n + x.qty, 0);
 
   async function submit(channel: "paystack" | "whatsapp", form: HTMLFormElement) {
+    if (channel === "paystack" && !payReady) { setError("Card and M-Pesa payment is being set up. Please order on WhatsApp for now."); return; }
     if (!form.reportValidity()) return;
     const f = new FormData(form);
     const v = (k: string) => String(f.get(k) ?? "").trim();
     setBusy(channel); setError(""); setFallback(null);
+    const cartKey = JSON.stringify([items.map((x) => [x.slug, x.qty]), method, v("name"), v("phone"), v("email"), v("area"), v("address")]);
+    if (channel === "paystack") loadPaystack();
+    if (channel === "paystack" && open.current?.key === cartKey) { await popUp(open.current); return; }
     // Open the WhatsApp tab straight away so pop-up blockers allow it, then point it at the order.
     const tab = channel === "whatsapp" ? window.open("about:blank", "_blank") : null;
     try {
@@ -46,7 +69,11 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
         setBusy(null);
         return;
       }
-      if (channel === "paystack") { window.location.assign(j.url); return; }
+      if (channel === "paystack") {
+        open.current = { key: cartKey, reference: j.reference, access: j.access ?? "", url: j.url };
+        await popUp(open.current);
+        return;
+      }
       clearCart();
       if (tab) tab.location.href = j.url; else window.open(j.url, "_blank");
       window.location.assign(`/shop/checkout/sent?reference=${encodeURIComponent(j.reference)}`);
@@ -55,6 +82,19 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
       setError("No connection. Check your internet and try again.");
       setBusy(null);
     }
+  }
+
+  /** Opens the Paystack pop-up on this page; if it can't load, goes to the Paystack payment page instead. */
+  async function popUp(p: { reference: string; access: string; url: string }) {
+    const done = `/shop/checkout/complete?reference=${encodeURIComponent(p.reference)}`;
+    if (!p.access || !(await loadPaystack()) || !window.PaystackPop) { window.location.assign(p.url); return; }
+    try {
+      new window.PaystackPop().resumeTransaction(p.access, {
+        onSuccess: () => { clearCart(); window.location.assign(done); },
+        onCancel: () => { setBusy(null); setError("Payment cancelled. Your order is saved: tap Pay now to try again, or order on WhatsApp."); },
+        onError: () => window.location.assign(p.url),
+      });
+    } catch { window.location.assign(p.url); }
   }
 
   if (!items.length && !fallback) return (
@@ -66,7 +106,7 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
   );
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); submit(payReady ? "paystack" : "whatsapp", e.currentTarget); }}
+    <form onSubmit={(e) => { e.preventDefault(); submit("paystack", e.currentTarget); }}
       className="grid gap-5 pb-24 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:pb-0">
       <div className="grid gap-5">
         <fieldset className="rounded-[24px] bg-white p-5 ring-1 ring-sand-200 sm:p-6">
@@ -128,11 +168,10 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
         {fallback && <a href={fallback} target="_blank" rel="noopener" className="mt-2 flex h-12 items-center justify-center gap-2 rounded-full bg-[#1fa855] font-bold text-white"><WhatsAppIcon className="size-5" />Finish on WhatsApp</a>}
 
         <div className="mt-4 hidden gap-2.5 lg:grid">
-          {payReady && (
-            <button type="submit" disabled={!!busy} className="flex h-13 items-center justify-center gap-2 rounded-full bg-accent-500 py-3.5 font-bold text-white shadow-[0_12px_26px_-12px_#ef4300] hover:bg-accent-600 disabled:opacity-60">
-              <Lock className="size-5" />{busy === "paystack" ? "Opening Paystack…" : `Pay ${ksh(total)} with M-Pesa or card`}
-            </button>
-          )}
+          <button type="submit" disabled={!!busy} className={cn("flex h-13 items-center justify-center gap-2 rounded-full bg-accent-500 py-3.5 font-bold text-white shadow-[0_12px_26px_-12px_#ef4300] hover:bg-accent-600 disabled:opacity-60", !payReady && "opacity-60")}>
+            <Lock className="size-5" />{busy === "paystack" ? "Opening Paystack…" : `Pay now · ${ksh(total)}`}
+          </button>
+          <p className="-mt-1 text-center text-xs font-semibold text-muted">{payReady ? "M-Pesa or card, in a secure Paystack window" : "Card and M-Pesa payment opens soon"}</p>
           <button type="button" disabled={!!busy} onClick={(e) => submit("whatsapp", e.currentTarget.form!)}
             className="flex items-center justify-center gap-2 rounded-full bg-[#1fa855] py-3.5 font-bold text-white hover:bg-[#178a45] disabled:opacity-60">
             <WhatsAppIcon className="size-5" />{busy === "whatsapp" ? "Saving your order…" : "Order on WhatsApp"}
@@ -147,14 +186,12 @@ export function CheckoutForm({ payReady }: { payReady: boolean }) {
       <div data-bottom-cta className="fixed inset-x-0 bottom-0 z-40 border-t border-sand-200 bg-white px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_#0b2a1c14] lg:hidden">
         <div className="mx-auto flex max-w-xl gap-2">
           <button type="button" disabled={!!busy} onClick={(e) => submit("whatsapp", e.currentTarget.form!)} aria-label="Order on WhatsApp"
-            className={cn("flex h-12 items-center justify-center gap-2 rounded-full bg-[#1fa855] font-bold text-white disabled:opacity-60", payReady ? "w-12 shrink-0" : "flex-1")}>
-            <WhatsAppIcon className="size-5" />{!payReady && (busy ? "Saving…" : `Order on WhatsApp · ${ksh(total)}`)}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1fa855] font-bold text-white disabled:opacity-60">
+            <WhatsAppIcon className="size-5" />
           </button>
-          {payReady && (
-            <button type="submit" disabled={!!busy} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent-500 font-bold text-white disabled:opacity-60">
-              <Lock className="size-4" />{busy === "paystack" ? "Opening Paystack…" : `Pay ${ksh(total)}`}
-            </button>
-          )}
+          <button type="submit" disabled={!!busy} className={cn("flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent-500 font-bold text-white disabled:opacity-60", !payReady && "opacity-60")}>
+            <Lock className="size-4" />{busy === "paystack" ? "Opening Paystack…" : `Pay now · ${ksh(total)}`}
+          </button>
         </div>
       </div>
     </form>

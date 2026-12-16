@@ -67,7 +67,7 @@ export async function POST(req: Request) {
   if (channel === "whatsapp") {
     return NextResponse.json({ reference: o.reference, url: `https://wa.me/${shopWhatsapp()}?text=${encodeURIComponent(orderMessage(o))}` });
   }
-  const url = await startShopPayment({ reference: o.reference, amount: o.amount, email: o.email, phone: o.phone, name: o.name });
-  if (!url) return NextResponse.json({ reference: o.reference, error: "Payment could not start. Your order is saved: you can finish it on WhatsApp.", url: `https://wa.me/${shopWhatsapp()}?text=${encodeURIComponent(orderMessage(o))}`, fallback: true }, { status: 502 });
-  return NextResponse.json({ reference: o.reference, url });
+  const pay = await startShopPayment({ reference: o.reference, amount: o.amount, email: o.email, phone: o.phone, name: o.name });
+  if (!pay) return NextResponse.json({ reference: o.reference, error: "Payment could not start. Your order is saved: you can finish it on WhatsApp.", url: `https://wa.me/${shopWhatsapp()}?text=${encodeURIComponent(orderMessage(o))}`, fallback: true }, { status: 502 });
+  return NextResponse.json({ reference: o.reference, url: pay.url, access: pay.access });
 }
