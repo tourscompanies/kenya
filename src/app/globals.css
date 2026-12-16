@@ -279,3 +279,12 @@ font[style] { background: transparent !important; box-shadow: none !important; }
 [data-dash] main table thead th:last-child { border-top-right-radius: 12px; border-bottom-right-radius: 12px; }
 [data-dash] main table tbody tr { border-color: #f0ede8; }
 [data-dash] main table tbody tr:hover { background: #fbfaf8; }
+
+/* Safari Quest (plan-safari) animations */
+@keyframes quest-walk { from { transform: translateX(0); } to { transform: translateX(calc(-100vw - 200px)); } }
+@keyframes quest-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes quest-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes quest-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes quest-glow { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
+@keyframes quest-birds { from { transform: translateX(-300px); } to { transform: translateX(1700px); } }
+@keyframes quest-fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
