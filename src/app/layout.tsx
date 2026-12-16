@@ -43,9 +43,9 @@ const script = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: "Tour Companies in Kenya | Find Safari & Travel Agencies", template: "%s | Tour Companies in Kenya" },
+  title: { default: "Kenya Safari Tours & Tour Companies | Compare Safari Operators", template: "%s | Tour Companies in Kenya" },
   description:
-    "Explore tour companies, travel agencies and safari operators in Kenya. Compare services and packages, discover destinations and plan your next Kenyan adventure.",
+    "Compare Kenya safari tours from Nairobi and the coast, safari operators and travel agents. Check prices and group departures, then contact companies directly with no booking fees.",
   applicationName: "Tour Companies in Kenya",
   openGraph: { type: "website", siteName: "Tour Companies in Kenya", locale: "en_KE" },
   twitter: { card: "summary_large_image" },

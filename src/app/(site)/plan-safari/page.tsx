@@ -5,7 +5,7 @@ import { canonicalAlt, siteUrl, niceName } from "@/lib/utils";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = {
-  title: "Plan a Safari in Kenya | Get a Tailored Travel Plan",
+  title: "Tailor-Made Kenya Safari Planner | Custom Safari Holidays",
   description: "Tell us what kind of Kenya safari you have in mind. Share your destinations, dates, group size and budget, and our team will help you find a suitable operator.",
   alternates: canonicalAlt(`${siteUrl()}/plan-safari`),
 };

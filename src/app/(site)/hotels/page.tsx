@@ -22,7 +22,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   const kind = sp.type ? `${sp.type}s` : "Hotels, Lodges & Camps";
   const stars = sp.stars ? ` (${sp.stars}+ stars)` : "";
   return {
-    title: { absolute: `${kind}${stars} in ${county ? `${county} County, Kenya` : "Kenya"}${page} | Tour Companies in Kenya` },
+    title: { absolute: !sp.type && !sp.stars && !county ? `Kenya Safari Lodges, Hotels & Camps${page} | Tour Companies in Kenya` : `${kind}${stars} in ${county ? `${county} County, Kenya` : "Kenya"}${page} | Tour Companies in Kenya` },
     description: `Compare ${sp.type ? sp.type.toLowerCase() + "s" : "hotels, safari lodges, tented camps and beach resorts"}${county ? ` in ${county} County` : " across Kenya"}. See nightly rates and contact the property directly, with no booking fees.`,
     alternates: canonicalAlt(listHref("/hotels", { county: sp.county, page: Number(sp.page) > 1 ? sp.page : undefined })),
     robots: sp.q || sp.type || sp.stars || sp.sort ? { index: false, follow: true } : undefined,

@@ -16,7 +16,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const page = Number(sp.page) > 1 ? Number(sp.page) : 1;
   const q = new URLSearchParams(Object.entries({ cat: sp.cat, page: page > 1 ? String(page) : undefined }).filter(([, v]) => v) as [string, string][]);
   return {
-    title: `${sp.cat ? `${sp.cat}: ` : ""}Kenya travel guides and safari tips${page > 1 ? ` (page ${page})` : ""}`,
+    title: `${sp.cat ? `${sp.cat}: Kenya travel guides and safari tips` : "Kenya Travel Tips & Safari Guides"}${page > 1 ? ` (page ${page})` : ""}`,
     description: sp.cat
       ? `${sp.cat} guides from Tour Companies in Kenya: practical, sourced articles for travellers and tourism businesses.`
       : "Travel guides, safari tips and practical advice for travellers and tourism businesses in Kenya.",

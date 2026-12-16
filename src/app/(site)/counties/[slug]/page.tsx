@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const c = await getCounty((await params).slug);
   if (!c) return { title: "County not found" };
   return {
-    title: `Tours, Hotels & Car Hire in ${c.name} County`,
+    title: `${c.name}, Kenya: Tours, Hotels & Car Hire in ${c.name} County`,
     description: `${plural(c.tours, "tour")} and travel companies in ${c.name} County, Kenya. ${c.description ?? ""}`.trim().slice(0, 155),
     alternates: canonicalAlt(`/counties/${c.slug}`),
   };

@@ -32,6 +32,9 @@ type Named = { slug: string; name: string };
 function boardHeading(b: ReturnType<typeof parseBoard>, cats: Named[], counties: Named[]) {
   if (b.scope === "category") {
     const c = cats.find((x) => x.slug === b.slug);
+    // Keyword-targeted titles for the boards people search for (from the keyword strategy file).
+    if (c && b.slug === "hotels-lodges") return { title: "Best Safari Lodges & Hotels in Kenya: Top 100", description: "The best Kenya safari lodges, tented camps and hotels, ranked live: see who holds #1 in the Maasai Mara, Amboseli, Nairobi and the coast, then contact them directly." };
+    if (c && b.slug === "safari-operators") return { title: "Best Safari Companies in Kenya: Top 100 Safari Operators", description: "The best safari companies in Kenya, ranked live. Compare top-rated safari operators from Nairobi, check their trips and Verified status, and enquire directly." };
     return c ? { title: `Top 100 ${c.name} in Kenya`, description: `See the Top 100 ${c.name.toLowerCase()} in Kenya, ranked live. Find out who holds #1 and claim a top spot for your business.` } : null;
   }
   if (b.scope === "county") {
