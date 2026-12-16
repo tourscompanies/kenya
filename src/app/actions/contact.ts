@@ -28,6 +28,20 @@ function limited(key: string) {
 }
 
 export async function sendContactMessage(_: ContactState, fd: FormData): Promise<ContactState> {
+  return deliver(fd, true);
+}
+
+/**
+ * Safari planner requests: no reCAPTCHA (it broke the quiz). Bots are kept out by the hidden honeypot,
+ * the rate limit, and a minimum time: nobody answers six steps in under 8 seconds.
+ */
+export async function sendSafariPlan(fd: FormData): Promise<ContactState> {
+  const started = Number(fd.get("startedAt"));
+  if (!Number.isFinite(started) || Date.now() - started < 8000) return { ok: true }; // too fast to be a person: drop quietly
+  return deliver(fd, false);
+}
+
+async function deliver(fd: FormData, captcha: boolean): Promise<ContactState> {
   const raw = Object.fromEntries(["name", "email", "phone", "topic", "subject", "message"].map((k) => [k, String(fd.get(k) ?? "")]));
   if (fd.get("website")) return { ok: true }; // honeypot: bots fill this hidden field
   const parsed = schema.safeParse({ ...raw, email: raw.email.trim().toLowerCase() });
@@ -38,7 +52,7 @@ export async function sendContactMessage(_: ContactState, fd: FormData): Promise
 
   const captchaSiteKey = process.env.RECAPTCHA_SITE_KEY?.trim();
   const captchaSecret = process.env.RECAPTCHA_SECRET_KEY?.trim();
-  if (captchaSiteKey || captchaSecret) {
+  if (captcha && (captchaSiteKey || captchaSecret)) {
     if (!captchaSiteKey || !captchaSecret) return { error: "Message verification is temporarily unavailable. Please contact us by email.", fields: raw };
     const token = String(fd.get("recaptchaToken") ?? "").trim();
     if (!token || token.length > 4096) return { error: "Please complete the reCAPTCHA verification.", fields: raw };

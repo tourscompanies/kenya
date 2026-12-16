@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { sendContactMessage, type ContactState } from "@/app/actions/contact";
+import { sendSafariPlan, type ContactState } from "@/app/actions/contact";
 import { ChevronLeft, ChevronRight, Loader2, Minus, Plus } from "@/lib/icons";
 
 /**
@@ -101,6 +101,7 @@ export function SafariQuest({ preferred }: { preferred?: { name: string; slug: s
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<ContactState>();
   const [pending, start] = useTransition();
+  const [startedAt] = useState(() => Date.now());
   const set = <K extends keyof State>(k: K, v: State[K]) => setD((s) => ({ ...s, [k]: v }));
   const toggle = (k: "journey" | "destinations" | "extras" | "months", v: string) => setD((s) => ({ ...s, [k]: s[k].includes(v) ? s[k].filter((x) => x !== v) : [...s[k], v] }));
 
@@ -129,9 +130,9 @@ export function SafariQuest({ preferred }: { preferred?: { name: string; slug: s
   function next(form: HTMLFormElement) {
     if (step < STEPS.length - 1) { setStep(step + 1); window.scrollTo({ top: (document.getElementById("quest")?.offsetTop ?? 0) - 80, behavior: "smooth" }); return; }
     const fd = new FormData(form);
-    fd.set("message", message); fd.set("subject", "Custom safari plan request"); fd.set("topic", "general");
+    fd.set("message", message); fd.set("subject", "Custom safari plan request"); fd.set("topic", "general"); fd.set("startedAt", String(startedAt));
     start(async () => {
-      const r = await sendContactMessage(undefined, fd);
+      const r = await sendSafariPlan(fd);
       if (r?.ok) setSent(true); else setError(r);
     });
   }
