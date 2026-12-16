@@ -1,3 +1,4 @@
+import { COUNTY_BEST_TIME, DEFAULT_BEST_TIME } from "@/lib/county-best-time";
 import Image from "next/image";
 import { withCovers } from "@/lib/cover";
 import type { Metadata } from "next";
@@ -95,7 +96,7 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
               ["Languages", "Swahili and English"],
               ["Currency", "Kenya shilling (KSh)"],
               ["Phone code", "+254"],
-              ["Best time to visit", "Late June to October, and January to February (the dry seasons)"],
+              ["Best time to visit", COUNTY_BEST_TIME[c.slug] ?? DEFAULT_BEST_TIME],
               ["Listed here", `${plural(c.tours, "tour")}, ${plural(c.companies, "company", "companies")}`],
             ] as const).map(([k, v]) => (
               <div key={k} className="rounded-2xl bg-[#faf8f5] p-3.5 ring-1 ring-[#efebe4]">
