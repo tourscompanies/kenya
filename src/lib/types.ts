@@ -20,6 +20,7 @@ export type PackageResult = {
   duration_days: number; duration_nights: number; price_from: number | null; currency: string; cover_url: string | null;
   inclusions: string[]; is_sample: boolean; company_name: string; company_slug: string; next_departure: string | null; total: number;
   featured?: boolean;
+  external_rating?: number | null; external_reviews?: number | null;
 };
 
 export type Departure = { id: string; start_date: string; end_date: string; seats_total: number; seats_left: number; price: number | null };

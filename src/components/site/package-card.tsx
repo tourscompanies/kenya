@@ -31,6 +31,7 @@ export function PackageCard({ p }: { p: PackageResult }) {
           <Link href={`/packages/${p.slug}`} className="line-clamp-2 after:absolute after:inset-0 after:rounded-[26px] focus-visible:outline-none focus-visible:after:rounded-[26px] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand">{title}</Link>
         </h3>
         <p className="mb-3 line-clamp-1 text-xs text-muted compact:mb-1 compact:text-xs">By <strong className="font-semibold text-ink">{p.company_name}</strong></p>
+        {p.external_rating ? <p className="-mt-2 mb-3 flex items-center gap-1 text-xs text-muted compact:mb-1"><Star className="size-3.5 fill-[#f4b400] text-[#f4b400]" /><strong className="text-ink">{Number(p.external_rating).toFixed(1)}</strong>{p.external_reviews ? ` · ${Number(p.external_reviews).toLocaleString("en-KE")} reviews on Viator` : ""}</p> : null}
         {p.summary && <p className="line-clamp-2 text-[14px] leading-relaxed text-muted compact:hidden">{p.summary}</p>}
         {inclusions.length > 0 && <p className="mt-3 flex items-start gap-1.5 text-xs text-[#42594b] compact:hidden"><Check className="mt-0.5 size-3.5 shrink-0 text-brand-600" /><span className="line-clamp-2">{inclusions.join(" · ")}</span></p>}
         <div className="mt-auto pt-4 compact:pt-2">

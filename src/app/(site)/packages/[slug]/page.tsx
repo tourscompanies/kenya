@@ -347,9 +347,25 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
           <section id="reviews" className="scroll-mt-40">
             <Kicker>Traveller reviews</Kicker>
             <H2>Reviews</H2>
+            {ext && p.external_rating != null && (
+              // Partner tours: Viator's own rating and count, with a link to read the reviews there.
+              // The review texts stay on Viator (they belong to its travellers), and are not marked up as ours.
+              <div className="mb-4 flex flex-wrap items-center gap-5 rounded-[24px] bg-white p-6 ring-1 ring-sand-200 sm:p-8">
+                <div>
+                  <p className="text-5xl font-extrabold tracking-[-0.04em] text-ink">{Number(p.external_rating).toFixed(1)}<span className="text-base font-semibold text-muted"> / 5</span></p>
+                  <div className="mt-1 flex gap-0.5">{[1, 2, 3, 4, 5].map((k) => <Star key={k} className={cn("size-5", Number(p.external_rating) >= k - 0.25 ? "fill-[#f4b400] text-[#f4b400]" : "text-sand-200")} />)}</div>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold text-ink">{Number(p.external_reviews ?? 0).toLocaleString("en-KE")} traveller reviews on Viator</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">Rated by travellers who booked this tour through Viator, a Tripadvisor company. Read what they said, with photos, before you book.</p>
+                </div>
+                <a href={`${ext}#reviews`} target="_blank" rel={PARTNER_REL} className="inline-flex h-12 items-center gap-2 rounded-full bg-accent-500 px-5 text-sm font-bold text-white hover:bg-accent-600">Read all reviews <ArrowRight className="size-4" /></a>
+              </div>
+            )}
+            {ext && <p className="mb-2 text-sm font-bold text-ink">Reviews on Tour Companies in Kenya</p>}
             <div className="grid gap-4 rounded-[24px] bg-white p-6 ring-1 ring-sand-200 sm:grid-cols-[200px_minmax(0,1fr)] sm:p-8">
               <div>
-                {avg ? <p className="text-5xl font-extrabold tracking-[-0.04em] text-ink">{avg.toFixed(1)}<span className="text-base font-semibold text-muted"> / 5</span></p> : <p className="text-2xl font-extrabold tracking-tight text-ink">Be the first to review</p>}
+                {avg ? <p className="text-5xl font-extrabold tracking-[-0.04em] text-ink">{avg.toFixed(1)}<span className="text-base font-semibold text-muted"> / 5</span></p> : <p className="text-2xl font-extrabold tracking-tight text-ink">{ext ? "Been on this tour?" : "Be the first to review"}</p>}
                 <div className="mt-1 flex gap-0.5">{[1, 2, 3, 4, 5].map((k) => <Star key={k} className={cn("size-5", avg && avg >= k - 0.25 ? "fill-[#f4b400] text-[#f4b400]" : "text-sand-200")} />)}</div>
                 <p className="mt-1 text-sm text-muted">{reviewCount ? `${reviewCount} ${reviewCount === 1 ? "review" : "reviews"}` : "No reviews yet"}</p>
               </div>

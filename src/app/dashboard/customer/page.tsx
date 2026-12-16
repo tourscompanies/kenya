@@ -73,7 +73,7 @@ export default async function CustomerHome() {
   ]);
   // Featured packages: staff-featured first, then the best-reviewed partner tours, then the newest.
   const { data: pkgRows } = await createPublicClient().from("packages")
-    .select("id, slug, title, summary, destination, travel_style, duration_days, duration_nights, price_from, currency, cover_url, inclusions, is_sample, featured, company:companies!inner(name, slug, status)")
+    .select("id, slug, title, summary, destination, travel_style, duration_days, duration_nights, price_from, currency, cover_url, inclusions, is_sample, featured, external_rating, external_reviews, company:companies!inner(name, slug, status)")
     .eq("status", "published").eq("is_sample", false).eq("company.status", "approved")
     .order("featured", { ascending: false }).order("external_reviews", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(8);
   const featuredPackages: PackageResult[] = withCovers(((pkgRows ?? []) as unknown as (Omit<PackageResult, "company_name" | "company_slug" | "next_departure" | "total"> & { company: { name: string; slug: string } })[])
