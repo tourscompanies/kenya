@@ -33,12 +33,12 @@ export default async function AdminEnquiries({ searchParams }: { searchParams: P
     const next = { status: sp.status, kind: sp.kind, q: sp.q, [k]: val };
     for (const [a, b] of Object.entries(next)) if (b) p.set(a, b);
     const active = (k === "status" ? sp.status : sp.kind) === val;
-    return <Link key={k + l} href={`?${p}`} className={cn("rounded-lg px-3 py-1.5 text-sm font-bold", active ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>;
+    return <Link prefetch={false} key={k + l} href={`?${p}`} className={cn("rounded-lg px-3 py-1.5 text-sm font-bold", active ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>;
   };
   return (
     <>
       <PageTitle title="Enquiries" text="All enquiries and booking requests sent to companies through the site. Companies reply from their own dashboard.">
-        {canManage && <Button asChild size="sm"><Link href="/admin/enquiries/new"><Plus /> Add enquiry</Link></Button>}
+        {canManage && <Button asChild size="sm"><Link prefetch={false} href="/admin/enquiries/new"><Plus /> Add enquiry</Link></Button>}
       </PageTitle>
       <div className="mb-4 flex flex-wrap gap-2">
         {tab("status", undefined, "All")}{tab("status", "new", "New")}{tab("status", "replied", "Replied")}{tab("status", "closed", "Closed")}
@@ -63,8 +63,8 @@ export default async function AdminEnquiries({ searchParams }: { searchParams: P
               {((data ?? []) as unknown as Row[]).map((e) => (
                 <tr key={e.id} className="border-t border-[#eceef1] align-top">
                   {canManage && <td className="py-3.5"><RowCheck id={e.id} label={e.name} /></td>}
-                  <td className="py-3">{canManage ? <Link href={`/admin/enquiries/${e.id}`} className="font-bold hover:text-brand">{e.name}</Link> : <strong>{e.name}</strong>}<span className="block text-xs text-muted">{e.email}{e.phone ? ` · ${e.phone}` : ""}</span></td>
-                  <td className="py-3">{e.company ? <Link href={`/companies/${e.company.slug}`} target="_blank" className="hover:text-brand">{e.company.name}</Link> : "—"}</td>
+                  <td className="py-3">{canManage ? <Link prefetch={false} href={`/admin/enquiries/${e.id}`} className="font-bold hover:text-brand">{e.name}</Link> : <strong>{e.name}</strong>}<span className="block text-xs text-muted">{e.email}{e.phone ? ` · ${e.phone}` : ""}</span></td>
+                  <td className="py-3">{e.company ? <Link prefetch={false} href={`/companies/${e.company.slug}`} target="_blank" className="hover:text-brand">{e.company.name}</Link> : "—"}</td>
                   <td className="max-w-xs py-3 text-xs">
                     {e.kind === "booking" && <Badge variant="solid" className="mb-1">Booking request</Badge>}
                     <span className="block font-semibold">{e.package?.title ?? e.hotel?.name ?? e.vehicle?.name ?? "General enquiry"}</span>
@@ -76,7 +76,7 @@ export default async function AdminEnquiries({ searchParams }: { searchParams: P
                   {canManage && (
                     <td className="py-3">
                       <div className="flex justify-end gap-1.5">
-                        <Button asChild size="sm" variant="outline" className="h-8 px-2.5"><Link href={`/admin/enquiries/${e.id}`} aria-label={`Edit enquiry from ${e.name}`}><Pencil className="size-4" /></Link></Button>
+                        <Button asChild size="sm" variant="outline" className="h-8 px-2.5"><Link prefetch={false} href={`/admin/enquiries/${e.id}`} aria-label={`Edit enquiry from ${e.name}`}><Pencil className="size-4" /></Link></Button>
                         <form action={deleteEnquiry}>
                           <input type="hidden" name="id" value={e.id} />
                           <ConfirmSubmit size="sm" variant="outline" className="h-8 px-2.5 text-accent hover:bg-accent-soft" aria-label={`Delete enquiry from ${e.name}`} message={`Delete the enquiry from ${e.name}? The company will no longer see it.`}><Trash2 className="size-4" /></ConfirmSubmit>

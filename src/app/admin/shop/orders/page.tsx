@@ -26,8 +26,8 @@ export default async function ShopOrders({ searchParams }: { searchParams: Promi
   const { data } = await q;
   const orders = (data ?? []) as Order[];
 
-  // Ask Paystack about card/M-Pesa orders not yet marked paid (newest 20), so staff see the real state.
-  const toCheck = orders.filter((o) => o.channel === "paystack" && o.status === "pending").slice(0, 20);
+  // Ask Paystack about card/M-Pesa orders not yet marked paid (newest 8), so staff see the real state.
+  const toCheck = orders.filter((o) => o.channel === "paystack" && o.status === "pending").slice(0, 8);
   const pay = new Map<string, ShopPayState>(await Promise.all(toCheck.map(async (o) => [o.id, await checkShopPayment(o.reference, o.amount)] as const)));
 
   return (
@@ -35,7 +35,7 @@ export default async function ShopOrders({ searchParams }: { searchParams: Promi
       <PageTitle title="Shop orders" text="Paystack orders show the live payment state from Paystack. Mark an order paid only when Paystack or your M-Pesa statement confirms it." />
       <nav className="mb-4 flex flex-wrap gap-2">
         {FILTERS.map(([v, l]) => (
-          <Link key={v} href={v === "open" ? "/admin/shop/orders" : `/admin/shop/orders?status=${v || "all"}`}
+          <Link prefetch={false} key={v} href={v === "open" ? "/admin/shop/orders" : `/admin/shop/orders?status=${v || "all"}`}
             className={cn("rounded-full px-4 py-1.5 text-sm font-bold", (filter === v || (v === "" && filter === "all")) ? "bg-[#0d9482] text-white" : "bg-white ring-1 ring-[#e7ece5]")}>{l}</Link>
         ))}
       </nav>

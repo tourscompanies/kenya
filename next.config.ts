@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
   deploymentId,
   poweredByHeader: false,
   experimental: {
+    // Reuse pages visited in the last 30 s (dynamic) / 5 min (static) when moving around the dashboards.
+    // Saving anything calls revalidatePath, which clears this cache, so edits still show at once.
+    staleTimes: { dynamic: 30, static: 300 },
     // Keep encoder memory bounded on the shared application server.
     optimizePackageImports: ["@untitledui/icons"],
     imgOptConcurrency: 1,

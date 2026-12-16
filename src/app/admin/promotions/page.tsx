@@ -24,7 +24,7 @@ export default async function Promotions({ searchParams }: { searchParams: Promi
       <PageTitle title="Featured departures" text="Operators pay KSh 500 a week to pin a group safari or hike date first on /group-safaris or /hikes. Confirm payment to switch it on." />
       {sp.msg && <p className="mb-4 rounded-lg bg-brand-mint p-3 text-sm font-semibold text-brand" role="status">{sp.msg}</p>}
       <div className="mb-4 flex gap-2">
-        {["pending", "active", "expired", "cancelled"].map((s) => <Link key={s} href={`?status=${s}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold capitalize", status === s ? "bg-brand text-white" : "bg-white text-muted")}>{s === "pending" ? "Waiting for payment" : s}</Link>)}
+        {["pending", "active", "expired", "cancelled"].map((s) => <Link prefetch={false} key={s} href={`?status=${s}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold capitalize", status === s ? "bg-brand text-white" : "bg-white text-muted")}>{s === "pending" ? "Waiting for payment" : s}</Link>)}
       </div>
       <Panel>
         <div className="overflow-x-auto">
@@ -34,7 +34,7 @@ export default async function Promotions({ searchParams }: { searchParams: Promi
               {rows.map((r) => (
                 <tr key={r.id} className="border-t border-[#eceef1] align-top">
                   <td className="py-3 font-bold">{r.company?.name ?? "—"}<span className="block text-xs font-normal text-muted">{r.company?.phone}</span></td>
-                  <td className="py-3">{r.departure?.package ? <Link href={`/packages/${r.departure.package.slug}`} target="_blank" className="font-semibold hover:text-brand">{r.departure.package.title}</Link> : "—"}<span className="block text-xs text-muted">{r.departure ? formatRange(r.departure.start_date, r.departure.end_date) : ""}</span></td>
+                  <td className="py-3">{r.departure?.package ? <Link prefetch={false} href={`/packages/${r.departure.package.slug}`} target="_blank" className="font-semibold hover:text-brand">{r.departure.package.title}</Link> : "—"}<span className="block text-xs text-muted">{r.departure ? formatRange(r.departure.start_date, r.departure.end_date) : ""}</span></td>
                   <td className="py-3 font-bold">{formatKes(r.amount)}<span className="block text-xs font-normal text-muted">{r.weeks} week{r.weeks === 1 ? "" : "s"}</span>{r.status === "pending" && <PaymentCheck kind="promo" id={r.id} amount={r.amount} check={sp.check} />}</td>
                   <td className="py-3 text-xs">{status === "active" && r.ends_at ? formatDate(r.ends_at.slice(0, 10)) : formatDate(r.created_at.slice(0, 10))}{r.payment_ref && <span className="block text-muted">Ref {r.payment_ref}</span>}</td>
                   <td className="py-3 text-right">

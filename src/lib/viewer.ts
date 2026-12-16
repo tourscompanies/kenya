@@ -20,12 +20,12 @@ export type Viewer = {
 export const getViewer = cache(async (): Promise<Viewer | null> => {
   const [supabase, user] = await Promise.all([createClient(), getAuthUser()]);
   if (!user) return null;
-  // All three in parallel: my_permissions returns nothing for non-staff, so it is safe to ask every time.
-  const [{ data: profile }, { data: company }, { data: perms }] = await Promise.all([
-    supabase.from("profiles").select("full_name, role, admin_role").eq("id", user.id).single(),
-    supabase.from("companies").select("id, name, slug, status").eq("owner_id", user.id).maybeSingle(),
-    supabase.rpc("my_permissions"),
-  ]);
+  // One database call: profile, own company and staff permissions together.
+  const { data: ctx } = await supabase.rpc("viewer_context");
+  const c = (ctx ?? {}) as { profile?: { full_name: string | null; role: string; admin_role: string | null } | null; company?: Viewer["company"]; permissions?: string[] };
+  const profile = c.profile ?? null;
+  const company = c.company ?? null;
+  const perms = (c.permissions ?? []).map((permission) => ({ permission }));
   const permissions = new Set<string>(profile?.role === "admin" ? ((perms ?? []) as { permission: string }[]).map((r) => r.permission) : []);
   // Admin preview (cookie only sent to /dashboard/company pages; ignored for anyone without companies.view)
   let previewCompany: Viewer["previewCompany"] = null;

@@ -23,7 +23,7 @@ export default async function EditPage({ params, searchParams }: { params: Promi
     <>
       <PageTitle title={x.name} text={created ? "Added. Publish it when it’s ready." : undefined}>
         <div className="flex gap-2">
-          {x.status === "published" && company.status === "approved" && <Button asChild variant="outline" size="sm"><Link href={`/hotels/${x.slug}`} target="_blank">View on site ↗</Link></Button>}
+          {x.status === "published" && company.status === "approved" && <Button asChild variant="outline" size="sm"><Link prefetch={false} href={`/hotels/${x.slug}`} target="_blank">View on site ↗</Link></Button>}
           <form action={deleteListing}>
             <input type="hidden" name="table" value="hotels" />
             <input type="hidden" name="id" value={x.id} />

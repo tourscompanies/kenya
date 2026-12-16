@@ -19,7 +19,7 @@ export default async function AdminReviews({ searchParams }: { searchParams: Pro
       <PageTitle title="Reviews" text="Approve genuine traveller reviews. Rejected reviews stay hidden." />
       <div className="mb-4 flex gap-2">
         {[["pending", "Waiting"], ["approved", "Published"], ["rejected", "Rejected"]].map(([v, l]) => (
-          <Link key={v} href={`?status=${v}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", status === v ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>
+          <Link prefetch={false} key={v} href={`?status=${v}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", status === v ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>
         ))}
       </div>
       <Bulk table="reviews" ops={[

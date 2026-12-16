@@ -28,7 +28,7 @@ export function Breadcrumbs() {
       {crumbs.map((c, i) => (
         <span key={c.href} className="flex items-center gap-1">
           {i > 0 && <ChevronRight className="size-3" />}
-          {i === crumbs.length - 1 ? <span className="font-semibold text-[#1d2420]">{c.label}</span> : <Link href={c.href} className="hover:text-[#0d9482]">{c.label}</Link>}
+          {i === crumbs.length - 1 ? <span className="font-semibold text-[#1d2420]">{c.label}</span> : <Link prefetch={false} href={c.href} className="hover:text-[#0d9482]">{c.label}</Link>}
         </span>
       ))}
     </nav>
@@ -72,7 +72,7 @@ export function NotificationsBell() {
             ) : (
               items.map((n) => (
                 <Dropdown.Item key={n.id} asChild>
-                  <Link href={n.link ?? "#"} onClick={() => !n.read_at && start(async () => { await markNotificationsRead(n.id); load(); })} className={cn("block border-b border-line px-4 py-3 text-sm outline-none last:border-0 hover:bg-[#f7f8f5] focus:bg-[#f7f8f5]", !n.read_at && "bg-brand-mint/40")}>
+                  <Link prefetch={false} href={n.link ?? "#"} onClick={() => !n.read_at && start(async () => { await markNotificationsRead(n.id); load(); })} className={cn("block border-b border-line px-4 py-3 text-sm outline-none last:border-0 hover:bg-[#f7f8f5] focus:bg-[#f7f8f5]", !n.read_at && "bg-brand-mint/40")}>
                     <p className="font-bold">{n.title}</p>
                     {n.body && <p className="text-xs text-muted">{n.body}</p>}
                     <p className="mt-0.5 text-xs text-[#a1acb8]">{ago(n.created_at)}</p>
@@ -122,7 +122,7 @@ export function Topbar({ groups, name, email, roleLabel, dashboards, searchActio
           <span className="flex-1" />
         )}
         <span className="flex-1 sm:hidden" />
-        {searchAction && <Link href={searchAction} aria-label="Search" className="grid size-11 shrink-0 place-items-center rounded-full bg-white ring-1 ring-[#efebe4] sm:hidden"><Search className="size-5 text-[#3c4440]" /></Link>}
+        {searchAction && <Link prefetch={false} href={searchAction} aria-label="Search" className="grid size-11 shrink-0 place-items-center rounded-full bg-white ring-1 ring-[#efebe4] sm:hidden"><Search className="size-5 text-[#3c4440]" /></Link>}
         <NotificationsBell />
         <AccountMenu name={name} email={email} roleLabel={roleLabel} dashboards={dashboards} />
       </div>
@@ -160,14 +160,14 @@ export function AccountMenu({ name, email, roleLabel, dashboards }: { name: stri
               <Dropdown.Label className="px-2 pb-1 pt-1.5 text-xs font-bold uppercase tracking-wider text-[#a1acb8]">Switch dashboard</Dropdown.Label>
               {dashboards.map((d) => (
                 <Dropdown.Item key={d.href} asChild>
-                  <Link href={d.href} className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm outline-none hover:bg-[#f2f4f2] focus:bg-[#f2f4f2]"><LayoutDashboard className="size-4 text-muted" /> {d.label}</Link>
+                  <Link prefetch={false} href={d.href} className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm outline-none hover:bg-[#f2f4f2] focus:bg-[#f2f4f2]"><LayoutDashboard className="size-4 text-muted" /> {d.label}</Link>
                 </Dropdown.Item>
               ))}
               <Dropdown.Separator className="my-1 h-px bg-line" />
             </>
           )}
           <Dropdown.Item asChild>
-            <Link href={dashboards.some((d) => d.href === "/dashboard/company") && roleLabel.startsWith("Company") ? "/dashboard/company/account" : "/dashboard/customer/account"} className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm outline-none hover:bg-[#f2f4f2] focus:bg-[#f2f4f2]"><UserRound className="size-4 text-muted" /> My account</Link>
+            <Link prefetch={false} href={dashboards.some((d) => d.href === "/dashboard/company") && roleLabel.startsWith("Company") ? "/dashboard/company/account" : "/dashboard/customer/account"} className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm outline-none hover:bg-[#f2f4f2] focus:bg-[#f2f4f2]"><UserRound className="size-4 text-muted" /> My account</Link>
           </Dropdown.Item>
           <form action="/auth/signout" method="post">
             <button className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-accent hover:bg-accent-soft"><LogOut className="size-4" /> Sign out</button>

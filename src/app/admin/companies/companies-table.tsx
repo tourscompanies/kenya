@@ -39,14 +39,14 @@ function RowActions({ c, perms }: { c: CompanyRow; perms: string[] }) {
       {approve ? (
         <button disabled={pending} onClick={() => run("approve")} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"><Check className="size-3.5" /> Approve</button>
       ) : can("companies.manage") ? (
-        <Link href={`/admin/companies/${c.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-bold hover:border-brand hover:text-brand"><Pencil className="size-3.5" /> Edit</Link>
+        <Link prefetch={false} href={`/admin/companies/${c.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-bold hover:border-brand hover:text-brand"><Pencil className="size-3.5" /> Edit</Link>
       ) : null}
       <Dropdown.Root modal={false}>
         <Dropdown.Trigger disabled={pending} aria-label={`More actions for ${c.name}`} className="grid size-8 place-items-center rounded-lg border border-line bg-white text-ink hover:border-brand hover:text-brand data-[state=open]:border-brand data-[state=open]:text-brand"><MoreHorizontal className="size-4" /></Dropdown.Trigger>
         <Dropdown.Portal>
           <Dropdown.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-xl border border-line bg-white p-1.5 text-ink shadow-[0_12px_32px_-12px_#0b2a1c40]">
-            {approve && can("companies.manage") && <Dropdown.Item asChild className={item}><Link href={`/admin/companies/${c.id}`}><Pencil className="size-4 text-muted" /> Edit</Link></Dropdown.Item>}
-            {c.status === "approved" && <Dropdown.Item asChild className={item}><Link href={`/companies/${c.slug}`} target="_blank"><ExternalLink className="size-4 text-muted" /> View on site</Link></Dropdown.Item>}
+            {approve && can("companies.manage") && <Dropdown.Item asChild className={item}><Link prefetch={false} href={`/admin/companies/${c.id}`}><Pencil className="size-4 text-muted" /> Edit</Link></Dropdown.Item>}
+            {c.status === "approved" && <Dropdown.Item asChild className={item}><Link prefetch={false} href={`/companies/${c.slug}`} target="_blank"><ExternalLink className="size-4 text-muted" /> View on site</Link></Dropdown.Item>}
             <Dropdown.Item onSelect={() => start(async () => { await startPreview(c.id); })} className={item}><Eye className="size-4 text-muted" /> Preview dashboard</Dropdown.Item>
             {can("listings.feature") && c.status === "approved" && <Dropdown.Item onSelect={() => run(c.featured ? "unfeature" : "feature")} className={item}><Star className="size-4 text-muted" /> {c.featured ? "Unfeature" : "Feature"}</Dropdown.Item>}
             {can("companies.verify") && c.licence_number && <Dropdown.Item onSelect={() => run(c.licence_verified ? "unverify" : "verify")} className={item}><BadgeCheck className="size-4 text-muted" /> {c.licence_verified ? "Unmark licence" : "Mark licence checked"}</Dropdown.Item>}

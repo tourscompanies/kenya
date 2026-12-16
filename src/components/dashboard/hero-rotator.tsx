@@ -36,7 +36,7 @@ export function HeroRotator({ label, icon, items, empty, interval = 5000, accent
         <div className="mt-auto p-3">
           <p className="text-base font-extrabold leading-tight">{empty.title}</p>
           <p className="mt-1 text-xs text-white/75">{empty.text}</p>
-          <Link href={empty.href} className={cn("mt-3 inline-flex h-8 items-center gap-1 rounded-lg px-3 text-xs font-bold", gold ? "bg-[#f4b400] text-[#3d2600] hover:bg-[#ffcc33]" : "bg-white text-brand-deep hover:bg-brand-mint")}>{empty.cta} <ArrowUpRight className="size-3.5" /></Link>
+          <Link prefetch={false} href={empty.href} className={cn("mt-3 inline-flex h-8 items-center gap-1 rounded-lg px-3 text-xs font-bold", gold ? "bg-[#f4b400] text-[#3d2600] hover:bg-[#ffcc33]" : "bg-white text-brand-deep hover:bg-brand-mint")}>{empty.cta} <ArrowUpRight className="size-3.5" /></Link>
         </div>
       </div>
     );
@@ -45,7 +45,7 @@ export function HeroRotator({ label, icon, items, empty, interval = 5000, accent
       {head}
       <div className="relative mt-2 flex-1">
         {items.map((it, n) => (
-          <Link
+          <Link prefetch={false}
             key={it.key}
             href={it.href}
             aria-hidden={n !== i}

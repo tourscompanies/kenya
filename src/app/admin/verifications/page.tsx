@@ -33,7 +33,7 @@ export default async function AdminVerifications({ searchParams }: { searchParam
       {msg && <p className="mb-4 rounded-lg bg-brand-mint p-3 text-sm text-brand-deep" role="status">{msg}</p>}
       <div className="mb-4 flex gap-2">
         {["pending", "approved", "rejected", "all"].map((s) => (
-          <Link key={s} href={`/admin/verifications?status=${s}`} className={s === status ? "rounded-lg bg-brand px-3.5 py-1.5 text-sm font-bold capitalize text-white" : "rounded-lg bg-white px-3.5 py-1.5 text-sm font-bold capitalize text-muted"}>{s}</Link>
+          <Link prefetch={false} key={s} href={`/admin/verifications?status=${s}`} className={s === status ? "rounded-lg bg-brand px-3.5 py-1.5 text-sm font-bold capitalize text-white" : "rounded-lg bg-white px-3.5 py-1.5 text-sm font-bold capitalize text-muted"}>{s}</Link>
         ))}
       </div>
       <BulkReview kind="verifications" ops={[

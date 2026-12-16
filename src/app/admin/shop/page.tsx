@@ -16,8 +16,8 @@ export default async function AdminShop() {
   return (
     <>
       <PageTitle title="Shop products" text="Travel gear sold on /shop. Only products marked “Shown in the shop” are public.">
-        <Button asChild variant="outline"><Link href="/admin/shop/orders">Orders</Link></Button>
-        <Button asChild><Link href="/admin/shop/new"><Plus /> Add product</Link></Button>
+        <Button asChild variant="outline"><Link prefetch={false} href="/admin/shop/orders">Orders</Link></Button>
+        <Button asChild><Link prefetch={false} href="/admin/shop/new"><Plus /> Add product</Link></Button>
       </PageTitle>
       <Panel>
         {rows.length ? (
@@ -37,8 +37,8 @@ export default async function AdminShop() {
                     {p.stock === 0 && <Badge variant="muted">Out of stock</Badge>}
                   </span>
                 </span>
-                {p.published && <Link href={`/shop/${p.slug}`} target="_blank" className="hidden text-sm font-semibold text-muted hover:underline sm:inline">View</Link>}
-                <Link href={`/admin/shop/${p.id}`} className="text-sm font-bold text-brand hover:underline">Edit</Link>
+                {p.published && <Link prefetch={false} href={`/shop/${p.slug}`} target="_blank" className="hidden text-sm font-semibold text-muted hover:underline sm:inline">View</Link>}
+                <Link prefetch={false} href={`/admin/shop/${p.id}`} className="text-sm font-bold text-brand hover:underline">Edit</Link>
               </li>
             ))}
           </ul>
@@ -46,7 +46,7 @@ export default async function AdminShop() {
           <div className="py-8 text-center">
             <p className="font-bold">No products yet</p>
             <p className="mt-1 text-sm text-muted">Add your first product. Until then the shop shows “opening soon”.</p>
-            <Button asChild className="mt-4"><Link href="/admin/shop/new"><Plus /> Add product</Link></Button>
+            <Button asChild className="mt-4"><Link prefetch={false} href="/admin/shop/new"><Plus /> Add product</Link></Button>
           </div>
         )}
       </Panel>

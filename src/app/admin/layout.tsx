@@ -1,4 +1,3 @@
-import { pendingCount } from "@/lib/admin-counts";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard/shell";
@@ -12,17 +11,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // The sidebar counts run at the same time as the sign-in check (they are protected by RLS, so non-staff just
   // get zeros), which saves a full round trip to the database on every admin page.
   const supabase = await createClient();
-  const head = { count: "exact" as const, head: true };
-  const [v, [{ count: pending }, { count: bids }, { count: reviews }, { count: claims }, { count: plans }, { count: verifs }, { count: messages }, { count: shopOrders }]] = await Promise.all([getViewer(), Promise.all([
-    supabase.from("companies").select("id", head).eq("status", "pending"),
-    supabase.from("rank_claims").select("id", head).eq("status", "pending"),
-    supabase.from("reviews").select("id", head).eq("status", "pending"),
-    pendingCount("listing_claims"),
-    pendingCount("memberships"),
-    pendingCount("verifications"),
-    supabase.from("contact_messages").select("id", head).eq("status", "new"),
-    supabase.from("shop_orders").select("id", head).in("status", ["pending", "paid"]),
-  ])]);
+  const [v, { data: counts }] = await Promise.all([getViewer(), supabase.rpc("admin_badge_counts")]);
+  const k = (counts ?? {}) as Record<string, number>;
+  const [pending, bids, reviews, claims, plans, verifs, messages, shopOrders] = ["pending", "bids", "reviews", "claims", "plans", "verifs", "messages", "shop"].map((x) => Number(k[x] ?? 0));
   if (!v) redirect("/login?next=/admin");
   if (v.role !== "admin" || !v.permissions.has("dashboard.view")) redirect(homeFor(v));
   const can = (p: string) => v.permissions.has(p);

@@ -22,10 +22,10 @@ export default async function AdminBids({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageTitle title="Top 100 bids" text="Review genuine payments and edit active complimentary ranking credits. Ranking credits are not customer payments." />
-      <Link href="/admin/listing-order?kind=top100" className="mb-4 inline-flex rounded-lg border border-line bg-white px-4 py-2 text-sm font-bold">Arrange editorial Top 100 ↗</Link>
+      <Link prefetch={false} href="/admin/listing-order?kind=top100" className="mb-4 inline-flex rounded-lg border border-line bg-white px-4 py-2 text-sm font-bold">Arrange editorial Top 100 ↗</Link>
       <div className="mb-4 flex gap-2">
         {[["pending", "Awaiting payment"], ["active", "Live"], ["rejected", "Rejected"], ["all", "All"]].map(([v, l]) => (
-          <Link key={v} href={`?status=${v}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", status === v ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>
+          <Link prefetch={false} key={v} href={`?status=${v}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", status === v ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>
         ))}
       </div>
       <BulkReview kind="rank_claims" ops={[

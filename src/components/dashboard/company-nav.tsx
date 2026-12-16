@@ -21,7 +21,7 @@ export function CompanyNav({ unread }: { unread: number }) {
           const href = "/dashboard/company" + suffix;
           const active = path === href || (!!suffix && path.startsWith(href + "/"));
           return (
-            <Link key={href} href={href} aria-current={active ? "page" : undefined}
+            <Link prefetch={false} key={href} href={href} aria-current={active ? "page" : undefined}
               className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold text-[#50635d] aria-[current=page]:bg-[#e0f4ed] aria-[current=page]:text-[#066659]">
               <span className="relative">
                 <Icon className="size-5" />

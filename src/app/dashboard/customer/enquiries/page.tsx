@@ -27,9 +27,9 @@ export default async function MyEnquiries() {
                       <Badge variant={e.kind === "booking" ? "solid" : "muted"}>{e.kind === "booking" ? "Booking request" : "Enquiry"}</Badge>
                       <Badge variant={e.status === "new" ? "warning" : e.status === "replied" ? "default" : "muted"}>{e.status === "new" ? "Waiting for reply" : e.status === "replied" ? "Company replied" : "Closed"}</Badge>
                     </div>
-                    <Link href={href} className="text-lg font-extrabold hover:text-brand">{e.package?.title ?? e.hotel?.name ?? e.vehicle?.name ?? "General enquiry"}</Link>
+                    <Link prefetch={false} href={href} className="text-lg font-extrabold hover:text-brand">{e.package?.title ?? e.hotel?.name ?? e.vehicle?.name ?? "General enquiry"}</Link>
                     <p className="text-sm text-muted">
-                      to {e.company ? <Link href={`/companies/${e.company.slug}`} className="font-semibold hover:text-brand">{e.company.name}</Link> : "—"} · sent {formatDate(e.created_at.slice(0, 10))}
+                      to {e.company ? <Link prefetch={false} href={`/companies/${e.company.slug}`} className="font-semibold hover:text-brand">{e.company.name}</Link> : "—"} · sent {formatDate(e.created_at.slice(0, 10))}
                       {e.travel_date && ` · travel ${formatDate(e.travel_date)}`}{e.travellers ? ` · ${e.travellers} traveller${e.travellers > 1 ? "s" : ""}` : ""}
                       {e.total != null && ` · estimate ${formatKes(e.total, e.package?.currency)}`}
                     </p>
@@ -45,7 +45,7 @@ export default async function MyEnquiries() {
           })}
         </div>
       ) : (
-        <Panel><p className="py-8 text-center text-sm text-muted">No enquiries yet. <Link href="/packages" className="font-bold text-brand">Browse tours</Link> and send one while signed in.</p></Panel>
+        <Panel><p className="py-8 text-center text-sm text-muted">No enquiries yet. <Link prefetch={false} href="/packages" className="font-bold text-brand">Browse tours</Link> and send one while signed in.</p></Panel>
       )}
     </>
   );

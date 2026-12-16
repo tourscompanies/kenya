@@ -56,7 +56,7 @@ export default async function AdminEditCompany({ params, searchParams }: { param
       <PageTitle title={c.name} text={created ? "Company added. It is live and can be claimed by the business." : owner ? `Owner: ${owner.full_name ?? ""} ${owner.email ?? ""}` : "No owner yet: the business can claim this listing."}>
         <div className="flex items-center gap-2">
           <Badge variant={c.status === "approved" ? "default" : c.status === "pending" ? "warning" : "sample"}>{c.status === "approved" ? "Live" : c.status}</Badge>
-          {c.status === "approved" && <Button asChild variant="outline" size="sm"><Link href={`/companies/${c.slug}`} target="_blank">View <ExternalLink /></Link></Button>}
+          {c.status === "approved" && <Button asChild variant="outline" size="sm"><Link prefetch={false} href={`/companies/${c.slug}`} target="_blank">View <ExternalLink /></Link></Button>}
         </div>
       </PageTitle>
       {v.permissions.has("users.manage") && (
@@ -76,9 +76,9 @@ export default async function AdminEditCompany({ params, searchParams }: { param
       )}
       <Panel className="mb-5">
         <div className="flex flex-wrap gap-2 text-sm">
-          <Link href={`/admin/packages?company=${c.id}`} className="rounded-lg bg-[#f2f5f0] px-3 py-1.5 font-semibold hover:text-brand">{pk.count ?? 0} packages</Link>
-          <Link href={`/admin/hotels?company=${c.id}`} className="rounded-lg bg-[#f2f5f0] px-3 py-1.5 font-semibold hover:text-brand">{ho.count ?? 0} hotels</Link>
-          <Link href={`/admin/vehicles?company=${c.id}`} className="rounded-lg bg-[#f2f5f0] px-3 py-1.5 font-semibold hover:text-brand">{ve.count ?? 0} vehicles</Link>
+          <Link prefetch={false} href={`/admin/packages?company=${c.id}`} className="rounded-lg bg-[#f2f5f0] px-3 py-1.5 font-semibold hover:text-brand">{pk.count ?? 0} packages</Link>
+          <Link prefetch={false} href={`/admin/hotels?company=${c.id}`} className="rounded-lg bg-[#f2f5f0] px-3 py-1.5 font-semibold hover:text-brand">{ho.count ?? 0} hotels</Link>
+          <Link prefetch={false} href={`/admin/vehicles?company=${c.id}`} className="rounded-lg bg-[#f2f5f0] px-3 py-1.5 font-semibold hover:text-brand">{ve.count ?? 0} vehicles</Link>
           <span className="ml-auto text-xs text-muted">Approve, reject or delete from the Companies list.</span>
         </div>
       </Panel>
@@ -89,8 +89,8 @@ export default async function AdminEditCompany({ params, searchParams }: { param
               <h3 className="flex items-center gap-2 font-bold"><Package className="size-5 text-brand" /> Tour packages</h3>
               <p className="mt-2 text-sm text-muted">Create safari itineraries, prices and departures for this business.</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link href={`/admin/packages/new?company=${c.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white"><Plus className="size-4" /> Add package</Link>
-                <Link href={`/admin/packages?company=${c.id}`} className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 text-sm font-semibold">Manage {pk.count ?? 0} packages</Link>
+                <Link prefetch={false} href={`/admin/packages/new?company=${c.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white"><Plus className="size-4" /> Add package</Link>
+                <Link prefetch={false} href={`/admin/packages?company=${c.id}`} className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 text-sm font-semibold">Manage {pk.count ?? 0} packages</Link>
               </div>
             </section>}
             {hotelEligible && <section className="rounded-xl border border-line p-4">
@@ -99,12 +99,12 @@ export default async function AdminEditCompany({ params, searchParams }: { param
               {properties.error ? <p role="alert" className="mt-3 text-sm text-accent-dark">Could not load properties. Use the hotel list to manage rooms.</p> : (properties.data ?? []).map(h => (
                 <div key={h.id} className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-paper p-3">
                   <div className="min-w-0"><p className="break-words text-sm font-semibold">{h.name}</p><p className="text-xs text-muted">{Array.isArray(h.rooms) ? h.rooms.length : 0} room types · {h.status}</p></div>
-                  <Link href={`/admin/hotels/${h.id}#rooms`} className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-brand px-3 text-xs font-bold text-white"><Plus className="size-4" /> Add / edit rooms</Link>
+                  <Link prefetch={false} href={`/admin/hotels/${h.id}#rooms`} className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-brand px-3 text-xs font-bold text-white"><Plus className="size-4" /> Add / edit rooms</Link>
                 </div>
               ))}
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link href={`/admin/hotels/new?company=${c.id}#rooms`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-brand"><Plus className="size-4" /> Add property with rooms</Link>
-                <Link href={`/admin/hotels?company=${c.id}`} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand">Manage properties</Link>
+                <Link prefetch={false} href={`/admin/hotels/new?company=${c.id}#rooms`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-brand"><Plus className="size-4" /> Add property with rooms</Link>
+                <Link prefetch={false} href={`/admin/hotels?company=${c.id}`} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand">Manage properties</Link>
               </div>
             </section>}
           </div>

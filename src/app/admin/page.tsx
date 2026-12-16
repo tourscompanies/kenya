@@ -100,7 +100,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
         <h1 className="relative mt-1.5 max-w-[620px] text-[clamp(22px,2.6vw,30px)] font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">{greeting()}{first ? `, ${first}` : ""}. Here’s how Tour Companies in Kenya is doing.</h1>
         <div className="relative mt-4 flex flex-wrap gap-2">
           {waiting > 0 && <a href="#todo-title" className="inline-flex h-10 items-center rounded-xl bg-white px-4 text-sm font-semibold text-[#0b6e61] hover:bg-[#f3fbf9]">{n(waiting)} need your decision</a>}
-          <Link href="/" target="_blank" className="inline-flex h-10 items-center rounded-xl px-4 text-sm font-semibold text-white ring-1 ring-white/70 hover:bg-white/15">View website</Link>
+          <Link prefetch={false} href="/" target="_blank" className="inline-flex h-10 items-center rounded-xl px-4 text-sm font-semibold text-white ring-1 ring-white/70 hover:bg-white/15">View website</Link>
         </div>
       </section>
 
@@ -113,7 +113,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
             {todo.map(({ href, icon: Icon, label, n: count }, i) => (
               <li key={href}>
-                <Link href={href} className={`group flex h-full flex-col gap-1 rounded-[22px] bg-white p-4 shadow-[0_1px_2px_#3b2a1a08,0_14px_30px_-22px_#3b2a1a40] ring-1 transition hover:-translate-y-0.5 ${i < 2 ? "ring-[#fbd1bd]" : "ring-[#efebe4]"}`}>
+                <Link prefetch={false} href={href} className={`group flex h-full flex-col gap-1 rounded-[22px] bg-white p-4 shadow-[0_1px_2px_#3b2a1a08,0_14px_30px_-22px_#3b2a1a40] ring-1 transition hover:-translate-y-0.5 ${i < 2 ? "ring-[#fbd1bd]" : "ring-[#efebe4]"}`}>
                   <span className="flex items-center justify-between"><strong className="text-[28px] font-bold leading-none tabular-nums">{n(count)}</strong><span className={`grid size-10 place-items-center rounded-full ${i < 2 ? "bg-[#EF4300]" : "bg-[#0D9482]"} text-white`}><Icon className="size-5" /></span></span>
                   <span className="text-sm font-semibold first-letter:uppercase">{label}</span>
                   <span className="mt-auto flex items-center gap-1 pt-1 text-xs font-bold text-[#0b7a6b]">Open <ArrowUpRight className="size-3.5" /></span>
@@ -159,7 +159,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
             <ul className="-mx-2 space-y-1">
               {pendingCos.data.map((c) => (
                 <li key={c.id}>
-                  <Link href={`/admin/companies/${c.id}`} className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-[#f5f8f4]">
+                  <Link prefetch={false} href={`/admin/companies/${c.id}`} className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-[#f5f8f4]">
                     <Initials name={c.name} />
                     <span className="min-w-0 flex-1"><strong className="block truncate text-sm">{c.name}</strong><span className="flex items-center gap-1 text-xs text-muted"><MapPin className="size-3" />{(c.location as unknown as { name: string } | null)?.name ?? "No town"} · {(c.category as unknown as { name: string } | null)?.name ?? "No category"}</span></span>
                     <span className="shrink-0 text-xs font-semibold text-[#9aa79e]">{formatDate(c.created_at.slice(0, 10))}</span>
@@ -174,7 +174,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
             <ul className="-mx-2 space-y-1">
               {recentEnq.data.map((e: { id: string; name: string; kind: string; status: string; created_at: string; company: unknown }) => (
                 <li key={e.id}>
-                  <Link href={`/admin/enquiries/${e.id}`} className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-[#f5f8f4]">
+                  <Link prefetch={false} href={`/admin/enquiries/${e.id}`} className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-[#f5f8f4]">
                     <Initials name={e.name} />
                     <span className="min-w-0 flex-1">
                       <strong className="block truncate text-sm">{e.name}</strong>
@@ -216,7 +216,7 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
                 ["/admin/experts/new", "Add expert", UserPlus, "bg-[#e8f1fe] text-[#2f6fd6]"],
                 ["/admin/posts/new", "New blog post", CalendarDays, "bg-[#e3f4f1] text-[#0d9482]"],
               ] as const).map(([href, l, Icon, tone]) => (
-                <Link key={href} href={href} className="group flex flex-col items-start gap-2 rounded-2xl bg-[#f8faf7] p-3.5 ring-1 ring-[#eef2ec] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_24px_-16px_#0b2a1c59]">
+                <Link prefetch={false} key={href} href={href} className="group flex flex-col items-start gap-2 rounded-2xl bg-[#f8faf7] p-3.5 ring-1 ring-[#eef2ec] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_24px_-16px_#0b2a1c59]">
                   <span className={`grid size-9 place-items-center rounded-xl ${tone}`}><Icon className="size-[18px]" /></span>
                   <span className="text-[14px] font-bold">{l}</span>
                 </Link>

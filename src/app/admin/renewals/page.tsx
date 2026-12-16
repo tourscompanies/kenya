@@ -50,7 +50,7 @@ export default async function Renewals({ searchParams }: { searchParams: Promise
                 const message = `Hello ${r.company?.name}, your ${plan} plan on Tour Companies in Kenya ${days >= 0 ? `ends on ${formatDate(r.ends_at.slice(0, 10))}` : `ended on ${formatDate(r.ends_at.slice(0, 10))}`}. Renew to keep your badge, featured placement and ranking${r.founding ? " at your Founding price of KSh 18,000 a year" : ""}. Pay by M-Pesa or card here:\n${link}`;
                 return (
                   <tr key={r.id} className="border-t border-[#eceef1]">
-                    <td className="py-2.5">{r.company ? <Link href={`/companies/${r.company.slug}`} target="_blank" className="font-bold hover:text-brand">{r.company.name}</Link> : "—"}<span className="block text-xs text-muted">{r.company?.owner?.email ?? "no owner email"}</span></td>
+                    <td className="py-2.5">{r.company ? <Link prefetch={false} href={`/companies/${r.company.slug}`} target="_blank" className="font-bold hover:text-brand">{r.company.name}</Link> : "—"}<span className="block text-xs text-muted">{r.company?.owner?.email ?? "no owner email"}</span></td>
                     <td className="py-2.5">{plan}{r.founding && <span className="ml-1 text-xs font-bold text-accent-dark">Founding</span>}{r.complimentary && <span className="ml-1 text-xs font-bold text-[#7a4ad8]">Complimentary</span>}</td>
                     <td className={days < 0 ? "py-2.5 font-bold text-accent" : days <= 14 ? "py-2.5 font-bold" : "py-2.5"}>{formatDate(r.ends_at.slice(0, 10))}<span className="block text-xs font-normal text-muted">{days >= 0 ? `in ${days} days` : `${-days} days ago`}</span></td>
                     <td className="py-2.5">{price ? formatKes(price) : "—"}</td>

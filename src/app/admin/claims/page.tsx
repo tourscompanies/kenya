@@ -22,7 +22,7 @@ export default async function Claims({ searchParams }: { searchParams: Promise<{
       <PageTitle title="Listing claims" text="Businesses asking to manage their listing. Check the claimant against the contacts on the listing before approving." />
       {sp.msg && <p className="mb-4 rounded-lg bg-brand-mint p-3 text-sm font-semibold text-brand" role="status">{sp.msg}</p>}
       <div className="mb-4 flex gap-2">
-        {["pending", "approved", "rejected"].map((s) => <Link key={s} href={`?status=${s}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold capitalize", status === s ? "bg-brand text-white" : "bg-white text-muted")}>{s === "pending" ? "Waiting for review" : s}</Link>)}
+        {["pending", "approved", "rejected"].map((s) => <Link prefetch={false} key={s} href={`?status=${s}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold capitalize", status === s ? "bg-brand text-white" : "bg-white text-muted")}>{s === "pending" ? "Waiting for review" : s}</Link>)}
       </div>
       <BulkReview kind="listing_claims" ops={[
         ...(status === "pending" ? [{ op: "approve", label: "Approve" }, { op: "reject", label: "Reject" }] : []),
@@ -36,7 +36,7 @@ export default async function Claims({ searchParams }: { searchParams: Promise<{
               <div className="grid gap-5 lg:grid-cols-[1fr_1fr_320px]">
                 <div>
                   <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8592a3]"><RowCheck id={r.id} label={r.full_name} /> Listing</p>
-                  {r.company ? <Link href={`/companies/${r.company.slug}`} target="_blank" className="text-lg font-extrabold hover:text-brand">{r.company.name} ↗</Link> : "—"}
+                  {r.company ? <Link prefetch={false} href={`/companies/${r.company.slug}`} target="_blank" className="text-lg font-extrabold hover:text-brand">{r.company.name} ↗</Link> : "—"}
                   <p className="mt-1 text-xs text-muted">On file: {r.company?.phone ?? "no phone"} · {r.company?.email ?? "no email"}{r.company?.website ? ` · ${r.company.website.replace(/^https?:\/\//, "")}` : ""}</p>
                   <p className="mt-2 text-xs text-muted">Claimed {formatDate(r.created_at.slice(0, 10))}</p>
                 </div>

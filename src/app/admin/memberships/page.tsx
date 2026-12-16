@@ -25,8 +25,8 @@ export default async function Memberships({ searchParams }: { searchParams: Prom
       <PageTitle title="Memberships" text="Plan requests from businesses. Confirm payment to switch a plan on; Featured placement and ranking update straight away." />
       {sp.msg && <p className="mb-4 rounded-lg bg-brand-mint p-3 text-sm font-semibold text-brand" role="status">{sp.msg}</p>}
       <div className="mb-4 flex gap-2">
-        {["pending", "active", "expired", "cancelled"].map((s) => <Link key={s} href={`?status=${s}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold capitalize", status === s ? "bg-brand text-white" : "bg-white text-muted")}>{s === "pending" ? "Waiting for payment" : s}</Link>)}
-        <Link href="/pricing" target="_blank" className="ml-auto self-center text-sm font-bold text-brand hover:underline">View pricing page ↗</Link>
+        {["pending", "active", "expired", "cancelled"].map((s) => <Link prefetch={false} key={s} href={`?status=${s}`} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold capitalize", status === s ? "bg-brand text-white" : "bg-white text-muted")}>{s === "pending" ? "Waiting for payment" : s}</Link>)}
+        <Link prefetch={false} href="/pricing" target="_blank" className="ml-auto self-center text-sm font-bold text-brand hover:underline">View pricing page ↗</Link>
       </div>
       <BulkReview kind="memberships" ops={canManage ? [
         ...(status === "pending" ? [{ op: "approve", label: "Paid · activate", confirm: "Activate {n} plans? Only do this once each payment has arrived." }] : []),
@@ -41,7 +41,7 @@ export default async function Memberships({ searchParams }: { searchParams: Prom
               {rows.map((r) => (
                 <tr key={r.id} className="border-t border-[#eceef1] align-top">
                   {canManage && <td className="py-3.5"><RowCheck id={r.id} label={r.company?.name} /></td>}
-                  <td className="py-3">{r.company ? <Link href={`/companies/${r.company.slug}`} target="_blank" className="font-bold hover:text-brand">{r.company.name}</Link> : "—"}<span className="block text-xs text-muted">{r.company?.phone ?? ""}{r.company?.email ? ` · ${r.company.email}` : ""}</span></td>
+                  <td className="py-3">{r.company ? <Link prefetch={false} href={`/companies/${r.company.slug}`} target="_blank" className="font-bold hover:text-brand">{r.company.name}</Link> : "—"}<span className="block text-xs text-muted">{r.company?.phone ?? ""}{r.company?.email ? ` · ${r.company.email}` : ""}</span></td>
                   <td className="py-3"><Badge variant={r.plan === "gold" ? "warning" : r.plan === "standard" ? "muted" : "solid"} className="capitalize">{r.plan}</Badge><span className="block pt-1 text-xs capitalize text-muted">{r.period.replace("_", " ")}</span>{r.founding && <span className="block text-xs font-bold text-accent-dark">Founding Member</span>}{r.referred_by && <span className="block text-xs text-muted">Referred{r.referral_bonus ? " · +1 month added" : ""}</span>}</td>
                   <td className="py-3 font-bold">{r.complimentary ? <span className="text-[#7a4ad8]">Complimentary</span> : formatKes(r.amount)}{r.status === "pending" && <PaymentCheck kind="plan" id={r.id} amount={r.amount} check={paymentQuery.check} />}</td>
                   <td className="py-3 text-xs">{status === "pending" ? formatDate(r.created_at.slice(0, 10)) : <>{r.starts_at ? formatDate(r.starts_at.slice(0, 10)) : "—"} → {r.ends_at ? formatDate(r.ends_at.slice(0, 10)) : "lifetime"}{r.payment_ref && <span className="block text-muted">Ref {r.payment_ref}</span>}</>}</td>

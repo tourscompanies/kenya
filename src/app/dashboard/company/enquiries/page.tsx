@@ -25,7 +25,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
       <PageTitle title="Enquiries" text="Messages from travellers. Reply by email or phone, then update the status." />
       <div className="mb-4 flex gap-2">
         {tabs.map(([v, l]) => (
-          <Link key={v} href={v ? `?status=${v}` : "?"} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", (status ?? "") === v ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>
+          <Link prefetch={false} key={v} href={v ? `?status=${v}` : "?"} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", (status ?? "") === v ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>
         ))}
       </div>
       {rows?.length ? (

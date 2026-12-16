@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Award, Globe,
@@ -34,6 +34,9 @@ function isActive(path: string, it: NavItem) {
 
 export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: boolean; onClose: () => void }) {
   const path = usePathname();
+  const router = useRouter();
+  // Prefetch only when the pointer is on a link (intent), never every link in view: that flooded the server.
+  const warm = (href: string) => { try { router.prefetch(href); } catch {} };
   const [mini, setMini] = useState(false);
   // Long menus start folded: a group opens when it holds the current page or something waiting (a badge).
   const [closed, setClosed] = useState<Record<string, boolean>>(() =>
@@ -98,6 +101,10 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
                       <Link
                         key={it.href + it.label}
                         href={it.href}
+                        prefetch={false}
+                        onMouseEnter={() => warm(it.href)}
+                        onFocus={() => warm(it.href)}
+                        onTouchStart={() => warm(it.href)}
                         onClick={onClose}
                         title={mini ? it.label : undefined}
                         aria-current={active ? "page" : undefined}
@@ -125,7 +132,7 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
             <p className="relative text-sm font-bold">Tour Companies in Kenya</p>
             <p className="relative mt-0.5 text-xs text-white/85">See the site the way travellers do.</p>
             <div className="relative mt-3 grid grid-cols-2 gap-2">
-              <Link href="/" target="_blank" className="flex h-9 items-center justify-center gap-1.5 rounded-xl bg-white text-xs font-bold text-[#0b6e61] hover:bg-[#f3fbf9]"><Globe className="size-3.5" />Website</Link>
+              <Link prefetch={false} href="/" target="_blank" className="flex h-9 items-center justify-center gap-1.5 rounded-xl bg-white text-xs font-bold text-[#0b6e61] hover:bg-[#f3fbf9]"><Globe className="size-3.5" />Website</Link>
               <form action="/auth/signout" method="post">
                 <button className="flex h-9 w-full items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-white ring-1 ring-white/60 hover:bg-white/15"><LogOut className="size-3.5" />Sign out</button>
               </form>
@@ -133,7 +140,7 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
           </div>
         </div>
         {mini && (
-          <Link href="/" target="_blank" title="View website" className="mx-auto mb-4 hidden size-11 place-items-center rounded-xl bg-[#fdeee6] text-[#EF4300] lg:grid"><Globe className="size-5" /></Link>
+          <Link prefetch={false} href="/" target="_blank" title="View website" className="mx-auto mb-4 hidden size-11 place-items-center rounded-xl bg-[#fdeee6] text-[#EF4300] lg:grid"><Globe className="size-5" /></Link>
         )}
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" onClick={onClose} />}

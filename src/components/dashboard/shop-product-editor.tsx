@@ -173,10 +173,10 @@ export function ShopProductEditor({ p, categories, deleteFormId }: { p: AdminSho
         <div>
           <h1 className="text-2xl font-extrabold text-[#10231d]">{title}</h1>
           <nav aria-label="Breadcrumb" className="mt-1 flex items-center gap-2 text-sm text-[#6b7a74]">
-            <Link href="/admin/shop" className="font-semibold hover:text-[#0d9482]">Products</Link><span aria-hidden="true">•</span><span>{p ? p.name : title}</span>
+            <Link prefetch={false} href="/admin/shop" className="font-semibold hover:text-[#0d9482]">Products</Link><span aria-hidden="true">•</span><span>{p ? p.name : title}</span>
           </nav>
         </div>
-        <Link href="/admin/shop" aria-label="Back to product list" className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#10231d] shadow-sm hover:text-[#0d9482]"><ArrowLeft className="size-5" /></Link>
+        <Link prefetch={false} href="/admin/shop" aria-label="Back to product list" className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#10231d] shadow-sm hover:text-[#0d9482]"><ArrowLeft className="size-5" /></Link>
       </div>
 
       <form action={action} aria-label={title}>
@@ -231,7 +231,7 @@ export function ShopProductEditor({ p, categories, deleteFormId }: { p: AdminSho
               <Switch name="featured" label="Top pick" help="Shown first in the shop with a “Top pick” tag." defaultChecked={p?.featured} />
             </Panel>
             <Panel title="Product details">
-              <Field label="Category" hint={<Link href="/admin/shop/categories" className="font-bold text-[#0d9482] hover:underline">Manage categories</Link>}>
+              <Field label="Category" hint={<Link prefetch={false} href="/admin/shop/categories" className="font-bold text-[#0d9482] hover:underline">Manage categories</Link>}>
                 <select name="categoryId" defaultValue={p?.category_id ?? ""} className={input}>
                   <option value="">No category</option>
                   {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -264,7 +264,7 @@ export function ShopProductEditor({ p, categories, deleteFormId }: { p: AdminSho
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e7ece5] bg-white/95 px-4 py-3 backdrop-blur">
           <div className="mx-auto flex max-w-[1500px] items-center justify-end gap-2">
             <span className="mr-auto hidden text-sm text-[#6b7a74] sm:block">{published ? "Saving publishes the changes to the shop." : "Saved as a draft: not visible in the shop."}</span>
-            <Link href="/admin/shop" className="inline-flex h-11 items-center rounded-lg px-4 text-sm font-bold text-[#3d4d47] ring-1 ring-[#dfe5df] hover:bg-[#f4f6f4]">Cancel</Link>
+            <Link prefetch={false} href="/admin/shop" className="inline-flex h-11 items-center rounded-lg px-4 text-sm font-bold text-[#3d4d47] ring-1 ring-[#dfe5df] hover:bg-[#f4f6f4]">Cancel</Link>
             <button type="submit" disabled={pending} className="inline-flex h-11 items-center rounded-lg bg-[#0d9482] px-6 text-sm font-bold text-white hover:bg-[#0b7f70] disabled:opacity-60">{pending ? "Saving…" : p ? "Save changes" : "Add product"}</button>
           </div>
         </div>

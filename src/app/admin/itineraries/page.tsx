@@ -61,7 +61,7 @@ export default async function ItineraryDownloads({ searchParams }: { searchParam
             <ol className="space-y-2">
               {leaders.map((l, i) => (
                 <li key={l.company_id}>
-                  <Link href={`/admin/itineraries?${new URLSearchParams({ ...(sp.range ? { range: sp.range } : {}), ...(sp.from ? { from: sp.from } : {}), ...(sp.to ? { to: sp.to } : {}), company: l.company_id })}`}
+                  <Link prefetch={false} href={`/admin/itineraries?${new URLSearchParams({ ...(sp.range ? { range: sp.range } : {}), ...(sp.from ? { from: sp.from } : {}), ...(sp.to ? { to: sp.to } : {}), company: l.company_id })}`}
                     className={`flex items-center gap-3 rounded-xl p-2 transition hover:bg-[#f5f8f4] ${company === l.company_id ? "bg-[#e3f4f1]" : ""}`}>
                     <span className="w-5 text-center text-sm font-extrabold text-muted">{i + 1}</span>
                     <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#e3f4f1] text-sm font-extrabold text-[#0b6e61]">
@@ -80,7 +80,7 @@ export default async function ItineraryDownloads({ searchParams }: { searchParam
           ) : <EmptyState icon={Download} text="No itinerary downloads in this period yet." />}
         </Panel>
 
-        <Panel title={filtered ? `Downloads · ${filtered}` : "Latest downloads"} icon={Download} action={company ? <Link href={`/admin/itineraries${sp.range ? `?range=${sp.range}` : ""}`} className="text-sm font-bold text-brand hover:underline">Show all companies</Link> : undefined}>
+        <Panel title={filtered ? `Downloads · ${filtered}` : "Latest downloads"} icon={Download} action={company ? <Link prefetch={false} href={`/admin/itineraries${sp.range ? `?range=${sp.range}` : ""}`} className="text-sm font-bold text-brand hover:underline">Show all companies</Link> : undefined}>
           {rows.length ? (
             <div className="-mx-2 overflow-x-auto">
               <table className="w-full min-w-[720px] text-sm">
@@ -96,7 +96,7 @@ export default async function ItineraryDownloads({ searchParams }: { searchParam
                         <div className="flex items-center gap-2.5">
                           <Initials name={x.user_name || x.user_email || "?"} />
                           <div className="min-w-0">
-                            {x.user_id ? <Link href={`/admin/users?q=${encodeURIComponent(x.user_email ?? "")}`} className="block truncate font-bold hover:text-brand">{x.user_name || "No name"}</Link> : <span className="font-bold text-muted">Deleted account</span>}
+                            {x.user_id ? <Link prefetch={false} href={`/admin/users?q=${encodeURIComponent(x.user_email ?? "")}`} className="block truncate font-bold hover:text-brand">{x.user_name || "No name"}</Link> : <span className="font-bold text-muted">Deleted account</span>}
                             <span className="block text-xs text-muted">{x.user_role === "company" ? "Business account" : x.user_role === "admin" ? "Staff" : "Traveller"}{x.user_joined ? ` · joined ${new Date(x.user_joined).toLocaleDateString("en-KE", { month: "short", year: "numeric" })}` : ""} · {n(Number(x.user_downloads))} downloads</span>
                           </div>
                         </div>
@@ -106,7 +106,7 @@ export default async function ItineraryDownloads({ searchParams }: { searchParam
                         {x.user_phone && <a href={`tel:${x.user_phone}`} className="block text-muted hover:text-brand">{x.user_phone}</a>}
                       </td>
                       <td className="px-2 py-3">
-                        <Link href={`/packages/${x.package_slug}`} target="_blank" className="block font-semibold hover:text-brand">{tripTitle(x.package_title, x.company_name)}</Link>
+                        <Link prefetch={false} href={`/packages/${x.package_slug}`} target="_blank" className="block font-semibold hover:text-brand">{tripTitle(x.package_title, x.company_name)}</Link>
                         <span className="block text-xs text-muted">{x.company_name} · {tName(x.template)}</span>
                       </td>
                       <td className="whitespace-nowrap px-2 py-3 text-xs text-muted">{when(x.created_at)}</td>

@@ -27,7 +27,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
   ]);
   const rows = (data ?? []) as Msg[];
   const tab = (v: string, l: string) => (
-    <Link href={v ? `/admin/messages?status=${v}` : "/admin/messages"} className={`rounded-xl px-4 py-2 text-sm font-bold ${status === v ? "bg-brand text-white" : "bg-white ring-1 ring-line hover:ring-brand"}`}>{l}</Link>
+    <Link prefetch={false} href={v ? `/admin/messages?status=${v}` : "/admin/messages"} className={`rounded-xl px-4 py-2 text-sm font-bold ${status === v ? "bg-brand text-white" : "bg-white ring-1 ring-line hover:ring-brand"}`}>{l}</Link>
   );
   return (
     <>

@@ -31,7 +31,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b9ece3]">Step 1 of 3</p>
           <h2 className="mt-2 max-w-lg text-2xl sm:text-3xl font-extrabold leading-tight">Create your company profile</h2>
           <p className="mb-6 mt-2 max-w-xl text-white/80">Add your details, services and contact email. Once our team approves it, your profile, tours, stays and cars appear on the site and travellers can enquire for free.</p>
-          <Button asChild variant="accent" className="h-12 rounded-xl px-3 sm:px-6"><Link href="/dashboard/company/profile">Create company profile <ArrowRight /></Link></Button>
+          <Button asChild variant="accent" className="h-12 rounded-xl px-3 sm:px-6"><Link prefetch={false} href="/dashboard/company/profile">Create company profile <ArrowRight /></Link></Button>
         </section>
       </>
     );
@@ -91,8 +91,8 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
           </p>
         </div>
         <div className="flex w-full gap-2 sm:w-auto">
-          {company.status === "approved" && <Link href={`/companies/${company.slug}`} target="_blank" className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-[#d9d6cc] px-3 text-sm font-semibold hover:border-[#0d9482] sm:flex-none">View profile <ExternalLink className="size-4" /></Link>}
-          <Link href="/dashboard/company/packages/new" className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#0d9482] px-4 text-sm font-bold text-white hover:bg-[#0b7b6c] sm:flex-none"><Plus className="size-4" /> Add a tour</Link>
+          {company.status === "approved" && <Link prefetch={false} href={`/companies/${company.slug}`} target="_blank" className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-[#d9d6cc] px-3 text-sm font-semibold hover:border-[#0d9482] sm:flex-none">View profile <ExternalLink className="size-4" /></Link>}
+          <Link prefetch={false} href="/dashboard/company/packages/new" className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#0d9482] px-4 text-sm font-bold text-white hover:bg-[#0b7b6c] sm:flex-none"><Plus className="size-4" /> Add a tour</Link>
         </div>
       </section>
 
@@ -104,7 +104,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
       )}
 
       {(newEnq.count ?? 0) > 0 && (
-        <Link href="/dashboard/company/enquiries" className="mb-4 flex items-center gap-4 rounded-2xl bg-[#14231f] p-4 text-white transition hover:bg-[#1d302b] sm:p-5">
+        <Link prefetch={false} href="/dashboard/company/enquiries" className="mb-4 flex items-center gap-4 rounded-2xl bg-[#14231f] p-4 text-white transition hover:bg-[#1d302b] sm:p-5">
           <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#EF4300] text-xl font-extrabold">{newEnq.count}</span>
           <span className="min-w-0 flex-1"><strong className="block text-base sm:text-lg">{newEnq.count === 1 ? "Enquiry waiting for your reply" : "Enquiries waiting for your reply"}</strong><span className="block text-sm text-[#c9d4d0]">Quick replies win more bookings.</span></span>
           <ArrowRight className="size-5 shrink-0" />
@@ -126,7 +126,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
                 const about = (e.package as unknown as { title: string } | null)?.title ?? (e.hotel as unknown as { name: string } | null)?.name ?? (e.vehicle as unknown as { name: string } | null)?.name ?? "General enquiry";
                 return (
                   <li key={e.id}>
-                    <Link href="/dashboard/company/enquiries" className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition hover:bg-[#f5f8f4]">
+                    <Link prefetch={false} href="/dashboard/company/enquiries" className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition hover:bg-[#f5f8f4]">
                       <Initials name={e.name} />
                       <span className="min-w-0 flex-1">
                         <strong className="block truncate text-sm">{e.name}</strong>
@@ -151,7 +151,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
           <ul className="space-y-1.5">
             {steps.map((s) => (
               <li key={s.label}>
-                <Link href={s.href} className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${s.done ? "text-[#7b887f]" : "bg-[#f8faf7] font-semibold hover:bg-[#e3f4f1]"}`}>
+                <Link prefetch={false} href={s.href} className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${s.done ? "text-[#7b887f]" : "bg-[#f8faf7] font-semibold hover:bg-[#e3f4f1]"}`}>
                   <span className={`grid size-6 shrink-0 place-items-center rounded-full ${s.done ? "bg-[#0d9482] text-white" : "border-2 border-[#cfd9cc]"}`}>{s.done && <Check className="size-3.5" />}</span>
                   <span className={s.done ? "line-through" : ""}>{s.label}</span>
                   {!s.done && <ArrowRight className="ml-auto size-4 text-[#9aa79e]" />}
@@ -168,8 +168,8 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
           <p className="mt-1 text-lg font-extrabold">{level >= 2 ? "You’re featured" : "Get seen first"}</p>
           <p className="mt-1 text-sm text-[#56645b]">{latestPlan.data?.status === "pending" ? `${latestPlan.data.plan} requested, awaiting payment.` : latestPlan.data?.ends_at ? `Renews by ${formatDate(latestPlan.data.ends_at.slice(0, 10))}.` : level >= 2 ? "Your badge and featured placement are live." : "Gold and Platinum businesses show first with a plan badge. Or bid for a place in the Top 100."}</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/pricing" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#d9d6cc] px-4 text-sm font-bold hover:border-[#0d9482]"><Crown className="size-4 text-[#b26b00]" /> See plans</Link>
-            <Link href="/dashboard/company/top-100" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#d9d6cc] px-4 text-sm font-bold hover:border-[#0d9482]"><Trophy className="size-4 text-[#EF4300]" /> Top 100 bid</Link>
+            <Link prefetch={false} href="/pricing" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#d9d6cc] px-4 text-sm font-bold hover:border-[#0d9482]"><Crown className="size-4 text-[#b26b00]" /> See plans</Link>
+            <Link prefetch={false} href="/dashboard/company/top-100" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#d9d6cc] px-4 text-sm font-bold hover:border-[#0d9482]"><Trophy className="size-4 text-[#EF4300]" /> Top 100 bid</Link>
           </div>
           {company.referral_code && (
             <div className="mt-5 rounded-xl bg-[#fff7f0] p-4 ring-1 ring-[#fbd1bd]">
@@ -187,14 +187,14 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
               ["/dashboard/company/hotels/new", "Stay", BedDouble, "bg-[#e8f1fe] text-[#2f6fd6]"],
               ["/dashboard/company/vehicles/new", "Car", CarFront, "bg-[#fff4d9] text-[#b26b00]"],
             ] as const).map(([href, l, Icon, tone]) => (
-              <Link key={href} href={href} className="flex flex-col items-center gap-2 rounded-2xl bg-[#f8faf7] p-3 text-center ring-1 ring-[#eef2ec] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_24px_-16px_#0b2a1c59]">
+              <Link prefetch={false} key={href} href={href} className="flex flex-col items-center gap-2 rounded-2xl bg-[#f8faf7] p-3 text-center ring-1 ring-[#eef2ec] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_24px_-16px_#0b2a1c59]">
                 <span className={`grid size-10 place-items-center rounded-xl ${tone}`}><Icon className="size-5" /></span>
                 <span className="text-[14px] font-bold">{l}</span>
               </Link>
             ))}
           </div>
-          {!verified && <Link href="/dashboard/company/verification" className="mt-3 flex items-center gap-2 rounded-xl bg-[#e8f1fe] px-3 py-2.5 text-sm font-bold text-[#1d5fbf]"><BadgeCheck className="size-4" /> Get the Verified blue tick <ArrowRight className="ml-auto size-4" /></Link>}
-          {!company.cover_url && <Link href="/dashboard/company/profile" className="mt-2 flex items-center gap-2 rounded-xl bg-[#f8faf7] px-3 py-2.5 text-sm font-bold text-[#56645b]"><ImageIcon className="size-4" /> Add a cover photo <ArrowRight className="ml-auto size-4" /></Link>}
+          {!verified && <Link prefetch={false} href="/dashboard/company/verification" className="mt-3 flex items-center gap-2 rounded-xl bg-[#e8f1fe] px-3 py-2.5 text-sm font-bold text-[#1d5fbf]"><BadgeCheck className="size-4" /> Get the Verified blue tick <ArrowRight className="ml-auto size-4" /></Link>}
+          {!company.cover_url && <Link prefetch={false} href="/dashboard/company/profile" className="mt-2 flex items-center gap-2 rounded-xl bg-[#f8faf7] px-3 py-2.5 text-sm font-bold text-[#56645b]"><ImageIcon className="size-4" /> Add a cover photo <ArrowRight className="ml-auto size-4" /></Link>}
         </Panel>
       </div>
     </>

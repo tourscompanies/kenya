@@ -21,8 +21,8 @@ export default async function AuditLog({ searchParams }: { searchParams: Promise
     <>
       <PageTitle title="Activity logs" text="Every approval, rejection, role change, export and setting change made by staff. Entries can’t be edited or deleted." />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Link href="/admin/audit" className={`rounded-lg px-3 py-1.5 text-sm font-bold ${!sp.entity ? "bg-brand text-white" : "bg-white text-muted"}`}>All</Link>
-        {entities.map((e) => <Link key={e} href={`?entity=${e}`} className={`rounded-lg px-3 py-1.5 text-sm font-bold ${sp.entity === e ? "bg-brand text-white" : "bg-white text-muted"}`}>{e.replace(/_/g, " ")}</Link>)}
+        <Link prefetch={false} href="/admin/audit" className={`rounded-lg px-3 py-1.5 text-sm font-bold ${!sp.entity ? "bg-brand text-white" : "bg-white text-muted"}`}>All</Link>
+        {entities.map((e) => <Link prefetch={false} key={e} href={`?entity=${e}`} className={`rounded-lg px-3 py-1.5 text-sm font-bold ${sp.entity === e ? "bg-brand text-white" : "bg-white text-muted"}`}>{e.replace(/_/g, " ")}</Link>)}
       </div>
       <Panel>
         <div className="overflow-x-auto">

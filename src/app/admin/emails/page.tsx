@@ -41,7 +41,7 @@ export default async function EmailsPage({ searchParams }: { searchParams: Promi
               <div key={g}>
                 <p className="px-2 pb-1 text-xs font-bold uppercase tracking-wider text-muted">{g}</p>
                 {items.filter((i) => i.group === g).map((i) => (
-                  <Link key={i.id} href={`/admin/emails?t=${i.id}`} className={cn("block rounded-xl px-2.5 py-2 text-sm transition", i.id === current.id ? "bg-brand-mint font-bold text-brand" : "hover:bg-[#f5f8f4]")}>
+                  <Link prefetch={false} key={i.id} href={`/admin/emails?t=${i.id}`} className={cn("block rounded-xl px-2.5 py-2 text-sm transition", i.id === current.id ? "bg-brand-mint font-bold text-brand" : "hover:bg-[#f5f8f4]")}>
                     {i.label}
                     <span className="block text-xs font-normal text-muted">{i.when}</span>
                   </Link>

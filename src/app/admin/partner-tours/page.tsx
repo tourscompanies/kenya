@@ -41,7 +41,7 @@ export default async function PartnerTours({ searchParams }: { searchParams: Pro
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.slug} className="border-t border-[#eef1ec]">
-                    <td className="py-2 pr-3"><Link href={`/packages/${r.slug}`} target="_blank" className="font-semibold text-brand underline-offset-2 hover:underline">{r.title}</Link></td>
+                    <td className="py-2 pr-3"><Link prefetch={false} href={`/packages/${r.slug}`} target="_blank" className="font-semibold text-brand underline-offset-2 hover:underline">{r.title}</Link></td>
                     <td className="pr-3">{r.destination}</td>
                     <td className="pr-3">US${r.price_from}</td>
                     <td className="pr-3">{r.external_rating ?? "–"} ({r.external_reviews ?? 0})</td>

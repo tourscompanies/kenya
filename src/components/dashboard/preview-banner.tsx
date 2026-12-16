@@ -21,7 +21,7 @@ export function PreviewBanner({ company }: { company: { name: string; slug: stri
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link href="/admin/companies" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-[14px] font-bold text-brand-deep hover:bg-brand-mint"><Repeat className="size-4" /> {company ? "Switch company" : "Choose a company"}</Link>
+        <Link prefetch={false} href="/admin/companies" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-[14px] font-bold text-brand-deep hover:bg-brand-mint"><Repeat className="size-4" /> {company ? "Switch company" : "Choose a company"}</Link>
         {company && (
           <form action={endPreview}>
             <button className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-[14px] font-bold ring-1 ring-white/25 hover:bg-white/20"><LogOut className="size-4" /> Exit preview</button>

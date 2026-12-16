@@ -63,7 +63,7 @@ export function ContentForm({ kind, row, userId, categories = [] }: { kind: "pag
           </div>
           <Button type="submit" className="w-full" disabled={pending}>{pending ? "Saving…" : status === "published" ? (row?.status === "published" ? "Update" : "Publish") : "Save draft"}</Button>
           {row?.status === "published" && (
-            <Link href={kind === "page" ? `/${row.slug}` : `/blog/${row.slug}`} target="_blank" className="flex items-center justify-center gap-1.5 text-sm font-bold text-brand hover:underline">View on site <ExternalLink className="size-3.5" /></Link>
+            <Link prefetch={false} href={kind === "page" ? `/${row.slug}` : `/blog/${row.slug}`} target="_blank" className="flex items-center justify-center gap-1.5 text-sm font-bold text-brand hover:underline">View on site <ExternalLink className="size-3.5" /></Link>
           )}
         </div>
         <div className="space-y-4 rounded-xl bg-white p-6 shadow-[0_2px_6px_#22303e0d]">

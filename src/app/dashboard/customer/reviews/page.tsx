@@ -29,7 +29,7 @@ export default async function MyReviews() {
                   <button className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-accent hover:bg-accent-soft"><Trash2 className="size-3.5" /> Delete</button>
                 </form>
               </div>
-              {r.package && <Link href={`/packages/${r.package.slug}`} className="text-sm font-bold text-brand">{r.package.title}</Link>}
+              {r.package && <Link prefetch={false} href={`/packages/${r.package.slug}`} className="text-sm font-bold text-brand">{r.package.title}</Link>}
               {r.title && <h3 className="mt-1 font-extrabold">{r.title}</h3>}
               <p className="mt-1 text-sm text-[#566a7f]">{r.body}</p>
             </Panel>

@@ -37,10 +37,10 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageTitle title="Featured listings" text="Featured items come first in search results, carry a ★ Featured label and appear in the homepage and category “Featured” sections. Select several to feature them at once." />
-      <Link href="/admin/listing-order?kind=featured" className="mb-4 inline-flex rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white">Arrange featured companies ↗</Link>
+      <Link prefetch={false} href="/admin/listing-order?kind=featured" className="mb-4 inline-flex rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white">Arrange featured companies ↗</Link>
       <div className="mb-3 flex flex-wrap gap-2">
         {Object.entries(tabs).map(([k, [l]]) => (
-          <Link key={k} href={link({ t: k, q: undefined })} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", table === k ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>
+          <Link prefetch={false} key={k} href={link({ t: k, q: undefined })} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", table === k ? "bg-brand text-white" : "bg-white text-muted")}>{l}</Link>
         ))}
       </div>
       <Form action="/admin/listings" prefetch={false} className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 shadow-[0_2px_6px_#22303e0d]">
@@ -48,7 +48,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
         <input name="q" defaultValue={sp.q} placeholder="Search by name" aria-label="Search" className="h-9 w-60 rounded-lg border border-line px-2.5 text-sm" />
         <label className="flex items-center gap-1.5 text-sm font-semibold"><input type="checkbox" name="only" value="1" defaultChecked={sp.only === "1"} className="accent-[#0d9482]" /> Featured only</label>
         <button className="h-9 rounded-lg bg-brand px-4 text-sm font-bold text-white">Filter</button>
-        {isCo && <span className="ml-auto text-xs text-muted">For Gold/Platinum plans, Top 100 places and badges, use <Link href="/admin/companies" className="font-bold text-brand">All companies</Link>.</span>}
+        {isCo && <span className="ml-auto text-xs text-muted">For Gold/Platinum plans, Top 100 places and badges, use <Link prefetch={false} href="/admin/companies" className="font-bold text-brand">All companies</Link>.</span>}
       </Form>
       <Bulk
         table={isCo ? undefined : table}
@@ -75,8 +75,8 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
                       <td className="py-3">
                         {isCo ? (
                           <div className="flex justify-end gap-1.5">
-                            <Link href={`/admin/companies/${r.id as string}`} className="rounded-md border border-line px-2.5 py-1 text-xs font-bold">Promote…</Link>
-                            {live && <Link href={`${publicPath}/${r.slug}`} target="_blank" className="rounded-md border border-line px-2.5 py-1 text-xs font-bold">View ↗</Link>}
+                            <Link prefetch={false} href={`/admin/companies/${r.id as string}`} className="rounded-md border border-line px-2.5 py-1 text-xs font-bold">Promote…</Link>
+                            {live && <Link prefetch={false} href={`${publicPath}/${r.slug}`} target="_blank" className="rounded-md border border-line px-2.5 py-1 text-xs font-bold">View ↗</Link>}
                           </div>
                         ) : (
                           <form action={toggleFeatured} className="flex justify-end gap-1.5">
@@ -84,7 +84,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
                             <input type="hidden" name="id" value={r.id as string} />
                             <button name="op" value="feature" className={cn("rounded-md px-2.5 py-1 text-xs font-bold", r.featured ? "bg-[#0f4f46] text-white" : "border border-line")}>{r.featured ? "Unfeature" : "Feature"}</button>
                             <button name="op" value={r.status === "published" ? "unpublish" : "publish"} className="rounded-md border border-line px-2.5 py-1 text-xs font-bold">{r.status === "published" ? "Unpublish" : "Publish"}</button>
-                            {live && <Link href={`${publicPath}/${r.slug}`} target="_blank" className="rounded-md border border-line px-2.5 py-1 text-xs font-bold">View ↗</Link>}
+                            {live && <Link prefetch={false} href={`${publicPath}/${r.slug}`} target="_blank" className="rounded-md border border-line px-2.5 py-1 text-xs font-bold">View ↗</Link>}
                           </form>
                         )}
                       </td>

@@ -20,7 +20,7 @@ export function Pagination({ total, page, perPage, basePath, params }: { total: 
           {nums.map((n, i) => (
             <span key={n} className="flex items-center gap-1">
               {i > 0 && n - nums[i - 1] > 1 && <span className="px-1">…</span>}
-              <Link href={href(n)} aria-current={n === page ? "page" : undefined} className={cn("grid size-9 place-items-center rounded-lg font-bold", n === page ? "bg-brand text-white" : "bg-white hover:bg-brand-mint")}>{n}</Link>
+              <Link prefetch={false} href={href(n)} aria-current={n === page ? "page" : undefined} className={cn("grid size-9 place-items-center rounded-lg font-bold", n === page ? "bg-brand text-white" : "bg-white hover:bg-brand-mint")}>{n}</Link>
             </span>
           ))}
         </nav>

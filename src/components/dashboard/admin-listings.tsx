@@ -25,11 +25,11 @@ export function AdminListings({ kind, title, text, rows, total, page, perPage, p
   return (
     <>
       <PageTitle title={title} text={text}>
-        <Button asChild><Link href={`${base}/new`}><Plus /> Add</Link></Button>
+        <Button asChild><Link prefetch={false} href={`${base}/new`}><Plus /> Add</Link></Button>
       </PageTitle>
       <div className="mb-3 flex flex-wrap gap-2">
         {[["", "All"], ["published", "Published"], ["draft", "Drafts"]].map(([v, l]) => (
-          <Link key={v} href={qs({ status: v || undefined, page: undefined })} className={(params.status ?? "") === v ? "rounded-lg bg-brand px-3.5 py-1.5 text-sm font-bold text-white" : "rounded-lg bg-white px-3.5 py-1.5 text-sm font-bold text-muted hover:text-ink"}>{l}</Link>
+          <Link prefetch={false} key={v} href={qs({ status: v || undefined, page: undefined })} className={(params.status ?? "") === v ? "rounded-lg bg-brand px-3.5 py-1.5 text-sm font-bold text-white" : "rounded-lg bg-white px-3.5 py-1.5 text-sm font-bold text-muted hover:text-ink"}>{l}</Link>
         ))}
       </div>
       <form className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 shadow-[0_2px_6px_#22303e0d]">
@@ -42,7 +42,7 @@ export function AdminListings({ kind, title, text, rows, total, page, perPage, p
           <option value="has">Has a photo</option>
         </select>
         <button className="h-9 rounded-lg bg-brand px-4 text-sm font-bold text-white">Filter</button>
-        {(params.q || params.photo || params.company) && <Link href={base} className="text-sm font-semibold text-muted underline">Clear</Link>}
+        {(params.q || params.photo || params.company) && <Link prefetch={false} href={base} className="text-sm font-semibold text-muted underline">Clear</Link>}
       </form>
       <Bulk table={kind} ops={[
         { op: "set:status:published", label: "Publish" },
@@ -62,9 +62,9 @@ export function AdminListings({ kind, title, text, rows, total, page, perPage, p
                   {r.cover_url ? <Image src={r.cover_url} alt="" fill sizes="56px" className="object-cover" /> : <ImageOff className="size-5" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <Link href={`${base}/${r.id}`} className="block truncate font-bold hover:text-brand">{r.name}</Link>
+                  <Link prefetch={false} href={`${base}/${r.id}`} className="block truncate font-bold hover:text-brand">{r.name}</Link>
                   <span className="block truncate text-xs text-muted">
-                    {r.sub}{r.company && <> · <Link href={`/admin/companies/${r.companyId}`} className="hover:underline">{r.company}</Link></>}{!r.companyLive && " (company not live)"}
+                    {r.sub}{r.company && <> · <Link prefetch={false} href={`/admin/companies/${r.companyId}`} className="hover:underline">{r.company}</Link></>}{!r.companyLive && " (company not live)"}
                   </span>
                 </span>
                 {r.featured && <Badge variant="solid" className="bg-[#f4b400] text-[#3d2600]">★ Featured</Badge>}
@@ -73,8 +73,8 @@ export function AdminListings({ kind, title, text, rows, total, page, perPage, p
                   <input type="hidden" name="table" value={kind} />
                   <input type="hidden" name="id" value={r.id} />
                   <button name="status" value={r.status === "published" ? "draft" : "published"} className="rounded-md border border-line px-2.5 py-1 text-xs font-bold hover:bg-[#f2f4f2]">{r.status === "published" ? "Unpublish" : "Publish"}</button>
-                  <Link href={`${base}/${r.id}`} className="rounded-md bg-brand px-2.5 py-1 text-xs font-bold text-white">Edit</Link>
-                  {r.status === "published" && r.companyLive && <Link href={`${publicBase}/${r.slug}`} target="_blank" aria-label="View on site" className="grid place-items-center rounded-md border border-line px-2 text-muted hover:text-brand"><ExternalLink className="size-3.5" /></Link>}
+                  <Link prefetch={false} href={`${base}/${r.id}`} className="rounded-md bg-brand px-2.5 py-1 text-xs font-bold text-white">Edit</Link>
+                  {r.status === "published" && r.companyLive && <Link prefetch={false} href={`${publicBase}/${r.slug}`} target="_blank" aria-label="View on site" className="grid place-items-center rounded-md border border-line px-2 text-muted hover:text-brand"><ExternalLink className="size-3.5" /></Link>}
                 </form>
               </li>
             ))}

@@ -49,7 +49,7 @@ export function StatCard({ label, value, hint, tone = "brand", href, icon: Icon 
   );
   const cls = "group relative block min-w-0 overflow-hidden rounded-[22px] bg-white p-5 shadow-[0_1px_2px_#3b2a1a08,0_14px_30px_-22px_#3b2a1a40] ring-1 ring-[#efebe4]";
   return href ? (
-    <Link href={href} className={`${cls} transition hover:-translate-y-0.5 hover:ring-[#0d9482]/30 hover:shadow-[0_1px_2px_#3b2a1a0a,0_20px_36px_-20px_#0d948266]`}>{body}</Link>
+    <Link prefetch={false} href={href} className={`${cls} transition hover:-translate-y-0.5 hover:ring-[#0d9482]/30 hover:shadow-[0_1px_2px_#3b2a1a0a,0_20px_36px_-20px_#0d948266]`}>{body}</Link>
   ) : (
     <div className={cls}>{body}</div>
   );
@@ -75,7 +75,7 @@ export function Panel({ title, action, children, className = "", icon: Icon }: {
 /** Small "View all" style link for panel headers. */
 export function PanelLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1 rounded-full bg-[#fdeee6] px-3.5 py-1.5 text-xs font-semibold text-[#c23700] transition hover:bg-[#EF4300] hover:text-white">
+    <Link prefetch={false} href={href} className="inline-flex items-center gap-1 rounded-full bg-[#fdeee6] px-3.5 py-1.5 text-xs font-semibold text-[#c23700] transition hover:bg-[#EF4300] hover:text-white">
       {children} <ArrowUpRight className="size-3.5" />
     </Link>
   );

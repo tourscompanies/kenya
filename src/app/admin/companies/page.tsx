@@ -53,13 +53,13 @@ export default async function AdminCompanies({ searchParams }: { searchParams: P
   return (
     <>
       <PageTitle title="Companies" text="Approve new profiles, check licences with the Tourism Regulatory Authority, and feature trusted operators.">
-        {v.permissions.has("companies.manage") && <Link href="/admin/companies/new" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-bold text-white"><Plus className="size-4" /> Add company</Link>}
-        {v.permissions.has("companies.manage") && <Link href="/admin/companies/import" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-sm font-bold hover:border-brand"><Upload className="size-4" /> Import CSV</Link>}
+        {v.permissions.has("companies.manage") && <Link prefetch={false} href="/admin/companies/new" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-bold text-white"><Plus className="size-4" /> Add company</Link>}
+        {v.permissions.has("companies.manage") && <Link prefetch={false} href="/admin/companies/import" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-sm font-bold hover:border-brand"><Upload className="size-4" /> Import CSV</Link>}
         <a href={`/admin/companies/export${qs({})}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-sm font-bold hover:border-brand"><Download className="size-4" /> Export CSV</a>
       </PageTitle>
       <div className="mb-3 flex flex-wrap gap-2">
         {tabs.map(([val, l]) => (
-          <Link key={val} href={qs({ status: val || undefined })} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", (sp.status ?? "") === val ? "bg-brand text-white" : "bg-white text-muted hover:text-ink")}>{l}</Link>
+          <Link prefetch={false} key={val} href={qs({ status: val || undefined })} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", (sp.status ?? "") === val ? "bg-brand text-white" : "bg-white text-muted hover:text-ink")}>{l}</Link>
         ))}
       </div>
       <Form action="/admin/companies" prefetch={false} className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white p-3 shadow-[0_2px_6px_#22303e0d]">
@@ -87,7 +87,7 @@ export default async function AdminCompanies({ searchParams }: { searchParams: P
           <option value="name">Name A–Z</option>
         </select>
         <button className="h-9 rounded-lg bg-brand px-4 text-sm font-bold text-white">Filter</button>
-        {(sp.q || sp.category || sp.county || sp.flag || sp.sort) && <Link href={qs({ q: undefined, category: undefined, county: undefined, flag: undefined, sort: undefined })} className="text-sm font-semibold text-muted underline">Clear</Link>}
+        {(sp.q || sp.category || sp.county || sp.flag || sp.sort) && <Link prefetch={false} href={qs({ q: undefined, category: undefined, county: undefined, flag: undefined, sort: undefined })} className="text-sm font-semibold text-muted underline">Clear</Link>}
       </Form>
       <CompaniesTable rows={rows} perms={[...v.permissions]} lists={{
         badges: (allBadges.data ?? []).map((b) => [b.id, b.name] as [string, string]),

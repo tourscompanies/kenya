@@ -16,11 +16,11 @@ export function ContentList({ kind, rows, filter }: { kind: "page" | "post"; row
   return (
     <>
       <PageTitle title={label}>
-        <Button asChild><Link href={`${base}/new`}><Plus /> {kind === "page" ? "New page" : "New post"}</Link></Button>
+        <Button asChild><Link prefetch={false} href={`${base}/new`}><Plus /> {kind === "page" ? "New page" : "New post"}</Link></Button>
       </PageTitle>
       <div className="mb-4 flex gap-1.5">
         {tabs.map(([v, l]) => (
-          <Link key={v} href={v ? `${base}?status=${v}` : base} className={(filter ?? "") === v ? "rounded-full bg-brand px-3.5 py-1.5 text-xs font-bold text-white" : "rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-muted ring-1 ring-line"}>{l}</Link>
+          <Link prefetch={false} key={v} href={v ? `${base}?status=${v}` : base} className={(filter ?? "") === v ? "rounded-full bg-brand px-3.5 py-1.5 text-xs font-bold text-white" : "rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-muted ring-1 ring-line"}>{l}</Link>
         ))}
       </div>
       <Bulk table={kind === "page" ? "pages" : "posts"} ops={[
@@ -40,7 +40,7 @@ export function ContentList({ kind, rows, filter }: { kind: "page" | "post"; row
                   {r.cover_url ? <Image src={r.cover_url} alt="" fill sizes="56px" className="object-cover" /> : <FileText className="size-5" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <Link href={`${base}/${r.id}`} className="block truncate font-bold hover:text-brand">{r.title}</Link>
+                  <Link prefetch={false} href={`${base}/${r.id}`} className="block truncate font-bold hover:text-brand">{r.title}</Link>
                   <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                     <Badge variant={r.status === "published" ? "default" : "muted"}>{r.status === "published" ? "Published" : "Draft"}</Badge>
                     {r.category && <span>{r.category} ·</span>}
@@ -49,8 +49,8 @@ export function ContentList({ kind, rows, filter }: { kind: "page" | "post"; row
                     <span>{kind === "page" ? "/" : "/blog/"}{r.slug} · updated {formatDate(r.updated_at)}</span>
                   </span>
                 </span>
-                {r.status === "published" && <Link href={kind === "page" ? `/${r.slug}` : `/blog/${r.slug}`} target="_blank" aria-label="View on site" className="hidden text-muted hover:text-brand sm:block"><ExternalLink className="size-4" /></Link>}
-                <Link href={`${base}/${r.id}`} className="text-sm font-bold text-brand hover:underline">Edit</Link>
+                {r.status === "published" && <Link prefetch={false} href={kind === "page" ? `/${r.slug}` : `/blog/${r.slug}`} target="_blank" aria-label="View on site" className="hidden text-muted hover:text-brand sm:block"><ExternalLink className="size-4" /></Link>}
+                <Link prefetch={false} href={`${base}/${r.id}`} className="text-sm font-bold text-brand hover:underline">Edit</Link>
               </li>
             ))}
           </ul>

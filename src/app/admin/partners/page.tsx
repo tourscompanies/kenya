@@ -14,7 +14,7 @@ export default async function AdminList() {
   return (
     <>
       <PageTitle title="Partners">
-        <Button asChild><Link href="/admin/partners/new"><Plus /> Add partner</Link></Button>
+        <Button asChild><Link prefetch={false} href="/admin/partners/new"><Plus /> Add partner</Link></Button>
       </PageTitle>
       <Bulk table="partners" ops={[
         { op: "set:active:true", label: "Show on site" },
@@ -32,7 +32,7 @@ export default async function AdminList() {
                   <strong>{x.name}</strong> {!x.active && <Badge variant="muted">Hidden</Badge>} {"is_sample" in x && x.is_sample && <Badge variant="sample">Sample</Badge>}
                   <span className="block text-xs text-muted">{"county" in x ? (x.county as { name: string } | null)?.name ?? "No county" : x.kind}</span>
                 </span>
-                <Link href={`/admin/partners/${x.id}`} className="text-sm font-bold text-brand hover:underline">Edit</Link>
+                <Link prefetch={false} href={`/admin/partners/${x.id}`} className="text-sm font-bold text-brand hover:underline">Edit</Link>
               </li>
             ))}
           </ul>

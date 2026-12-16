@@ -61,7 +61,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
         ))}
       </div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        {tabs.map(([val, l]) => <Link key={val} href={val ? `?role=${val}` : "?"} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", (role ?? "") === val ? "bg-brand text-white" : "bg-white text-muted")}>{l} · {(totals[val] ?? 0).toLocaleString("en-KE")}</Link>)}
+        {tabs.map(([val, l]) => <Link prefetch={false} key={val} href={val ? `?role=${val}` : "?"} className={cn("rounded-lg px-3.5 py-1.5 text-sm font-bold", (role ?? "") === val ? "bg-brand text-white" : "bg-white text-muted")}>{l} · {(totals[val] ?? 0).toLocaleString("en-KE")}</Link>)}
         {sp.q && <span className="text-sm text-muted">{(count ?? 0).toLocaleString("en-KE")} {count === 1 ? "match" : "matches"} for “{sp.q}”</span>}
         <Form action="/admin/users" prefetch={false} className="ml-auto flex gap-2">
           {role && <input type="hidden" name="role" value={role} />}

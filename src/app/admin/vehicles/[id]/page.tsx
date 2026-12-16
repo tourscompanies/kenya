@@ -23,7 +23,7 @@ export default async function AdminEdit({ params, searchParams }: { params: Prom
     <>
       <PageTitle title={x.name} text={created ? "Added. Publish it when it’s ready." : undefined}>
         <div className="flex gap-2">
-          {x.status === "published" && x.company?.status === "approved" && <Button asChild variant="outline" size="sm"><Link href={`/car-hire/${x.slug}`} target="_blank">View <ExternalLink /></Link></Button>}
+          {x.status === "published" && x.company?.status === "approved" && <Button asChild variant="outline" size="sm"><Link prefetch={false} href={`/car-hire/${x.slug}`} target="_blank">View <ExternalLink /></Link></Button>}
           <form action={deleteListing}>
             <input type="hidden" name="table" value="vehicles" />
             <input type="hidden" name="id" value={x.id} />

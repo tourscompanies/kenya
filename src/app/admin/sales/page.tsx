@@ -73,9 +73,9 @@ export default async function SalesPipeline({ searchParams }: { searchParams: Pr
     <>
       <PageTitle title="Sales pipeline" text="Every listed company, where it stands, and the next WhatsApp message to send. Send messages one at a time; each one is logged here." />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Link href={href({ status: undefined, due: undefined })} className={cn("rounded-lg px-3 py-1.5 text-sm font-bold", !sp.status && !sp.due ? "bg-brand text-white" : "bg-white text-muted")}>All · {totalCos ?? 0}</Link>
-        <Link href={href({ due: "1", status: undefined })} className={cn("rounded-lg px-3 py-1.5 text-sm font-bold", sp.due ? "bg-accent text-white" : "bg-white text-accent")}>Follow-up due · {due}</Link>
-        {STATUSES.map(([s, label]) => <Link key={s} href={href({ status: s, due: undefined })} className={cn("rounded-lg px-3 py-1.5 text-sm font-bold", sp.status === s ? "bg-brand text-white" : "bg-white text-muted")}>{label} · {Math.max(0, counts.get(s) ?? 0)}</Link>)}
+        <Link prefetch={false} href={href({ status: undefined, due: undefined })} className={cn("rounded-lg px-3 py-1.5 text-sm font-bold", !sp.status && !sp.due ? "bg-brand text-white" : "bg-white text-muted")}>All · {totalCos ?? 0}</Link>
+        <Link prefetch={false} href={href({ due: "1", status: undefined })} className={cn("rounded-lg px-3 py-1.5 text-sm font-bold", sp.due ? "bg-accent text-white" : "bg-white text-accent")}>Follow-up due · {due}</Link>
+        {STATUSES.map(([s, label]) => <Link prefetch={false} key={s} href={href({ status: s, due: undefined })} className={cn("rounded-lg px-3 py-1.5 text-sm font-bold", sp.status === s ? "bg-brand text-white" : "bg-white text-muted")}>{label} · {Math.max(0, counts.get(s) ?? 0)}</Link>)}
       </div>
       <form className="mb-4 flex flex-wrap gap-2">
         {sp.status && <input type="hidden" name="status" value={sp.status} />}
@@ -96,7 +96,7 @@ export default async function SalesPipeline({ searchParams }: { searchParams: Pr
                 return (
                   <tr key={c.id} className="border-t border-[#eceef1] align-top">
                     <td className="py-3 pr-3">
-                      <Link href={`/companies/${c.slug}`} target="_blank" className="font-bold hover:text-brand">{c.name}</Link>
+                      <Link prefetch={false} href={`/companies/${c.slug}`} target="_blank" className="font-bold hover:text-brand">{c.name}</Link>
                       <span className="block text-xs text-muted">{[c.location?.county?.name, c.phone].filter(Boolean).join(" · ")}</span>
                       <span className={cn("mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-bold", c.owner_id ? "bg-brand-mint text-brand" : "bg-paper text-muted")}>{c.owner_id ? "Claimed" : "Unclaimed"}</span>
                       {l?.last_contact_at && <span className="ml-1 text-xs text-muted">last contact {formatDate(l.last_contact_at.slice(0, 10))}</span>}
@@ -127,9 +127,9 @@ export default async function SalesPipeline({ searchParams }: { searchParams: Pr
         </div>
         {pages > 1 && (
           <div className="mt-4 flex items-center justify-between text-sm">
-            {page > 1 ? <Link href={href({ page: String(page - 1) })} className="font-bold text-brand">← Previous</Link> : <span />}
+            {page > 1 ? <Link prefetch={false} href={href({ page: String(page - 1) })} className="font-bold text-brand">← Previous</Link> : <span />}
             <span className="text-muted">Page {page} of {pages}</span>
-            {page < pages ? <Link href={href({ page: String(page + 1) })} className="font-bold text-brand">Next →</Link> : <span />}
+            {page < pages ? <Link prefetch={false} href={href({ page: String(page + 1) })} className="font-bold text-brand">Next →</Link> : <span />}
           </div>
         )}
       </Panel>

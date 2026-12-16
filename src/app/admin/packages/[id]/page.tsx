@@ -22,7 +22,7 @@ export default async function AdminEditPackage({ params, searchParams }: { param
     <>
       <PageTitle title={p.title} text={created ? "Package created. The company can add departure dates from their dashboard." : undefined}>
         <div className="flex gap-2">
-          {p.status === "published" && live && <Button asChild variant="outline" size="sm"><Link href={`/packages/${p.slug}`} target="_blank">View <ExternalLink /></Link></Button>}
+          {p.status === "published" && live && <Button asChild variant="outline" size="sm"><Link prefetch={false} href={`/packages/${p.slug}`} target="_blank">View <ExternalLink /></Link></Button>}
           <form action={deletePackage}>
             <input type="hidden" name="id" value={p.id} />
             <input type="hidden" name="adminMode" value="1" />

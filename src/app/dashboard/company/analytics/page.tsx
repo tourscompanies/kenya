@@ -17,7 +17,7 @@ export default async function CompanyAnalytics({ searchParams }: { searchParams:
     return (
       <>
         <PageTitle title="Business analytics" />
-        <Panel><p className="py-6 text-center text-sm text-muted">Create your <Link href="/dashboard/company/profile" className="font-bold text-brand">company profile</Link> first. Numbers start once it is approved and live.</p></Panel>
+        <Panel><p className="py-6 text-center text-sm text-muted">Create your <Link prefetch={false} href="/dashboard/company/profile" className="font-bold text-brand">company profile</Link> first. Numbers start once it is approved and live.</p></Panel>
       </>
     );
   const supabase = await createClient();

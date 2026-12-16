@@ -32,7 +32,7 @@ export default async function EditEnquiry({ params, searchParams }: { params: Pr
     <>
       <PageTitle title={`Enquiry from ${e.name}`} text={`Received ${formatDate(e.created_at.slice(0, 10))}${e.company ? ` · to ${e.company.name}` : ""}`}>
         <div className="flex items-center gap-3">
-          <Link href="/admin/enquiries" className="inline-flex items-center gap-1 text-sm font-bold text-brand"><ArrowLeft className="size-4" /> All enquiries</Link>
+          <Link prefetch={false} href="/admin/enquiries" className="inline-flex items-center gap-1 text-sm font-bold text-brand"><ArrowLeft className="size-4" /> All enquiries</Link>
           <form action={deleteEnquiry}>
             <input type="hidden" name="id" value={e.id} />
             <input type="hidden" name="back" value="1" />
@@ -46,7 +46,7 @@ export default async function EditEnquiry({ params, searchParams }: { params: Pr
       {(about || party || e.departure || e.extras?.length > 0) && (
         <Panel className="mb-6">
           <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-            {about && <div><dt className="text-xs text-muted">About</dt><dd><Link href={about.href} target="_blank" className="font-semibold hover:text-brand">{about.label}</Link></dd></div>}
+            {about && <div><dt className="text-xs text-muted">About</dt><dd><Link prefetch={false} href={about.href} target="_blank" className="font-semibold hover:text-brand">{about.label}</Link></dd></div>}
             {e.departure && <div><dt className="text-xs text-muted">Departure</dt><dd className="font-semibold">{formatDate(e.departure.start_date)}</dd></div>}
             {party && <div><dt className="text-xs text-muted">Party</dt><dd className="font-semibold">{party}</dd></div>}
             {e.extras?.length > 0 && <div><dt className="text-xs text-muted">Extras</dt><dd className="font-semibold">{e.extras.map((x) => x.name).join(", ")}</dd></div>}

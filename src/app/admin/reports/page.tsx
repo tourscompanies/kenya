@@ -40,8 +40,8 @@ export default async function LeadsReports({ searchParams }: { searchParams: Pro
       <PageTitle title="Monthly leads reports" text="What travellers did on each listing last month. Send the report to every company on the 1st: by email in batches, or one by one on WhatsApp." />
       {sp.msg && <p className="mb-4 rounded-lg bg-brand-mint p-3 text-sm font-semibold text-brand" role="status">{sp.msg}</p>}
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        {months.map((m) => <Link key={m} href={`?month=${m.slice(0, 7)}`} className={cn("rounded-lg px-3 py-1.5 text-sm font-bold", m === month ? "bg-brand text-white" : "bg-white text-muted")}>{monthLabel(m)}</Link>)}
-        <Link href={`?month=${month.slice(0, 7)}${sp.show === "active" ? "" : "&show=active"}`} className="ml-auto text-sm font-bold text-brand hover:underline">{sp.show === "active" ? "Show all companies" : "Only companies with views"}</Link>
+        {months.map((m) => <Link prefetch={false} key={m} href={`?month=${m.slice(0, 7)}`} className={cn("rounded-lg px-3 py-1.5 text-sm font-bold", m === month ? "bg-brand text-white" : "bg-white text-muted")}>{monthLabel(m)}</Link>)}
+        <Link prefetch={false} href={`?month=${month.slice(0, 7)}${sp.show === "active" ? "" : "&show=active"}`} className="ml-auto text-sm font-bold text-brand hover:underline">{sp.show === "active" ? "Show all companies" : "Only companies with views"}</Link>
       </div>
       <div className="mb-4 grid gap-3 sm:grid-cols-4">
         {[["Views", totals.views], ["WhatsApp clicks", totals.wa], ["Phone clicks", totals.ph], ["Enquiries", totals.enq]].map(([l, n]) => (
@@ -64,7 +64,7 @@ export default async function LeadsReports({ searchParams }: { searchParams: Pro
                 const d = reportData(r, month, tokenOf.get(r.company_id) ?? null, avg);
                 return (
                   <tr key={r.company_id} className="border-t border-[#eceef1]">
-                    <td className="py-2.5"><Link href={`/companies/${r.slug}`} target="_blank" className="font-bold hover:text-brand">{r.name}</Link><span className="block text-xs text-muted">{[r.county, r.owner_email ? "claimed" : "unclaimed", r.plan_level >= 2 ? "Gold+" : r.plan_level === 1 ? "Standard" : null, r.no_reports ? "opted out" : null].filter(Boolean).join(" · ")}</span></td>
+                    <td className="py-2.5"><Link prefetch={false} href={`/companies/${r.slug}`} target="_blank" className="font-bold hover:text-brand">{r.name}</Link><span className="block text-xs text-muted">{[r.county, r.owner_email ? "claimed" : "unclaimed", r.plan_level >= 2 ? "Gold+" : r.plan_level === 1 ? "Standard" : null, r.no_reports ? "opted out" : null].filter(Boolean).join(" · ")}</span></td>
                     <td className="py-2.5 text-right font-bold tabular-nums">{r.views}</td>
                     <td className="py-2.5 text-right tabular-nums">{r.whatsapp_clicks}</td>
                     <td className="py-2.5 text-right tabular-nums">{r.phone_clicks}</td>
@@ -84,9 +84,9 @@ export default async function LeadsReports({ searchParams }: { searchParams: Pro
         </div>
         {pages > 1 && (
           <div className="mt-4 flex items-center justify-between text-sm">
-            {page > 1 ? <Link href={`?month=${month.slice(0, 7)}${sp.show ? `&show=${sp.show}` : ""}&page=${page - 1}`} className="font-bold text-brand">← Previous</Link> : <span />}
+            {page > 1 ? <Link prefetch={false} href={`?month=${month.slice(0, 7)}${sp.show ? `&show=${sp.show}` : ""}&page=${page - 1}`} className="font-bold text-brand">← Previous</Link> : <span />}
             <span className="text-muted">Page {page} of {pages}</span>
-            {page < pages ? <Link href={`?month=${month.slice(0, 7)}${sp.show ? `&show=${sp.show}` : ""}&page=${page + 1}`} className="font-bold text-brand">Next →</Link> : <span />}
+            {page < pages ? <Link prefetch={false} href={`?month=${month.slice(0, 7)}${sp.show ? `&show=${sp.show}` : ""}&page=${page + 1}`} className="font-bold text-brand">Next →</Link> : <span />}
           </div>
         )}
       </Panel>

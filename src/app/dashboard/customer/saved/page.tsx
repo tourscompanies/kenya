@@ -23,7 +23,7 @@ export default async function Saved() {
       {items.length ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((it) => (
-            <Link key={it.key} href={it.href} className="group overflow-hidden rounded-2xl bg-white shadow-[0_2px_6px_#22303e0d] transition hover:-translate-y-0.5 hover:shadow-md">
+            <Link prefetch={false} key={it.key} href={it.href} className="group overflow-hidden rounded-2xl bg-white shadow-[0_2px_6px_#22303e0d] transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="relative aspect-[16/10] bg-brand-mint">
                 {it.img && <Image src={it.img} unoptimized={isPrebuiltImage(it.img)} alt="" fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" />}
                 <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-bold">{it.type}</span>

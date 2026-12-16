@@ -29,7 +29,7 @@ export default async function EditPackage({ params, searchParams }: { params: Pr
     <>
       <PageTitle title={p.title} text={created ? "Package created. Now add departure dates below." : "Edit details, then manage departure dates below."}>
         <div className="flex gap-2">
-          {p.status === "published" && company.status === "approved" && <Button asChild variant="outline" size="sm"><Link href={`/packages/${p.slug}`} target="_blank">View on site ↗</Link></Button>}
+          {p.status === "published" && company.status === "approved" && <Button asChild variant="outline" size="sm"><Link prefetch={false} href={`/packages/${p.slug}`} target="_blank">View on site ↗</Link></Button>}
           <form action={deletePackage}>
             <input type="hidden" name="id" value={p.id} />
             <Button variant="destructive" size="sm"><Trash2 /> Delete</Button>
@@ -39,7 +39,7 @@ export default async function EditPackage({ params, searchParams }: { params: Pr
       <PackageForm p={p as PackageValues} locations={await getLocations()} userId={user!.id} companyApproved={company.status === "approved"} company={(await supabase.from("companies").select("name, logo_url, phone, email, whatsapp, website, licence_verified").eq("id", company.id).maybeSingle()).data} />
       <Panel title="Departure dates" className="mt-6">
         {promo && <p className="mb-4 rounded-xl bg-white p-3 text-sm ring-1 ring-line" role="status">{promo === "requested" ? "Feature request saved. Once payment is confirmed, the date shows first on the public page." : promo === "exists" ? "That date is already featured or waiting for payment." : "We couldn’t save the feature request. Please try again."}</p>}
-        {p.trip_type !== "private" && <p className="mb-4 rounded-xl bg-brand-mint/50 p-3 text-sm">Upcoming dates with seats left appear on the public <Link href={p.trip_type === "hike" ? "/hikes" : "/group-safaris"} target="_blank" className="font-bold text-brand hover:underline">{p.trip_type === "hike" ? "Hikes" : "Group Safaris"}</Link> page. Use <strong>Share</strong> to post a date in WhatsApp or Facebook groups. Travellers book straight to your WhatsApp.</p>}
+        {p.trip_type !== "private" && <p className="mb-4 rounded-xl bg-brand-mint/50 p-3 text-sm">Upcoming dates with seats left appear on the public <Link prefetch={false} href={p.trip_type === "hike" ? "/hikes" : "/group-safaris"} target="_blank" className="font-bold text-brand hover:underline">{p.trip_type === "hike" ? "Hikes" : "Group Safaris"}</Link> page. Use <strong>Share</strong> to post a date in WhatsApp or Facebook groups. Travellers book straight to your WhatsApp.</p>}
         <DepartureForm packageId={p.id} days={p.duration_days} groupSize={p.group_size_max} />
         <div className="mt-6 overflow-x-auto">
           {deps.length ? (

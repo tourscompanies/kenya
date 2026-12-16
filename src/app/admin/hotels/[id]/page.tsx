@@ -23,9 +23,9 @@ export default async function AdminEdit({ params, searchParams }: { params: Prom
     <>
       <PageTitle title={x.name} text={created ? "Added. Publish it when it’s ready." : undefined}>
         <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm"><Link href={`/admin/companies/${x.company_id}`}>Back to business</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link prefetch={false} href={`/admin/companies/${x.company_id}`}>Back to business</Link></Button>
           <Button asChild size="sm"><a href="#rooms">Manage rooms</a></Button>
-          {x.status === "published" && x.company?.status === "approved" && <Button asChild variant="outline" size="sm"><Link href={`/hotels/${x.slug}`} target="_blank">View <ExternalLink /></Link></Button>}
+          {x.status === "published" && x.company?.status === "approved" && <Button asChild variant="outline" size="sm"><Link prefetch={false} href={`/hotels/${x.slug}`} target="_blank">View <ExternalLink /></Link></Button>}
           <form action={deleteListing}>
             <input type="hidden" name="table" value="hotels" />
             <input type="hidden" name="id" value={x.id} />
