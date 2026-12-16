@@ -5,17 +5,17 @@ import Image from "next/image";
 import { isPrebuiltImage } from "@/lib/image-delivery";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, BedDouble, Crown, CalendarDays, CarFront, Compass, Heart, Inbox, MapPin, MessageCircle, Plane, Search, Send, Sparkles, Star, Sun, Trophy, Users,
+  ArrowRight, ArrowUpRight, BedDouble, Crown, CalendarDays, CarFront, Compass, Heart, Inbox, MapPin, MessageCircle, Plane, Search, Send, Star, Sun, Trophy, Users,
 } from "@/lib/icons";
 import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { getCategories, getCountyStats } from "@/lib/queries";
 import { getViewer } from "@/lib/viewer";
 import { countyImage } from "@/lib/fallback-images";
-import { categoryHref, formatDate, formatKes, whatsappFor } from "@/lib/utils";
+import { categoryHref, formatDate, whatsappFor } from "@/lib/utils";
 import { createPublicClient } from "@/lib/supabase/public";
-import { HeroRotator } from "@/components/dashboard/hero-rotator";
-import type { BoardRow } from "@/lib/types";
-import { PLAN_LEVEL_NAMES } from "@/lib/plans";
+import type { BoardRow, PackageResult } from "@/lib/types";
+import { PackageCard } from "@/components/site/package-card";
+import { withCovers } from "@/lib/cover";
 import { CategoryIcon } from "@/components/site/icons";
 import { InitialsCover } from "@/components/site/initials-cover";
 import { VerifiedTick } from "@/components/site/verified-tick";
@@ -69,8 +69,15 @@ export default async function CustomerHome() {
     // Gold, Platinum and Lifetime members (and businesses featured by staff); Platinum and Lifetime come first.
     supabase.rpc("featured_members", { min_level: 2, lim: 8 }),
     // Current Top 100 leaders (paid bids) for the hero's bid card
-    createPublicClient().rpc("rank_board", { p_scope: "overall", p_slug: null, lim: 3, off: 0, p_since: null }),
+    createPublicClient().rpc("rank_board", { p_scope: "overall", p_slug: null, lim: 10, off: 0, p_since: null }),
   ]);
+  // Featured packages: staff-featured first, then the best-reviewed partner tours, then the newest.
+  const { data: pkgRows } = await createPublicClient().from("packages")
+    .select("id, slug, title, summary, destination, travel_style, duration_days, duration_nights, price_from, currency, cover_url, inclusions, is_sample, featured, company:companies!inner(name, slug, status)")
+    .eq("status", "published").eq("is_sample", false).eq("company.status", "approved")
+    .order("featured", { ascending: false }).order("external_reviews", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(8);
+  const featuredPackages: PackageResult[] = withCovers(((pkgRows ?? []) as unknown as (Omit<PackageResult, "company_name" | "company_slug" | "next_departure" | "total"> & { company: { name: string; slug: string } })[])
+    .map(({ company, ...p }) => ({ ...p, company_name: company.name, company_slug: company.slug, next_departure: null, total: 0 })));
   const leaders = ((boardRes.data ?? []) as BoardRow[]).filter((r) => !r.is_sample);
   type Featured = { id: string; slug: string; name: string; tagline: string | null; logo_url: string | null; cover_url: string | null; category: string | null; location: string | null; plan_level: number };
   const featured = (featuredRes.data ?? []) as Featured[];
@@ -153,6 +160,87 @@ export default async function CustomerHome() {
           </Link>
         ))}
       </div>
+
+
+      {/* Top 100: the businesses travellers can trust first */}
+      <section className="rounded-[24px] bg-white p-5 shadow-[0_1px_2px_#3b2a1a08,0_14px_30px_-22px_#3b2a1a40] ring-1 ring-[#efebe4] sm:p-6">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2.5 text-xl font-bold"><span className="grid size-9 place-items-center rounded-full bg-[#EF4300] text-white"><Trophy className="size-4" /></span>Top 100 companies in Kenya</h2>
+            <p className="mt-1 text-sm text-[#737a75]">The businesses leading Kenya’s Top 100 board right now.</p>
+          </div>
+          <Link prefetch={false} href="/top-100-companies" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#fdeee6] px-4 text-sm font-bold text-[#c23700] hover:bg-[#EF4300] hover:text-white">See the full Top 100 <ArrowRight className="size-4" /></Link>
+        </div>
+        {leaders.length ? (
+          <ol className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+            {leaders.slice(0, 9).map((r) => (
+              <li key={r.company_id}>
+                <Link prefetch={false} href={`/companies/${r.slug}`} className="group flex items-center gap-3 rounded-2xl bg-[#faf8f5] p-3 ring-1 ring-[#efebe4] transition hover:-translate-y-0.5 hover:bg-white hover:ring-[#0d9482]/40">
+                  <span className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold ${r.place === 1 ? "bg-[#f4b400] text-[#3d2600]" : r.place <= 3 ? "bg-[#0D9482] text-white" : "bg-white text-[#3c4440] ring-1 ring-[#e9e5dd]"}`}>{r.place}</span>
+                  <span className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#e3f4f1] text-sm font-bold text-[#0d9482]">
+                    {r.logo_url ? <Image src={r.logo_url} unoptimized={isPrebuiltImage(r.logo_url)} alt="" fill sizes="44px" className="object-cover" /> : r.name.slice(0, 1)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block truncate text-sm group-hover:text-[#0d9482]">{r.name}</strong>
+                    <span className="block truncate text-xs text-[#737a75]">{[r.category, r.location].filter(Boolean).join(" · ") || "Kenya"}</span>
+                  </span>
+                  <ArrowUpRight className="size-4 shrink-0 text-[#a7aaa4] group-hover:text-[#0d9482]" />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="rounded-2xl bg-[#faf8f5] p-5 text-center text-sm text-[#737a75]">The Top 100 board is opening. <Link prefetch={false} href="/companies" className="font-semibold text-[#0b6e61] underline">Browse all companies</Link></p>
+        )}
+      </section>
+
+      {/* Featured packages */}
+      {featuredPackages.length > 0 && (
+        <section>
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-2.5 text-xl font-bold"><span className="grid size-9 place-items-center rounded-full bg-[#0D9482] text-white"><Compass className="size-4" /></span>Featured packages</h2>
+              <p className="mt-1 text-sm text-[#737a75]">Hand-picked safaris, day trips and holidays across Kenya.</p>
+            </div>
+            <Link prefetch={false} href="/packages" className="text-sm font-bold text-[#0b6e61] hover:underline">All packages →</Link>
+          </div>
+          <div className="phone-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{featuredPackages.map((p) => <PackageCard key={p.id} p={p} />)}</div>
+        </section>
+      )}
+
+      {/* Featured businesses (paid placement, clearly labelled) */}
+      {featured.length > 0 && (
+        <section>
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 text-xl font-extrabold"><Crown className="size-5 text-[#e0a100]" /> Featured businesses</h2>
+              <p className="text-sm text-[#54665d]">Gold and Platinum members, picked for travellers planning a trip.</p>
+            </div>
+            <span className="shrink-0 rounded-full bg-[#fff4d9] px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#8a5a00]">Sponsored</span>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {featured.slice(0, 8).map((f) => {
+              const b = featuredBadges.get(f.id);
+              return (
+                <Link prefetch={false} key={f.id} href={`/companies/${f.slug}`} className="group overflow-hidden rounded-[22px] bg-white ring-1 ring-[#f1d58a] shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-20px_#e0a100]">
+                  <div className="relative h-32 bg-[linear-gradient(135deg,#064b43,#0d9482)]">
+                    {f.cover_url ? <Image src={f.cover_url} unoptimized={isPrebuiltImage(f.cover_url)} alt="" fill sizes="(max-width:639px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={f.name} size="sm" />}
+                    <span className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider shadow ${f.plan_level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]"}`}><Crown className="size-3" /> {f.plan_level >= 3 ? "Platinum" : "Gold"}</span>
+                  </div>
+                  <div className="-mt-7 px-4 pb-4">
+                    <span className="relative grid size-14 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-[#e3f4f1] text-lg font-extrabold text-[#0d9482] shadow">
+                      {f.logo_url ? <Image src={f.logo_url} unoptimized={isPrebuiltImage(f.logo_url)} alt="" fill sizes="56px" className="object-cover" /> : f.name.slice(0, 1)}
+                    </span>
+                    <strong className="mt-2 flex items-center gap-1 group-hover:text-[#0d9482]"><span className="line-clamp-1">{f.name}</span>{b?.verified && <VerifiedTick size={16} />}</strong>
+                    <p className="line-clamp-1 text-xs text-[#54665d]">{f.tagline ?? [f.category, f.location].filter(Boolean).join(" · ")}</p>
+                    <p className="mt-2 flex items-center gap-1 text-xs text-[#54665d]"><MapPin className="size-3.5 shrink-0 text-[#EF4300]" /><span className="truncate">{[f.category, f.location].filter(Boolean).join(" · ") || "Kenya"}</span></p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Next trip + recent */}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
@@ -257,57 +345,6 @@ export default async function CustomerHome() {
           </div>
         )}
       </section>
-
-      <div className="grid grid-cols-1 gap-4 rounded-3xl bg-[#073e36] p-4 text-white sm:grid-cols-2 sm:p-6">
-        <HeroRotator
-          label="Featured"
-          icon={<Sparkles className="size-3.5" />}
-          items={featured.map((f) => ({ key: f.id, href: `/companies/${f.slug}`, title: f.name, sub: f.tagline ?? f.category, meta: [f.category, f.location].filter(Boolean).join(" · "), image: f.cover_url, logo: f.logo_url, tag: PLAN_LEVEL_NAMES[Math.min(3, f.plan_level)] }))}
-          empty={{ title: "Get featured here", text: "Gold, Platinum and Lifetime businesses rotate in this spot.", href: "/pricing", cta: "See plans" }}
-        />
-        <HeroRotator
-          label="Top 100 bids"
-          accent="gold"
-          interval={6000}
-          icon={<Trophy className="size-3.5" />}
-          items={leaders.map((r) => ({ key: r.company_id, href: `/companies/${r.slug}`, title: r.name, sub: r.tagline ?? r.category, meta: `${formatKes(r.amount)} bid · overall board`, logo: r.logo_url, tag: `#${r.place} overall` }))}
-          empty={{ title: "#1 is free to take", text: "Bid to appear here and at the top of the listings.", href: "/top-100-companies#claim", cta: "Claim #1" }}
-        />
-      </div>
-
-      {/* Featured businesses (paid placement, clearly labelled) */}
-      {featured.length > 0 && (
-        <section>
-          <div className="mb-3 flex items-end justify-between gap-3">
-            <div>
-              <h2 className="flex items-center gap-2 text-xl font-extrabold"><Crown className="size-5 text-[#e0a100]" /> Featured businesses</h2>
-              <p className="text-sm text-[#54665d]">Gold and Platinum members, picked for travellers planning a trip.</p>
-            </div>
-            <span className="shrink-0 rounded-full bg-[#fff4d9] px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#8a5a00]">Sponsored</span>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {featured.slice(0, 8).map((f) => {
-              const b = featuredBadges.get(f.id);
-              return (
-                <Link prefetch={false} key={f.id} href={`/companies/${f.slug}`} className="group overflow-hidden rounded-[22px] bg-white ring-1 ring-[#f1d58a] shadow-[0_10px_28px_-20px_#e0a100] transition hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-20px_#e0a100]">
-                  <div className="relative h-32 bg-[linear-gradient(135deg,#064b43,#0d9482)]">
-                    {f.cover_url ? <Image src={f.cover_url} unoptimized={isPrebuiltImage(f.cover_url)} alt="" fill sizes="(max-width:639px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <InitialsCover name={f.name} size="sm" />}
-                    <span className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider shadow ${f.plan_level >= 3 ? "bg-[#14231a] text-[#f4d27a]" : "bg-[linear-gradient(135deg,#ffd76a,#f4b400)] text-[#3d2600]"}`}><Crown className="size-3" /> {f.plan_level >= 3 ? "Platinum" : "Gold"}</span>
-                  </div>
-                  <div className="-mt-7 px-4 pb-4">
-                    <span className="relative grid size-14 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-[#e3f4f1] text-lg font-extrabold text-[#0d9482] shadow">
-                      {f.logo_url ? <Image src={f.logo_url} unoptimized={isPrebuiltImage(f.logo_url)} alt="" fill sizes="56px" className="object-cover" /> : f.name.slice(0, 1)}
-                    </span>
-                    <strong className="mt-2 flex items-center gap-1 group-hover:text-[#0d9482]"><span className="line-clamp-1">{f.name}</span>{b?.verified && <VerifiedTick size={16} />}</strong>
-                    <p className="line-clamp-1 text-xs text-[#54665d]">{f.tagline ?? [f.category, f.location].filter(Boolean).join(" · ")}</p>
-                    <p className="mt-2 flex items-center gap-1 text-xs text-[#54665d]"><MapPin className="size-3.5 shrink-0 text-[#EF4300]" /><span className="truncate">{[f.category, f.location].filter(Boolean).join(" · ") || "Kenya"}</span></p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
 
       {/* Destinations */}
       <section>

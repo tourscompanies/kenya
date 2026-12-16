@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Compass, Heart, Home, Inbox, Search, Star, UserRound } from "@/lib/icons";
+import { Compass, Crown, Heart, Home, Inbox, Search, Star, Trophy, UserRound } from "@/lib/icons";
 import { Logo } from "@/components/site/logo";
 import { AccountMenu, NotificationsBell } from "./topbar";
 import { cn } from "@/lib/utils";
@@ -20,8 +20,8 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
   const router = useRouter();
   const active = (n: (typeof NAV)[number]) => (n.exact ? path === n.href : path.startsWith(n.href));
   return (
-    <div className="min-h-dvh bg-[#f4f6f1] bg-[radial-gradient(900px_380px_at_85%_-8%,#e2f1e6_0%,transparent_60%)] text-[#14231a]">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#e7ece5] bg-white px-4 py-5 lg:flex" aria-label="Traveller menu">
+    <div data-dash className="min-h-dvh bg-[#f2eee8] bg-[linear-gradient(180deg,#f4efe8_0%,#f1f1ec_45%,#e2efea_100%)] bg-fixed text-[#1d2420]">
+      <aside className="fixed inset-y-4 left-4 z-30 hidden w-[240px] flex-col rounded-[26px] bg-[#fcfbf9] px-4 py-5 shadow-[0_24px_60px_-30px_#3b2a1a55] ring-1 ring-[#efebe4] lg:flex" aria-label="Traveller menu">
         <div className="px-2"><Logo size="sm" /></div>
         <nav className="mt-8 flex flex-1 flex-col gap-1">
           {NAV.map((n) => (
@@ -31,27 +31,33 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
               aria-current={active(n) ? "page" : undefined}
               className={cn(
                 "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold transition",
-                active(n) ? "bg-[linear-gradient(135deg,#0b7b6c,#0d9482)] text-white shadow-[0_10px_20px_-12px_#0d9482]" : "text-[#4f5f55] hover:bg-[#f1f6f0] hover:text-[#0d9482]",
+                active(n) ? "bg-[#fdeee6] text-[#EF4300] ring-1 ring-[#fbdccb]" : "font-medium text-[#4a524d] hover:bg-[#f4f1ec] hover:text-[#0d9482]",
               )}
             >
-              <n.icon className={cn("size-[18px]", active(n) ? "text-white" : "text-[#8a978e] group-hover:text-[#0d9482]")} />
+              <n.icon className={cn("size-[19px]", active(n) ? "text-[#EF4300]" : "text-[#7d837f] group-hover:text-[#0d9482]")} />
               {n.label}
             </Link>
           ))}
           <Link prefetch={false} href="/companies" className="group mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold text-[#4f5f55] transition hover:bg-[#f1f6f0] hover:text-[#0d9482]">
-            <Compass className="size-[18px] text-[#8a978e] group-hover:text-[#0d9482]" /> Explore Kenya
+            <Compass className="size-[19px] text-[#7d837f] group-hover:text-[#0d9482]" /> Explore Kenya
+          </Link>
+          <Link prefetch={false} href="/top-100-companies" className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-[#4a524d] transition hover:bg-[#f4f1ec] hover:text-[#0d9482]">
+            <Trophy className="size-[19px] text-[#7d837f] group-hover:text-[#0d9482]" /> Top 100 companies
+          </Link>
+          <Link prefetch={false} href="/packages" className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-[#4a524d] transition hover:bg-[#f4f1ec] hover:text-[#0d9482]">
+            <Crown className="size-[19px] text-[#7d837f] group-hover:text-[#0d9482]" /> Featured packages
           </Link>
         </nav>
-        <Link prefetch={false} href="/packages" className="relative overflow-hidden rounded-2xl bg-[linear-gradient(140deg,#075e53,#0d9482)] p-4 text-white">
-          <span className="absolute -right-6 -top-6 size-24 rounded-full bg-[#EF4300]/40 blur-2xl" aria-hidden />
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#b9ece3]">Next adventure</p>
+        <Link prefetch={false} href="/packages" className="relative overflow-hidden rounded-[20px] bg-[linear-gradient(140deg,#EF4300_0%,#d9814a_38%,#5aa58a_72%,#0D9482_100%)] p-4 text-white">
+          <span className="absolute -right-6 -top-8 size-24 rounded-full bg-white/15" aria-hidden />
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/85">Next adventure</p>
           <p className="mt-1 font-extrabold leading-snug">Compare tours from Kenyan operators</p>
           <span className="mt-3 inline-flex rounded-lg bg-white px-3 py-1.5 text-xs font-extrabold text-[#0d9482]">Browse tours</span>
         </Link>
       </aside>
 
-      <div className="lg:pl-[248px]">
-        <header className="sticky top-0 z-20 border-b border-[#e7ece5] bg-white/80 backdrop-blur-md">
+      <div className="lg:pl-[272px]">
+        <header className="sticky top-0 z-20 bg-[#f4efe8]/75 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none">
           <div className="mx-auto flex h-[68px] max-w-[1400px] items-center gap-3 px-4 md:px-7">
             <Logo size="header" className="mr-auto lg:hidden" />
             <form
@@ -63,7 +69,7 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
                 router.push(q ? `/companies?q=${encodeURIComponent(q)}` : "/companies");
               }}
             >
-              <label className="flex h-11 w-full max-w-md items-center gap-2.5 rounded-xl bg-[#f3f5f1] px-3.5 ring-1 ring-transparent transition focus-within:bg-white focus-within:ring-[#0d9482]/40">
+              <label className="flex h-12 w-full max-w-md items-center gap-2.5 rounded-full bg-white px-5 shadow-[0_6px_18px_-12px_#3b2a1a66] ring-1 ring-[#efebe4] transition focus-within:ring-[#0d9482]/50">
                 <Search className="size-[18px] text-[#8a978e]" />
                 <input name="q" placeholder="Search tours, hotels, companies…" aria-label="Search" className="w-full bg-transparent text-sm outline-none placeholder:text-[#9aa79e]" />
               </label>
@@ -78,7 +84,7 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
 
       <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-line bg-white px-1.5 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_#0b2a1c14] lg:hidden" aria-label="Traveller menu">
         {NAV.map((n) => (
-          <Link prefetch={false} key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-2 text-xs font-bold transition", active(n) ? "bg-[#0d9482] text-white" : "text-[#56645b]")}>
+          <Link prefetch={false} key={n.href} href={n.href} aria-current={active(n) ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-2 text-xs font-bold transition", active(n) ? "bg-[#fdeee6] text-[#EF4300]" : "text-[#56645b]")}>
             <n.icon className="size-5" />
             {n.short ?? n.label}
           </Link>
@@ -90,5 +96,5 @@ export function TravellerShell({ name, email, dashboards, children }: { name: st
 
 /** Card used across the traveller pages. */
 export function SoftCard({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("rounded-2xl bg-white p-5 ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40]", className)}>{children}</div>;
+  return <div className={cn("rounded-[22px] bg-white p-5 ring-1 ring-[#efebe4] shadow-[0_1px_2px_#3b2a1a08,0_14px_30px_-22px_#3b2a1a40]", className)}>{children}</div>;
 }
