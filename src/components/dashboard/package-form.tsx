@@ -20,7 +20,7 @@ export type PackageValues = {
   travel_style: string | null; trip_type?: string | null; duration_days: number; duration_nights: number; price_from: number | null; group_size_max: number | null;
   highlights: string[]; inclusions: string[]; exclusions: string[]; good_to_know: string[]; suits: Suit[]; itinerary: ItineraryDay[];
   cover_url: string | null; status: "draft" | "published"; gallery: string[]; min_age: number | null; languages: string[];
-  video_url: string | null; youth_price: number | null; child_price: number | null; extras: Extra[]; faqs: Faq[];
+  video_url: string | null; youth_price: number | null; child_price: number | null; deal_price?: number | null; deal_ends?: string | null; extras: Extra[]; faqs: Faq[];
   itinerary_template?: string | null; itinerary_primary?: string | null; itinerary_accent?: string | null; itinerary_images?: unknown; itinerary_route?: string[] | null; itinerary_map?: string | null;
 };
 
@@ -55,6 +55,8 @@ export function PackageForm({ p, locations, userId, companyApproved, admin, comp
           <TextField name="youthPrice" type="number" min={0} label="Youth price, 13–17 (optional)" defaultValue={p?.youth_price ?? ""} state={state} />
           <TextField name="childPrice" type="number" min={0} label="Child price (optional)" defaultValue={p?.child_price ?? ""} state={state} />
           <TextField name="minAge" type="number" min={0} label="Minimum age" defaultValue={p?.min_age ?? ""} state={state} />
+          <TextField name="dealPrice" type="number" min={1} label="Deal price (optional)" hint="Shows the adult price crossed out with a Deal label." defaultValue={p?.deal_price ?? ""} state={state} />
+          <TextField name="dealEnds" type="date" label="Deal ends (optional)" defaultValue={p?.deal_ends ?? ""} state={state} />
           <div className="md:col-span-3"><ChoicePicker name="languages" title="Guide languages" icon={Languages} groups={LANGUAGE_CHOICES} defaultValue={p?.languages ?? []} compact customLabel="Add language" customPlaceholder="e.g. Russian" /></div>
         </div>
         <div className="grid gap-4 md:grid-cols-2">

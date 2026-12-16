@@ -66,3 +66,5 @@ export const FOUNDING_FEATURES = [
 ];
 /** Featured departure: pinned first on /group-safaris or /hikes. Must match the departure_promotions insert policy. */
 export const PROMO_WEEK_PRICE = 500;
+/** Sponsored tour: shown in the "Sponsored tours" row on other package pages. */
+export const SPONSOR_WEEK_PRICE = 1000;

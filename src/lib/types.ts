@@ -21,6 +21,9 @@ export type PackageResult = {
   inclusions: string[]; is_sample: boolean; company_name: string; company_slug: string; next_departure: string | null; total: number;
   featured?: boolean;
   external_rating?: number | null; external_reviews?: number | null;
+  // Deals and earned labels (search_packages_v2)
+  deal_price?: number | null; deal_ends?: string | null; trip_type?: string | null; pickup?: boolean; free_cancel?: boolean;
+  own_rating?: number | null; own_reviews?: number | null; top100?: boolean; popular?: boolean;
 };
 
 export type Departure = { id: string; start_date: string; end_date: string; seats_total: number; seats_left: number; price: number | null };

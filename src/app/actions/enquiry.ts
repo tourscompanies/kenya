@@ -135,6 +135,9 @@ export async function submitReview(input: ReviewInput): Promise<ReviewResult> {
   if (limited("rev:" + (await clientIp()))) return { ok: false, error: "Please wait a few minutes before posting another review." };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const { error } = await supabase.from("reviews").insert({ user_id: user?.id ?? null, package_id: d.packageId, name: d.name, email: d.email, rating: d.rating, title: d.title || null, body: d.body });
+  // Photos: only the reviewer's own uploads (signed in), from our storage.
+  const mine = user ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${user.id}/` : null;
+  const photos = mine ? (d.photos ?? []).filter((u) => u.startsWith(mine)).slice(0, 3) : [];
+  const { error } = await supabase.from("reviews").insert({ user_id: user?.id ?? null, package_id: d.packageId, name: d.name, email: d.email, rating: d.rating, title: d.title || null, body: d.body, photos });
   return error ? { ok: false, error: "We couldn’t save your review. Please try again." } : { ok: true };
 }

@@ -11,7 +11,7 @@ import { slugify } from "@/lib/utils";
 import { cleanRich } from "@/lib/rich-text";
 import { inPreview } from "@/lib/preview";
 import { checkout } from "@/lib/paystack";
-import { PROMO_WEEK_PRICE } from "@/lib/plans";
+import { PROMO_WEEK_PRICE, SPONSOR_WEEK_PRICE } from "@/lib/plans";
 
 export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string[] | undefined> } | undefined;
 
@@ -129,8 +129,13 @@ export async function savePackage(_: FormState, fd: FormData): Promise<FormState
     if (!d.locationId) errors.locationId = ["Choose the main destination so your package appears under the correct county."];
     if (Object.keys(errors).length) return { errors, message: "Choose a travel style and destination before publishing. You can save an unfinished package as a draft." };
   }
+  const deal = empty(d.dealPrice);
+  const price = empty(d.priceFrom);
+  if (deal != null && (price == null || deal >= price)) return { errors: { dealPrice: ["The deal price must be lower than the adult price."] }, message: "Check the highlighted fields." };
   const id = String(fd.get("id") || "");
   const row = {
+    deal_price: deal,
+    deal_ends: deal != null ? empty(d.dealEnds) : null,
     title: d.title,
     summary: empty(d.summary),
     description: cleanRich(d.description),
@@ -362,6 +367,23 @@ export async function deleteListing(fd: FormData) {
 }
 
 /** Owner asks to feature a departure (pinned first on /group-safaris or /hikes) for 1–8 weeks, then pays on Paystack. */
+/** A company pays to show one of its tours in the Sponsored tours row on other package pages. */
+export async function requestSponsorship(fd: FormData) {
+  if (await inPreview()) return;
+  const { supabase, user } = await requireUser();
+  const weeks = Math.min(8, Math.max(1, Math.round(Number(fd.get("weeks")) || 1)));
+  const packageId = String(fd.get("packageId") ?? "");
+  const { data: company } = await supabase.from("companies").select("id").eq("owner_id", user.id).maybeSingle();
+  if (!company) redirect("/dashboard/company");
+  const { data: open } = await supabase.from("package_sponsorships").select("id").eq("package_id", packageId).in("status", ["pending", "active"]).limit(1).maybeSingle();
+  if (open) redirect(`/dashboard/company/packages/${packageId}?sponsor=exists`);
+  const { data: row, error } = await supabase.from("package_sponsorships")
+    .insert({ company_id: company.id, package_id: packageId, weeks, amount: weeks * SPONSOR_WEEK_PRICE }).select("id, amount").single();
+  if (error || !row) redirect(`/dashboard/company/packages/${packageId}?sponsor=failed`);
+  if (paystackReady()) await checkout("sponsor", row.id, row.amount, user.email);
+  redirect(`/dashboard/company/packages/${packageId}?sponsor=requested`);
+}
+
 export async function requestPromotion(fd: FormData) {
   if (await inPreview()) return;
   const { supabase, user } = await requireUser();

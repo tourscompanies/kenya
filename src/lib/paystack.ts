@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { siteUrl } from "@/lib/utils";
 import { paystackKey } from "@/lib/paystack-key";
 
-export const tables = { plan: "memberships", bid: "rank_claims", verification: "verifications", promo: "departure_promotions" } as const;
+export const tables = { plan: "memberships", bid: "rank_claims", verification: "verifications", promo: "departure_promotions", sponsor: "package_sponsorships" } as const;
 export type Charge = keyof typeof tables;
 
 export function paymentRef(kind: Charge, id: string) {

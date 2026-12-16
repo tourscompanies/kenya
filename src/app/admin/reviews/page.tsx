@@ -11,7 +11,7 @@ export default async function AdminReviews({ searchParams }: { searchParams: Pro
   await requirePerm("reviews.moderate");
   const { status = "pending" } = await searchParams;
   const supabase = await createClient();
-  let q = supabase.from("reviews").select("id, name, rating, title, body, status, created_at, package:packages(title, slug)").order("created_at", { ascending: false }).limit(200);
+  let q = supabase.from("reviews").select("id, name, rating, title, body, status, created_at, photos, reply, package:packages(title, slug)").order("created_at", { ascending: false }).limit(200);
   if (["pending", "approved", "rejected"].includes(status)) q = q.eq("status", status);
   const { data } = await q;
   return (
@@ -42,6 +42,8 @@ export default async function AdminReviews({ searchParams }: { searchParams: Pro
                   <p className="mt-1 flex items-center gap-2 font-bold">{r.name} <span className="flex">{[1, 2, 3, 4, 5].map((n) => <Star key={n} className={cn("size-3.5", r.rating >= n ? "fill-[#f4b400] text-[#f4b400]" : "text-[#cfd6cf]")} />)}</span></p>
                   {r.title && <p className="mt-1 font-bold">{r.title}</p>}
                   <p className="mt-1 whitespace-pre-line text-sm">{r.body}</p>
+                  {(r.photos ?? []).length > 0 && <div className="mt-2 flex gap-2">{(r.photos as string[]).map((src) => <a key={src} href={src} target="_blank" rel="noopener"><img src={src} alt="Review photo" className="size-16 rounded-lg object-cover ring-1 ring-line" /></a>)}</div>}
+                  {r.reply && <p className="mt-2 rounded-lg bg-[#eef8f6] p-2 text-xs"><strong>Company reply:</strong> {r.reply}</p>}
                   </div>
                 </div>
                 <form action={setReviewStatus} className="flex gap-1.5">

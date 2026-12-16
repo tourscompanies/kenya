@@ -40,7 +40,7 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
   if (!c) notFound();
   const supabase = await createClient();
   const [pk, co, ho, ve, ex, categories] = await Promise.all([
-    supabase.rpc("search_packages", { county: slug, lim: 6 }),
+    supabase.rpc("search_packages_v2", { county: slug, lim: 6 }),
     supabase.rpc("search_companies", { county: slug, lim: 6 }),
     supabase.from("hotels").select(HOTEL_SELECT_COUNTY).eq("status", "published").eq("company.status", "approved").eq("location.county.slug", slug).order("featured", { ascending: false }).limit(6),
     supabase.from("vehicles").select(VEHICLE_SELECT_COUNTY).eq("status", "published").eq("company.status", "approved").eq("location.county.slug", slug).order("featured", { ascending: false }).limit(6),
@@ -86,6 +86,25 @@ export default async function CountyPage({ params }: { params: Promise<{ slug: s
         </div>
       </PageHero>
       <div className="wrap space-y-14 py-10">
+        {/* Know before you go: quick facts travellers look for first */}
+        <section aria-labelledby="facts-title" className="rounded-[24px] bg-white p-5 ring-1 ring-line sm:p-7">
+          <h2 id="facts-title" className="text-xl font-extrabold">Know before you go to {c.name}</h2>
+          <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {([
+              ["County headquarters", c.capital ?? c.name],
+              ["Languages", "Swahili and English"],
+              ["Currency", "Kenya shilling (KSh)"],
+              ["Phone code", "+254"],
+              ["Best time to visit", "Late June to October, and January to February (the dry seasons)"],
+              ["Listed here", `${plural(c.tours, "tour")}, ${plural(c.companies, "company", "companies")}`],
+            ] as const).map(([k, v]) => (
+              <div key={k} className="rounded-2xl bg-[#faf8f5] p-3.5 ring-1 ring-[#efebe4]">
+                <dt className="text-xs font-bold uppercase tracking-wider text-muted">{k}</dt>
+                <dd className="mt-1 text-sm font-semibold leading-snug text-ink">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
         <SponsoredTop scope="county" slug={slug} where={`in ${c.name}`} />
         <FeaturedListings county={slug} countyName={c.name} />
         {nothing && (

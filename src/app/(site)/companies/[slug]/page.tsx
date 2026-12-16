@@ -72,7 +72,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const selectedIds: number[] = c.category_ids ?? (c.category_id ? [c.category_id] : []);
   // Fetch independent profile data concurrently.
   const [{ data: pk }, { data: pt }, own, { data: hotelRows }, { data: similarRows }, { data: categoryRows }, { data: foundingRows }] = await Promise.all([
-    supabase.rpc("search_packages", { company: c.slug, lim: 50 }),
+    supabase.rpc("search_packages_v2", { company: c.slug, lim: 50 }),
     supabase.rpc("company_coords", { cid: c.id }),
     getBadges([c.id]),
     supabase.from("hotels").select(HOTEL_SELECT).eq("company_id", c.id).eq("status", "published").limit(6),

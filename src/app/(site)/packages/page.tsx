@@ -1,3 +1,7 @@
+import Image from "next/image";
+import { isPrebuiltImage } from "@/lib/image-delivery";
+import { RecentlyViewed } from "@/components/site/recently-viewed";
+import { formatKes } from "@/lib/utils";
 import type { Metadata } from "next";
 import { withCovers } from "@/lib/cover";
 import { canonicalAlt } from "@/lib/utils";
@@ -57,11 +61,12 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
   const supabase = await createClient();
-  const [locations, counties, styles, res] = await Promise.all([
+  const plain = !sp.q && !sp.loc && !sp.county && !sp.style && !sp.max_days && !sp.max_price && page === 1;
+  const [locations, counties, styles, res, placesRes] = await Promise.all([
     getLocations(),
     getCounties(),
     supabase.rpc("package_styles"),
-    supabase.rpc("search_packages", {
+    supabase.rpc("search_packages_v2", {
       q: sp.q || null,
       loc: sp.loc || null,
       county: sp.county || null,
@@ -72,7 +77,9 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
       lim: PER_PAGE,
       off: (page - 1) * PER_PAGE,
     }),
+    plain ? supabase.rpc("top_places", { lim: 8 }) : Promise.resolve({ data: [] }),
   ]);
+  const places = (placesRes.data ?? []) as { slug: string; name: string; tours: number; from_kes: number; cover_url: string | null }[];
   const packages = withCovers(res.data as PackageResult[] | null);
   const total = packages[0]?.total ?? 0;
   const styleCounts = new Map(((styles.data ?? []) as { travel_style: string; n: number }[]).map(s => [s.travel_style, s.n]));
@@ -91,6 +98,23 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
       <JsonLd data={[webPageLd("CollectionPage", listHref("/packages", { county: sp.county }), `Travel packages ${locName ? `in ${locName}` : "in Kenya"}`), itemListLd(`Travel packages ${locName ? `in ${locName}` : "in Kenya"}`, packages.filter((p) => !p.is_sample).map((p) => ({ url: `/packages/${p.slug}`, name: p.title, image: p.cover_url })))]} />
       <PageHero crumb={countyName ? [{ href: "/packages", label: "Travel packages" }, { label: `${countyName} County` }] : [{ label: "Travel packages" }]} title={`Travel packages ${locName ? `in ${locName}` : "in Kenya"}`} text="Browse itineraries from different tour companies and travel agencies. Compare destinations, prices and inclusions before making an enquiry." />
       <div className="wrap mt-4 flex items-center justify-between gap-3 rounded-2xl border border-brand/15 bg-brand-mint px-4 py-3 sm:px-5"><div className="min-w-0"><p className="font-extrabold">Need help shaping your trip?</p><p className="hidden text-sm text-muted sm:block">Share your dates, interests and budget to get help finding a suitable tour company.</p></div><Link href="/plan-safari" className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-[#0b7b6c]">Plan a safari <span aria-hidden>→</span></Link></div>
+
+      {places.length > 0 && (
+        <section className="wrap mt-8" aria-labelledby="places-title">
+          <h2 id="places-title" className="mb-3 text-xl font-extrabold tracking-tight text-ink">Top places to visit</h2>
+          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+            {places.map((x) => (
+              <Link key={x.slug} href={href({ loc: x.slug, page: undefined })} className="group relative isolate flex h-[180px] w-[200px] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[22px] p-4 text-white">
+                {x.cover_url ? <Image src={x.cover_url} unoptimized={isPrebuiltImage(x.cover_url)} alt={x.name} fill sizes="200px" className="-z-20 object-cover transition duration-700 group-hover:scale-105" /> : <span className="absolute inset-0 -z-20 bg-brand-800" />}
+                <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_30%,#061d0fe0_100%)]" />
+                <strong className="text-lg font-extrabold leading-tight">{x.name}</strong>
+                <span className="text-xs text-white/85">{x.tours} tours · from {formatKes(x.from_kes)}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      <RecentlyViewed className="wrap mt-8" />
 
       <div className="wrap grid section-gap section-space lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-[calc(var(--site-header-height)+16px)] lg:max-h-[calc(100dvh-var(--site-header-height)-32px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pb-2 lg:[scrollbar-width:thin]">
@@ -132,6 +156,13 @@ export default async function PackagesPage({ searchParams }: { searchParams: SP 
         </aside>
 
         <div>
+          {/* Tour types as quick chips (the same filter as the side panel) */}
+          <nav aria-label="Tour types" className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+            <Link href={href({ style: undefined, page: undefined })} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ring-1 transition ${!sp.style ? "bg-brand text-white ring-brand" : "bg-white text-ink ring-sand-200 hover:ring-brand-300"}`}>All tours</Link>
+            {allStyles.filter((x) => (styleCounts.get(x) ?? 0) > 0).map((x) => (
+              <Link key={x} href={href({ style: x, page: undefined })} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ring-1 transition ${sp.style === x ? "bg-brand text-white ring-brand" : "bg-white text-ink ring-sand-200 hover:ring-brand-300"}`}>{x} <span className="opacity-70">{styleCounts.get(x)}</span></Link>
+            ))}
+          </nav>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted">
               <strong className="text-ink">{total}</strong> {total === 1 ? "package" : "packages"} found

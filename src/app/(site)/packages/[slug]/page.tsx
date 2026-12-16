@@ -5,6 +5,7 @@ import { FavouriteButton } from "@/components/site/favourite-button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { isPrebuiltImage } from "@/lib/image-delivery";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArrowRight, CalendarDays, Check, CircleAlert, Clock, Compass, Languages, MapPin, ShieldCheck, Sparkles, Star, UserRound, Users, X } from "@/lib/icons";
@@ -12,6 +13,7 @@ import { PackageHero } from "@/components/site/package-hero";
 import { JumpNav } from "@/components/site/jump-nav";
 import { BookTourCard } from "@/components/site/book-tour-card";
 import { PartnerBookCard, PARTNER_REL } from "@/components/site/partner-book-card";
+import { RememberView } from "@/components/site/recently-viewed";
 import { Itinerary } from "@/components/site/itinerary";
 import { ShareButtons } from "@/components/site/share-buttons";
 import { ReviewForm } from "@/components/site/review-form";
@@ -67,12 +69,15 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
   const supabase = await createClient();
   const [{ data: rating }, { data: reviews, count: reviewTotal }, { data: coords }, { data: related }, { data: stars }] = await Promise.all([
     supabase.rpc("package_rating", { pid: p.id }),
-    supabase.from("reviews").select("id, name, rating, title, body, created_at", { count: "exact" }).eq("package_id", p.id).eq("status", "approved").order("created_at", { ascending: false }).order("id").range((reviewPage - 1) * perPage, reviewPage * perPage - 1),
+    supabase.from("reviews").select("id, name, rating, title, body, created_at, reply, replied_at, photos", { count: "exact" }).eq("package_id", p.id).eq("status", "approved").order("created_at", { ascending: false }).order("id").range((reviewPage - 1) * perPage, reviewPage * perPage - 1),
     p.location_id ? supabase.rpc("location_coords", { lid: p.location_id }) : Promise.resolve({ data: [] }),
     // Similar trips: same place first, then same tour type.
-    p.location?.slug ? supabase.rpc("search_packages", { loc: p.location.slug, lim: 5 }) : supabase.rpc("search_packages", { style: p.travel_style ?? null, lim: 5 }),
+    p.location?.slug ? supabase.rpc("search_packages_v2", { loc: p.location.slug, lim: 5 }) : supabase.rpc("search_packages_v2", { style: p.travel_style ?? null, lim: 5 }),
     supabase.from("reviews").select("rating").eq("package_id", p.id).eq("status", "approved").limit(2000),
   ]);
+  // Paid row: other companies' sponsored tours (never this page's own tour)
+  const { data: sponsoredRows } = await supabase.rpc("sponsored_packages", { exclude: p.id, lim: 4 });
+  const sponsored = (sponsoredRows ?? []) as { id: string; slug: string; title: string; destination: string | null; duration_days: number; duration_nights: number; price_from: number | null; currency: string; cover_url: string | null; company_name: string }[];
   const departures = (p.departures ?? []) as Departure[];
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = departures.filter((d) => d.start_date >= today).sort((a, b) => a.start_date.localeCompare(b.start_date));
@@ -82,10 +87,12 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
   const extras = (p.extras ?? []) as Extra[];
   const avg = rating?.[0]?.average ? Number(rating[0].average) : null;
   const reviewCount = Number(rating?.[0]?.reviews ?? 0);
+  const liveDeal = p.deal_price && p.price_from && p.deal_price < p.price_from && (!p.deal_ends || p.deal_ends >= new Date().toISOString().slice(0, 10)) ? (p.deal_price as number) : null;
+  const shownPrice = liveDeal ?? p.price_from;
   const point = (coords as { lat: number; lng: number }[] | null)?.[0];
   let others = withCovers(related as PackageResult[] | null).filter((x) => x.id !== p.id);
   if (others.length < 4) {
-    const { data: more } = await supabase.rpc("search_packages", { style: p.travel_style ?? null, lim: 6 });
+    const { data: more } = await supabase.rpc("search_packages_v2", { style: p.travel_style ?? null, lim: 6 });
     others = [...others, ...withCovers(more as PackageResult[] | null).filter((x) => x.id !== p.id && !others.some((o) => o.id === x.id))];
   }
   others = others.slice(0, 4);
@@ -127,8 +134,11 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
   const title = tripTitle(p.title, p.company.name);
   // Like SafariBookings: a per-day price makes trips of different lengths easy to compare.
   const perDay = p.price_from != null && p.duration_days > 1 ? Math.round(p.price_from / p.duration_days) : null;
+  const pickupLines = (p.inclusions ?? []).filter((x: string) => /pick ?-?up|drop-?off|transfer/i.test(x));
   const starCounts = [5, 4, 3, 2, 1].map((k) => ({ k, n: ((stars ?? []) as { rating: number }[]).filter((r) => r.rating === k).length }));
   const ext: string | null = p.booking_url ?? null;
+  const recommended = reviewCount >= 3 ? Math.round((starCounts.filter((x) => x.k >= 4).reduce((n, x) => n + x.n, 0) / reviewCount) * 100) : null;
+  const featuredReview = !reviewPage || reviewPage === 1 ? [...(reviews ?? [])].filter((r) => r.rating >= 4).sort((a, b) => b.rating - a.rating || b.body.length - a.body.length)[0] : undefined;
   const wa = ext ? null : whatsappFor(p.company.whatsapp, p.company.phone);
   /** "Book" buttons: to the dates section, or straight to Viator for partner tours. */
   const bookProps = ext ? { href: ext, target: "_blank", rel: PARTNER_REL } : { href: "#dates" };
@@ -137,8 +147,15 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
           <div className="rounded-[28px] bg-white p-7 shadow-[0_24px_60px_-28px_#064a4240] ring-1 ring-sand-200">
             <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-muted">{p.price_from != null ? "From" : "Price"}</p>
             <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[40px] font-extrabold leading-none tracking-[-0.04em] text-ink">
-              {formatKes(p.price_from, p.currency)} {p.price_from != null && <span className="text-sm font-semibold tracking-normal text-muted">per person</span>}
+              <span className={liveDeal ? "text-accent-600" : undefined}>{formatKes(shownPrice, p.currency)}</span> {p.price_from != null && <span className="text-sm font-semibold tracking-normal text-muted">per person</span>}
             </p>
+            {liveDeal && <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm"><s className="text-muted">{formatKes(p.price_from, p.currency)}</s><span className="rounded-full bg-accent-50 px-2 py-0.5 text-xs font-bold text-accent-700">Deal · save {Math.round((1 - liveDeal / p.price_from) * 100)}%{p.deal_ends ? ` until ${formatDate(p.deal_ends)}` : ""}</span></p>}
+            {!ext && upcoming.length > 0 && (
+              <div className="mt-4">
+                <p className="mb-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-muted">Upcoming availability</p>
+                <div className="flex flex-wrap gap-1.5">{upcoming.filter((d) => d.seats_left > 0).slice(0, 3).map((d) => <a key={d.id} href={`?dep=${d.id}#dates`} className="rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-800 ring-1 ring-brand-100 hover:bg-brand-100">{formatDate(d.start_date)}</a>)}</div>
+              </div>
+            )}
             {perDay && <p className="mt-2 text-sm text-muted">≈ {formatKes(perDay, p.currency)} per person per day</p>}
             <ul className="mt-5 space-y-3.5 border-t border-dashed border-sand-200 pt-5 text-[15px] font-semibold text-ink">
               <li className="flex items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100"><Clock className="size-4" /></span>{durationLabel(p.duration_days, p.duration_nights)}</li>
@@ -173,6 +190,8 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
                 {p.travel_style && <span className="rounded-full bg-brand-100 px-3 py-1 text-brand-800">{p.travel_style}</span>}
                 {p.featured && <span className="rounded-full bg-accent-100 px-3 py-1 text-accent-700">Featured</span>}
                 {p.is_sample && <span className="rounded-full bg-[#fff0d8] px-3 py-1 text-[#825813]">Sample offer</span>}
+                {liveDeal && <span className="rounded-full bg-accent-500 px-3 py-1 text-white">Deal · save {Math.round((1 - liveDeal / p.price_from) * 100)}%</span>}
+                {recommended != null && recommended >= 80 && <span className="rounded-full bg-brand-100 px-3 py-1 text-brand-800">Recommended by {recommended}% of travellers</span>}
                 <a href="#reviews" className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-ink ring-1 ring-sand-200 hover:ring-brand-300">
                   <Star className="size-3.5 fill-[#f4b400] text-[#f4b400]" /> {ext && p.external_rating ? `${Number(p.external_rating).toFixed(1)} · ${Number(p.external_reviews ?? 0).toLocaleString("en-KE")} reviews on Viator` : avg ? `${avg.toFixed(1)} · ${reviewCount} ${reviewCount === 1 ? "review" : "reviews"}` : "No reviews yet"}
                 </a>
@@ -274,6 +293,18 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
                   </ul>
                 </div>
               )}
+            </div>
+            {/* Meeting and pickup, from what the operator lists */}
+            <div className="mt-4 flex gap-4 rounded-[24px] bg-white p-6 ring-1 ring-sand-200 sm:p-8">
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-50 text-accent-600"><MapPin className="size-5" /></span>
+              <div className="min-w-0">
+                <h3 className="font-extrabold text-ink">Meeting and pickup</h3>
+                {pickupLines.length ? (
+                  <ul className="mt-1.5 space-y-1 text-[15px] text-muted">{pickupLines.map((x: string) => <li key={x}>{x}</li>)}</ul>
+                ) : (
+                  <p className="mt-1 text-[15px] text-muted">{ext ? "You get the meeting point and start time in your booking confirmation from Viator." : `${p.company.name} confirms the meeting point and start time when you book.`}{p.destination ? ` Trip area: ${p.destination}.` : ""}</p>
+                )}
+              </div>
             </div>
             {suits.length > 0 && (
               <div className="mt-4 rounded-[24px] bg-brand-800 p-6 text-white sm:p-8">
@@ -380,6 +411,15 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
                 ))}
               </ul>
             </div>
+            {featuredReview && (reviews?.length ?? 0) > 1 && (
+              <figure className="mt-4 rounded-[24px] bg-brand-800 p-6 text-white sm:p-8">
+                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-brand-200">Featured review</p>
+                <span className="mt-2 flex gap-0.5">{[1, 2, 3, 4, 5].map((k) => <Star key={k} className={cn("size-4", featuredReview.rating >= k ? "fill-[#f4b400] text-[#f4b400]" : "text-white/30")} />)}</span>
+                {featuredReview.title && <p className="mt-3 text-lg font-extrabold">{featuredReview.title}</p>}
+                <blockquote className="mt-1 line-clamp-5 whitespace-pre-line text-[15px] leading-relaxed text-white/85">{featuredReview.body}</blockquote>
+                <figcaption className="mt-3 text-sm font-bold">{featuredReview.name} <span className="font-normal text-white/70">· {formatDate(featuredReview.created_at.slice(0, 10))}</span></figcaption>
+              </figure>
+            )}
             {reviews && reviews.length > 0 && (
               <ul className="mt-4 space-y-3">
                 {reviews.map((r) => (
@@ -390,6 +430,17 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
                     </div>
                     {r.title && <p className="mt-3 font-bold">{r.title}</p>}
                     <p className="mt-1 whitespace-pre-line text-[15px] leading-relaxed text-[#46564d]">{r.body}</p>
+                    {(r.photos ?? []).length > 0 && (
+                      <div className="mt-3 flex gap-2">
+                        {(r.photos as string[]).map((src) => <a key={src} href={src} target="_blank" rel="noopener" className="relative block size-20 overflow-hidden rounded-xl bg-sand ring-1 ring-sand-200"><Image src={src} alt={`Photo by ${r.name}`} fill sizes="80px" className="object-cover" /></a>)}
+                      </div>
+                    )}
+                    {r.reply && (
+                      <div className="mt-4 rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-100">
+                        <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-brand-700">Reply from {p.company.name}{r.replied_at ? ` · ${formatDate(r.replied_at.slice(0, 10))}` : ""}</p>
+                        <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[#46564d]">{r.reply}</p>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -410,7 +461,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
           <div className="rounded-[28px] bg-brand-800 p-7 text-white">
             <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-brand-200">Ready to go?</p>
             <p className="mt-2 text-2xl font-extrabold leading-tight tracking-tight">{title}</p>
-            <p className="mt-1 text-sm text-white/75">From {formatKes(p.price_from, p.currency)} per person</p>
+            <p className="mt-1 text-sm text-white/75">From {formatKes(shownPrice, p.currency)} per person</p>
             <a {...bookProps} className="mt-5 flex h-[50px] items-center justify-center gap-2 rounded-full bg-white text-[15px] font-bold text-brand-900 hover:bg-brand-50">{ext ? "Check availability" : "Choose your dates"} <ArrowRight className="size-4" /></a>
             {!ext && <Link href={`/companies/${p.company.slug}#enquire`} className="mt-2.5 flex h-[50px] items-center justify-center rounded-full border-[1.5px] border-white/30 text-[15px] font-bold text-white hover:border-white">Ask {p.company.name}</Link>}
           </div>
@@ -418,20 +469,67 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
       </div>
 
 
+      {sponsored.length > 0 && (
+        <section className="wrap pb-12">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div><Kicker>Sponsored</Kicker><H2 className="mb-0">Sponsored tours</H2></div>
+            <span className="shrink-0 rounded-full bg-[#fff4d9] px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#8a5a00]">Ad</span>
+          </div>
+          <div className="phone-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {sponsored.map((x) => (
+              <Link key={x.id} href={`/packages/${x.slug}`} className="group overflow-hidden rounded-[22px] bg-white ring-1 ring-sand-200 transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-26px_#064a4259]">
+                <div className="relative aspect-[16/10] bg-brand-800">
+                  {x.cover_url && <Image src={x.cover_url} unoptimized={isPrebuiltImage(x.cover_url)} alt={x.title} fill sizes="(max-width:639px) 100vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />}
+                  <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ink">{durationLabel(x.duration_days, x.duration_nights)}</span>
+                </div>
+                <div className="p-4">
+                  <p className="line-clamp-2 font-extrabold leading-snug text-ink group-hover:text-brand-700">{x.title}</p>
+                  <p className="mt-1 truncate text-xs text-muted">By {x.company_name}{x.destination ? ` · ${x.destination}` : ""}</p>
+                  <p className="mt-2 text-sm font-extrabold text-ink">From {formatKes(x.price_from, x.currency)}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+          {!ext && <p className="mt-3 text-xs text-muted">Run a tour company? <Link href="/dashboard/company/packages" className="font-bold text-brand-700 underline">Sponsor your tour here</Link> from KSh 1,000 a week.</p>}
+        </section>
+      )}
+
       {others.length > 0 && (
         <section className="border-t border-sand-200 bg-white py-14">
           <div className="wrap">
             <Kicker>You may also like</Kicker>
             <H2>Similar trips</H2>
             <div className="phone-grid grid gap-5 md:grid-cols-2 xl:grid-cols-4">{others.map((o) => <PackageCard key={o.id} p={o} />)}</div>
+            {/* Compare at a glance: this trip and three similar ones side by side */}
+            <div className="mt-10 overflow-x-auto rounded-[24px] ring-1 ring-sand-200">
+              <table className="w-full min-w-[640px] text-sm">
+                <caption className="bg-sand px-5 py-3 text-left font-extrabold text-ink">Compare similar experiences</caption>
+                <thead><tr className="text-left text-xs uppercase tracking-wider text-muted"><th className="px-5 py-3">Trip</th><th className="px-3 py-3">From</th><th className="px-3 py-3">Duration</th><th className="px-3 py-3">Rating</th><th className="px-3 py-3">Pickup</th><th className="px-3 py-3">Free cancellation</th></tr></thead>
+                <tbody>
+                  {[{ id: p.id, slug: p.slug, title, price: shownPrice, currency: p.currency, d: p.duration_days, n: p.duration_nights, rating: ext && p.external_rating ? Number(p.external_rating) : avg, pickup: pickupLines.length > 0, free: p.good_to_know.some((g: string) => /free cancellation/i.test(g)), current: true },
+                    ...others.slice(0, 3).map((o) => ({ id: o.id, slug: o.slug, title: tripTitle(o.title, o.company_name), price: o.deal_price ?? o.price_from, currency: o.currency, d: o.duration_days, n: o.duration_nights, rating: (o.own_reviews ?? 0) >= 3 ? Number(o.own_rating) : o.external_rating ? Number(o.external_rating) : null, pickup: !!o.pickup, free: !!o.free_cancel, current: false })),
+                  ].map((r) => (
+                    <tr key={r.id} className={cn("border-t border-sand-200", r.current && "bg-brand-50/60")}>
+                      <td className="px-5 py-3 font-bold">{r.current ? <span>{r.title} <span className="ml-1 rounded-full bg-brand-100 px-2 py-0.5 text-[11px] text-brand-800">This trip</span></span> : <Link href={`/packages/${r.slug}`} className="hover:text-brand-700">{r.title}</Link>}</td>
+                      <td className="px-3 py-3 font-semibold">{formatKes(r.price, r.currency)}</td>
+                      <td className="px-3 py-3">{durationLabel(r.d, r.n)}</td>
+                      <td className="px-3 py-3">{r.rating ? <span className="inline-flex items-center gap-1"><Star className="size-3.5 fill-[#f4b400] text-[#f4b400]" />{r.rating.toFixed(1)}</span> : "–"}</td>
+                      <td className="px-3 py-3">{r.pickup ? <Check className="size-4 text-brand-600" /> : "–"}</td>
+                      <td className="px-3 py-3">{r.free ? <Check className="size-4 text-brand-600" /> : "–"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       )}
+      <RememberView item={{ slug: p.slug, title, cover: p.cover_url, price: shownPrice, currency: p.currency, days: p.duration_days, nights: p.duration_nights }} />
 
       <div data-bottom-cta className="pb-safe fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-sand-200 bg-white px-4 pt-3 shadow-[0_-8px_24px_-12px_#0003] lg:hidden">
         <div>
           <p className="text-xs text-muted">{p.price_from != null ? "From, per person" : "Price"}</p>
-          <p className="text-xl font-extrabold leading-tight text-ink">{formatKes(p.price_from, p.currency)}</p>
+          <p className={cn("text-xl font-extrabold leading-tight", liveDeal ? "text-accent-600" : "text-ink")}>{formatKes(shownPrice, p.currency)}</p>
         </div>
         <span className="flex items-center gap-2">
           {wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hi, I'm interested in "${title}" (${url})`)}`} target="_blank" rel="noopener" aria-label="Ask on WhatsApp" className="grid size-12 place-items-center rounded-full border border-sand-200 text-[#128c4a]"><WhatsAppIcon className="size-5" /></a>}

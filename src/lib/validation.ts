@@ -90,6 +90,8 @@ export const packageSchema = z.object({
   videoUrl: url,
   youthPrice: z.coerce.number().int().min(0).optional().or(z.literal("")),
   childPrice: z.coerce.number().int().min(0).optional().or(z.literal("")),
+  dealPrice: z.coerce.number().int().min(1).max(100_000_000).optional().or(z.literal("")),
+  dealEnds: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
   extras: list,
   faqs: list,
   itineraryTemplate: z.enum(["safari", "minimal", "journal", "luxury", "coastal", "corporate", "poster", "signature", "quick", "planner"]).default("safari"),
@@ -156,6 +158,7 @@ export const reviewSchema = z.object({
   rating: z.coerce.number().int().min(1, "Choose a rating").max(5),
   title: z.string().trim().max(120).optional().or(z.literal("")),
   body: z.string().trim().min(10, "Write at least a sentence").max(3000),
+  photos: z.array(z.url().max(400)).max(3).optional(),
   website: z.string().max(0).optional().or(z.literal("")),
 });
 export type ReviewInput = z.input<typeof reviewSchema>;

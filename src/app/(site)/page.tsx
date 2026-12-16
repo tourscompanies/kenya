@@ -25,6 +25,7 @@ import { NewsletterForm } from "@/components/site/newsletter-form";
 import { categoryHref, durationLabel, formatKes } from "@/lib/utils";
 import { CompanyCard } from "@/components/site/company-card";
 import { PackageCard } from "@/components/site/package-card";
+import { RecentlyViewed } from "@/components/site/recently-viewed";
 import { CategoryIcon } from "@/components/site/icons";
 import { createPublicClient as createClient } from "@/lib/supabase/public";
 import {
@@ -292,7 +293,7 @@ async function DirectorySections() {
     getCategories(),
     getLocations(),
     loadCompanies(),
-    supabase.rpc("search_packages", { lim: 6 }),
+    supabase.rpc("search_packages_v2", { lim: 6 }),
     getCountyStats(),
     supabase
       .from("hotels")
@@ -310,7 +311,7 @@ async function DirectorySections() {
       .order("featured", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(6),
-    supabase.rpc("search_packages", { only_featured: true, lim: 3 }),
+    supabase.rpc("search_packages_v2", { only_featured: true, lim: 3 }),
     supabase
       .from("posts")
       .select("slug, title, excerpt, cover_url, category")
@@ -379,6 +380,7 @@ async function DirectorySections() {
         </div>
       </section>
 
+      <RecentlyViewed className="wrap pt-8" />
       <section className="section-space" id="destinations">
         <div className="wrap">
           <SectionHeading
