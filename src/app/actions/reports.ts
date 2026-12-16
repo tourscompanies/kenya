@@ -45,7 +45,7 @@ export async function sendRenewalReminders() {
   const supabase = await createClient();
   const now = Date.now();
   const { data } = await supabase.from("memberships")
-    .select("id, plan, ends_at, founding, complimentary, company_id, company:companies(name, owner:profiles!companies_owner_id_fkey(email, full_name))")
+    .select("id, plan, ends_at, founding, complimentary, company_id, company:companies!memberships_company_id_fkey(name, owner:profiles!companies_owner_id_fkey(email, full_name))")
     .eq("status", "active").gte("ends_at", new Date(now).toISOString()).lte("ends_at", new Date(now + 14 * 86400000).toISOString());
   type M = { id: string; plan: string; ends_at: string; founding: boolean; company_id: string; company: { name: string; owner: { email: string | null; full_name: string | null } | null } | null };
   let ok = 0;

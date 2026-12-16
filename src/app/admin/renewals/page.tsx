@@ -19,7 +19,7 @@ export default async function Renewals({ searchParams }: { searchParams: Promise
   const supabase = await createClient();
   const now = Date.now();
   const { data } = await supabase.from("memberships")
-    .select("id, plan, period, amount, ends_at, founding, complimentary, company_id, company:companies(name, slug, phone, whatsapp, owner:profiles!companies_owner_id_fkey(email))")
+    .select("id, plan, period, amount, ends_at, founding, complimentary, company_id, company:companies!memberships_company_id_fkey(name, slug, phone, whatsapp, owner:profiles!companies_owner_id_fkey(email))")
     .eq("status", "active").not("ends_at", "is", null).gte("ends_at", new Date(now - 30 * 86400000).toISOString()).lte("ends_at", new Date(now + 45 * 86400000).toISOString())
     .order("ends_at");
   const rows = (data ?? []) as unknown as M[];

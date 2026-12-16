@@ -54,7 +54,7 @@ export async function reviewMembership(fd: FormData) {
     ? await supabase.rpc("activate_membership", { mid: id, ref: String(fd.get("ref") ?? "").trim() || null })
     : await supabase.rpc("cancel_membership", { mid: id });
   if (!error && data === "ok" && fd.get("op") === "activate") {
-    const { data: m } = await supabase.from("memberships").select("plan, ends_at, company:companies(name, owner:profiles!companies_owner_id_fkey(email, full_name))").eq("id", id).maybeSingle();
+    const { data: m } = await supabase.from("memberships").select("plan, ends_at, company:companies!memberships_company_id_fkey(name, owner:profiles!companies_owner_id_fkey(email, full_name))").eq("id", id).maybeSingle();
     const co = m?.company as unknown as { name: string; owner: { email: string | null; full_name: string | null } | null } | null;
     if (m && co) await sendPlanActivated(co.owner, { id, companyName: co.name, plan: String(m.plan).replace(/^./, (x) => x.toUpperCase()), until: m.ends_at ? formatDate(String(m.ends_at).slice(0, 10)) : null });
   }
