@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import { isPrebuiltImage } from "@/lib/image-delivery";
 import { ChevronLeft, ChevronRight, Images, Play, X } from "@/lib/icons";
 import { InitialsCover } from "@/components/site/initials-cover";
 
@@ -31,17 +32,17 @@ export function PackageHero({ images, title, videoUrl, overlay, actions, facts }
         {pics.length >= 3 ? (
           <div className="grid aspect-[16/10] min-h-[200px] gap-1.5 md:aspect-auto md:h-[clamp(300px,34vw,460px)] md:grid-cols-4 md:grid-rows-2">
             <button type="button" onClick={() => setOpen(0)} aria-label="Open photos" className="relative md:col-span-2 md:row-span-2">
-              <Image src={pics[0]} alt={title} fill priority sizes="(max-width: 767px) 100vw, 660px" className="object-cover" />
+              <Image src={pics[0]} unoptimized={isPrebuiltImage(pics[0])} alt={title} fill priority sizes="(max-width: 767px) 100vw, 660px" className="object-cover" />
             </button>
             {pics.slice(1, 5).map((src, i) => (
               <button key={src} type="button" onClick={() => setOpen(i + 1)} aria-label={`Open photo ${i + 2}`} className={`relative hidden md:block ${pics.length < 5 && i === pics.length - 2 ? "md:col-span-2" : ""} ${pics.length === 3 ? "md:col-span-2" : ""}`}>
-                <Image src={src} alt="" fill sizes="330px" className="object-cover" />
+                <Image src={src} unoptimized={isPrebuiltImage(src)} alt="" fill sizes="330px" className="object-cover" />
               </button>
             ))}
           </div>
         ) : (
           <div className="relative aspect-[16/10] min-h-[200px] md:aspect-auto md:h-[clamp(270px,34vw,460px)]">
-            {pics[0] ? <Image src={pics[0]} alt={title} fill priority sizes="(max-width: 767px) 100vw, 1320px" className="object-cover" /> : <InitialsCover name={title} size="xl" />}
+            {pics[0] ? <Image src={pics[0]} unoptimized={isPrebuiltImage(pics[0])} alt={title} fill priority sizes="(max-width: 767px) 100vw, 1320px" className="object-cover" /> : <InitialsCover name={title} size="xl" />}
           </div>
         )}
         {pics.length > 0 && (
@@ -64,7 +65,7 @@ export function PackageHero({ images, title, videoUrl, overlay, actions, facts }
             </>
           )}
           <div className="relative h-[80vh] w-[min(1100px,90vw)]" onClick={(e) => e.stopPropagation()}>
-            <Image src={pics[open]} alt={`${title}, photo ${open + 1}`} fill sizes="90vw" className="object-contain" />
+            <Image src={pics[open]} unoptimized={isPrebuiltImage(pics[open])} alt={`${title}, photo ${open + 1}`} fill sizes="90vw" className="object-contain" />
           </div>
           <p className="absolute bottom-4 text-sm text-white/80">{open + 1} / {pics.length}</p>
         </div>

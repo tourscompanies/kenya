@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
     imageSizes: [32, 48, 64, 96, 128, 192, 256],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
+      // Viator partner tour photos (shown unoptimized, straight from Viator)
+      { protocol: "https", hostname: "dynamic-media.tacdn.com" },
+      { protocol: "https", hostname: "media.tacdn.com" },
       // External company images are rendered unoptimized because directory sources span many domains.
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
       { protocol: "https", hostname: "upload.wikimedia.org" },

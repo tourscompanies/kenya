@@ -11,6 +11,7 @@ import { ArrowRight, CalendarDays, Check, CircleAlert, Clock, Compass, Languages
 import { PackageHero } from "@/components/site/package-hero";
 import { JumpNav } from "@/components/site/jump-nav";
 import { BookTourCard } from "@/components/site/book-tour-card";
+import { PartnerBookCard, PARTNER_REL } from "@/components/site/partner-book-card";
 import { Itinerary } from "@/components/site/itinerary";
 import { ShareButtons } from "@/components/site/share-buttons";
 import { ReviewForm } from "@/components/site/review-form";
@@ -109,7 +110,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
     image: [...new Set([p.cover_url, ...(p.gallery ?? [])].map(schemaImage).filter(Boolean))],
     touristType: p.travel_style ?? undefined,
     itinerary: itinerary.length ? { "@type": "ItemList", itemListElement: itinerary.map((d, i) => ({ "@type": "ListItem", position: i + 1, name: d.title, description: d.text })) } : undefined,
-    offers: p.price_from != null ? { "@type": "Offer", price: p.price_from, priceCurrency: p.currency, availability: upcoming.some((d) => d.seats_left > 0) ? "https://schema.org/InStock" : undefined, url } : undefined,
+    offers: p.price_from != null ? { "@type": "Offer", price: p.price_from, priceCurrency: p.currency, ...(p.booking_url ? { availability: "https://schema.org/InStock" } : {}), availability: upcoming.some((d) => d.seats_left > 0) ? "https://schema.org/InStock" : undefined, url } : undefined,
     provider: { "@type": "TravelAgency", name: p.company.name, url: `${siteUrl()}/companies/${p.company.slug}` },
   };
 
@@ -127,7 +128,10 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
   // Like SafariBookings: a per-day price makes trips of different lengths easy to compare.
   const perDay = p.price_from != null && p.duration_days > 1 ? Math.round(p.price_from / p.duration_days) : null;
   const starCounts = [5, 4, 3, 2, 1].map((k) => ({ k, n: ((stars ?? []) as { rating: number }[]).filter((r) => r.rating === k).length }));
-  const wa = whatsappFor(p.company.whatsapp, p.company.phone);
+  const ext: string | null = p.booking_url ?? null;
+  const wa = ext ? null : whatsappFor(p.company.whatsapp, p.company.phone);
+  /** "Book" buttons: to the dates section, or straight to Viator for partner tours. */
+  const bookProps = ext ? { href: ext, target: "_blank", rel: PARTNER_REL } : { href: "#dates" };
   const PriceCard = () => (
         <aside className="hidden min-w-0 self-start lg:sticky lg:top-[calc(var(--site-header-height)+76px)] lg:block">
           <div className="rounded-[28px] bg-white p-7 shadow-[0_24px_60px_-28px_#064a4240] ring-1 ring-sand-200">
@@ -141,14 +145,14 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
               {p.destination && <li className="flex items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100"><MapPin className="size-4" /></span>{p.destination}</li>}
               <li className="flex items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100"><CalendarDays className="size-4" /></span>{firstDate ? formatRange(firstDate.start_date, firstDate.end_date) : "Choose your own dates"}</li>
             </ul>
-            <a href="#dates" className="mt-6 flex h-[52px] items-center justify-center gap-2 rounded-full bg-brand-800 text-[15px] font-bold text-white transition hover:bg-brand-900">Book now <ArrowRight className="size-4" /></a>
-            <Link href={`/companies/${p.company.slug}#enquire`} className="mt-2.5 flex h-[50px] items-center justify-center rounded-full border-[1.5px] border-sand-200 text-[15px] font-bold text-ink transition hover:border-brand-500 hover:text-brand-700">Enquire about this trip</Link>
+            <a {...bookProps} className="mt-6 flex h-[52px] items-center justify-center gap-2 rounded-full bg-brand-800 text-[15px] font-bold text-white transition hover:bg-brand-900">Book now <ArrowRight className="size-4" /></a>
+            {!ext && <Link href={`/companies/${p.company.slug}#enquire`} className="mt-2.5 flex h-[50px] items-center justify-center rounded-full border-[1.5px] border-sand-200 text-[15px] font-bold text-ink transition hover:border-brand-500 hover:text-brand-700">Enquire about this trip</Link>}
             {itinerary.length > 0 && <Suspense><ItineraryDownload slug={p.slug} variant="outline" className="mt-2.5 h-[50px] w-full rounded-full border-transparent bg-accent-50 text-accent-700 hover:border-accent-200 hover:text-accent-700" label="Download PDF itinerary" /></Suspense>}
             {(p.company.phone || wa) && (
               <p className="mt-4 text-center text-sm text-muted">Questions? {p.company.phone ? <a href={`tel:${p.company.phone}`} className="font-bold text-ink underline underline-offset-2">Call {p.company.phone}</a> : <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="font-bold text-ink underline underline-offset-2">WhatsApp the operator</a>}</p>
             )}
           </div>
-          <p className="mt-4 text-center text-sm text-muted">No booking fees · You pay the operator directly</p>
+          <p className="mt-4 text-center text-sm text-muted">{ext ? "Instant confirmation · Secure booking on Viator" : "No booking fees · You pay the operator directly"}</p>
         </aside>
   );
 
@@ -170,7 +174,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
                 {p.featured && <span className="rounded-full bg-accent-100 px-3 py-1 text-accent-700">Featured</span>}
                 {p.is_sample && <span className="rounded-full bg-[#fff0d8] px-3 py-1 text-[#825813]">Sample offer</span>}
                 <a href="#reviews" className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-ink ring-1 ring-sand-200 hover:ring-brand-300">
-                  <Star className="size-3.5 fill-[#f4b400] text-[#f4b400]" /> {avg ? `${avg.toFixed(1)} · ${reviewCount} ${reviewCount === 1 ? "review" : "reviews"}` : "No reviews yet"}
+                  <Star className="size-3.5 fill-[#f4b400] text-[#f4b400]" /> {ext && p.external_rating ? `${Number(p.external_rating).toFixed(1)} · ${Number(p.external_reviews ?? 0).toLocaleString("en-KE")} reviews on Viator` : avg ? `${avg.toFixed(1)} · ${reviewCount} ${reviewCount === 1 ? "review" : "reviews"}` : "No reviews yet"}
                 </a>
               </div>
               <h1 className="break-words text-[clamp(30px,4.2vw,52px)] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink">{title}</h1>
@@ -292,13 +296,13 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
 
       <section id="dates" className="wrap scroll-mt-40 pb-4">
         <Kicker>Availability</Kicker>
-        <H2>Dates & booking</H2>
-        <BookTourCard
+        <H2>{ext ? "Check availability & book" : "Dates & booking"}</H2>
+        {ext ? <PartnerBookCard href={ext} price={p.price_from} currency={p.currency} rating={p.external_rating != null ? Number(p.external_rating) : null} reviews={p.external_reviews} cancellation={p.good_to_know.find((g: string) => /cancel/i.test(g)) ?? null} pickup={p.inclusions.some((i: string) => /pickup|pick-up/i.test(i))} /> : <BookTourCard
           coverUrl={p.cover_url} destination={p.destination} duration={durationLabel(p.duration_days, p.duration_nights)} days={p.duration_days} packageId={p.id} title={title} url={url} companyId={p.company.id} companyName={p.company.name} isSample={p.is_sample}
           whatsapp={whatsappFor(p.company.whatsapp, p.company.phone)} siteWhatsapp={waNumber(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER) ?? waNumber(CONTACT_PHONE)} currency={p.currency} adultPrice={p.price_from} youthPrice={p.youth_price} childPrice={p.child_price}
           minAge={p.min_age} groupSizeMax={p.group_size_max} extras={extras} departures={departures} initialDeparture={dep}
           operator={{ name: p.company.name, slug: p.company.slug, tagline: p.company.tagline, logo: p.company.logo_url }}
-        />
+        />}
       </section>
 
       <div className="wrap grid items-start gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:py-14 xl:gap-14">
@@ -391,8 +395,8 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
             <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-brand-200">Ready to go?</p>
             <p className="mt-2 text-2xl font-extrabold leading-tight tracking-tight">{title}</p>
             <p className="mt-1 text-sm text-white/75">From {formatKes(p.price_from, p.currency)} per person</p>
-            <a href="#dates" className="mt-5 flex h-[50px] items-center justify-center gap-2 rounded-full bg-white text-[15px] font-bold text-brand-900 hover:bg-brand-50">Choose your dates <ArrowRight className="size-4" /></a>
-            <Link href={`/companies/${p.company.slug}#enquire`} className="mt-2.5 flex h-[50px] items-center justify-center rounded-full border-[1.5px] border-white/30 text-[15px] font-bold text-white hover:border-white">Ask {p.company.name}</Link>
+            <a {...bookProps} className="mt-5 flex h-[50px] items-center justify-center gap-2 rounded-full bg-white text-[15px] font-bold text-brand-900 hover:bg-brand-50">{ext ? "Check availability" : "Choose your dates"} <ArrowRight className="size-4" /></a>
+            {!ext && <Link href={`/companies/${p.company.slug}#enquire`} className="mt-2.5 flex h-[50px] items-center justify-center rounded-full border-[1.5px] border-white/30 text-[15px] font-bold text-white hover:border-white">Ask {p.company.name}</Link>}
           </div>
         </aside>
       </div>
@@ -415,7 +419,7 @@ export default async function PackagePage({ params, searchParams }: { params: Pr
         </div>
         <span className="flex items-center gap-2">
           {wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hi, I'm interested in "${title}" (${url})`)}`} target="_blank" rel="noopener" aria-label="Ask on WhatsApp" className="grid size-12 place-items-center rounded-full border border-sand-200 text-[#128c4a]"><WhatsAppIcon className="size-5" /></a>}
-          <a href="#dates" className="flex h-12 items-center gap-1.5 rounded-full bg-brand-800 px-5 text-sm font-bold text-white">Book now <ArrowRight className="size-4" /></a>
+          <a {...bookProps} className="flex h-12 items-center gap-1.5 rounded-full bg-brand-800 px-5 text-sm font-bold text-white">Book now <ArrowRight className="size-4" /></a>
         </span>
       </div>
     </div>
