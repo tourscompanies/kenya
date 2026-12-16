@@ -13,45 +13,43 @@ export function PageTitle({ title, text, children }: { title: string; text?: str
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-[#14231a]">{title}</h1>
-        {text && <p className="mt-1 max-w-3xl text-sm text-[#66756b]">{text}</p>}
+        <h1 className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-[#1d2420] md:text-[26px]">{title}</h1>
+        {text && <p className="mt-1 max-w-3xl text-sm text-[#737a75]">{text}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
 }
 
+// Round icon + soft pill, as in the reference: teal, orange, deep ink and a lighter teal, all from the brand.
 const TONES = {
-  brand: { tile: "bg-[#e3f4f1] text-[#0d9482]", bar: "from-[#0d9482] to-[#14b8a0]" },
-  accent: { tile: "bg-[#fdeee6] text-[#EF4300]", bar: "from-[#EF4300] to-[#ff6a2b]" },
-  amber: { tile: "bg-[#fff4d9] text-[#b26b00]", bar: "from-[#e0a100] to-[#f6c445]" },
-  // Kept for older callers; drawn in brand-neutral colours so dashboards stay on-brand.
-  blue: { tile: "bg-[#f1f0eb] text-[#14231f]", bar: "from-[#14231f] to-[#4a5753]" },
-  violet: { tile: "bg-[#f1f0eb] text-[#14231f]", bar: "from-[#14231f] to-[#4a5753]" },
+  brand: { tile: "bg-[#0D9482] text-white", pill: "bg-[#e3f4f1] text-[#0b6e61]", bar: "from-[#0d9482] to-[#14b8a0]" },
+  accent: { tile: "bg-[#EF4300] text-white", pill: "bg-[#fdeee6] text-[#c23700]", bar: "from-[#EF4300] to-[#ff6a2b]" },
+  amber: { tile: "bg-[#f4a261] text-white", pill: "bg-[#fff1e4] text-[#b4560f]", bar: "from-[#f4a261] to-[#f8c08b]" },
+  blue: { tile: "bg-[#1d2420] text-white", pill: "bg-[#f1f0eb] text-[#3c4440]", bar: "from-[#1d2420] to-[#4a5753]" },
+  violet: { tile: "bg-[#2bb39e] text-white", pill: "bg-[#e3f4f1] text-[#0b6e61]", bar: "from-[#2bb39e] to-[#6fd1c1]" },
 } as const;
 export type Tone = keyof typeof TONES;
 
-/** KPI tile: tinted icon, big number, one line of context. Links lift on hover. */
+/** KPI tile: round icon, soft label pill, then the number. Links lift on hover. */
 export function StatCard({ label, value, hint, tone = "brand", href, icon: Icon }: { label: string; value: string | number; hint?: string; tone?: Tone; href?: string; icon?: LucideIcon }) {
   const t = TONES[tone];
   const body = (
     <>
-      <span className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${t.bar} opacity-0 transition group-hover:opacity-100`} />
       <div className="flex items-start justify-between gap-3">
-        <span className="text-[14px] font-semibold text-[#66756b]">{label}</span>
-        {Icon ? (
-          <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${t.tile}`}><Icon className="size-5" /></span>
-        ) : href ? (
-          <ArrowUpRight className="size-4 text-[#a3afa6] transition group-hover:text-[#0d9482]" />
+        {Icon ? <span className={`grid size-11 shrink-0 place-items-center rounded-full ${t.tile}`}><Icon className="size-5" /></span> : <span />}
+        {href ? (
+          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${t.pill}`}>Open <ArrowUpRight className="size-3" /></span>
         ) : null}
       </div>
-      <p className="mt-1.5 text-[28px] font-extrabold leading-none tracking-[-0.03em] text-[#14231a]">{value}</p>
-      {hint && <p className="mt-2 text-xs leading-snug text-[#7b887f]">{hint}</p>}
+      <p className="mt-6 text-[14px] text-[#737a75]">{label}</p>
+      <p className="mt-1 text-[26px] font-bold leading-none tracking-[-0.02em] text-[#1d2420]">{value}</p>
+      {hint && <p className="mt-2 text-xs leading-snug text-[#8a908b]">{hint}</p>}
     </>
   );
-  const cls = "group relative block min-w-0 overflow-hidden rounded-2xl bg-white p-5 ring-1 ring-[#e7ece5]";
+  const cls = "group relative block min-w-0 overflow-hidden rounded-[22px] bg-white p-5 shadow-[0_1px_2px_#3b2a1a08,0_14px_30px_-22px_#3b2a1a40] ring-1 ring-[#efebe4]";
   return href ? (
-    <Link href={href} className={`${cls} transition hover:-translate-y-0.5 hover:shadow-[0_1px_2px_#0b2a1c0a,0_16px_32px_-18px_#0b2a1c59]`}>{body}</Link>
+    <Link href={href} className={`${cls} transition hover:-translate-y-0.5 hover:ring-[#0d9482]/30 hover:shadow-[0_1px_2px_#3b2a1a0a,0_20px_36px_-20px_#0d948266]`}>{body}</Link>
   ) : (
     <div className={cls}>{body}</div>
   );
@@ -59,17 +57,17 @@ export function StatCard({ label, value, hint, tone = "brand", href, icon: Icon 
 
 export function Panel({ title, action, children, className = "", icon: Icon }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string; icon?: LucideIcon }) {
   return (
-    <section className={`min-w-0 rounded-2xl bg-white ring-1 ring-[#e7ece5] shadow-[0_1px_2px_#0b2a1c0a,0_8px_24px_-18px_#0b2a1c40] ${className}`}>
+    <section className={`min-w-0 rounded-[22px] bg-white ring-1 ring-[#efebe4] shadow-[0_1px_2px_#3b2a1a08,0_14px_30px_-22px_#3b2a1a40] ${className}`}>
       {title && (
-        <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
-          <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-[#14231a]">
-            {Icon && <span className="grid size-7 place-items-center rounded-lg bg-[#e3f4f1] text-[#0d9482]"><Icon className="size-4" /></span>}
+        <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-5 md:px-6">
+          <h2 className="flex items-center gap-2.5 text-[17px] font-bold text-[#1d2420]">
+            {Icon && <span className="grid size-8 place-items-center rounded-full bg-[#e3f4f1] text-[#0d9482]"><Icon className="size-4" /></span>}
             {title}
           </h2>
           {action}
         </div>
       )}
-      <div className="p-5">{children}</div>
+      <div className="p-5 md:px-6">{children}</div>
     </section>
   );
 }
@@ -77,7 +75,7 @@ export function Panel({ title, action, children, className = "", icon: Icon }: {
 /** Small "View all" style link for panel headers. */
 export function PanelLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1 rounded-full bg-[#f1f5f0] px-3 py-1 text-xs font-bold text-[#0d9482] transition hover:bg-[#0d9482] hover:text-white">
+    <Link href={href} className="inline-flex items-center gap-1 rounded-full bg-[#fdeee6] px-3.5 py-1.5 text-xs font-semibold text-[#c23700] transition hover:bg-[#EF4300] hover:text-white">
       {children} <ArrowUpRight className="size-3.5" />
     </Link>
   );
@@ -86,7 +84,7 @@ export function PanelLink({ href, children }: { href: string; children: React.Re
 /** Friendly empty state used inside panels. */
 export function EmptyState({ icon: Icon, text, action }: { icon?: LucideIcon; text: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[#dbe3d8] bg-[#fafbf9] px-4 py-8 text-center">
+    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#e6e1d8] bg-[#fbfaf8] px-4 py-8 text-center">
       {Icon && <span className="grid size-10 place-items-center rounded-full bg-white text-[#9aa79e] ring-1 ring-[#e7ece5]"><Icon className="size-5" /></span>}
       <p className="text-sm text-[#7b887f]">{text}</p>
       {action}

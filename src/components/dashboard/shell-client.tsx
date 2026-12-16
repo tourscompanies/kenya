@@ -8,11 +8,11 @@ export function ShellClient(p: {
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="min-h-dvh bg-[#f3f5f1] bg-[radial-gradient(1200px_400px_at_80%_-10%,#e3f1e7_0%,transparent_60%)] text-[#17251d]">
+    <div data-dash className="min-h-dvh bg-[#f2eee8] bg-[linear-gradient(180deg,#f4efe8_0%,#f1f1ec_45%,#e2efea_100%)] bg-fixed text-[#1d2420]">
       <Sidebar groups={p.groups} open={open} onClose={() => setOpen(false)} />
-      <div className="transition-[padding] lg:pl-[var(--sb-w,264px)]">
-        <Topbar name={p.name} email={p.email} roleLabel={p.roleLabel} dashboards={p.dashboards} searchAction={p.searchAction} onMenu={() => setOpen(true)} />
-        <main className="mx-auto max-w-[1500px] px-4 py-6 md:px-7">
+      <div className="transition-[padding] lg:pl-[calc(var(--sb-w,256px)+2rem)]">
+        <Topbar groups={p.groups} name={p.name} email={p.email} roleLabel={p.roleLabel} dashboards={p.dashboards} searchAction={p.searchAction} onMenu={() => setOpen(true)} />
+        <main className="mx-auto max-w-[1440px] px-4 pb-10 pt-2 md:px-6 lg:pl-0 lg:pr-6">
           <Breadcrumbs />
           {p.children}
         </main>

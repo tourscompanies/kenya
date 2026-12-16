@@ -83,13 +83,26 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
 
   return (
     <>
-      <header className="mb-5">
-        <p className="flex items-center gap-2 text-xs font-medium text-[#66756b]">
-          <CalendarDays className="size-4" />
-          {new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Nairobi" })}
-        </p>
-        <h1 className="mt-1 text-[clamp(24px,3vw,32px)] font-extrabold tracking-tight [overflow-wrap:anywhere]">{greeting()}{first ? `, ${first}` : ""}</h1>
-      </header>
+      {/* Welcome banner in brand orange to teal, as in the reference design */}
+      <section className="relative mb-6 overflow-hidden rounded-[24px] bg-[linear-gradient(110deg,#e8894f_0%,#c99a62_32%,#7fa486_62%,#0D9482_100%)] px-5 py-6 text-white shadow-[0_20px_40px_-26px_#0d9482aa] md:px-8 md:py-8">
+        <svg aria-hidden="true" viewBox="0 0 220 150" className="pointer-events-none absolute -bottom-3 right-3 hidden h-[150px] w-[220px] md:block">
+          <path d="M20 118 L110 140 L200 112 L110 92 Z" fill="#ffffff" fillOpacity=".9" />
+          <g fillOpacity=".95">
+            <path d="M58 110 l14 4 v-46 l-14 -4 z" fill="#ffffff" /><path d="M72 114 l12 -4 v-46 l-12 4 z" fill="#dff3ef" />
+            <path d="M92 116 l14 4 v-80 l-14 -4 z" fill="#ffffff" /><path d="M106 120 l12 -4 v-80 l-12 4 z" fill="#0D9482" />
+            <path d="M128 112 l14 4 v-58 l-14 -4 z" fill="#ffffff" /><path d="M142 116 l12 -4 v-58 l-12 4 z" fill="#EF4300" />
+            <path d="M160 106 l14 4 v-34 l-14 -4 z" fill="#ffffff" /><path d="M174 110 l12 -4 v-34 l-12 4 z" fill="#0b7b6c" />
+          </g>
+          <path d="M40 60 C80 20 140 40 190 10" stroke="#ffffff" strokeWidth="2" fill="none" strokeDasharray="4 5" strokeOpacity=".8" />
+          <circle cx="190" cy="10" r="4" fill="#ffffff" />
+        </svg>
+        <p className="relative text-xs font-medium text-white/85">{new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Nairobi" })}</p>
+        <h1 className="relative mt-1.5 max-w-[620px] text-[clamp(22px,2.6vw,30px)] font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">{greeting()}{first ? `, ${first}` : ""}. Here’s how Tour Companies in Kenya is doing.</h1>
+        <div className="relative mt-4 flex flex-wrap gap-2">
+          {waiting > 0 && <a href="#todo-title" className="inline-flex h-10 items-center rounded-xl bg-white px-4 text-sm font-semibold text-[#0b6e61] hover:bg-[#f3fbf9]">{n(waiting)} need your decision</a>}
+          <Link href="/" target="_blank" className="inline-flex h-10 items-center rounded-xl px-4 text-sm font-semibold text-white ring-1 ring-white/70 hover:bg-white/15">View website</Link>
+        </div>
+      </section>
 
       {/* What needs a decision comes first */}
       <section className="mb-7" aria-labelledby="todo-title">
@@ -100,8 +113,8 @@ export default async function AdminHome({ searchParams }: { searchParams: SP }) 
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
             {todo.map(({ href, icon: Icon, label, n: count }, i) => (
               <li key={href}>
-                <Link href={href} className={`group flex h-full flex-col gap-1 rounded-2xl bg-white p-4 ring-1 transition hover:-translate-y-0.5 ${i < 2 ? "ring-[#f6c9b4]" : "ring-[#e7ece5]"}`}>
-                  <span className="flex items-center justify-between"><strong className="text-[28px] font-extrabold leading-none tabular-nums">{n(count)}</strong><Icon className="size-5 text-[#147865]" /></span>
+                <Link href={href} className={`group flex h-full flex-col gap-1 rounded-[22px] bg-white p-4 shadow-[0_1px_2px_#3b2a1a08,0_14px_30px_-22px_#3b2a1a40] ring-1 transition hover:-translate-y-0.5 ${i < 2 ? "ring-[#fbd1bd]" : "ring-[#efebe4]"}`}>
+                  <span className="flex items-center justify-between"><strong className="text-[28px] font-bold leading-none tabular-nums">{n(count)}</strong><span className={`grid size-10 place-items-center rounded-full ${i < 2 ? "bg-[#EF4300]" : "bg-[#0D9482]"} text-white`}><Icon className="size-5" /></span></span>
                   <span className="text-sm font-semibold first-letter:uppercase">{label}</span>
                   <span className="mt-auto flex items-center gap-1 pt-1 text-xs font-bold text-[#0b7a6b]">Open <ArrowUpRight className="size-3.5" /></span>
                 </Link>
