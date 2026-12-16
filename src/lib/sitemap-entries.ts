@@ -15,7 +15,12 @@ async function allRows<T>(fetchPage: (from: number, to: number) => PromiseLike<{
   const data: T[] = [];
   const size = 500;
   for (let from = 0; ; from += size) {
-    const result = await fetchPage(from, from + size - 1);
+    // A slow or busy database can fail one request: retry twice before giving up.
+    let result = await fetchPage(from, from + size - 1);
+    for (let i = 1; result.error && i <= 2; i++) {
+      await new Promise((r) => setTimeout(r, 400 * i));
+      result = await fetchPage(from, from + size - 1);
+    }
     if (result.error) return { data: null, error: result.error };
     const batch = result.data ?? [];
     data.push(...batch);
